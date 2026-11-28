@@ -73,6 +73,11 @@
     ],
 
     releases: [
+      { version: '0.4.0', date: '2026-11-28', items: [
+        'Revisão com ferramentas de design (crítica, acessibilidade e texto): contraste e alvos de toque de 44 px no rodapé.',
+        'Barra superior removida: o link para o protótipo v1 foi para o rodapé e o tema escuro virou um ícone no cabeçalho.',
+        'Textos do rodapé e de Quem somos revisados: frases curtas e linguagem direta.'
+      ] },
       { version: '0.3.0', date: '2026-11-28', items: [
         'Rodapé com todos os contatos (telefone, WhatsApp, e-mail, Instagram, YouTube e endereço), com links e botão para copiar.',
         'Quem somos: contatos apenas no rodapé, com link "Como chegar" no endereço.',

@@ -176,7 +176,8 @@
     copy: 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z',
     place: 'M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z',
     menu: 'M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z',
-    close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z'
+    close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    theme: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z'
   };
   function svgIcon(name) {
     return '<svg class="icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="' + ICON[name] + '"/></svg>';
@@ -252,13 +253,10 @@
   function header(admin, path) {
     var label = admin ? 'Área do admin' : 'Principal';
     return '<a class="skip" href="#main">Pular para o conteúdo</a>' +
-      '<div class="utility"><div class="wrap">' +
-      '<a href="../index.html">Voltar ao protótipo v1</a>' +
-      '<button type="button" class="btn-ghost-sm" data-action="theme" aria-pressed="' + isDark() + '">Tema escuro</button>' +
-      '</div></div>' +
       '<header class="site-header" data-nav="inline"><div class="wrap">' +
       '<a class="brand" href="' + (admin ? '#/admin' : '#/home') + '" aria-label="PROAME, ' + (admin ? 'painel do admin' : 'página inicial') + '">' + brandImg() + '</a>' +
       '<nav class="nav" id="site-nav" aria-label="' + label + '">' + navItems(admin, path) + navExtra(admin) + '</nav>' +
+      '<button type="button" class="theme-btn" data-action="theme" aria-pressed="' + isDark() + '" aria-label="Tema escuro" title="Tema escuro">' + svgIcon('theme') + '</button>' +
       '<button type="button" class="nav-toggle" data-action="drawer-open" aria-expanded="false" aria-controls="site-drawer" aria-label="Abrir menu">' +
       svgIcon('menu') + '</button>' +
       '</div></header>';
@@ -281,8 +279,8 @@
     return '<footer class="footer" id="contato" tabindex="-1" aria-labelledby="contato-titulo"><div class="wrap">' +
       '<div><a class="brand" href="#/home" aria-label="PROAME, página inicial">' + brandImg() + '</a>' +
       '<p>' + esc(o.fullName) + ', Gama (DF)</p>' +
-      '<div class="footer-links"><a href="#/admin">Área do admin</a><a href="../index.html">Protótipo v1</a></div>' +
-      '<p class="hint">Versão ' + esc(S.releases[0].version) + ' do protótipo v2. Os dados são fictícios.</p></div>' +
+      '<div class="footer-links"><a href="#/admin">Área do admin</a><a href="../index.html">Voltar ao protótipo v1</a></div>' +
+      '<p class="hint">Protótipo v2, versão ' + esc(S.releases[0].version) + '. Dados fictícios, para demonstração.</p></div>' +
       '<div><h2 id="contato-titulo">Contato</h2>' + contactList() + '</div>' +
       '</div></footer>';
   }

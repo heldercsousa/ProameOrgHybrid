@@ -184,7 +184,7 @@ p { margin: 0 0 .9em; }
 .site-header[data-nav="menu"] .site-nav { display: none; }
 .site-header[data-nav="inline"] .site-nav { display: flex; flex-direction: row; flex-wrap: nowrap; flex: none; gap: 2px; }
 .site-header[data-nav="inline"] .burger { visibility: hidden; }
-.site-header[data-nav="inline"] .site-nav a, .site-header[data-nav="inline"] .link-btn { padding: 8px 14px; font-size: .9rem; min-height: 40px; }
+.site-header[data-nav="inline"] .site-nav a, .site-header[data-nav="inline"] .link-btn { padding: 8px 14px; font-size: .9rem; min-height: 44px; }
 
 /* Modal navigation drawer (MD3 modal nav drawer): scrim + panel in #drawer-root, outside #app. */
 .drawer-scrim { position: fixed; inset: 0; z-index: 90; background: color-mix(in srgb, var(--deep) 55%, transparent); }
@@ -239,7 +239,8 @@ p { margin: 0 0 .9em; }
   justify-content: flex-end; align-items: center; gap: 8px; max-width: calc(100vw - 32px);
 }
 .palette-switch { display: flex; gap: 4px; padding: 4px; border-radius: var(--r-l); background: var(--surface-c-highest); box-shadow: var(--shadow-3); }
-.palette-switch .device-toggle { min-height: 40px; min-width: 44px; padding: 6px 12px; box-shadow: none; }
+.palette-switch .device-toggle { min-height: 44px; min-width: 44px; padding: 6px 12px; box-shadow: none; }
+.site-nav a { min-height: 44px; display: inline-flex; align-items: center; } /* 44px target (was 40px) */
 .palette-switch .device-toggle[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
 .palette-switch .device-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .palette-note {
@@ -429,7 +430,8 @@ td select { min-height: 40px; }
   background: var(--deep); color: color-mix(in srgb, var(--on-deep) 80%, transparent);
   padding: 40px 0; margin-top: 48px; font-size: .95rem; border-top: 4px solid var(--brand);
 }
-.footer a { color: var(--brand); }
+/* --on-deep (not --brand): brand green #3e9528 on --deep fails 4.5:1 in light palettes. 44px = touch target minimum. */
+.footer a { color: var(--on-deep); min-height: 44px; display: inline-flex; align-items: center; }
 .footer h2 { color: var(--on-deep); font-size: 1.05rem; }
 .footer .note { color: color-mix(in srgb, var(--on-deep) 70%, transparent); }
 /* Footer uses the light wordmark (logo-light, white letters + coloured figure) directly on --deep: no plate. */
@@ -452,7 +454,7 @@ td select { min-height: 40px; }
   background: transparent; color: inherit; cursor: pointer;
 }
 .icon-btn:hover, .icon-btn:focus-visible { background: color-mix(in srgb, currentColor 12%, transparent); }
-.footer .contact-link { color: var(--brand); }
+.footer .contact-link { color: var(--on-deep); }
 .footer .contact-kind { color: color-mix(in srgb, var(--on-deep) 70%, transparent); }
 .footer .icon-btn { color: var(--on-deep); }
 .field-row { display: flex; gap: 8px; align-items: center; }

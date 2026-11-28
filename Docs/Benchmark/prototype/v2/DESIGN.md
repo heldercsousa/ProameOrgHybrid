@@ -263,3 +263,65 @@ Reviewer findings from Helder, fixed in version 0.3.0 (footer label in `data.js`
 - Admin nav at 1280 collapses to the menu (13 items do not fit). This is the expected behaviour of the measured switch, not a bug; it is noted for the reviewer.
 - Address appears in both Quem somos (body) and the footer, as the brief asks for both.
 - The footer and drawer screenshots in `screens/` were taken in dark theme (the theme left set during testing). Light-theme screenshots are not in the set.
+
+## Tool-guided review 2026-11-28
+
+Method: Playwright screenshots of seven routes (home, quem-somos, projeto + inscrição, colaborar, transparencia, admin painel, admin inscrições) at 390, 1000 and 1280 px in light and dark, for v1 and v2. Each skill was run in turn; its recommendations are below with the outcome. Measurements are from the browser (axe-core 4.14.1, DOM geometry, contrast computed from the rendered colours).
+
+### 1. design:design-critique
+
+| Finding | Severity | Recommendation | Outcome |
+|---------|----------|----------------|---------|
+| v2 utility bar ("Voltar ao protótipo v1", "Tema escuro") is the first thing under the brand and competes with the header. | Moderate | Move the v1 link to the footer (it was already there as "Protótipo v1") and reduce the theme control to a 44 px icon in the header corner. | Applied: bar removed; footer link "Voltar ao protótipo v1"; `.theme-btn` (icon, `aria-pressed`). |
+| v1 Quem somos repeats the full contact card (address and five channels) that the footer already shows. | Moderate | Keep the page body; point to the footer. | Applied: card removed, one sentence points to the rodapé. v2 already pointed to the footer. |
+| v2 Quem somos keeps the address in the body and in the footer. | Minor | Keep one of the two. | Deferred: DESIGN.md (2026-11-27) records the address in both places as a brief requirement. Helder to decide. |
+| Footer contacts: v2 has six channels (phone, WhatsApp, e-mail, Instagram, YouTube, address), each with a 44x44 copy button and actionable links. v1 has five channels and copy buttons, without the address line in the list. | OK / Minor | v2 is complete; v1 is acceptable. | No change. |
+| v1 floating dock (Tema, A/B/C palette, Celular/Desktop) sits over the footer and the last content at 390 px. | Moderate | Collapse the dock into one control, or move it out of the reading area. | Deferred: a prototype-only developer switcher; the placement is a product decision for Helder. |
+| Admin margins. v2 admin headings start at the same edge as public pages (16 px at 390, 41 px at 1280). The v1 admin login card starts at 41 px at 390 (20 px section gutter plus 20 px card padding) against 20 px on public pages. | Minor | Use one gutter for the v1 admin card on narrow screens. | Deferred for v1: a visible but small double gutter in the card pattern; needs a decision on the card. v2 has no issue. |
+| Drawer and adaptive nav. v2 switches to the drawer below the inline nav width (measured at 390, 768, 1000). The drawer items are 44 px. | OK | None. | No change. |
+| v2 range field (inscrição form) overflowed by 31 px at 1000 px. | Major | Let the two range columns shrink. | Applied: `.range` uses `repeat(2, minmax(0, 1fr))`. Overflow 0 at 1000 px. |
+
+### 2. design:accessibility-review
+
+| Check | Measured before | Recommendation | Outcome |
+|-------|-----------------|----------------|---------|
+| Contrast, v1 footer contact links | `#3e9528` on `#083401` = 3.68:1 (light palette). Fails 4.5:1. Axe `color-contrast`: 8 nodes on every route in light theme. | Use the footer's light token (`--on-deep`). | Applied: `.footer a` and `.footer .contact-link` use `--on-deep`. Axe `color-contrast`: 0. |
+| Accessible name, v1 contact links | Axe `label-content-name-mismatch`: 2 nodes (E-mail, YouTube) in both themes. The aria-label differed from the visible text (case, colon). | Build the name from the visible text. | Applied: aria-label removed; a space separates label and value; the "(abre em nova aba)" cue is in a `.sr-only` span. Axe: 0. |
+| Touch targets 44 px | v1 at 390: palette buttons 40 px; footer and inline links 19 to 27 px. v2 footer links 27 px. | 44 px minimum on controls and footer links. | Applied: v1 palette 44 px; v1 footer links and v2 footer links `min-block-size: 44px`. Remaining below 44 px: inline prose links and v2 card title links (see deferred). v1 desktop nav links raised from 40 to 44 px. |
+| Focus order and drawer | Not re-tested for focus or Escape in this pass (earlier notes above cover it). | Re-test in a later pass. | Axe with drawer open at 390/768 (v1) and 390/768/1000 (v2): 0 serious or critical. |
+| Moderate `region` rule (v1, 1 node) | Not serious or critical. | Put the dock inside a landmark, or defer. | Deferred with the dock (see critique table). |
+| Inline prose links below 44 px (v1 19 px, v2 23 to 27 px) | Measured. | WCAG 2.5.8 inline exception covers links inside running text. Card titles would need a stretched target. | Deferred: a card-level link pattern is a component change for a later pass. |
+| Logo `alt` | v2 showed alt text "PROAME" in the header and footer. | Investigated: the cause was the local test server rooted at `v2/`, which 404'd `../assets`. | Not a prototype defect. Server restarted at the prototype root; logos load. |
+
+Contrast of the light text on the v2 footer, the v2 header toggle, and the v1 palette buttons passed the axe checks in both themes.
+
+### 3. design:ux-copy (pt-BR)
+
+| Element | Before | Recommendation | Outcome |
+|---------|--------|----------------|---------|
+| v2 header utility link | "Voltar ao protótipo v1" | Keep the words; place the link in the footer. | Applied (footer). |
+| v2 header theme control | "Tema escuro" (text button) | Icon-only toggle; the name stays "Tema escuro" for screen readers. | Applied. |
+| v2 footer hint | "Versão 0.3.0 do protótipo v2. Os dados são fictícios." | "Protótipo v2, versão 0.4.0. Dados fictícios, para demonstração." | Applied. |
+| v1 footer note | "Protótipo navegável: os dados ficam salvos apenas neste navegador." | "Protótipo para testes. Os dados ficam salvos só neste navegador." | Applied. |
+| v1 Quem somos pointer | (contact card) | "Fale com a gente pelos canais de contato no rodapé desta página." | Applied. |
+| v2 Quem somos link "Ir para os contatos" | Accepted; short and actionable. | Keep. | No change. |
+| v1 dock labels ("◐ Tema", "Celular / Desktop", palette hint) | Developer-facing. | Keep out of the public copy review. | Deferred with the dock. |
+| Copy buttons | "Copiar telefone" etc., toast confirms. | Keep. | No change. |
+
+### Version
+
+- v2 footer version: 0.4.0 (`data.js` release entry added; footer reads it).
+
+### Verification (this review)
+
+- v1, widths 390, 768, 1000, 1280, 1920; light and dark; seven routes; drawer at 390 and 768: overflow 0; console errors 0; axe serious or critical 0. The admin routes in v1 were tested in the login state (the admin session needs the two-step verification flow).
+- v2, the same matrix: overflow 0 (31 px at 1000 before the range fix); console errors 0; axe serious or critical 0 with the drawer open where it is shown (390, 768, 1000).
+- Playwright screenshots used as input to the three skills are kept in the review session scratchpad, not in the repository.
+
+### Deferred (summary)
+
+- v1 dock placement and copy (product decision).
+- v2 address shown in both Quem somos and the footer (brief requirement).
+- v1 admin card gutter at 390 px (20 px extra).
+- Inline prose links below 44 px (WCAG 2.5.8 inline exception; card-link pattern later).
+- v1 moderate `region` rule (goes with the dock).

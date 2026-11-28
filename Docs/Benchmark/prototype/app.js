@@ -244,10 +244,11 @@
 
   function contactList() {
     return '<ul class="contact-list">' + contactChannels().map(function (ch) {
+      /* No aria-label: the name is built from the visible text (axe label-content-name-mismatch). The space keeps label and value apart. */
       return '<li><a class="contact-link" href="' + esc(ch.href) + '"' +
-        (ch.external ? ' target="_blank" rel="noopener"' : '') +
-        ' aria-label="' + esc(ch.label + ': ' + ch.text) + (ch.external ? ' (abre em nova aba)' : '') + '">' +
-        icon(ch.kind) + '<span><span class="contact-kind">' + esc(ch.label) + '</span>' + esc(ch.text) + '</span></a>' +
+        (ch.external ? ' target="_blank" rel="noopener"' : '') + '>' +
+        icon(ch.kind) + '<span><span class="contact-kind">' + esc(ch.label) + '</span> ' + esc(ch.text) +
+        (ch.external ? '<span class="sr-only"> (abre em nova aba)</span>' : '') + '</span></a>' +
         '<button type="button" class="icon-btn" data-action="copy" data-copy="' + esc(ch.copy) + '" data-label="' + esc(ch.label) + '"' +
         ' aria-label="Copiar ' + esc(ch.label) + '" title="Copiar">' + icon('copy') + '</button></li>';
     }).join('') + '</ul>';
@@ -715,13 +716,13 @@
 
   function footer() {
     var c = state.contact;
-    return '<footer class="footer"><div class="container grid cols-2">' +
+    return '<footer class="footer" id="contato"><div class="container grid cols-2">' +
       '<div><p class="footer-logo">' + logoPicture('footer-logo-img', SEED.org.name, false, SEED.org.logoLightBase, '') + '</p>' +
       '<p>' + esc(SEED.org.fullName) + ' · Gama (DF)</p><p>' + esc(c.address) + '</p></div>' +
       '<div><h2>Contato</h2>' + contactList() +
       '<p><a href="#/admin/login">Área do admin</a> · <a href="v2/index.html">Ver alternativa v2</a></p>' +
       '<p class="note">versão ' + esc(SEED.releases[0].version) + ' · <a href="#/admin/novidades">Novidades</a></p>' +
-      '<p class="note">Protótipo navegável: os dados ficam salvos apenas neste navegador.</p></div>' +
+      '<p class="note">Protótipo para testes. Os dados ficam salvos só neste navegador.</p></div>' +
       '</div></footer>';
   }
 
@@ -752,7 +753,8 @@
 
   function pageQuemSomos() {
     return '<section class="section container"><h1>Quem somos</h1>' +
-      paragraphs(state.pages.quemSomos.body) + contactBlock() + '</section>';
+      paragraphs(state.pages.quemSomos.body) +
+      '<p>Fale com a gente pelos canais de contato no rodapé desta página.</p></section>';
   }
 
   function pageServicos() {

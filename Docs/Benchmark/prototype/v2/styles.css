@@ -88,15 +88,12 @@ a:hover { text-decoration-thickness: 2px; }
 .section-gap { margin-block-start: var(--s-6); }
 .sub-head { font-size: 1.35rem; margin-block: var(--s-6) var(--s-3); }
 
-/* ---------- utility strip (v1 link + theme) ---------- */
-.utility { border-block-end: 1px solid var(--line); font-size: 0.9rem; }
-.utility .wrap { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); justify-content: space-between; align-items: center; padding-block: var(--s-2); }
-.utility a { color: var(--ink-soft); }
-.btn-ghost-sm {
-  min-block-size: 44px; padding-inline: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-2);
-  background: var(--surface); color: var(--ink); font: inherit; cursor: pointer;
+/* ---------- theme toggle: icon-only, header corner, 44px (low emphasis; v1 link moved to footer) ---------- */
+.theme-btn {
+  flex: none; inline-size: 44px; block-size: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); color: var(--ink); cursor: pointer;
 }
-.btn-ghost-sm[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+.theme-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
 
 /* ---------- header ---------- */
 .site-header { border-block-end: 2px solid var(--ink); }
@@ -297,6 +294,7 @@ dialog.dlg .field { margin-block-end: var(--s-3); }
 .footer p { font-size: 0.98rem; }
 .footer .brand img { inline-size: 8rem; }
 .footer-links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
+.footer-links a { min-block-size: 44px; display: inline-flex; align-items: center; }
 /* Global contact list: every channel is a link (44 px) with a copy button (44 px) beside it. */
 .contact-list { list-style: none; margin: 0; padding: 0; border-block-start: 2px solid var(--ink); }
 .contact-item { display: flex; align-items: center; gap: var(--s-2); border-block-end: 1px solid var(--line); }
@@ -378,7 +376,7 @@ table.data-table caption { caption-side: top; text-align: start; }
 /* ---------- responsive ---------- */
 @media (min-width: 40rem) {
   .form-grid { grid-template-columns: 1fr 1fr; }
-  .range { grid-template-columns: 1fr 1fr; }
+  .range { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* minmax(0,..): tracks may shrink below the input's min width (1000px overflow fix) */
   .stats { grid-template-columns: repeat(4, 1fr); }
 }
 @media (min-width: 52rem) {
