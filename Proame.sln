@@ -270,6 +270,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "visual-identity-manual-brand-guidelines", "visual-identity-manual-brand-guidelines", "{8891D2FA-B98F-5348-9BA6-513712A9139D}"
 	ProjectSection(SolutionItems) = preProject
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\README.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\README.md
+		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\findings.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\findings.md
 	EndProjectSection
 EndProject
 Global
