@@ -179,20 +179,40 @@ p { margin: 0 0 .9em; }
 .bars::before { top: -7px; }
 .bars::after { top: 7px; }
 
-.site-nav {
-  display: none; position: absolute; left: -20px; right: -20px; top: 100%;
-  background: var(--surface-c-low); flex-direction: column; padding: 12px 20px 20px; gap: 2px;
-  box-shadow: var(--shadow-3); border-bottom: 1px solid var(--outline-variant);
+/* Header nav is measured in JS (fitNav, ResizeObserver on .bar): data-nav="inline" = links on one line beside the logo;
+   data-nav="menu" = the inline links are hidden and the menu button opens the modal drawer (below). */
+.site-header[data-nav="menu"] .site-nav { display: none; }
+.site-header[data-nav="inline"] .site-nav { display: flex; flex-direction: row; flex-wrap: nowrap; flex: none; gap: 2px; }
+.site-header[data-nav="inline"] .burger { visibility: hidden; }
+.site-header[data-nav="inline"] .site-nav a, .site-header[data-nav="inline"] .link-btn { padding: 8px 14px; font-size: .9rem; min-height: 40px; }
+
+/* Modal navigation drawer (MD3 modal nav drawer): scrim + panel in #drawer-root, outside #app. */
+.drawer-scrim { position: fixed; inset: 0; z-index: 90; background: color-mix(in srgb, var(--deep) 55%, transparent); }
+.drawer-scrim[hidden] { display: none; }
+.drawer {
+  position: fixed; top: 0; bottom: 0; left: 0; z-index: 91; width: min(360px, 86vw); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 24px;
+  background: var(--surface-c-low); color: var(--on-surface); border-radius: 0 var(--r-xl) var(--r-xl) 0;
+  box-shadow: var(--shadow-3); animation: drawer-in .22s var(--ease);
 }
-.site-nav.open { display: flex; animation: drop .22s var(--ease); }
-@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
-.site-nav a, .link-btn {
+.drawer[hidden] { display: none; }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(-16px); } }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 8px 12px; }
+.drawer-head h2 { font-size: 1.1rem; margin: 0; }
+.drawer-close {
+  width: 48px; height: 48px; border-radius: 50%; border: 0; background: none; color: var(--on-surface);
+  font: inherit; font-size: 1.6rem; line-height: 1; cursor: pointer;
+}
+.drawer-close:hover { background: var(--surface-c-high); }
+.drawer-close:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.drawer-nav { display: flex; flex-direction: column; gap: 2px; }
+.site-nav a, .drawer-nav a, .link-btn {
   color: var(--on-surface-variant); text-decoration: none; padding: 10px 16px; border-radius: 999px;
   font: inherit; font-weight: 500; font-size: .95rem; text-align: left; background: none; border: 0; cursor: pointer;
   min-height: 44px; display: flex; align-items: center; white-space: nowrap; transition: background-color .15s;
 }
-.site-nav a:hover, .link-btn:hover { background: var(--surface-c-high); color: var(--on-surface); }
-.site-nav a[aria-current="page"] { background: var(--secondary-container); color: var(--on-secondary-container); font-weight: 700; }
+.site-nav a:hover, .drawer-nav a:hover, .link-btn:hover { background: var(--surface-c-high); color: var(--on-surface); }
+.site-nav a[aria-current="page"], .drawer-nav a[aria-current="page"] { background: var(--secondary-container); color: var(--on-secondary-container); font-weight: 700; }
 
 /* ---------- Buttons (MudButton Filled / Tonal / Outlined) ---------- */
 .btn {
@@ -449,24 +469,6 @@ body.phone-mode #app {
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 /* ---------- Wider layouts ---------- */
-/* Header: one-line nav from the measured widths (measured 2026-11-27, palette B, Playwright). Below them the burger opens the same list.
-   Public nav needs ~982px bar + 40px container gutter; admin nav (11 links) needs ~1229px bar + 40px gutter. */
-@container app (min-width: 1022px) {
-  .site-header:not(.site-header-admin) .burger { display: none; }
-  .site-header:not(.site-header-admin) .site-nav {
-    display: flex; position: static; flex-direction: row; flex-wrap: nowrap;
-    background: none; padding: 0; gap: 2px; box-shadow: none; border: 0; justify-content: flex-end;
-  }
-  .site-header:not(.site-header-admin) .site-nav a, .site-header:not(.site-header-admin) .link-btn { padding: 8px 14px; font-size: .9rem; min-height: 40px; }
-}
-@container app (min-width: 1397px) {
-  .site-header-admin .burger { display: none; }
-  .site-header-admin .site-nav {
-    display: flex; position: static; flex-direction: row; flex-wrap: nowrap;
-    background: none; padding: 0; gap: 2px; box-shadow: none; border: 0; justify-content: flex-end;
-  }
-  .site-header-admin .site-nav a, .site-header-admin .link-btn { padding: 8px 14px; font-size: .9rem; min-height: 40px; }
-}
 @container app (min-width: 760px) {
   .hero { padding: 88px 0 96px; }
   .hero h1 { font-size: 3.2rem; }

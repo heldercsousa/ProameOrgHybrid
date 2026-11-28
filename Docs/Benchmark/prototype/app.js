@@ -42,7 +42,9 @@
 
   var state = loadState();
   var currentPath = '';
-  var navOpen = false;
+  /* Drawer state: open = modal menu visible; opener = the menu button that opened it (focus returns there). */
+  var navState = { open: false, opener: null };
+  var drawerRoot = document.getElementById('drawer-root');
   var draft = null;          // project being edited in the admin (unsaved)
   var flash = null;          // one-shot message consumed by the next render
   var filters = { type: 'all', date: 'all', cover: 'all' };
@@ -592,11 +594,16 @@
     var path = '/' + parts.join('/');
     var sameRoute = path === currentPath;
     currentPath = path;
-    navOpen = false;
+    var wasDrawerOpen = navState.open;
+    navState = { open: false, opener: null };
 
     var main = isAdmin ? adminRoute(parts) : publicRoute(parts);
+    document.getElementById('app').inert = false;
     document.getElementById('app').innerHTML = header(isAdmin) +
       '<main id="main" tabindex="-1">' + main + '</main>' + footer();
+    drawerRoot.innerHTML = drawerHtml(isAdmin);
+    setupNav();
+    if (wasDrawerOpen) { document.getElementById('main').focus(); }
 
     if (isAdmin && parts[1] === 'projeto') { renderPreview(); }
     if (!sameRoute) { window.scrollTo(0, 0); }
@@ -651,8 +658,40 @@
     return '<picture class="logo-pic ' + wrapClass + '">' + source + img + '</picture>';
   }
 
+  /* Header and drawer share one link list. Inline links (header) and drawer links are the same markup. */
+  function navItems(isAdmin) {
+    var items = navLinks(isAdmin).map(function (l) { return navLink(l[0], l[1]); }).join('');
+    if (isAdmin) {
+      items += '<a href="#/home">Ver site</a><button type="button" class="link-btn" data-action="logout">Sair</button>';
+    }
+    return items;
+  }
+
   function header(isAdmin) {
-    var links = isAdmin ? [
+    return '<a class="skip" href="#main">Pular para o conteúdo</a>' +
+      '<header class="site-header' + (isAdmin ? ' site-header-admin' : '') + '" data-nav="menu"><div class="container bar">' +
+      /* Both wordmarks are rendered; CSS shows the light one in data-theme="dark" (the header surface is dark there). */
+      '<a class="brand" href="#/home">' +
+      logoPicture('logo-img', SEED.org.name, true, SEED.org.logoBase, 'logo-pic-std') +
+      logoPicture('logo-img', SEED.org.name, true, SEED.org.logoLightBase, 'logo-pic-dark') +
+      '<small class="brand-sub">' + esc(SEED.org.fullName.split(' e ')[0]) + '<br>e ' + esc(SEED.org.fullName.split(' e ')[1]) + '</small></a>' +
+      '<button type="button" class="burger" data-action="drawer-open" aria-expanded="false" aria-controls="site-drawer" aria-label="Abrir menu">' +
+      '<span class="bars" aria-hidden="true"></span></button>' +
+      '<nav id="site-nav" class="site-nav" aria-label="' + (isAdmin ? 'Área do admin' : 'Principal') + '">' +
+      navItems(isAdmin) + '</nav></div></header>';
+  }
+
+  /* Modal navigation drawer (menu mode). Rendered outside #app so #app can be made inert while it is open. */
+  function drawerHtml(isAdmin) {
+    return '<div class="drawer-scrim" data-action="drawer-close" hidden></div>' +
+      '<aside id="site-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>' +
+      '<div class="drawer-head"><h2 id="drawer-title">Menu</h2>' +
+      '<button type="button" class="drawer-close" data-action="drawer-close" aria-label="Fechar menu"><span aria-hidden="true">×</span></button></div>' +
+      '<nav class="drawer-nav" aria-label="' + (isAdmin ? 'Área do admin' : 'Principal') + '">' + navItems(isAdmin) + '</nav></aside>';
+  }
+
+  function navLinks(isAdmin) {
+    return isAdmin ? [
       ['/admin', 'Painel'],
       ['/admin/paginas', 'Páginas'],
       ['/admin/projetos', 'Projetos'],
@@ -672,21 +711,6 @@
       ['/colaborar', 'Como posso colaborar'],
       ['/transparencia', 'Transparência']
     ];
-    var items = links.map(function (l) { return navLink(l[0], l[1]); }).join('');
-    if (isAdmin) {
-      items += '<a href="#/home">Ver site</a><button type="button" class="link-btn" data-action="logout">Sair</button>';
-    }
-    return '<a class="skip" href="#main">Pular para o conteúdo</a>' +
-      '<header class="site-header' + (isAdmin ? ' site-header-admin' : '') + '"><div class="container bar">' +
-      /* Both wordmarks are rendered; CSS shows the light one in data-theme="dark" (the header surface is dark there). */
-      '<a class="brand" href="#/home">' +
-      logoPicture('logo-img', SEED.org.name, true, SEED.org.logoBase, 'logo-pic-std') +
-      logoPicture('logo-img', SEED.org.name, true, SEED.org.logoLightBase, 'logo-pic-dark') +
-      '<small class="brand-sub">' + esc(SEED.org.fullName.split(' e ')[0]) + '<br>e ' + esc(SEED.org.fullName.split(' e ')[1]) + '</small></a>' +
-      '<button type="button" class="burger" data-action="toggle-nav" aria-expanded="' + navOpen + '" aria-controls="site-nav">' +
-      '<span class="sr-only">' + (navOpen ? 'Fechar menu' : 'Abrir menu') + '</span><span class="bars" aria-hidden="true"></span></button>' +
-      '<nav id="site-nav" class="site-nav' + (navOpen ? ' open' : '') + '" aria-label="' + (isAdmin ? 'Área do admin' : 'Principal') + '">' +
-      items + '</nav></div></header>';
   }
 
   function footer() {
@@ -1623,6 +1647,94 @@
     route();
   }
 
+  /* ---------- adaptive navigation: inline links <-> menu drawer ---------- */
+  /* Decided by measuring, not by a breakpoint. The header bar is observed with ResizeObserver.
+     inline -> menu when the links' natural width exceeds the room beside the logo and the menu button;
+     menu -> inline only when they fit with NAV_HYSTERESIS px to spare, so the layout does not flicker. */
+  var NAV_HYSTERESIS = 24;
+  var navRO = null;
+
+  function fitNav() {
+    var header = document.querySelector('.site-header');
+    if (!header) { return; }
+    var bar = header.querySelector('.bar');
+    var brand = header.querySelector('.brand');
+    var toggle = header.querySelector('.burger');
+    var navEl = header.querySelector('#site-nav');
+    var cs = getComputedStyle(bar);
+    var gap = parseFloat(cs.columnGap) || 0;
+    var wasMenu = header.getAttribute('data-nav') !== 'inline';
+    /* The menu button keeps its space in inline mode (visibility, not display), so the room does not change between modes. */
+    var room = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) -
+      brand.offsetWidth - toggle.offsetWidth - 2 * gap;
+    header.setAttribute('data-nav', 'inline');
+    var items = Array.prototype.slice.call(navEl.children);
+    var navGap = parseFloat(getComputedStyle(navEl).columnGap) || 0;
+    var needed = items.reduce(function (sum, el) { return sum + el.getBoundingClientRect().width; }, 0) +
+      navGap * Math.max(0, items.length - 1);
+    var mode = needed + (wasMenu ? NAV_HYSTERESIS : 0) <= room ? 'inline' : 'menu';
+    header.setAttribute('data-nav', mode);
+    if (mode === 'inline' && navState.open) { closeDrawer(false); }
+  }
+
+  function setupNav() {
+    if (navRO) { navRO.disconnect(); navRO = null; }
+    var bar = document.querySelector('.site-header .bar');
+    if (!bar) { return; }
+    fitNav();
+    if ('ResizeObserver' in window) {
+      navRO = new ResizeObserver(function () { fitNav(); });
+      navRO.observe(bar);
+    }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitNav); }
+  }
+
+  /* Modal drawer: inert page behind it, Tab cycles inside, Escape and scrim close it, focus returns to the menu button. */
+  function openDrawer(opener) {
+    var d = document.getElementById('site-drawer');
+    if (!d) { return; }
+    navState.open = true;
+    navState.opener = opener;
+    opener.setAttribute('aria-expanded', 'true');
+    document.getElementById('app').inert = true;
+    drawerRoot.querySelector('.drawer-scrim').hidden = false;
+    d.hidden = false;
+    d.querySelector('.drawer-close').focus();
+  }
+
+  function closeDrawer(restoreFocus) {
+    if (!navState.open) { return; }
+    var d = document.getElementById('site-drawer');
+    var scrim = drawerRoot.querySelector('.drawer-scrim');
+    var opener = navState.opener;
+    navState = { open: false, opener: null };
+    if (d) { d.hidden = true; }
+    if (scrim) { scrim.hidden = true; }
+    document.getElementById('app').inert = false;
+    if (opener && opener.isConnected) {
+      opener.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) { opener.focus(); }
+    }
+  }
+
+  function trapTab(e) {
+    var d = document.getElementById('site-drawer');
+    if (!d) { return; }
+    var items = Array.prototype.slice.call(d.querySelectorAll('a[href], button:not([disabled])'));
+    if (!items.length) { return; }
+    var first = items[0];
+    var last = items[items.length - 1];
+    var active = document.activeElement;
+    if (e.shiftKey && (active === first || !d.contains(active))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (active === last || !d.contains(active))) { e.preventDefault(); first.focus(); }
+  }
+
+  /* A drawer link to the current hash does not change the route, so close the drawer in place. */
+  drawerRoot.addEventListener('click', function (e) {
+    var link = e.target.closest('a[href]');
+    if (navState.open && link && link.getAttribute('href') === location.hash) { closeDrawer(true); }
+  });
+
   /* ---------- event delegation ---------- */
 
   document.addEventListener('click', function (e) {
@@ -1632,10 +1744,11 @@
     var id = el.getAttribute('data-id');
 
     switch (action) {
-      case 'toggle-nav':
-        navOpen = !navOpen;
-        document.getElementById('site-nav').classList.toggle('open', navOpen);
-        el.setAttribute('aria-expanded', String(navOpen));
+      case 'drawer-open':
+        openDrawer(el);
+        break;
+      case 'drawer-close':
+        closeDrawer(true);
         break;
       case 'toggle-phone':
         document.body.classList.toggle('phone-mode');
@@ -1827,6 +1940,11 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (navState.open) {
+      if (e.key === 'Escape') { closeDrawer(true); }
+      else if (e.key === 'Tab') { trapTab(e); }
+      return;
+    }
     if (e.key !== 'Escape') { return; }
     closeDialog(false);
     document.querySelectorAll('.tip:not([hidden])').forEach(function (tip) {
