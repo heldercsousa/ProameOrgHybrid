@@ -25,10 +25,12 @@
 | 2026-12 | CI build and test pipeline | 💡 Pending |
 | 2026-12 | Content domain model (pages, projects, forms, signups, offers, editais) | 💡 Pending |
 | 2026-12 | File storage foundation (Blob / Azurite) | 💡 Pending |
+| 2026-12 | Instagram media feed (feasibility investigation) | 💡 Pending |
 | 2026-12 | Integration test foundation (Testcontainers PostgreSQL) | 💡 Pending |
 | 2026-12 | LGPD consent and audit foundation | 💡 Pending |
 | 2026-12 | Logging and observability with personal-data redaction | 💡 Pending |
 | 2026-12 | Notification channels foundation (e-mail / push) | 💡 Pending |
 | 2026-12 | UI shell and shared components | 💡 Pending |
 | 2026-12 | Web head interactive render mode for admin | 💡 Pending |
+| 2026-12 | YouTube channel media feed (investigation) | 💡 Pending |
 <!-- BACKLOG:GENERATED:END dev-cycle-craft -->

@@ -255,6 +255,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "screens", "screens", "{EBE1
 		Docs\Benchmark\prototype\v2\screens\quem-somos-1280.png = Docs\Benchmark\prototype\v2\screens\quem-somos-1280.png
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "youtube-channel-media-feed-investigation", "youtube-channel-media-feed-investigation", "{0EC43BC6-D952-50A2-AAB8-0C872E96A22F}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\youtube-channel-media-feed-investigation\README.md = Docs\Management\cross-cutting\youtube-channel-media-feed-investigation\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "instagram-media-feed-feasibility-investigation", "instagram-media-feed-feasibility-investigation", "{81A50689-25C7-576C-8B78-BF90EC235E7A}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\instagram-media-feed-feasibility-investigation\README.md = Docs\Management\cross-cutting\instagram-media-feed-feasibility-investigation\README.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -435,5 +445,7 @@ Global
 		{32124A96-D0D2-5181-ADBC-7400B3DB450B} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 		{2A282A6D-8E5B-58C0-8676-1898AA9F6F0C} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 		{EBE165A8-696C-597B-B009-99C3A7549321} = {2A282A6D-8E5B-58C0-8676-1898AA9F6F0C}
+		{0EC43BC6-D952-50A2-AAB8-0C872E96A22F} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{81A50689-25C7-576C-8B78-BF90EC235E7A} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 	EndGlobalSection
 EndGlobal
