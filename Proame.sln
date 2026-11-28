@@ -273,6 +273,17 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "visual-identity-manual-bran
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\findings.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\findings.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "accent-options", "accent-options", "{361F9403-C000-508A-80D0-7CD49D8497E2}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\gen-accent-options.mjs = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\gen-accent-options.mjs
+		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\index.html = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\index.html
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "identity", "identity", "{89FEDA69-B2A1-5819-8EB9-8C920EA2D08C}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\identity\index.html = Docs\Benchmark\prototype\identity\index.html
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -456,5 +467,7 @@ Global
 		{0EC43BC6-D952-50A2-AAB8-0C872E96A22F} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{81A50689-25C7-576C-8B78-BF90EC235E7A} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{8891D2FA-B98F-5348-9BA6-513712A9139D} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{361F9403-C000-508A-80D0-7CD49D8497E2} = {8891D2FA-B98F-5348-9BA6-513712A9139D}
+		{89FEDA69-B2A1-5819-8EB9-8C920EA2D08C} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 	EndGlobalSection
 EndGlobal

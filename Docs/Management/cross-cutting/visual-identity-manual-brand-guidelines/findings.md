@@ -58,3 +58,28 @@ The `material-theme-builder` skill on skills.sh is third-party. Vet it before in
 - codelabs.developers.google.com/customizing-material-color
 - developer.android.com/codelabs/m3-design-theming
 - github.com/material-foundation/material-theme-builder
+
+## Accent options (step 1, 2026-11-28)
+Page: `accent-options/index.html` (generator `accent-options/gen-accent-options.mjs`). Published copy: `Docs/Benchmark/prototype/identity/index.html` (`/identity/`).
+Fixed pair: Primary `#3E9528` (fill), Secondary `#A8CF45` (fill, dark ink only, tone 10 of its palette).
+
+| Option | Raw accent | Harmonized accent (tokens) | Hue shift |
+|--------|-----------|----------------------------|-----------|
+| A Complementary (magenta / purple) | `#A357C0` | `#B351A9` | 14.7° |
+| B Split-complementary (blue-violet) | `#7466DC` | `#526EDF` | 14.9° |
+| C Warm amber | `#A26C00` | `#937300` | 15.2° |
+
+Light-mode key tokens (identical ink rule in all options):
+- Primary fill `#3E9528`, on-primary `#000000` (white fails: about 3.8:1, so ink is black).
+- Primary text on surface `#166E00` (AA link colour; the brand green itself is below 4.5:1 as text).
+- Dark mode: primary fill is tone 70 of the brand palette; the page lists every dark value.
+
+Contrast (text 4.5:1, non-text 3:1; 10 pairs x 2 modes x 3 options): **0 failures**. Lowest text pairs: primary button 5.53:1 light (black ink), accent button 6.43 to 6.46:1 light. Full table per option on the page.
+
+Accessibility audit (design:accessibility-review): axe-core 4.10.2 with wcag2a/wcag2aa/wcag21aa, 0 violations, 0 console errors. Landmarks, heading order and regions labelled. Sample controls are non-interactive; keyboard focus check not applicable to the static page.
+
+**Finding:** harmonization pulls the amber toward the brand green (`#937300` is olive). If Helder wants a warm amber, the raw `#A26C00` must be run through the token pipeline and contrast-checked, which has not been done.
+
+**Recommendation (tool-advised, Helder decides):** Option B, split-complementary blue-violet `#526EDF`. Reasons: it keeps about 150° of hue distance from the brand green, so it stays distinct in both modes; the accent button passes with the same margin as the others; and it avoids the pink reading of A. Option A is the alternative if a warmer, more playful accent is wanted.
+
+Helder's choice: [ ] A  [ ] B  [ ] C  (amber raw check needed if C)
