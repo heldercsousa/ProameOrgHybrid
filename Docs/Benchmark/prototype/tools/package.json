@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "palette": "node palette-gen.mjs",
-    "logos": "node logo-gen.mjs"
+    "logos": "node logo-gen.mjs",
+    "palette-v2": "node palette-gen-v2.mjs"
   },
   "devDependencies": {
     "@material/material-color-utilities": "0.3.0",

@@ -227,6 +227,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{32124A96
 		Docs\Benchmark\prototype\tools\package-lock.json = Docs\Benchmark\prototype\tools\package-lock.json
 		Docs\Benchmark\prototype\tools\package.json = Docs\Benchmark\prototype\tools\package.json
 		Docs\Benchmark\prototype\tools\palette-gen.mjs = Docs\Benchmark\prototype\tools\palette-gen.mjs
+		Docs\Benchmark\prototype\tools\palette-gen-v2.mjs = Docs\Benchmark\prototype\tools\palette-gen-v2.mjs
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v2", "v2", "{2A282A6D-8E5B-58C0-8676-1898AA9F6F0C}"
@@ -238,6 +239,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v2", "v2", "{2A282A6D-8E5B-
 		Docs\Benchmark\prototype\v2\pages-admin.js = Docs\Benchmark\prototype\v2\pages-admin.js
 		Docs\Benchmark\prototype\v2\pages-public.js = Docs\Benchmark\prototype\v2\pages-public.js
 		Docs\Benchmark\prototype\v2\styles.css = Docs\Benchmark\prototype\v2\styles.css
+		Docs\Benchmark\prototype\v2\themes.css = Docs\Benchmark\prototype\v2\themes.css
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "screens", "screens", "{EBE165A8-696C-597B-B009-99C3A7549321}"

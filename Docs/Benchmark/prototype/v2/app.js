@@ -280,6 +280,7 @@
       '<div><a class="brand" href="#/home" aria-label="PROAME, página inicial">' + brandImg() + '</a>' +
       '<p>' + esc(o.fullName) + ', Gama (DF)</p>' +
       '<div class="footer-links"><a href="#/admin">Área do admin</a><a href="../index.html">Voltar ao protótipo v1</a></div>' +
+      paletteHtml() +
       '<p class="hint">Protótipo v2, versão ' + esc(S.releases[0].version) + '. Dados fictícios, para demonstração.</p></div>' +
       '<div><h2 id="contato-titulo">Contato</h2>' + contactList() + '</div>' +
       '</div></footer>';
@@ -507,6 +508,33 @@
     var btn = app.querySelector('[data-action="theme"]');
     if (btn) { btn.setAttribute('aria-pressed', String(name === 'dark')); }
   }
+  /* Palette picker (footer, low emphasis). A = original brand, B = logo (default), C = logo vibrant. */
+  var PALETTES = [
+    { key: 'a', name: 'marca original' },
+    { key: 'b', name: 'logo' },
+    { key: 'c', name: 'logo vibrante' }
+  ];
+  function currentPalette() {
+    var p = document.documentElement.getAttribute('data-palette');
+    return PALETTES.some(function (x) { return x.key === p; }) ? p : 'b';
+  }
+  function paletteHtml() {
+    var cur = currentPalette();
+    return '<div class="palette-picker" role="group" aria-labelledby="palette-label">' +
+      '<span id="palette-label" class="palette-label">Paleta de cores</span>' +
+      PALETTES.map(function (p) {
+        var label = p.key.toUpperCase();
+        return '<button type="button" class="palette-btn" data-action="palette" data-value="' + p.key + '" aria-pressed="' +
+          (cur === p.key) + '" aria-label="Paleta ' + label + ', ' + p.name + '" title="Paleta ' + label + ': ' + p.name + '">' + label + '</button>';
+      }).join('') + '</div>';
+  }
+  function setPalette(key) {
+    document.documentElement.setAttribute('data-palette', key);
+    try { localStorage.setItem('proame-v2-palette', key); } catch (err) { /* private mode: in-memory only */ }
+    app.querySelectorAll('[data-action="palette"]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-value') === key));
+    });
+  }
   function initTheme() {
     var saved = null;
     try { saved = localStorage.getItem('proame-v2-theme'); } catch (err) { saved = null; }
@@ -529,6 +557,7 @@
     if (!el) { closeAllTips(null); return; }
     var action = el.getAttribute('data-action');
     if (action === 'theme') { setTheme(isDark() ? 'light' : 'dark'); return; }
+    if (action === 'palette') { setPalette(el.getAttribute('data-value')); return; }
     if (action === 'tip') {
       var tip = document.getElementById(el.getAttribute('data-target'));
       var open = tip.hidden;

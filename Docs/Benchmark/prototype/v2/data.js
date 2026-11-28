@@ -73,6 +73,10 @@
     ],
 
     releases: [
+      { version: '0.5.0', date: '2026-11-28', items: [
+        'Paletas de cores derivadas do logo: A (marca original), B (logo, padrão) e C (logo vibrante), em tema claro e escuro.',
+        'Seletor de paleta no rodapé, com estado salvo no navegador.'
+      ] },
       { version: '0.4.0', date: '2026-11-28', items: [
         'Revisão com ferramentas de design (crítica, acessibilidade e texto): contraste e alvos de toque de 44 px no rodapé.',
         'Barra superior removida: o link para o protótipo v1 foi para o rodapé e o tema escuro virou um ícone no cabeçalho.',

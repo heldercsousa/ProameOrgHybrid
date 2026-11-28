@@ -295,6 +295,14 @@ dialog.dlg .field { margin-block-end: var(--s-3); }
 .footer .brand img { inline-size: 8rem; }
 .footer-links { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); }
 .footer-links a { min-block-size: 44px; display: inline-flex; align-items: center; }
+/* Palette picker: low emphasis, a label and three 44 px toggles (aria-pressed). Same tokens as the theme toggle. */
+.palette-picker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: 0.9rem; }
+.palette-label { color: var(--ink-soft); font-weight: 700; margin-inline-end: var(--s-1); }
+.palette-btn {
+  min-inline-size: 44px; min-block-size: 44px; padding: 0 var(--s-3); font: inherit; font-weight: 700; cursor: pointer;
+  border: 1px solid var(--line); border-radius: var(--r-2); background: var(--surface); color: var(--ink);
+}
+.palette-btn[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 /* Global contact list: every channel is a link (44 px) with a copy button (44 px) beside it. */
 .contact-list { list-style: none; margin: 0; padding: 0; border-block-start: 2px solid var(--ink); }
 .contact-item { display: flex; align-items: center; gap: var(--s-2); border-block-end: 1px solid var(--line); }

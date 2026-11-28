@@ -11,13 +11,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wdth,wght@75..100,200..800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="themes.css">
   <script>
-    // Apply the saved or OS colour scheme before first paint (light by default).
+    // Apply the saved or OS colour scheme and palette before first paint (light and palette B by default).
     (function () {
-      var t = null;
-      try { t = localStorage.getItem('proame-v2-theme'); } catch (e) { t = null; }
+      var t = null, p = null;
+      try { t = localStorage.getItem('proame-v2-theme'); p = localStorage.getItem('proame-v2-palette'); } catch (e) { t = null; p = null; }
       if (!t) { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+      if (['a', 'b', 'c'].indexOf(p) < 0) { p = 'b'; }
       document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.setAttribute('data-palette', p);
     })();
   </script>
 </head>
