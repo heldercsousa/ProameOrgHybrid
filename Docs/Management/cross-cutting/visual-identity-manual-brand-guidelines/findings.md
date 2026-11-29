@@ -43,14 +43,21 @@ The `material-theme-builder` skill on skills.sh is third-party. Vet it before in
 7. Application examples
 8. MudTheme mapping
 
-## MudTheme mapping
+## MudTheme mapping (v1.1)
+Full C# and the surface glossary are in `manual.md § 8`. Summary:
+
 | MudTheme | Value |
 |----------|-------|
-| `Primary` | `#3e9528` (logo green) |
-| `Secondary` | `#A8CF45` (fill with dark ink, never text on light surfaces) |
-| `Tertiary` | chosen accent |
-| `Background` / `Surface` / `Text*` | neutrals |
-| `Typography` | brand fonts |
+| `Primary` | `#166E00` light, `#67BF4D` dark (white / black ink). Must pass AA as text: MudBlazor also uses it for links, text buttons and tabs |
+| `Secondary` | lime `#9ABC26` light, `#9FBA4B` dark (fill with dark ink `#161E00`; `Variant.Filled` only) |
+| `Tertiary` | chosen accent (A, B or C, unconfirmed) |
+| `Info` / `Success` / `Warning` / `Error` | `#2C709E` / `#2A7766` / `#826700` / `#CC2925` (own hues; dark mode black ink) |
+| `Background` / `Surface` / `Text*` | neutrals (`surface` → `Background`, `surfaceContainer` → `Surface`) |
+| `Typography` | rem scale with `clamp()` for H1-H4; Fraunces or Source Serif 4 headings; Source Sans 3 body |
+| `LayoutProperties.DefaultBorderRadius` | `8px`; other radii by theme CSS |
+| decoration tokens (`brand` `#3E9528`, `brandDeep` `#035C2B`, containers) | no slot; CSS custom properties |
+
+> v1.0 mapped `Primary` to `#3e9528` and `Secondary` to `#A8CF45`. Both were corrected in v1.1.
 
 ## Sources
 - codesignal.com — brand guidelines course
@@ -59,29 +66,55 @@ The `material-theme-builder` skill on skills.sh is third-party. Vet it before in
 - developer.android.com/codelabs/m3-design-theming
 - github.com/material-foundation/material-theme-builder
 
-## Accent options (step 1, 2026-11-28)
-Page: `accent-options/index.html` (generator `accent-options/gen-accent-options.mjs`). Published copy: `Docs/Benchmark/prototype/identity/index.html` (`/identity/`).
-Fixed pair: Primary `#3E9528` (fill), Secondary `#A8CF45` (fill, dark ink only, tone 10 of its palette).
+## Logo colour measurement (identity review, 2026-11-28)
+Script: `accent-options/measure-logo-colours.mjs`. The v1 lime `#A8CF45` was a seed, not a measurement.
 
-| Option | Raw accent | Harmonized accent (tokens) | Hue shift |
-|--------|-----------|----------------------------|-----------|
-| A Complementary (magenta / purple) | `#A357C0` | `#B351A9` | 14.7° |
-| B Split-complementary (blue-violet) | `#7466DC` | `#526EDF` | 14.9° |
-| C Warm amber | `#A26C00` | `#937300` | 15.2° |
+Method: read the pixels of `Logo-PROAME-2-original.png` (2048 x 768) with sharp; drop near-white and low-chroma pixels; quantize with Material `QuantizerCelebi` and `Score`; split the coloured pixels by HCT hue and tone into lime, mid green and deep green; take the per-channel median of each cluster.
 
-Light-mode key tokens (identical ink rule in all options):
-- Primary fill `#3E9528`, on-primary `#000000` (white fails: about 3.8:1, so ink is black).
-- Primary text on surface `#166E00` (AA link colour; the brand green itself is below 4.5:1 as text).
-- Dark mode: primary fill is tone 70 of the brand palette; the page lists every dark value.
+| Cluster | Share of coloured pixels | Median | Tone p10 / p50 / p90 | Token |
+|---------|--------------------------|--------|----------------------|-------|
+| Lime | 8% | `#9ABC26` | 64 / 71 / 77 | `lime` |
+| Mid green | 64% | `#448D2A` (Score pick `#41972A`) | 46 / 52 / 54 | `brand` `#3E9528` kept |
+| Deep green | 28% | `#035C2B` | 28 / 34 / 39 | `brandDeep` |
 
-Contrast (text 4.5:1, non-text 3:1; 10 pairs x 2 modes x 3 options): **0 failures**. Lowest text pairs: primary button 5.53:1 light (black ink), accent button 6.43 to 6.46:1 light. Full table per option on the page.
+Score picks `#41972A`, `#93B825`, `#034F2A`. Lime is darker than v1 assumed (`#A8CF45`); lime text fails (2.09:1 on the page).
 
-Accessibility audit (design:accessibility-review): axe-core 4.10.2 with wcag2a/wcag2aa/wcag21aa, 0 violations, 0 console errors. Landmarks, heading order and regions labelled. Sample controls are non-interactive; keyboard focus check not applicable to the static page.
+## Accent options (step 1, rebuilt 2026-11-28)
+Page: `accent-options/index.html` (generator `accent-options/gen-accent-options.mjs`; tokens `accent-options/tokens.json`). Published copy: `Docs/Benchmark/prototype/identity/index.html` (`/identity/`).
 
-**Finding:** harmonization pulls the amber toward the brand green (`#937300` is olive). If Helder wants a warm amber, the raw `#A26C00` must be run through the token pipeline and contrast-checked, which has not been done.
+Fixed pair (v1.1): Primary `#166E00` (tone 40, white ink; `#3E9528` is the `brand` decoration token), lime `#9ABC26` (fill, dark ink only).
 
-**Recommendation (tool-advised, Helder decides):** Option B, split-complementary blue-violet `#526EDF`. Reasons: it keeps about 150° of hue distance from the brand green, so it stays distinct in both modes; the accent button passes with the same margin as the others; and it avoids the pink reading of A. Option A is the alternative if a warmer, more playful accent is wanted.
+| Option | Raw hue (HCT) | Light fill / dark fill | Light container / dark container |
+|--------|---------------|------------------------|----------------------------------|
+| A Complementary purple | 300° (pinned) | `#6B47BB` / `#D0BCFF` | `#E9DDFF` / `#522CA2` |
+| B Split-complementary blue-violet | 276.2° (135° from brand hue 141°) | `#3755C5` / `#B8C4FF` | `#DDE1FF` / `#173AAC` |
+| C Warm amber (harmonize off) | 60° | `#D87900` / `#FFB779` | `#FFDCC1` / `#6C3A00` |
 
-Helder's choice: [ ] A  [ ] B  [ ] C  (amber raw check needed if C)
+Ink: white on A and B light fills; black on C light fill and on every dark fill.
 
-**Chosen: B — provisional, tool-advised 2026-11-28.** Decided autonomously on the tool recommendation above. Helder may override; the manual (`manual.md`) and brand board then change accordingly.
+Semantic colours have their own hues: Info azure `#2C709E` (245°), Success teal `#2A7766` (178°, evaluated and adopted because `#0E5300` was too close to the brand greens), Warning ochre `#826700` (92°, decoupled from C), Error `#CC2925`.
+
+Contrast (text 4.5:1, non-text 3:1): **30 pairs x 3 options x 2 modes = 180 checks, 0 failures.** Lowest text pairs: primary pressed with white ink 5.17:1, primary hover 5.40:1, accent buttons 6.43 to 6.65:1. Option C's accent on the light page is 3.01:1: fill and non-text only, never text. Full table in `manual.md § 3.5` and on the page.
+
+**Finding (resolved):** harmonization pulled the earlier amber toward the brand green (`#937300` was olive). C is now built with harmonize off at hue 60° (`#D87900`, black ink 6.65:1) and contrast-checked.
+
+**Recommendation (tool-advised; Helder decides):** B, split-complementary blue-violet. Reasons: it keeps **135°** of hue distance from the brand green (hue 141° vs 276.2°; v1 said about 150°, which was wrong), stays distinct in both modes, and avoids the pink reading A had before its hue was pinned. A is the alternative for a more playful accent; C for a warm one (open question on the Brazil-flag reading, `manual.md § 11`).
+
+Helder's choice: [ ] A  [ ] B  [ ] C
+
+**Status: B is provisional, unconfirmed.** v1.0 recorded "Chosen: B", decided on the tool recommendation alone. That contradicted the process above and visual-design `SKILL.md:203-206` (the stakeholder chooses). A, B and C are offered equally in v3 and on the brand board. Only Helder confirms.
+
+## Tool passes (identity review, 2026-11-28)
+| Tool | Result |
+|------|--------|
+| `design:design-system` (audit of `tokens.json`) | Naming follows Material roles. Gaps recorded as open items: no spacing, shape, motion or focus-ring tokens in `tokens.json`; no accent hover or pressed values; non-slot tokens (`brand`, `brandDeep`, containers) need a delivery mechanism (CSS custom properties). MudTheme mapping and a glossary are in `manual.md § 8`. |
+| `ux/visual-design` skill (`color.md`, `typography.md`) | Applied: preload of the body font, 66 ch measure (75 max), rem sizes, heading line height 1.2 / 1.3, body 1.5, sentence-case buttons. Open: body 17 px on phones. Warns that Fraunces is a common AI-design choice, hence the heading-font A/B. |
+| `design:accessibility-review` (axe-core, wcag2a / wcag2aa / wcag21aa, Playwright on a local server) | 0 violations on `identity/index.html` and `identity/manual.html` after the fonts were self-hosted; contrast script 180 checks, 0 failing. Static pages: keyboard focus check not applicable. |
+
+## Fonts (identity review)
+- Latin-subset woff2 are self-hosted in `Docs/Benchmark/prototype/assets/fonts/` (`SourceSans3-latin.woff2` variable 200-900, `Fraunces-600-latin.woff2`, `SourceSerif4-600-latin.woff2`, OFL texts). `font-display: swap`; Source Sans 3 is preloaded. No request goes to Google (LGPD: no visitor IP leaves the site).
+- Open item 4 (pt-BR glyph coverage) is **closed**: one render of ã, ç, õ, é, ê, à, ü, º, ª was checked.
+- Heading font (Fraunces vs Source Serif 4) is an A/B for Helder.
+
+## Tooling note
+The MudBlazor MCP server serves v9.5.0, not the project's 9.14.0, and has no `Palette`, `Typography` or `LayoutProperties` types. Property names in `manual.md § 8` come from the 9.14.0 NuGet `MudBlazor.xml` and Context7. Re-check them against the compiler in the governed theme task.

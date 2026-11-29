@@ -391,6 +391,7 @@ const page = ({ title, lang = 'en', fontBase, logoBase, nav, body, extraCss = ''
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <link rel="icon" href="data:,">
+<link rel="preload" href="${fontBase}SourceSans3-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>${fontFaces(fontBase)}
   ${chrome(L0)}${SHARED_CSS}${extraCss}
 </style>
