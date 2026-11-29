@@ -285,6 +285,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "accent-options", "accent-op
 	ProjectSection(SolutionItems) = preProject
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\gen-accent-options.mjs = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\gen-accent-options.mjs
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\index.html = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\index.html
+		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\measure-logo-colours.mjs = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\measure-logo-colours.mjs
+		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\tokens.json = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\tokens.json
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "identity", "identity", "{89FEDA69-B2A1-5819-8EB9-8C920EA2D08C}"
@@ -297,6 +299,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-redesign-parit
 	ProjectSection(SolutionItems) = preProject
 		Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\README.md = Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\README.md
 		Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\plan.md = Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\plan.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "fonts", "fonts", "{46365433-0537-522A-A4F0-AF21C65AD0C0}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\assets\fonts\Fraunces-600-latin.woff2 = Docs\Benchmark\prototype\assets\fonts\Fraunces-600-latin.woff2
+		Docs\Benchmark\prototype\assets\fonts\OFL-Fraunces.txt = Docs\Benchmark\prototype\assets\fonts\OFL-Fraunces.txt
+		Docs\Benchmark\prototype\assets\fonts\OFL-SourceSans3.txt = Docs\Benchmark\prototype\assets\fonts\OFL-SourceSans3.txt
+		Docs\Benchmark\prototype\assets\fonts\OFL-SourceSerif4.txt = Docs\Benchmark\prototype\assets\fonts\OFL-SourceSerif4.txt
+		Docs\Benchmark\prototype\assets\fonts\SourceSans3-latin.woff2 = Docs\Benchmark\prototype\assets\fonts\SourceSans3-latin.woff2
+		Docs\Benchmark\prototype\assets\fonts\SourceSerif4-600-latin.woff2 = Docs\Benchmark\prototype\assets\fonts\SourceSerif4-600-latin.woff2
 	EndProjectSection
 EndProject
 Global
@@ -485,5 +497,6 @@ Global
 		{361F9403-C000-508A-80D0-7CD49D8497E2} = {8891D2FA-B98F-5348-9BA6-513712A9139D}
 		{89FEDA69-B2A1-5819-8EB9-8C920EA2D08C} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 		{0780C6AA-8347-540F-83D5-B66F74DE92F8} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{46365433-0537-522A-A4F0-AF21C65AD0C0} = {ECFC2D4C-0849-5128-AE24-D07FB00148A6}
 	EndGlobalSection
 EndGlobal

@@ -3,225 +3,223 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROAME visual identity: brand board (provisional accent B)</title>
+<title>PROAME visual identity: brand board v1.1 (provisional accent B)</title>
 <link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Source+Sans+3:wght@400..700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --surface: #FAFAF3; --surface-container: #EEEEE8; --on-surface: #1A1C18; --on-surface-variant: #43483F;
-    --outline: #73796E; --lines: #C3C8BC; --primary: #3E9528; --primary-text: #166E00; --on-primary: #000000;
-    --secondary: #A8CF45; --on-secondary: #151F00; --accent: #3755C5; --on-accent: #FFFFFF;
-    --accent-container: #DDE1FF; --on-accent-container: #001454; --success: #0E5300; --warning: #865300;
-    --error: #BA1A1A; --on-error: #FFFFFF; --info: #3755C5;
-  }
+  @font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("../assets/fonts/SourceSans3-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Fraunces"; font-style: normal; font-weight: 600; font-display: swap; src: url("../assets/fonts/Fraunces-600-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 600; font-display: swap; src: url("../assets/fonts/SourceSerif4-600-latin.woff2") format("woff2"); }
+  :root { --c-surface:#FAFAF3;--c-surface-container:#EEEEE8;--c-on-surface:#1A1C18;--c-on-surface-variant:#43483F;--c-lines:#C3C8BC;--c-outline:#73796E;--c-primary:#166E00;--c-on-primary:#FFFFFF;--c-error:#CC2925;--c-success:#2A7766 }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Source Sans 3", "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5;
-         color: var(--on-surface); background: var(--surface); }
+  body { margin: 0; font: 400 1rem/1.5 "Source Sans 3", "Segoe UI", Roboto, system-ui, sans-serif; color: var(--c-on-surface); background: var(--c-surface); }
   main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
-  h1, h2, h3, h4 { font-family: Fraunces, Georgia, serif; font-weight: 600; line-height: 1.2; margin: 0; }
-  h1 { font-size: 2.75rem; line-height: 1.18; margin-bottom: 8px; }
-  h2 { font-size: 1.875rem; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--lines); }
-  h3 { font-size: 1.25rem; margin: 24px 0 8px; font-family: "Source Sans 3", sans-serif; }
+  h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; line-height: 1.2; margin: 0; }
+  h1 { font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.441rem); margin-bottom: 8px; }
+  h2 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 1.953rem); margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--c-lines); }
+  h3 { font-size: 1.25rem; font-weight: 600; margin: 24px 0 8px; }
+  h4, .panel-title { font-size: 1.125rem; font-weight: 600; margin: 0 0 8px; }
+  .card-title { font-size: 1rem; font-weight: 600; margin: 0 0 4px; }
   p { max-width: 70ch; margin: 0 0 12px; }
-  a { color: var(--primary-text); }
-  a:focus-visible { outline: 2px solid var(--primary-text); outline-offset: 2px; }
-  .meta { color: var(--on-surface-variant); }
-  header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-               padding: 16px; margin-bottom: 8px; background: var(--primary); color: var(--on-primary); border-radius: 16px; }
-  header.top img { height: 48px; width: auto; }
-  nav ul { display: flex; gap: 16px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
-  nav a { color: var(--on-primary); font-weight: 600; }
-  .status { border-left: 4px solid var(--accent); padding: 8px 16px; background: var(--accent-container);
-            color: var(--on-accent-container); border-radius: 8px; max-width: 70ch; }
+  a { color: var(--c-primary); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+  code { font-size: 0.9em; }
+  .meta { color: var(--c-on-surface-variant); }
+  .skip { position: absolute; left: -999px; } .skip:focus { left: 8px; top: 8px; background: var(--c-surface); padding: 8px; z-index: 5; }
+  header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--c-primary); color: var(--c-on-primary); }
+  header.top img { height: 44px; width: auto; }
+  header.top nav ul { display: flex; gap: 16px; flex-wrap: wrap; list-style: none; margin: 0; padding: 0; }
+  header.top nav a { color: var(--c-on-primary); font-weight: 600; }
+  header.top nav a:focus-visible { outline-color: var(--c-on-primary); }
+  .status { border-left: 4px solid var(--c-primary); padding: 8px 16px; background: var(--c-surface-container); border-radius: 8px; max-width: 70ch; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .sw { border-radius: 12px; padding: 12px; min-height: 96px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 0.875rem; border: 1px solid var(--c-lines); }
+  .sw strong { font-size: 1rem; }
+  .proportion { display: flex; height: 56px; border-radius: 12px; overflow: hidden; font-size: 0.875rem; border: 1px solid var(--c-lines); }
+  .proportion > div { display: flex; align-items: center; justify-content: center; padding: 4px; white-space: nowrap; overflow: hidden; }
+  .samples, .modes { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 800px) { .samples, .modes { grid-template-columns: 1fr 1fr; } }
+  .panel { border-radius: 16px; padding: 16px; background: var(--p-surface); color: var(--p-on-surface); border: 1px solid var(--p-lines); }
+  .panel-title { color: var(--p-on-surface); }
+  .sample { border-radius: 12px; overflow: hidden; background: var(--p-surface); border: 1px solid var(--p-lines); }
+  .s-header { display: flex; gap: 16px; align-items: center; padding: 10px 14px; background: var(--p-primary); color: var(--p-on-primary); font-size: 0.9375rem; flex-wrap: wrap; }
+  .s-header .brand { font-weight: 600; margin-right: auto; }
+  .s-card { margin: 12px; padding: 12px; border-radius: 12px; background: var(--p-surface-container); color: var(--p-on-surface); border: 1px solid var(--p-lines); }
+  .caption { margin: 0 0 8px; color: var(--p-on-surface-variant); font-size: 0.875rem; }
+  .s-link { color: var(--p-primary); font-weight: 600; }
+  .chip { display: inline-block; padding: 2px 12px; border-radius: 999px; background: var(--p-accent-container); color: var(--p-on-accent-container); font-size: 0.875rem; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; background: var(--p-lime); color: var(--p-on-lime); font-size: 0.875rem; font-weight: 600; border: 1px solid var(--p-on-lime); }
+  .btn { font: 600 1rem/1.5 "Source Sans 3", sans-serif; border: 0; border-radius: 8px; padding: 8px 16px; margin: 4px 4px 4px 0; min-height: 48px; }
+  .btn-primary { background: var(--p-primary); color: var(--p-on-primary); }
+  .btn-accent { background: var(--p-accent); color: var(--p-on-accent); }
+  .msg { margin: 0 0 6px; font-weight: 600; }
+  .msg span { display: inline-block; width: 1.25em; text-align: center; }
+  .m-error { color: var(--p-error); } .m-success { color: var(--p-success); } .m-warning { color: var(--p-warning); } .m-info { color: var(--p-info); }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 0.9375rem; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--c-lines); vertical-align: middle; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  caption { text-align: left; font-weight: 600; padding: 4px 0; }
+  .dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--c-outline); margin-right: 8px; vertical-align: middle; }
+  .ok { color: var(--c-success); font-weight: 600; } .bad { color: var(--c-error); font-weight: 600; }
+  footer { margin-top: 48px; padding: 0 16px 32px; color: var(--c-on-surface-variant); font-size: 0.875rem; max-width: 1120px; margin-inline: auto; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
   .logos { display: grid; grid-template-columns: 1fr; gap: 16px; }
   @media (min-width: 760px) { .logos { grid-template-columns: 1fr 1fr; } }
   .logo-card { border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  .logo-card.light { background: var(--surface-container); border: 1px solid var(--lines); }
-  .logo-card.dark { background: #121410; color: #E2E3DC; }
+  .logo-card.light { background: var(--c-surface-container); border: 1px solid var(--c-lines); }
+  .logo-card.green { background: var(--c-primary); color: var(--c-on-primary); }
   .logo-card img { height: 72px; width: auto; }
-  .logo-card .meta { color: inherit; opacity: 1; }
-  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
-  .sw { border-radius: 16px; padding: 16px; min-height: 128px; display: flex; flex-direction: column; justify-content: flex-end; font-size: 0.875rem; }
-  .sw strong { font-size: 1rem; }
-  .sw.border { border: 1px solid var(--lines); }
-  .sw-primary { background: #3E9528; color: #000000; }
-  .sw-secondary { background: #A8CF45; color: #151F00; }
-  .sw-accent { background: #3755C5; color: #FFFFFF; }
-  .sw-neutral { background: #FAFAF3; color: #1A1C18; }
-  .sw-neutral-2 { background: #EEEEE8; color: #1A1C18; }
-  .proportion { display: flex; height: 56px; border-radius: 16px; overflow: hidden; margin: 8px 0 16px; }
-  .proportion div { display: flex; align-items: center; padding: 0 12px; font-size: 0.875rem; }
-  .p-neutral { flex: 60; background: #EEEEE8; color: #1A1C18; }
-  .p-primary { flex: 30; background: #3E9528; color: #000; }
-  .p-accent { flex: 6; background: #3755C5; color: #FFF; }
-  .p-lime { flex: 4; background: #A8CF45; color: #151F00; }
-  .modes { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  @media (min-width: 900px) { .modes { grid-template-columns: 1fr 1fr; } }
-  .panel { border-radius: 16px; padding: 16px; background: var(--p-surface); color: var(--p-on-surface); border: 1px solid var(--p-lines); }
-  .panel h3 { color: var(--p-on-surface); margin-top: 0; }
-  .panel .card { background: var(--p-surface-container); border-radius: 16px; padding: 16px; border: 1px solid var(--p-lines); }
-  .panel .card p { margin-bottom: 8px; }
-  .panel .caption { color: var(--p-on-surface-variant); font-size: 0.875rem; }
-  .panel .s-link { color: var(--p-primary-text); font-weight: 600; }
-  .btn { font: 600 16px/24px "Source Sans 3", sans-serif; border: 0; border-radius: 8px; padding: 8px 16px; margin-right: 8px; }
-  .btn-primary { background: var(--p-primary); color: var(--p-on-primary); }
-  .btn-accent { background: var(--p-accent); color: var(--p-on-accent); }
-  .chip { display: inline-block; border-radius: 999px; padding: 2px 12px; background: var(--p-accent-container); color: var(--p-on-accent-container); font-size: 0.875rem; }
-  .badge { display: inline-block; border-radius: 4px; padding: 2px 8px; background: var(--p-secondary); color: var(--p-on-secondary); font-size: 0.875rem; font-weight: 600; }
-  .msg-error { color: var(--p-error); font-weight: 600; }
-  .msg-success { color: var(--p-success); font-weight: 600; }
-  .msg-warning { color: var(--p-warning); font-weight: 600; }
-  .msg-info { color: var(--p-info); font-weight: 600; }
-  .light { --p-surface: #FAFAF3; --p-surface-container: #EEEEE8; --p-on-surface: #1A1C18; --p-on-surface-variant: #43483F;
-           --p-lines: #C3C8BC; --p-primary: #3E9528; --p-primary-text: #166E00; --p-on-primary: #000000; --p-secondary: #A8CF45;
-           --p-on-secondary: #151F00; --p-accent: #3755C5; --p-on-accent: #FFFFFF; --p-accent-container: #DDE1FF;
-           --p-on-accent-container: #001454; --p-error: #BA1A1A; --p-success: #0E5300; --p-warning: #865300; --p-info: #3755C5; }
-  .dark { --p-surface: #121410; --p-surface-container: #1E201C; --p-on-surface: #E2E3DC; --p-on-surface-variant: #C3C8BC;
-          --p-lines: #43483F; --p-primary: #67BF4D; --p-primary-text: #67BF4D; --p-on-primary: #000000; --p-secondary: #A8CF45;
-          --p-on-secondary: #151F00; --p-accent: #B8C4FF; --p-on-accent: #000000; --p-accent-container: #173AAC;
-          --p-on-accent-container: #DDE1FF; --p-error: #FFB4AB; --p-success: #81DC66; --p-warning: #FFB960; --p-info: #B8C4FF; }
-  .btn-accent.dark-ink { color: #000; }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
-  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--lines); vertical-align: top; }
-  th { font-weight: 600; }
-  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .type-specimen { display: grid; gap: 16px; }
-  .spec-h { font-family: Fraunces, Georgia, serif; font-weight: 600; margin: 0; }
-  .spec-body { font-family: "Source Sans 3", sans-serif; font-size: 1rem; margin: 0; }
-  .spec-glyphs { font-family: "Source Sans 3", sans-serif; font-size: 1.25rem; margin: 0; }
+  .type-compare { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 800px) { .type-compare { grid-template-columns: 1fr 1fr; } }
+  .spec { border: 1px solid var(--c-lines); border-radius: 12px; padding: 16px; background: var(--c-surface-container); }
+  .spec .k { margin: 0 0 8px; color: var(--c-on-surface-variant); font-size: 0.875rem; }
+  .spec-h { font-weight: 600; line-height: 1.2; margin: 0 0 8px; max-width: none; }
+  .f1 { font-family: Fraunces, Georgia, serif; } .f2 { font-family: "Source Serif 4", Georgia, serif; }
+  .spec-glyphs { font-size: 1.25rem; }
   .copy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .copy-list li { display: grid; grid-template-columns: 180px 1fr; gap: 16px; border-bottom: 1px solid var(--lines); padding-bottom: 8px; }
+  .copy-list li { display: grid; grid-template-columns: 180px 1fr; gap: 16px; border-bottom: 1px solid var(--c-lines); padding-bottom: 8px; }
   @media (max-width: 600px) { .copy-list li { grid-template-columns: 1fr; } }
-  .copy-list .k { color: var(--on-surface-variant); }
-  footer { margin-top: 48px; font-size: 0.875rem; color: var(--on-surface-variant); }
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  .copy-list .k { color: var(--c-on-surface-variant); }
 </style>
 </head>
 <body>
-<header class="top" role="banner">
-  <img src="../assets/logo/logo-full@2x.png" alt="PROAME.org">
-  <nav aria-label="Identidade visual">
-    <ul>
-      <li><a href="index.html">Accent options</a></li>
-      <li><a href="manual.html" aria-current="page">Brand board</a></li>
-    </ul>
-  </nav>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <img src="../assets/logo/logo-light@2x.png" alt="PROAME.org">
+  <nav aria-label="Identidade visual"><ul><li><a href="index.html">Accent options</a></li><li><a href="manual.html" aria-current="page">Brand board</a></li></ul></nav>
 </header>
-
 <main id="main">
   <h1>PROAME visual identity</h1>
-  <p class="meta">Brand board, 2026-11-28. One page, same tokens as the manual (<code>Docs/Management/cross-cutting/visual-identity-manual-brand-guidelines/manual.md</code>).</p>
-  <p class="status"><strong>Accent: Option B (blue-violet), provisional.</strong> Chosen by the tools, not by the stakeholder. Helder can override it.</p>
+  <p class="meta">Brand board v1.1, 2026-11-29. Same tokens as the manual (<code>Docs/Management/cross-cutting/visual-identity-manual-brand-guidelines/manual.md</code>); generated by <code>gen-accent-options.mjs</code>.</p>
+  <p class="status"><strong>Accent: Option B (blue-violet), provisional and unconfirmed.</strong> Chosen by the tools in v1.0, not by the stakeholder. Helder chooses among <a href="index.html#opt-A">A</a>, <a href="index.html#opt-B">B</a> and <a href="index.html#opt-C">C</a>.</p>
 
   <h2>Logo</h2>
   <div class="logos">
-    <figure class="logo-card light" style="margin:0">
-      <img src="../assets/logo/logo-full@2x.png" alt="PROAME.org, logo completo em cores, sobre fundo claro">
-      <figcaption class="meta">Full colour, on light surfaces. Clear space: x = height of the capital P.</figcaption>
-    </figure>
-    <figure class="logo-card dark" style="margin:0">
-      <img src="../assets/logo/logo-light@2x.png" alt="PROAME.org, logo em versão branca, sobre fundo escuro">
-      <figcaption>Reversed, on dark surfaces only. Symbol alone for icons: min 24 px (32 px preferred).</figcaption>
-    </figure>
+    <figure class="logo-card light" style="margin:0"><img src="../assets/logo/logo-full@2x.png" alt="PROAME.org, logo completo em cores, sobre fundo claro"><figcaption class="meta">Full colour, on light surfaces only. Clear space: x = height of the capital P.</figcaption></figure>
+    <figure class="logo-card green" style="margin:0"><img src="../assets/logo/logo-light@2x.png" alt="PROAME.org, logo em versão branca, sobre fundo verde"><figcaption>Reversed (white) on the primary green and on dark surfaces. Never the full-colour logo on green.</figcaption></figure>
   </div>
+  <p class="meta">Symbol alone for icons: 24 px minimum, 32 px preferred (provisional; check on a real phone).</p>
 
   <h2>Colour roles</h2>
   <div class="swatches">
-    <div class="sw sw-primary"><strong>Primary</strong><span>#3E9528 · RGB 62, 149, 40 · CMYK 58, 0, 73, 42</span></div>
-    <div class="sw sw-secondary"><strong>Secondary (lime)</strong><span>#A8CF45 · RGB 168, 207, 69 · CMYK 19, 0, 67, 19</span></div>
-    <div class="sw sw-accent"><strong>Accent (B, provisional)</strong><span>#3755C5 · RGB 55, 85, 197 · CMYK 72, 57, 0, 23</span></div>
-    <div class="sw sw-neutral border"><strong>Surface</strong><span>#FAFAF3 · RGB 250, 250, 243</span></div>
-    <div class="sw sw-neutral-2 border"><strong>Surface container</strong><span>#EEEEE8 · RGB 238, 238, 232</span></div>
+    <div class="sw" style="background:#166E00;color:#FFFFFF"><strong>Primary (light)</strong><span>#166E00</span><span>#166E00 · RGB 22, 110, 0 · CMYK 80, 0, 100, 57</span><span>white ink</span></div>
+    <div class="sw" style="background:#67BF4D;color:#000000"><strong>Primary (dark)</strong><span>#67BF4D</span><span>#67BF4D</span><span>black ink</span></div>
+    <div class="sw" style="background:#3E9528;color:#000000"><strong>Brand (decoration)</strong><span>#3E9528</span><span>#3E9528 · RGB 62, 149, 40 · CMYK 58, 0, 73, 42</span></div>
+    <div class="sw" style="background:#035C2B;color:#FFFFFF"><strong>Brand deep (decoration)</strong><span>#035C2B</span><span>#035C2B · RGB 3, 92, 43 · CMYK 97, 0, 53, 64</span></div>
+    <div class="sw" style="background:#9ABC26;color:#161E00"><strong>Lime (fill only)</strong><span>#9ABC26</span><span>#9ABC26 · RGB 154, 188, 38 · CMYK 18, 0, 80, 26</span><span>dark ink only</span></div>
+    <div class="sw" style="background:#3755C5;color:#FFFFFF"><strong>Accent B (light fill)</strong><span>#3755C5</span><span>#3755C5 · RGB 55, 85, 197 · CMYK 72, 57, 0, 23</span></div>
+    <div class="sw" style="background:#B8C4FF;color:#000000"><strong>Accent B (dark fill)</strong><span>#B8C4FF</span><span>#B8C4FF</span></div>
+    <div class="sw" style="background:#FAFAF3;color:#1A1C18"><strong>Surface</strong><span>#FAFAF3</span><span>#FAFAF3 · RGB 250, 250, 243 · CMYK 0, 0, 3, 2</span></div>
+    <div class="sw" style="background:#EEEEE8;color:#1A1C18"><strong>Surface container</strong><span>#EEEEE8</span><span>#EEEEE8 · RGB 238, 238, 232 · CMYK 0, 0, 3, 7</span></div>
   </div>
+  <p class="meta">The brand green (#3E9528) stays in the logo and in large decorative fills. As text it gives 3.6:1, so Primary uses tone 40 (#166E00, 6.1:1). Never use <code>Color.Secondary</code> (lime) in Text or Outlined variants.</p>
+  <h3>Semantic</h3>
+  <div class="swatches"><div class="sw" style="background:#CC2925;color:#FFFFFF"><strong>Error (light)</strong><span>#CC2925</span><span>#CC2925 · container #FFDAD6</span></div><div class="sw" style="background:#2A7766;color:#FFFFFF"><strong>Success (light)</strong><span>#2A7766</span><span>#2A7766 · container #A6F1DC</span></div><div class="sw" style="background:#826700;color:#FFFFFF"><strong>Warning (light)</strong><span>#826700</span><span>#826700 · container #FFE08A</span></div><div class="sw" style="background:#2C709E;color:#FFFFFF"><strong>Info (light)</strong><span>#2C709E</span><span>#2C709E · container #CCE5FF</span></div></div>
   <h3>Proportions (60-30-10, rule of thumb)</h3>
   <div class="proportion" role="img" aria-label="Proporção aproximada: 60 por cento neutros, 30 por cento verde primário, 6 por cento acento e 4 por cento lima">
-    <div class="p-neutral">Neutrals 60%</div>
-    <div class="p-primary">Primary 30%</div>
-    <div class="p-accent">Accent</div>
-    <div class="p-lime">Lime</div>
+    <div style="flex:60;background:#EEEEE8;color:#1A1C18">Neutrals 60%</div>
+    <div style="flex:30;background:#166E00;color:#FFFFFF">Primary 30%</div>
+    <div style="flex:6;background:#3755C5;color:#FFFFFF">Accent</div>
+    <div style="flex:4;background:#9ABC26;color:#161E00">Lime</div>
   </div>
-  <p class="meta">Accent alone stays at about 5% or less per screen. Lime and accent together stay within about 10%.</p>
+  <p class="meta">A rule of thumb, not a rule: measure it on the real screens (open item). Accent alone stays near 5% per screen.</p>
 
   <h2>Light and dark samples</h2>
-  <div class="modes">
-    <section class="panel light" aria-labelledby="light-h">
-      <h3 id="light-h">Light</h3>
-      <div class="card">
-        <h4>Curso de informática</h4>
-        <p class="caption">Inscrições abertas até 15/12</p>
-        <p><a class="s-link" href="#main">Saiba mais</a></p>
-        <p><span class="chip">Esportes</span> <span class="badge">Novo</span></p>
-        <p><button type="button" class="btn btn-primary">Inscreva-se</button><button type="button" class="btn btn-accent">Quero colaborar</button></p>
-        <p class="msg-error">Informe seu telefone com DDD.</p>
-        <p class="msg-success">Inscrição enviada. Entraremos em contato pelo telefone informado.</p>
-        <p class="msg-warning">Vagas limitadas: restam 3.</p>
-        <p class="msg-info">Confirme seus dados antes de enviar.</p>
-      </div>
-    </section>
-    <section class="panel dark" aria-labelledby="dark-h">
-      <h3 id="dark-h">Dark</h3>
-      <div class="card">
-        <h4>Curso de informática</h4>
-        <p class="caption">Inscrições abertas até 15/12</p>
-        <p><a class="s-link" href="#main">Saiba mais</a></p>
-        <p><span class="chip">Esportes</span> <span class="badge">Novo</span></p>
-        <p><button type="button" class="btn btn-primary">Inscreva-se</button><button type="button" class="btn btn-accent">Quero colaborar</button></p>
-        <p class="msg-error">Informe seu telefone com DDD.</p>
-        <p class="msg-success">Inscrição enviada. Entraremos em contato pelo telefone informado.</p>
-        <p class="msg-warning">Vagas limitadas: restam 3.</p>
-        <p class="msg-info">Confirme seus dados antes de enviar.</p>
-      </div>
-    </section>
+  <div class="modes"><div class="panel light" role="region" aria-label="Accent B Light sample" style="--p-surface:#FAFAF3;--p-surface-container:#EEEEE8;--p-on-surface:#1A1C18;--p-on-surface-variant:#43483F;--p-outline:#73796E;--p-lines:#C3C8BC;--p-primary:#166E00;--p-on-primary:#FFFFFF;--p-primary-container:#9CF97F;--p-on-primary-container:#032100;--p-brand:#3E9528;--p-brand-deep:#035C2B;--p-lime:#9ABC26;--p-on-lime:#161E00;--p-accent:#3755C5;--p-on-accent:#FFFFFF;--p-accent-container:#DDE1FF;--p-on-accent-container:#001454;--p-error:#CC2925;--p-error-container:#FFDAD6;--p-on-error-container:#410002;--p-success:#2A7766;--p-success-container:#A6F1DC;--p-on-success-container:#002019;--p-warning:#826700;--p-warning-container:#FFE08A;--p-on-warning-container:#241A00;--p-info:#2C709E;--p-info-container:#CCE5FF;--p-on-info-container:#001E31;--p-error-fill:#BA1A1A;--p-on-error-fill:#FFFFFF;--p-primary-hover:#297A14;--p-primary-pressed:#2D7D1A">
+  <p class="panel-title">Light</p>
+  <div class="sample">
+    <div class="s-header"><span class="brand">PROAME</span><span>Quem somos</span><span>Projetos</span></div>
+    <div class="s-card">
+      <p class="card-title">Curso de informática</p>
+      <p class="caption">Inscrições abertas até 15/12</p>
+      <p><a href="#sample" class="s-link">Saiba mais</a></p>
+      <p><span class="chip">Esportes</span> <span class="badge">Novo</span></p>
+      <p><button type="button" class="btn btn-primary">Inscreva-se</button> <button type="button" class="btn btn-accent">Quero colaborar</button></p>
+      <p class="msg m-error"><span aria-hidden="true">✕</span> Informe seu telefone com DDD.</p>
+      <p class="msg m-success"><span aria-hidden="true">✓</span> Inscrição enviada com sucesso.</p>
+      <p class="msg m-warning"><span aria-hidden="true">!</span> Vagas limitadas: restam 3.</p>
+      <p class="msg m-info"><span aria-hidden="true">i</span> Confirme seus dados antes de enviar.</p>
+    </div>
   </div>
-  <p class="meta">Buttons are non-interactive samples. Keyboard focus is shown on links with a 2 px outline.</p>
+</div><div class="panel dark" role="region" aria-label="Accent B Dark sample" style="--p-surface:#121410;--p-surface-container:#1E201C;--p-on-surface:#E2E3DC;--p-on-surface-variant:#C3C8BC;--p-outline:#8D9387;--p-lines:#43483F;--p-primary:#67BF4D;--p-on-primary:#000000;--p-primary-container:#0E5300;--p-on-primary-container:#9CF97F;--p-brand:#3E9528;--p-brand-deep:#035C2B;--p-lime:#9FBA4B;--p-on-lime:#161E00;--p-accent:#B8C4FF;--p-on-accent:#000000;--p-accent-container:#173AAC;--p-on-accent-container:#DDE1FF;--p-error:#FFB4AB;--p-error-container:#93000A;--p-on-error-container:#FFDAD6;--p-success:#8BD5C0;--p-success-container:#005143;--p-on-success-container:#A6F1DC;--p-warning:#EAC248;--p-warning-container:#574400;--p-on-warning-container:#FFE08A;--p-info:#91CDFF;--p-info-container:#004B72;--p-on-info-container:#CCE5FF;--p-error-fill:#FFB4AB;--p-on-error-fill:#000000;--p-primary-hover:#5FB047;--p-primary-pressed:#5DAC45">
+  <p class="panel-title">Dark</p>
+  <div class="sample">
+    <div class="s-header"><span class="brand">PROAME</span><span>Quem somos</span><span>Projetos</span></div>
+    <div class="s-card">
+      <p class="card-title">Curso de informática</p>
+      <p class="caption">Inscrições abertas até 15/12</p>
+      <p><a href="#sample" class="s-link">Saiba mais</a></p>
+      <p><span class="chip">Esportes</span> <span class="badge">Novo</span></p>
+      <p><button type="button" class="btn btn-primary">Inscreva-se</button> <button type="button" class="btn btn-accent">Quero colaborar</button></p>
+      <p class="msg m-error"><span aria-hidden="true">✕</span> Informe seu telefone com DDD.</p>
+      <p class="msg m-success"><span aria-hidden="true">✓</span> Inscrição enviada com sucesso.</p>
+      <p class="msg m-warning"><span aria-hidden="true">!</span> Vagas limitadas: restam 3.</p>
+      <p class="msg m-info"><span aria-hidden="true">i</span> Confirme seus dados antes de enviar.</p>
+    </div>
+  </div>
+</div></div>
+  <p class="meta">Buttons are non-interactive samples. Keyboard focus is a 2 px outline in the primary colour with a 2 px offset.</p>
 
-  <h2>Contrast (key pairs)</h2>
-  <div class="table-wrap">
-    <table>
-      <caption class="meta">WCAG 2.x. Text needs 4.5:1, non-text UI needs 3:1. Full table in the manual, section 3.5.</caption>
-      <thead><tr><th scope="col">Pair (text on background)</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Result</th></tr></thead>
-      <tbody>
-        <tr><td>Ink on primary fill (button)</td><td class="num">5.53:1</td><td class="num">9.14:1</td><td>AA</td></tr>
-        <tr><td>Primary text on page (link)</td><td class="num">6.14:1</td><td class="num">8.06:1</td><td>AA</td></tr>
-        <tr><td>Body text on page</td><td class="num">16.38:1</td><td class="num">14.34:1</td><td>AAA</td></tr>
-        <tr><td>Accent button text</td><td class="num">6.43:1</td><td class="num">12.38:1</td><td>AA</td></tr>
-        <tr><td>Chip text</td><td class="num">13.26:1</td><td class="num">7.28:1</td><td>AAA</td></tr>
-        <tr><td>Lime badge (dark ink)</td><td class="num">9.51:1</td><td class="num">9.51:1</td><td>AAA</td></tr>
-        <tr><td>Error text on page</td><td class="num">6.16:1</td><td class="num">10.91:1</td><td>AA</td></tr>
-        <tr><td>Input border on page (non-text)</td><td class="num">4.27:1</td><td class="num">5.87:1</td><td>3:1 pass</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <h2>Contrast (key pairs, accent B)</h2>
+  <p class="meta">Full table for every pair and option: <a href="index.html">accent options</a>. 180 checks, 0 failing.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="WCAG 2.x. Text needs 4.5:1, non-text UI needs 3:1."><table>
+    <caption>WCAG 2.x. Text needs 4.5:1, non-text UI needs 3:1.</caption>
+    <thead><tr><th scope="col">Pair</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Result</th></tr></thead>
+    <tbody><tr><td>Primary button, header bar text</td><td class="num">6.43:1</td><td class="num">9.14:1</td><td>AA</td></tr><tr><td>Link, text button, tab label on page</td><td class="num">6.14:1</td><td class="num">8.06:1</td><td>AA</td></tr><tr><td>Body text on page</td><td class="num">16.38:1</td><td class="num">14.34:1</td><td>AA</td></tr><tr><td>Accent button text</td><td class="num">6.43:1</td><td class="num">12.38:1</td><td>AA</td></tr><tr><td>Chip and tag text</td><td class="num">13.26:1</td><td class="num">7.28:1</td><td>AA</td></tr><tr><td>Lime badge (dark ink only)</td><td class="num">7.87:1</td><td class="num">7.87:1</td><td>AA</td></tr><tr><td>Error text on page</td><td class="num">5.12:1</td><td class="num">10.91:1</td><td>AA</td></tr><tr><td>Success text on page</td><td class="num">5.10:1</td><td class="num">10.92:1</td><td>AA</td></tr><tr><td>Warning text on page</td><td class="num">5.15:1</td><td class="num">10.86:1</td><td>AA</td></tr><tr><td>Info text on page</td><td class="num">5.11:1</td><td class="num">10.92:1</td><td>AA</td></tr><tr><td>Input border (non-text)</td><td class="num">4.27:1</td><td class="num">5.87:1</td><td>3:1 pass</td></tr><tr><td>Primary fill and focus ring vs page (non-text)</td><td class="num">6.14:1</td><td class="num">8.06:1</td><td>3:1 pass</td></tr></tbody>
+  </table></div>
 
   <h2>Typography</h2>
-  <div class="type-specimen">
-    <p class="spec-h" style="font-size:2.75rem">Projetos que transformam</p>
-    <p class="spec-h" style="font-size:1.875rem">Cursos, esportes e dança</p>
-    <p class="spec-body">Headings in Fraunces (SIL OFL 1.1). Body and UI in Source Sans 3 (SIL OFL 1.1). Sentence case on buttons and labels. Body lines stay under 75 characters.</p>
-    <p class="spec-glyphs">ã ç õ é ê í ó ú · ÃÇÕÉÊÍÓÚ · Gama, Distrito Federal</p>
+  <p>Body and UI: Source Sans 3 (SIL OFL 1.1), self-hosted, 16 px base. Headings: <strong>two candidates for Helder</strong>, shown below. Both are self-hosted from <code>assets/fonts/</code>; no request goes to Google.</p>
+  <div class="type-compare">
+    <div class="spec"><p class="k">Fraunces 600 (current)</p><p class="spec-h f1" style="font-size:2.441rem">Projetos que transformam</p><p class="spec-h f1" style="font-size:1.563rem">Cursos, esportes e dança</p></div>
+    <div class="spec"><p class="k">Source Serif 4 600 (alternative)</p><p class="spec-h f2" style="font-size:2.441rem">Projetos que transformam</p><p class="spec-h f2" style="font-size:1.563rem">Cursos, esportes e dança</p></div>
   </div>
+  <p class="spec-glyphs">Glifos pt-BR: ã ç õ é ê í ó ú · Ã Ç Õ É Ê Í Ó Ú · Gama, Distrito Federal</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Type scale: ratio 1.25 on desktop; phones use CSS clamp() on H1 to H3 (MudBlazor has no breakpoints in Typography)"><table>
+    <caption>Type scale: ratio 1.25 on desktop; phones use CSS clamp() on H1 to H3 (MudBlazor has no breakpoints in Typography)</caption>
+    <thead><tr><th scope="col">MudBlazor style</th><th scope="col">Desktop</th><th scope="col">Weight, font</th></tr></thead>
+    <tbody>
+      <tr><td>H1</td><td class="num">2.441rem (39 px), clamp(1.75rem, 1.2rem + 2.4vw, 2.441rem)</td><td>600, heading font</td></tr>
+      <tr><td>H2</td><td class="num">1.953rem (31 px), clamp(1.5rem, 1.1rem + 1.6vw, 1.953rem)</td><td>600, heading font</td></tr>
+      <tr><td>H3</td><td class="num">1.563rem (25 px), clamp(1.25rem, 1rem + 1.2vw, 1.563rem)</td><td>600, heading font</td></tr>
+      <tr><td>H4</td><td class="num">1.25rem (20 px)</td><td>600, Source Sans 3</td></tr>
+      <tr><td>H5, Subtitle1</td><td class="num">1.125rem (18 px)</td><td>600, Source Sans 3</td></tr>
+      <tr><td>H6, Subtitle2</td><td class="num">1rem (16 px)</td><td>600, Source Sans 3</td></tr>
+      <tr><td>Body1, Button, Input</td><td class="num">1rem (16 px), line 1.5; consider 1.0625rem on phones</td><td>400 (Button 600), no uppercase</td></tr>
+      <tr><td>Body2, Caption, Overline</td><td class="num">0.875rem (14 px), line 1.43</td><td>400 (Overline 600), no uppercase</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Foundations: states, elevation, shape, motion</h2>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="Tokens beyond colour (M3-based)"><table>
+    <caption>Tokens beyond colour (M3-based)</caption>
+    <thead><tr><th scope="col">Token</th><th scope="col">Value</th><th scope="col">Rule</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">State layers</th><td>hover 8%, focus 10%, pressed 10%, disabled 38%</td><td>Layer in the ink colour over the fill; hover and pressed pairs are contrast-checked. Disabled is exempt.</td></tr>
+      <tr><th scope="row">Focus ring</th><td>2 px, primary, 2 px offset</td><td>6.1:1 on the page (non-text, 3:1)</td></tr>
+      <tr><th scope="row">Elevation</th><td>0 / 1 / 3 / 6 dp</td><td>Tonal surfaces plus the mandatory 1 px lines border; shadows only on dialogs and menus (the page sets Background and Surface close together, so a shadow alone would not separate cards).</td></tr>
+      <tr><th scope="row">Shape</th><td>4 / 8 / 12 / 16 px, pill 999</td><td>Inputs and buttons 8, cards 12 to 16, chips and badges 4 or pill. MudTheme <code>DefaultBorderRadius</code> = 8.</td></tr>
+      <tr><th scope="row">Spacing</th><td>4 px grid</td><td>Touch targets 48 px.</td></tr>
+      <tr><th scope="row">Motion</th><td>150 ms standard, 250 ms emphasised</td><td>Ease-out. Everything respects <code>prefers-reduced-motion</code>.</td></tr>
+    </tbody>
+  </table></div>
 
   <h2>Sample copy (pt-BR)</h2>
   <ul class="copy-list">
     <li><span class="k">Primary CTA</span><span>Inscreva-se</span></li>
     <li><span class="k">Secondary CTA</span><span>Quero colaborar</span></li>
-    <li><span class="k">Form error</span><span>Não conseguimos enviar sua inscrição. Confira os campos em vermelho e tente de novo.</span></li>
+    <li><span class="k">Form error</span><span>Não conseguimos enviar sua inscrição. Confira os campos marcados com ✕ e tente de novo.</span></li>
+    <li><span class="k">Plain language</span><span>Edital: documento oficial com as regras de um projeto ou seleção. Explique a palavra na primeira vez que aparecer.</span></li>
     <li><span class="k">Empty state</span><span>Nenhuma inscrição ainda. Quando alguém se inscrever, a inscrição aparece aqui.</span></li>
     <li><span class="k">Consent</span><span>Usamos seus dados só para organizar a inscrição. Você pode pedir a remoção a qualquer momento.</span></li>
   </ul>
 
   <h2>Imagery and LGPD</h2>
-  <p>Photos of beneficiaries need separate written image-use consent (termo de uso de imagem). Minors need a guardian's consent. Consent can be withdrawn at any time. Every image has alt text in pt-BR that describes the scene.</p>
+  <p>Photos of beneficiaries need separate written image-use consent (termo de uso de imagem). Minors need a guardian's consent; consent can be withdrawn at any time. Strip EXIF and GPS data before upload. Images stay at or below 150 KB. Never show documents or CadÚnico data. Every image has pt-BR alt text that describes the scene.</p>
 
   <h2>MudTheme</h2>
-  <p>Light: Primary <code>#3E9528</code>, Secondary <code>#A8CF45</code>, Tertiary <code>#3755C5</code>, Background <code>#FAFAF3</code>, Surface <code>#EEEEE8</code>. Dark: Primary <code>#67BF4D</code>, Tertiary <code>#B8C4FF</code>, Background <code>#121410</code>, Surface <code>#1E201C</code>. Typography: Fraunces for H1 to H4, Source Sans 3 elsewhere, no uppercase on buttons or overlines. Full mapping: manual, section 8.</p>
+  <p>Light: Primary <code>#166E00</code>, Secondary <code>#9ABC26</code>, Tertiary <code>#3755C5</code>, Background <code>#FAFAF3</code>, Surface <code>#EEEEE8</code>. Dark: Primary <code>#67BF4D</code>, Tertiary <code>#B8C4FF</code>, Background <code>#121410</code>, Surface <code>#1E201C</code>. Full PaletteLight, PaletteDark and Typography code: manual section 8.</p>
 </main>
-
-<footer role="contentinfo">
-  <p>PROAME visual identity, brand board. Accent provisional (Option B). Values are generated; print values need a proof with the printer's profile.</p>
-</footer>
+<footer><p>PROAME visual identity, brand board v1.1. Accent provisional (Option B). Values are generated; print values need a proof with the printer's profile.</p></footer>
 </body>
 </html>
