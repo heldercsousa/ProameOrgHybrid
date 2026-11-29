@@ -279,7 +279,7 @@
     return '<footer class="footer" id="contato" tabindex="-1" aria-labelledby="contato-titulo"><div class="wrap">' +
       '<div><a class="brand" href="#/home" aria-label="PROAME, página inicial">' + brandImg() + '</a>' +
       '<p>' + esc(o.fullName) + ', Gama (DF)</p>' +
-      '<div class="footer-links"><a href="#/admin">Área do admin</a><a href="../index.html">Voltar ao protótipo v1</a></div>' +
+      '<div class="footer-links"><a href="#/admin">Área do admin</a><a href="../index.html">Voltar ao protótipo v1</a><a href="../v3/index.html">Ver v3</a></div>' +
       paletteHtml() +
       '<p class="hint">Protótipo v2, versão ' + esc(S.releases[0].version) + '. Dados fictícios, para demonstração.</p></div>' +
       '<div><h2 id="contato-titulo">Contato</h2>' + contactList() + '</div>' +

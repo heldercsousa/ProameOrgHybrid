@@ -240,6 +240,13 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v2", "v2", "{2A282A6D-8E5B-
 		Docs\Benchmark\prototype\v2\pages-public.js = Docs\Benchmark\prototype\v2\pages-public.js
 		Docs\Benchmark\prototype\v2\styles.css = Docs\Benchmark\prototype\v2\styles.css
 		Docs\Benchmark\prototype\v2\themes.css = Docs\Benchmark\prototype\v2\themes.css
+		Docs\Benchmark\prototype\v3\DESIGN.md = Docs\Benchmark\prototype\v3\DESIGN.md
+		Docs\Benchmark\prototype\v3\app.js = Docs\Benchmark\prototype\v3\app.js
+		Docs\Benchmark\prototype\v3\data.js = Docs\Benchmark\prototype\v3\data.js
+		Docs\Benchmark\prototype\v3\index.html = Docs\Benchmark\prototype\v3\index.html
+		Docs\Benchmark\prototype\v3\projeto.html = Docs\Benchmark\prototype\v3\projeto.html
+		Docs\Benchmark\prototype\v3\admin.html = Docs\Benchmark\prototype\v3\admin.html
+		Docs\Benchmark\prototype\v3\styles.css = Docs\Benchmark\prototype\v3\styles.css
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "screens", "screens", "{EBE165A8-696C-597B-B009-99C3A7549321}"

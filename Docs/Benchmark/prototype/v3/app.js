@@ -1,0 +1,508 @@
+/* PROAME v3 prototype - three pages (Início, Projeto + inscrição, Admin > Inscrições).
+   Plain script, no build step, works from file://. Seed copy comes from data.js (copied from v2). */
+(function () {
+  'use strict';
+
+  var S = window.PROAME_V3_SEED;
+  var KEY_THEME = 'proame-v3-theme';
+  var KEY_SIGNUPS = 'proame-v3-signups';
+  var KEY_STATUS = 'proame-v3-status';
+  var STATUSES = ['Nova', 'Confirmada', 'Lista de espera', 'Recusada'];
+  var STATUS_CLASS = { 'Nova': 'status-nova', 'Confirmada': 'status-confirmada', 'Lista de espera': 'status-espera', 'Recusada': 'status-recusada' };
+  var STATUS_ICON = { 'Nova': '●', 'Confirmada': '✓', 'Lista de espera': '◷', 'Recusada': '✕' };
+
+  /* ---------- helpers ---------- */
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function fmtDate(iso) {
+    if (!iso) { return ''; }
+    var d = String(iso).slice(0, 10).split('-');
+    return d[2] + '/' + d[1] + '/' + d[0];
+  }
+  function fmtDT(iso) {
+    if (!iso) { return ''; }
+    var t = String(iso).slice(11, 16);
+    return fmtDate(iso) + (t ? ' às ' + t : '');
+  }
+  function fmtStamp(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) { return ''; }
+    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function readJSON(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable: prototype keeps running */ }
+  }
+  function published() { return S.projects.filter(function (p) { return p.status === 'published'; }); }
+  function projectById(id) { return S.projects.filter(function (p) { return p.id === id; })[0] || null; }
+  function typeName(p) {
+    var t = S.projectTypes.filter(function (x) { return x.id === p.typeId; })[0];
+    return t ? t.name : '';
+  }
+  function answerOf(signup, key) {
+    var a = signup.answers.filter(function (x) { return x.key === key; })[0];
+    return a ? a.value : '';
+  }
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () { t.hidden = true; }, 3500);
+  }
+
+  /* ---------- theme ---------- */
+  function currentTheme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function setTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem(KEY_THEME, t); } catch (e) { /* ignore */ }
+    var b = $('.theme-toggle');
+    if (b) { b.setAttribute('aria-pressed', String(t === 'dark')); }
+  }
+
+  /* ---------- chrome ---------- */
+  function header(page) {
+    var links = [['home', 'Início', 'index.html'], ['projeto', 'Projeto e inscrição', 'projeto.html'], ['admin', 'Admin', 'admin.html']];
+    var nav = links.map(function (l) {
+      return '<a href="' + l[2] + '"' + (l[0] === page ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
+    }).join('');
+    var dark = currentTheme() === 'dark';
+    return '<header class="appbar"><div class="wrap appbar-inner">' +
+      '<a class="brand" href="index.html"><img src="../assets/logo/logo-light@2x.png" alt="PROAME.org"></a>' +
+      '<nav class="nav" aria-label="Principal">' + nav +
+      '<button type="button" class="theme-toggle" aria-pressed="' + dark + '">Modo escuro</button>' +
+      '</nav></div></header>';
+  }
+  function footer() {
+    var c = S.contact;
+    return '<footer class="site-footer"><div class="wrap">' +
+      '<div class="footer-grid">' +
+      '<div><h2>' + esc(S.org.fullName) + '</h2><p class="caption">Projetos que transformam a vida de quem vive na comunidade de Gama (DF).</p></div>' +
+      '<div><h2>Contato</h2><ul>' +
+      '<li><a href="tel:+' + esc(c.whatsapp) + '">' + esc(c.phone) + '</a></li>' +
+      '<li><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></li>' +
+      '<li>' + esc(c.address) + '</li></ul></div>' +
+      '<div><h2>Redes e versões</h2><ul>' +
+      '<li>Instagram ' + esc(c.instagram) + '</li>' +
+      '<li>YouTube ' + esc(c.youtube) + '</li>' +
+      '<li><a href="../index.html">Protótipo v1</a></li>' +
+      '<li><a href="../v2/index.html">Protótipo v2</a></li></ul></div>' +
+      '</div>' +
+      '<div class="footer-meta caption"><span>Protótipo v3, com base no manual de identidade v1.0</span></div>' +
+      '</div></footer>';
+  }
+
+  /* ---------- home (persuade) ---------- */
+  function projectCard(p, first) {
+    var open = p.signupOpen;
+    return '<article class="card project-card">' +
+      '<div class="meta"><span class="chip">' + esc(typeName(p)) + '</span>' + (first ? '<span class="badge-lime">Novo</span>' : '') + '</div>' +
+      '<h3 class="card-title">' + esc(p.title) + '</h3>' +
+      '<p class="caption">' + esc(fmtDate(p.startsAt)) + ' a ' + esc(fmtDate(p.endsAt)) + '</p>' +
+      '<p class="caption">' + esc(p.location) + '</p>' +
+      '<p>' + esc(p.description.split('\n')[0]) + '</p>' +
+      '<div class="foot">' + (open
+        ? '<a class="btn-text" href="projeto.html?id=' + esc(p.id) + '">Ver projeto e inscrição</a>'
+        : '<a class="btn-text" href="projeto.html?id=' + esc(p.id) + '">Ver projeto</a>') + '</div>' +
+      '</article>';
+  }
+  function renderHome(main) {
+    var h = S.pages.home;
+    var pubs = published();
+    var services = S.services.filter(function (s) { return s.active; }).sort(function (a, b) { return a.sort - b.sort; });
+    main.innerHTML =
+      '<section class="wrap hero" aria-labelledby="hero-title">' +
+        '<div>' +
+          '<h1 id="hero-title">' + esc(h.heroTitle) + '</h1>' +
+          '<p class="lead">' + esc(h.heroText) + '</p>' +
+          '<div class="hero-cta">' +
+            '<a class="btn btn-primary" href="projeto.html?id=' + esc(pubs[0].id) + '">Inscreva-se</a>' +
+            '<a class="btn btn-accent" href="#colaborar">Quero colaborar</a>' +
+          '</div>' +
+        '</div>' +
+        '<section class="card" aria-labelledby="mission-title">' +
+          '<h2 id="mission-title">Nossa missão</h2>' +
+          '<p class="mt-3">' + esc(h.missionText) + '</p>' +
+          '<p class="caption mt-4">' + esc(S.contact.address) + '</p>' +
+        '</section>' +
+      '</section>' +
+      '<section class="wrap section" id="projetos" aria-labelledby="projects-title">' +
+        '<div class="section-head"><h2 id="projects-title">Projetos</h2>' +
+        '<p class="caption">' + pubs.length + ' projetos publicados</p></div>' +
+        '<div class="grid-cards three">' + pubs.map(function (p, i) { return projectCard(p, i === 0); }).join('') + '</div>' +
+      '</section>' +
+      '<section class="wrap section" id="servicos" aria-labelledby="services-title">' +
+        '<div class="section-head"><h2 id="services-title">O que realizamos</h2></div>' +
+        '<div class="grid-cards four">' + services.map(function (s) {
+          return '<article class="card service-card"><h3 class="card-title">' + esc(s.title) + '</h3><p>' + esc(s.description) + '</p></article>';
+        }).join('') + '</div>' +
+      '</section>' +
+      '<section class="wrap section" id="colaborar" aria-labelledby="collab-title">' +
+        '<div class="section-head"><h2 id="collab-title">Como posso colaborar</h2>' +
+        '<p class="caption">Escolha uma forma de ajudar. Entraremos em contato pelo telefone ou e-mail informado.</p></div>' +
+        '<div class="grid-cards four">' + S.helpOffers.map(function (o) {
+          return '<article class="card service-card"><h3 class="card-title">' + esc(o.title) + '</h3><p>' + esc(o.text) + '</p></article>';
+        }).join('') + '</div>' +
+      '</section>';
+  }
+
+  /* ---------- projeto + inscrição ---------- */
+  function fieldHtml(f) {
+    var id = 'f-' + f.key;
+    var req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : '';
+    var helpId = f.help ? 'h-' + f.key : '';
+    var describe = (helpId ? helpId + ' ' : '') + 'e-' + f.key;
+    var help = f.help ? '<p class="help" id="' + helpId + '">' + esc(f.help) + '</p>' : '';
+    var err = '<p class="error-msg" id="e-' + f.key + '" hidden></p>';
+    var reqAttr = f.required ? ' aria-required="true"' : '';
+    var ctl = '';
+    if (f.type === 'checkbox') {
+      return '<div class="field"><div class="check"><input type="checkbox" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '">' +
+        '<label for="' + id + '">' + esc(f.label) + '</label></div>' + help + err + '</div>';
+    }
+    if (f.type === 'datetime-range') {
+      return '<fieldset class="field fieldset"><legend class="field-label">' + esc(f.label) + req + '</legend>' + help +
+        '<div class="datetime-pair">' +
+        '<div><label for="' + id + '_ini">Início</label><input class="input" type="datetime-local" id="' + id + '_ini" name="' + f.key + '_ini" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
+        '<div><label for="' + id + '_fim">Fim</label><input class="input" type="datetime-local" id="' + id + '_fim" name="' + f.key + '_fim" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
+        '</div>' + err + '</fieldset>';
+    }
+    if (f.type === 'select') {
+      ctl = '<select class="input" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '"' + reqAttr + '>' +
+        '<option value="">Selecione</option>' +
+        f.options.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>';
+    } else if (f.type === 'textarea') {
+      ctl = '<textarea class="input" id="' + id + '" name="' + f.key + '" rows="4" aria-describedby="' + describe + '"' + reqAttr + '></textarea>';
+    } else {
+      var type = f.type === 'phone' ? 'tel' : f.type;
+      var extra = '';
+      if (f.key === 'nome') { extra = ' autocomplete="name"'; }
+      if (f.key === 'telefone') { extra = ' autocomplete="tel" inputmode="tel"'; }
+      if (f.key === 'cad_unico') { extra = ' inputmode="numeric"'; }
+      if (f.type === 'email') { extra = ' autocomplete="email"'; }
+      if (f.type === 'number') { extra = ' inputmode="numeric" min="0"'; }
+      ctl = '<input class="input" id="' + id + '" name="' + f.key + '" type="' + type + '"' + extra + ' aria-describedby="' + describe + '"' + reqAttr + '>';
+    }
+    return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + ctl + help + err + '</div>';
+  }
+
+  function readValue(f, form) {
+    if (f.type === 'datetime-range') {
+      return { ini: form.elements[f.key + '_ini'].value, fim: form.elements[f.key + '_fim'].value };
+    }
+    var el = form.elements[f.key];
+    if (!el) { return ''; }
+    if (f.type === 'checkbox') { return el.checked; }
+    return String(el.value).trim();
+  }
+
+  function setError(key, msg, control) {
+    var el = document.getElementById('e-' + key);
+    if (msg) {
+      el.textContent = msg;
+      el.hidden = false;
+      control.setAttribute('aria-invalid', 'true');
+    } else {
+      el.textContent = '';
+      el.hidden = true;
+      control.removeAttribute('aria-invalid');
+    }
+  }
+
+  function validateField(f, form) {
+    var v = readValue(f, form);
+    var msg = '';
+    if (f.type === 'checkbox') { return true; }
+    if (f.type === 'datetime-range') {
+      if (!v.ini || !v.fim) { msg = 'Informe início e fim do período.'; }
+      else if (v.fim <= v.ini) { msg = 'A data final deve ser depois da inicial.'; }
+      setError(f.key, msg, form.elements[f.key + '_ini']);
+      return !msg;
+    }
+    var el = form.elements[f.key];
+    var digits = String(v).replace(/\D/g, '');
+    if (f.required && !v) { msg = 'Preencha este campo.'; }
+    else if (v && f.key === 'telefone' && !/^\d{10,11}$/.test(digits)) { msg = 'Informe seu telefone com DDD.'; }
+    else if (v && f.key === 'cad_unico' && !/^\d{9,11}$/.test(digits)) { msg = 'Informe só os números do Cadastro Único.'; }
+    else if (v && f.type === 'email' && !el.checkValidity()) { msg = 'Informe um e-mail válido.'; }
+    else if (v && f.type === 'number' && Number(v) <= 0) { msg = 'Informe um número maior que zero.'; }
+    setError(f.key, msg, el);
+    return !msg;
+  }
+
+  function answersFor(fields, form) {
+    return fields.map(function (f) {
+      var v = readValue(f, form);
+      var val;
+      if (f.type === 'datetime-range') { val = fmtDT(v.ini) + ' até ' + fmtDT(v.fim); }
+      else if (f.type === 'checkbox') { val = v ? 'Sim' : 'Não'; }
+      else { val = v; }
+      return { key: f.key, label: f.label, value: val };
+    });
+  }
+
+  function renderProjeto(main) {
+    var id = new URLSearchParams(window.location.search).get('id');
+    var p = projectById(id) || published()[0];
+    if (!p) {
+      main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1><p style="margin-top:var(--s3)"><a href="index.html#projetos">Ver projetos</a></p></div>';
+      return;
+    }
+    var facts = '<dl class="facts">' +
+      '<div><dt>Período</dt><dd>' + esc(fmtDate(p.startsAt)) + ' a ' + esc(fmtDate(p.endsAt)) + '</dd></div>' +
+      '<div><dt>Local</dt><dd>' + esc(p.location) + '</dd></div>' +
+      '<div><dt>Vagas</dt><dd>' + esc(p.capacity) + '</dd></div></dl>';
+    var photos = p.photos.length ? '<div class="photos">' + p.photos.map(function (ph) {
+      return '<figure class="photo"><div class="ph-block" role="img" aria-label="' + esc(ph.caption) + '">' + esc(ph.caption) + '</div>' +
+        '<figcaption>' + esc(ph.caption) + '</figcaption></figure>';
+    }).join('') + '</div>' : '';
+    var openNote = p.signupOpen
+      ? '<div class="info-msg" role="note"><span aria-hidden="true">i</span><p><strong>Inscrições abertas.</strong> Vagas: ' + esc(p.capacity) + '. Preencha o formulário ao lado.</p></div>'
+      : '<div class="info-msg" role="note"><span aria-hidden="true">i</span><p><strong>Inscrições fechadas.</strong> Acompanhe os próximos projetos na página inicial.</p></div>';
+    var form = !p.signupOpen ? '' :
+      '<form class="form-card" id="signup" novalidate aria-labelledby="signup-title">' +
+        '<h2 id="signup-title">Inscrição</h2>' +
+        '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
+        '<div class="summary-error" id="form-summary" tabindex="-1" role="alert" hidden><strong>Não conseguimos enviar sua inscrição.</strong>Confira os campos em vermelho e tente de novo.</div>' +
+        p.fields.map(fieldHtml).join('') +
+        '<div class="consent">' +
+          '<div class="check"><input type="checkbox" id="f-consent" name="consent" aria-describedby="e-consent"><label for="f-consent">' + esc(S.consentText) + '</label></div>' +
+          '<p class="error-msg" id="e-consent" hidden></p>' +
+          '<p class="caption mt-2">Usamos seus dados só para organizar a inscrição. Você pode pedir a remoção a qualquer momento.</p>' +
+        '</div>' +
+        '<button type="submit" class="btn btn-primary btn-block mt-5">Inscreva-se</button>' +
+      '</form>';
+    main.innerHTML =
+      '<div class="wrap">' +
+        '<div class="pt-4"><a class="btn-text" href="index.html#projetos">Voltar aos projetos</a></div>' +
+        '<div class="project-layout">' +
+          '<article>' +
+            '<span class="chip">' + esc(typeName(p)) + '</span>' +
+            '<h1 class="mt-3">' + esc(p.title) + '</h1>' +
+            facts +
+            '<p class="prose">' + esc(p.description) + '</p>' +
+            photos +
+          '</article>' +
+          '<div class="sticky">' + openNote + '<div class="mt-4">' + form + '</div></div>' +
+        '</div>' +
+      '</div>';
+    if (p.signupOpen) { bindSignup(p, $('#signup')); }
+  }
+
+  function bindSignup(p, form) {
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var ok = true;
+      p.fields.forEach(function (f) { if (!validateField(f, form)) { ok = false; } });
+      var consent = form.elements.consent;
+      var cErr = document.getElementById('e-consent');
+      if (!consent.checked) {
+        cErr.textContent = 'Marque o termo para enviar sua inscrição.';
+        cErr.hidden = false;
+        consent.setAttribute('aria-invalid', 'true');
+        ok = false;
+      } else {
+        cErr.hidden = true;
+        cErr.textContent = '';
+        consent.removeAttribute('aria-invalid');
+      }
+      var summary = document.getElementById('form-summary');
+      if (!ok) {
+        summary.hidden = false;
+        summary.focus();
+        return;
+      }
+      summary.hidden = true;
+      var list = readJSON(KEY_SIGNUPS, []);
+      list.push({
+        id: 'l-' + Date.now(), projectId: p.id, status: 'Nova', createdAt: new Date().toISOString(),
+        consent: true, consentText: S.consentText, answers: answersFor(p.fields, form)
+      });
+      writeJSON(KEY_SIGNUPS, list);
+      var area = form.parentNode;
+      area.innerHTML = '<div class="form-done card" tabindex="-1" id="done"><h2>Inscrição enviada</h2>' +
+        '<p role="status">Entraremos em contato pelo telefone informado.</p>' +
+        '<p><a href="index.html#projetos">Ver outros projetos</a></p></div>';
+      document.getElementById('done').focus();
+    });
+  }
+
+  /* ---------- admin > inscrições (operate, dense) ---------- */
+  var admin = { status: 'Todas', project: '', q: '', rows: [], openId: null };
+
+  function allSignups() {
+    var overrides = readJSON(KEY_STATUS, {});
+    return S.signups.concat(readJSON(KEY_SIGNUPS, [])).map(function (s) {
+      var copy = Object.assign({}, s);
+      copy.status = overrides[s.id] || s.status;
+      return copy;
+    });
+  }
+  function maskCad(v) { var d = String(v || ''); return d ? '***.***.' + d.slice(-3) : ''; }
+  function statusChip(st) {
+    return '<span class="status-chip ' + STATUS_CLASS[st] + '"><span aria-hidden="true">' + STATUS_ICON[st] + '</span>' + esc(st) + '</span>';
+  }
+  function filteredRows() {
+    var q = admin.q.trim().toLowerCase();
+    return allSignups().filter(function (s) {
+      if (admin.status !== 'Todas' && s.status !== admin.status) { return false; }
+      if (admin.project && s.projectId !== admin.project) { return false; }
+      if (q && answerOf(s, 'nome').toLowerCase().indexOf(q) < 0) { return false; }
+      return true;
+    }).sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
+  }
+  function renderTable() {
+    var rows = filteredRows();
+    admin.rows = rows;
+    var body = document.getElementById('rows');
+    var count = document.getElementById('count');
+    var all = allSignups().length;
+    count.textContent = rows.length + (rows.length === 1 ? ' inscrição' : ' inscrições') + (rows.length !== all ? ' de ' + all : '');
+    if (!all) {
+      body.innerHTML = '';
+      document.getElementById('empty').textContent = 'Nenhuma inscrição ainda. Quando alguém se inscrever, a inscrição aparece aqui.';
+      document.getElementById('empty').hidden = false;
+      document.getElementById('table-wrap').hidden = true;
+      return;
+    }
+    document.getElementById('table-wrap').hidden = false;
+    document.getElementById('empty').hidden = rows.length > 0;
+    if (!rows.length) { document.getElementById('empty').textContent = 'Nenhuma inscrição com esses filtros.'; }
+    body.innerHTML = rows.map(function (s) {
+      var p = projectById(s.projectId);
+      var nome = answerOf(s, 'nome');
+      return '<tr data-id="' + esc(s.id) + '">' +
+        '<td class="name">' + esc(nome) + '</td>' +
+        '<td class="projeto sub">' + esc(p ? p.title : '—') + '</td>' +
+        '<td class="opt num">' + esc(answerOf(s, 'telefone')) + '</td>' +
+        '<td class="opt num">' + esc(maskCad(answerOf(s, 'cad_unico'))) + '</td>' +
+        '<td class="status">' + statusChip(s.status) + '</td>' +
+        '<td class="opt num">' + esc(fmtStamp(s.createdAt)) + '</td>' +
+        '<td class="act"><button type="button" class="row-btn" data-open="' + esc(s.id) + '" aria-label="Ver inscrição de ' + esc(nome) + '">Ver</button></td>' +
+        '</tr>';
+    }).join('');
+  }
+  function openDetail(id) {
+    var s = allSignups().filter(function (x) { return x.id === id; })[0];
+    if (!s) { return; }
+    admin.openId = id;
+    var p = projectById(s.projectId);
+    var dlg = document.getElementById('detail');
+    var kv = s.answers.map(function (a) {
+      return '<div><dt>' + esc(a.label) + '</dt><dd>' + esc(a.key === 'cad_unico' ? maskCad(a.value) : a.value) + '</dd></div>';
+    }).join('');
+    dlg.innerHTML =
+      '<form method="dialog" class="sheet-form" id="detail-form">' +
+        '<div class="sheet-body">' +
+          '<h2>' + esc(answerOf(s, 'nome')) + '</h2>' +
+          '<p class="caption">' + esc(p ? p.title : '') + ' · recebida em ' + esc(fmtStamp(s.createdAt)) + '</p>' +
+          '<dl class="kv">' + kv + '</dl>' +
+          '<div class="field"><label for="d-status">Status</label>' +
+            '<select class="input" id="d-status">' + STATUSES.map(function (st) {
+              return '<option' + (st === s.status ? ' selected' : '') + '>' + esc(st) + '</option>';
+            }).join('') + '</select></div>' +
+        '</div>' +
+        '<div class="sheet-actions">' +
+          '<button type="button" class="btn btn-outline" data-close>Fechar</button>' +
+          '<button type="button" class="btn btn-primary" data-save>Salvar status</button>' +
+        '</div>' +
+      '</form>';
+    dlg.showModal();
+    $('#d-status', dlg).focus();
+  }
+  function saveStatus() {
+    var st = document.getElementById('d-status').value;
+    var ov = readJSON(KEY_STATUS, {});
+    ov[admin.openId] = st;
+    writeJSON(KEY_STATUS, ov);
+    document.getElementById('detail').close();
+    renderTable();
+    toast('Status atualizado para ' + st + '.');
+  }
+  function exportCsv() {
+    var head = ['Projeto', 'Nome', 'Telefone', 'Cad. Único', 'Status', 'Recebida em'];
+    var lines = [head].concat(admin.rows.map(function (s) {
+      var p = projectById(s.projectId);
+      return [p ? p.title : '', answerOf(s, 'nome'), answerOf(s, 'telefone'), answerOf(s, 'cad_unico'), s.status, fmtStamp(s.createdAt)];
+    })).map(function (r) {
+      return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(';');
+    });
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'inscricoes-proame.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast('CSV exportado com ' + admin.rows.length + ' inscrições.');
+  }
+  function renderAdmin(main) {
+    var projOpts = S.projects.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.title) + '</option>'; }).join('');
+    var chips = ['Todas'].concat(STATUSES).map(function (st) {
+      return '<button type="button" class="filter" data-status="' + esc(st) + '" aria-pressed="' + (st === admin.status) + '">' + esc(st) + '</button>';
+    }).join('');
+    main.innerHTML =
+      '<div class="wrap">' +
+        '<div class="admin-head">' +
+          '<p class="caption">Área admin</p>' +
+          '<h1>Inscrições</h1>' +
+        '</div>' +
+        '<div class="toolbar" role="search">' +
+          '<div class="search"><label for="q">Buscar por nome</label><input class="input" id="q" type="search" autocomplete="off" value="' + esc(admin.q) + '"></div>' +
+          '<div class="select"><label for="proj">Projeto</label><select class="input" id="proj"><option value="">Todos os projetos</option>' + projOpts + '</select></div>' +
+          '<button type="button" class="btn btn-outline" id="export">Exportar CSV</button>' +
+        '</div>' +
+        '<div class="filters" role="group" aria-label="Filtrar por status">' + chips + '</div>' +
+        '<p class="count-line" id="count" aria-live="polite"></p>' +
+        '<p class="empty card" id="empty" hidden></p>' +
+        '<div class="table-wrap" id="table-wrap">' +
+          '<table class="dense"><caption class="sr-only">Inscrições recebidas</caption>' +
+          '<thead><tr><th scope="col">Nome</th><th scope="col">Projeto</th><th scope="col">Telefone</th><th scope="col">Cad. Único</th><th scope="col">Status</th><th scope="col">Recebida em</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>' +
+          '<tbody id="rows"></tbody></table>' +
+        '</div>' +
+        '<dialog class="sheet" id="detail" aria-label="Detalhes da inscrição"></dialog>' +
+      '</div>';
+
+    document.getElementById('proj').value = admin.project;
+    main.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var f = t.closest('[data-status]');
+      if (f) {
+        admin.status = f.getAttribute('data-status');
+        main.querySelectorAll('[data-status]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); });
+        renderTable();
+        return;
+      }
+      if (t.closest('#export')) { exportCsv(); return; }
+      var open = t.closest('[data-open]');
+      if (open) { openDetail(open.getAttribute('data-open')); return; }
+      if (t.closest('[data-save]')) { saveStatus(); return; }
+      if (t.closest('[data-close]')) { document.getElementById('detail').close(); }
+    });
+    document.getElementById('q').addEventListener('input', function (ev) { admin.q = ev.target.value; renderTable(); });
+    document.getElementById('proj').addEventListener('change', function (ev) { admin.project = ev.target.value; renderTable(); });
+    renderTable();
+  }
+
+  /* ---------- mount ---------- */
+  function init() {
+    var page = document.body.getAttribute('data-page');
+    document.getElementById('site-header').innerHTML = header(page);
+    document.getElementById('site-footer').innerHTML = footer();
+    var main = document.getElementById('main');
+    var toggle = $('.theme-toggle');
+    toggle.addEventListener('click', function () { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); });
+    setTheme(currentTheme());
+    if (page === 'home') { renderHome(main); }
+    else if (page === 'projeto') { renderProjeto(main); }
+    else if (page === 'admin') { renderAdmin(main); }
+  }
+
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
