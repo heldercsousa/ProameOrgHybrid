@@ -1,37 +1,676 @@
-# PROAME prototype v3 — design notes
+# PROAME prototype v3 - design spec (v3.1, rebuild for full parity)
 
-Source of truth: `Docs/Management/cross-cutting/visual-identity-manual-brand-guidelines/manual.md` (v1.0, accent Option B provisional). Tokens: `styles.css` `:root` and `[data-theme="dark"]` only.
+Source of truth: `Docs/Management/cross-cutting/visual-identity-manual-brand-guidelines/manual.md` **v1.1** (accent Option B is provisional until Helder confirms; A, B and C are offered equally in the prototype). Plan: `Docs/Management/cross-cutting/prototype-v3-redesign-parity-tool-guided/plan.md`. Build tasks: `BUILD-TASKS.md` (same folder as this file).
 
-## Scope
+Tools used for this spec, in order: `ux/information-architecture` + `ux/interaction-design` (sections IA, Flows, Parity), `design:design-system` (Tokens), `frontend-design` (Layout direction), `design:ux-copy` (Copy). The identity is fixed by the manual; `frontend-design` only shapes layout and hierarchy.
 
-Three pages, plain HTML/CSS/JS, no build: `index.html` (Início, persuade), `projeto.html` (Projeto + inscrição, LGPD consent), `admin.html` (Admin › Inscrições, operate, dense). Seed copy: `data.js` (copied from v2, global renamed `PROAME_V3_SEED`). Light and dark via a header toggle, saved in localStorage.
+Status of this file: spec for the rebuild. The files `index.html`, `projeto.html`, `admin.html`, `styles.css`, `app.js`, `data.js` still describe v3.0 (3 pages) until task 5a-5d land. "Present / partial / missing" below always refers to v3.0.
 
-## Direction
+## Contents
 
-Warm, plain and direct. Fraunces carries the headings (editorial, humane); Source Sans 3 does everything functional. The one memorable moment is the Home hero: a large serif headline set against a calm mission card, with two CTAs side by side. Everything else stays quiet so the green primary and the lime fills read as deliberate.
+1. Direction and decisions kept
+2. IA (sitemap, navigation per breakpoint, footer)
+3. Flows
+4. Parity matrix
+5. Tokens
+6. Layout direction
+7. Copy (pt-BR)
+8. Not in v3 and open items
 
-Plan review (against the "generic AI page" traits): no tracked all-caps eyebrows (the admin kicker is sentence case), no middle-dot meta lines, no arrows on links, no monospace, no gradient washes, no shadows on cards (shadows only on the dialog), one radius per role (input 4, button 8, card 16, chip pill). The card grid is still the dominant pattern; the manual asks for it, so it is kept but kept flat.
+## 1. Direction and decisions kept
 
-## Decisions
+Warm, plain and direct. Source Sans 3 does everything functional. Headings use a serif; **the heading font is an open A/B for Helder** (Fraunces vs Source Serif 4; Fraunces is a known "generated page" tell, so it is not assumed). v3.1 offers both through a footer switch (section 5.6). The one memorable moment stays the Home hero: a large serif headline against a calm mission card, two CTAs side by side. Everything else is quiet so the green primary and the lime fills read as deliberate.
 
-- **Logo on the green header:** the reversed (white) logo is used on the brand green. The full-colour logo is never placed on a brand fill (manual 2.3, rule 3). The manual's example header is green; this follows it.
-- **Accent group per screen:** Home has the accent only on the secondary CTA ("Quero colaborar"). Projeto has the accent only on the info note. Admin has the accent only on the selected status filter. Project chips are neutral so they do not compete (manual 3.1).
-- **Lime:** only as a fill with dark ink (`Novo` badge, `Nova` status).
-- **Nav current item:** a surface pill with ink text, not a darkened green. A darkened green fails AA with black text (axe caught this).
-- **Links:** `primaryText` (#166E00 light, #67BF4D dark), never the accent.
-- **Table on phones:** rows reflow into two-column blocks under 600 px (no horizontal scroll). Telephone, CadÚnico and date are hidden on phones and shown in the detail dialog.
-- **CadÚnico** is masked in the list (`***.***.789`). The CSV export carries the full value (manual / CLAUDE.md LGPD). This is a prototype stand-in for the private API.
-- **Form:** validation runs on submit only. Errors use an icon and words, `aria-invalid`, and a summary that takes focus (pt-BR copy from manual section 1).
-- **Photos:** no photos exist in the repo, so the project photo slots are neutral placeholder blocks with the caption as the alt text (manual 5 alt-text rule).
-- **Spacing:** 4 px scale tokens only (`--s1`…`--s9`).
-- **Design-critique fixes (2026-11-28):** (1) Header: the theme toggle sits outside the nav, so at 390 px it stays on the brand row and the links take row 2. (2) Projeto: text and the signup form share the row evenly (1fr / 1fr), and the photo slots (16:9) stack under the text in the left column, so the left column fills instead of ending early. (3) Home: the collaboration section is a full-bleed `--surface` band with `--line` edges and `--bg` cards, a tonal pause between the card sections, using only manual tokens.
+Kept from v3.0 (still valid under manual v1.1):
 
-## Not in v3
+- Reversed (white) logo on the green header. The full-colour logo never sits on a brand fill (manual 2.3).
+- One accent group per screen; the accent is never the primary action. Project chips are neutral; only the selected filter chip uses the accent.
+- Lime only as a fill with dark ink (`Novo` badge, `Nova` status). Never text, never outlined.
+- Nav current item is a surface pill with ink text, not a darkened green.
+- Links use `primary` (text-safe), never the accent.
+- Table reflow under 600 px (no horizontal scroll). Phone, CadÚnico and date move into the detail dialog.
+- CadÚnico masked in the list (`***.***.789`); the CSV carries the full value (CLAUDE.md LGPD; the prototype stands in for the private API).
+- Validation on submit only; errors use icon + words + `aria-invalid`, plus a summary that takes focus.
+- Photo slots are neutral placeholder blocks with the caption as alt text (no real photos in the repo).
+- Cards are flat: 1 px `lines` border, no shadow. Shadows only on menus and dialogs. One radius per role.
+- No tracked all-caps eyebrows, no middle-dot meta lines, no arrows on links, no monospace, no gradient washes.
 
-- Footer A/B/C accent switch: skipped. The accent values for A and C are in `findings.md`, but a switch would need a second theme variable set and the brief marks it optional; not required for the three-page review.
-- Admin pages other than Inscrições, the collaboration form, and Quem somos.
-- Real persistence: signups are kept in the browser's localStorage only.
+Changed by manual v1.1 (details in section 5): the header becomes `primary` `#166E00` with white ink (was brand `#3E9528` with black ink); lime is re-measured to `#9ABC26`; semantic colours have their own hues (success teal, info azure, error `#CC2925` with a separate fill).
 
-## Verification
+## 2. IA
 
-Playwright, 390/768/1280, light and dark, against `http://127.0.0.1` (file:// is blocked by the MCP): 0 horizontal overflow, 0 console errors, 0 axe-core violations of any impact on all three pages. Interaction checks: empty submit, phone validation, consent gate, successful submit, status filter, search, detail dialog and status save. CSV export was not exercised.
+### 2.1 Architecture decision for the prototype (assumption A1, not blocking)
+
+v3.0 is three HTML files. Parity needs 21 routes, and the v2 logic being reused (`v2/pages-public.js`, `v2/pages-admin.js`, `v2/app.js`) is a hash-routed SPA. v3.1 therefore uses **one shell (`index.html`) with a hash router**, as v1 and v2 do. `projeto.html?id=X` and `admin.html` stay as two-line redirect stubs to `index.html#/projeto/X` and `index.html#/admin`, so links already shared with the stakeholder keep working. Route paths mirror the future production URLs (public static SSR, admin interactive). <!-- impl decision: hash SPA chosen for reuse of v2 logic and to stay within file limits; assumption A1, revisit only if Helder wants multi-page output -->
+
+### 2.2 Sitemap
+
+Public (8 routes):
+
+| # | Screen | Route | Source |
+|---|--------|-------|--------|
+| S01 | Início | `#/` | hero, missão, 4 serviços, próximos projetos, faixa "Como posso colaborar" |
+| S02 | Quem somos | `#/quem-somos` | `pages.quemSomos.body` |
+| S03 | O que realizamos | `#/servicos` | `services[]` (admin-editable) |
+| S04 | O que temos | `#/projetos` | published projects; filter chips Tipo / Data / Foto; live count |
+| S05 | Projeto + inscrição | `#/projeto/:id` | facts, gallery, signup form built from the project's fields |
+| S06 | Como posso colaborar | `#/colaborar` | `helpOffers[]` cards + offer form |
+| S07 | Transparência | `#/transparencia` | published editais, download |
+| S08 | Página não encontrada | any unknown route | 404 |
+
+Admin (13 routes, session gate; unauthenticated visits go to S09 with a message):
+
+| # | Screen | Route | Notes |
+|---|--------|-------|-------|
+| S09 | Entrar | `#/admin/login` | 2 steps |
+| S10 | Painel | `#/admin` | stat tiles, recent lists, restore sample data |
+| S11 | Páginas e contato | `#/admin/paginas` | texts + contact, "Testar" per link |
+| S12 | Projetos | `#/admin/projetos` | list, publish state, "Novo projeto" |
+| S13 | Projeto (criar/editar) | `#/admin/projetos/novo`, `#/admin/projetos/:id` | fields, photos, field builder, live preview, "Novo tipo" |
+| S14 | Inscrições | `#/admin/inscricoes` | filters, masked CadÚnico, detail dialog, CSV |
+| S15 | Ofertas | `#/admin/ofertas` | collaborator offers |
+| S16 | Editais | `#/admin/editais` | upload, over-cap dialog, publish, delete |
+| S17 | Administradores | `#/admin/administradores` | roles, 2FA state, temporary Root |
+| S18 | Configurações | `#/admin/configuracoes` | Root only: SMTP, LGPD term versions, notifications, edital size cap |
+| S19 | Auditoria | `#/admin/auditoria` | read-only log |
+| S20 | Ajuda | `#/admin/ajuda` | FAQ (`helpTopics`) |
+| S21 | Novidades | `#/admin/novidades` | release notes (`releases`) |
+
+Counting rule: the plan cites "18 screens" from the Explore inventory; this spec lists **21 routes** because it counts the project list and the project editor separately, plus the 404 and the login. Parity is measured on the 21.
+
+### 2.3 Navigation model
+
+Public header (MudAppBar): logo (reversed) at left, 6 items, theme toggle at right.
+Items, in order: Início, Quem somos, O que realizamos, O que temos, Como posso colaborar, Transparência. There is no Admin item in the header; the admin entry is in the footer and in the drawer's last row (manual admin autonomy does not require a prominent link on a public page).
+
+| Viewport | Class | Public nav | Admin nav |
+|----------|-------|------------|-----------|
+| 390 | compact (< 600) | burger -> temporary drawer from the left; header shows burger, logo, theme toggle | burger -> same drawer pattern, admin tree |
+| 768 | medium (600-959) | inline when all 6 items fit, otherwise the same burger; measured, not assumed (v2 `fitNav` logic, `app.js` 380-418). Expected result at 768: burger | burger -> drawer |
+| 1280 | expanded (>= 960) | inline, current item as surface pill | permanent left rail 256 px (MudDrawer persistent) + top bar |
+
+Breakpoints: 600 and 960, aligned with MudBlazor `Sm` and `Md`. The v3.0 value 900 is replaced by 960.
+
+Drawer behaviour: `role="dialog"` `aria-modal="true"` `aria-label="Menu"`; focus moves to the first item on open and returns to the burger on close; Tab is trapped (MudFocusTrap equivalent); Escape and scrim click close; rows are >= 48 px; the current item has `aria-current="page"` and a surface-pill state plus a leading bar (not colour alone). Last rows in the public drawer: "Contato" (jumps to and focuses `footer#contato`) and "Área do administrador".
+
+Admin nav groups (plain sentence-case headings, no all-caps):
+
+- Painel
+- Conteúdo: Páginas e contato, Projetos, Editais
+- Participação: Inscrições, Ofertas
+- Sistema: Administradores, Configurações (Root), Auditoria
+- Suporte: Ajuda, Novidades
+
+Admin top bar: logo, current section title (an `h1` in the content, not in the bar), "?" help button (opens the page-help dialog from `pageHelp`), "Sair". Breadcrumb only on S13 (Projetos > Editar projeto).
+
+Skip link: first focusable element, text "Ir para o conteúdo", visible on focus, targets `main#conteudo` (`tabindex="-1"`). Not found in `app.js` v3.0; 5a adds it or confirms it in the HTML.
+
+### 2.4 Footer content model
+
+`<footer id="contato" tabindex="-1">`, three zones. Mobile order is contact first (the v3.0 complaint was usability), then navigation, then prototype options.
+
+| Zone | Content | Notes |
+|------|---------|-------|
+| Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; telefone, WhatsApp, e-mail, each a real link plus a copy button; Instagram, YouTube links | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; social links `target="_blank" rel="noopener"` with sr-only " (abre em nova aba)"; copy button gives a toast and an `aria-live` message |
+| Navegue | the 6 public items, Transparência (also an item), "Área do administrador" | |
+| Opções do protótipo | Acento A/B/C (radio group), Fonte dos títulos A/B (radio group), "Ver em moldura de celular" (checkbox, v1 parity, desktop only), links "Protótipo v1" and "Protótipo v2" | all options persist; see section 5.6 |
+| Base bar | "© 2026 PROAME", "Protótipo com dados fictícios", "Versão 0.5.0" linking to S21 | the release number comes from `releases[0]` |
+
+Data source: `org` and `contact` in `data.js` (address, phone, whatsapp, email, instagram, youtube); editable from S11 (admin autonomy). The `wa.me` and `tel:` targets are derived from the digits, never typed twice. Instagram `@proame.rede` -> `https://www.instagram.com/proame.rede`; YouTube `ProameCast` -> `https://www.youtube.com/@ProameCast`. <!-- impl decision: social URL shapes derived from the handles in data.js; S11 "Testar" verifies them -->
+
+## 3. Flows
+
+Notation: Trigger -> steps -> end states. Every flow has a keyboard path (Tab order follows reading order; Enter/Space activate; Escape closes dialogs and the drawer). Errors never rely on colour alone.
+
+### F1. Signup (S05)
+
+1. Visitor opens S05. If the project is closed, the form is replaced by the "Inscrições fechadas" note.
+2. Form renders from the project's field list: 4 locked base fields (Nome, Endereço, Telefone, CadÚnico) then custom fields, each of the 10 types (section 3.3).
+3. Consent checkbox: label is the stored `consentText`; next to it a link "Ler o termo completo (versão N)" opens the **term dialog** (MudDialog): title, version and date from `termHistory`, plain-language text, single "Fechar" button. Focus returns to the link.
+4. **Turnstile placeholder** block "Verificação de segurança" is shown above the submit button. In the prototype it is pre-completed; the copy and an error state are specified so production wiring is a swap.
+5. Submit validates all fields in order. On failure: the **error summary** (role `alert`, title "Confira os campos marcados", one anchor link per error) receives focus; each invalid field shows icon + message + `aria-invalid`; pressing a summary link focuses the field.
+6. On success: the signup is stored with `consentText` **and `consentVersion`** (v2 stored the text only) and the form is replaced by the confirmation box "Inscrição enviada" with two links.
+7. End states: success, closed, validation error. Re-submit after a fix clears the summary.
+
+### F2. Collaborator offer (S06)
+
+1. Visitor reads the 4 offer cards (Financeiramente, Cesta básica, Mão de obra / Serviço, Formação). Each card has "Quero oferecer isto", which preselects the matching "Como você quer colaborar?" option and moves focus to the form.
+2. Fields (as v2 `COLLAB_FIELDS`): Nome, Perfil (Empresa, Professor, Monitor, Segurança, Outro), Colaboração, Telefone, E-mail (optional), Observação (optional), consent (same term dialog and version).
+3. Submit / error summary / success follow F1. Success title "Obrigado por querer colaborar".
+
+### F3. Edital download (S07)
+
+1. List of published editais (title, date, size). Each has "Baixar edital {título}" with the file type and size in the accessible name ("PDF, 1,2 MB").
+2. Click starts the download of the prototype sample file and shows a toast. Plain-language intro explains what an edital is.
+3. Empty state when none is published.
+
+### F4. Admin login with 2-step gate (S09)
+
+1. Step 1: e-mail and password -> "Continuar". Wrong credentials: a single generic error (no hint which field).
+2. Step 2: 6-digit code from the authenticator app -> "Entrar"; "Voltar" returns to step 1; a link explains recovery codes.
+3. Success sets the session (`sessionStorage`, key `proame-v3-session`) and routes to S10, or to the originally requested admin route.
+4. Visiting any admin route without a session routes to S09 with the message "Entre para acessar a área do administrador." "Sair" clears the session and routes to S01 with a toast. Demo credentials are the v2 ones; the form shows a one-line prototype hint.
+
+### F5. Project create/edit with field builder (S12, S13)
+
+1. S12 lists projects (title, tipo, dates, published, signups count) with "Novo projeto" and per-row "Editar".
+2. S13 sections: Dados do projeto (título, descrição, tipo + "Novo tipo", início, fim), Fotos (up to the shown count, each <= 1 MB, with alt text input), Inscrições (open/closed, published), Campos do formulário, Prévia.
+3. **Novo tipo**: a MudDialog with one text field; creates the type and selects it. Duplicate or empty names show an inline error.
+4. **Field builder**: the 4 base fields are locked (no remove/reorder, lock icon plus text "Fixo"). "Adicionar campo" appends a custom field with: label, type (10), required, help text, options (only for Seleção, one per line). Reorder with "Subir" / "Descer" (keyboard-first, no drag required). "Remover" opens a confirmation dialog (v2 had none).
+5. The 10 types: Texto, Texto longo, Número, Data, Hora, E-mail, Telefone, Seleção (lista), Sim/não (caixa de seleção), Intervalo de datas e horas.
+6. The live preview re-renders on every change, using the same `fieldHtml` as S05.
+7. "Salvar projeto" validates (título, tipo, fields have labels, Seleção has >= 2 options) with the same error-summary pattern; toast on save.
+
+### F6. Inscrições filter and CSV (S14)
+
+1. Filters: Projeto (select), Status (neutral chips, the selected one uses the accent), search by name. Count line is `aria-live="polite"`.
+2. Row opens the detail dialog (answers, consent text and version, status select + "Salvar status").
+3. "Baixar CSV": separator `;`, UTF-8 with BOM, file `inscricoes-proame-exemplo.csv`, columns: Projeto, Nome, Endereço, Telefone, CadÚnico (full), Status, Recebida em, Versão do termo, then one column per answer key. Applies the current filters.
+
+### F7. Editais upload with over-cap dialog (S16)
+
+1. Fields: Título, Data, Arquivo (PDF). Help states the current cap (read from Configurações, not hard-coded).
+2. Choosing a file: wrong type -> inline error. Size > cap -> **over-cap dialog** (MudMessageBox) with the file name, its size, the cap, and the two ways out; the file is not kept.
+3. Valid file: the prototype computes SHA-256 (`crypto.subtle`) and shows the first 12 hex characters with the label "Impressão digital (SHA-256)"; the file is stored byte-identical (no conversion). Toast "Edital enviado. Ele ainda não está publicado."
+4. List: publish switch, "Excluir" with a confirmation dialog; toast on each action.
+
+### F8. Administradores with temporary Root (S17)
+
+1. Table: name, role chip (Root/Admin, with text), 2FA state (icon + words), active, last access, Root until.
+2. "Dar acesso Root temporário" opens a dialog: administrator select, end date (must be in the future). Saves `rootUntil`; the table shows the date.
+3. Guards: the last active Root cannot be deactivated or demoted (inline error, no dialog); with fewer than 2 active Roots a warning alert is shown. Deactivation asks for confirmation.
+
+### F9. Configurações (S18, Root only)
+
+1. Non-Root administrators see a notice and read-only text; no inputs.
+2. Sections: E-mail (SMTP) with "Enviar e-mail de teste"; Termo de uso dos dados (LGPD) with "Publicar nova versão" and the version history; Notificações (3 switches); **Editais: tamanho máximo do PDF (MB)** (new in v3.1, default 2, allowed 1 to 50). <!-- impl decision: bounds 1-50 MB are a prototype assumption; the real cap is configured in the admin per CLAUDE.md and is validated server-side -->
+3. Publishing a new term version appends to `termHistory` and bumps `consentVersion`; existing signups keep their own version.
+
+### F10. Shared interaction rules
+
+- Confirmation dialogs: title states the object and the action; primary button repeats the verb; the safe button is labelled with the safe verb ("Manter edital"); focus starts on the safe button for destructive actions.
+- Toasts: bottom-centre on mobile, bottom-left on desktop, 5 s, `role="status"`, never the only record of an error.
+- Every admin list has loading (skeleton), empty and error states per `code-principles.md § UI Rendering`.
+- Theme, accent and heading-font choices persist across reloads; none of them is written until the user chooses (section 5.6).
+
+## 4. Parity matrix
+
+Status key: **present** = works as specified; **partial** = exists in v3.0 but defective or incomplete; **missing** = absent. Column "From" is v1, v2 or N (new in v3.1: gap found while auditing, not in v1/v2).
+
+### 4.1 Screens (21)
+
+| ID | Screen | From | v3.0 | v3.1 component or note |
+|----|--------|------|------|------------------------|
+| S01 | Início | v1, v2 | partial | exists; lacks "O que realizamos" block links, CTA band, footer fixes |
+| S02 | Quem somos | v1, v2 | missing | |
+| S03 | O que realizamos | v1, v2 | missing | |
+| S04 | O que temos (filters) | v1, v2 | missing | v3.0 has a project list inside Início, no filters |
+| S05 | Projeto + inscrição | v1, v2 | partial | no term dialog, no Turnstile, summary copy and anchors, no version stored, no help "?" |
+| S06 | Como posso colaborar | v1, v2 | missing | |
+| S07 | Transparência | v1, v2 | missing | |
+| S08 | 404 | v1, v2 | missing | |
+| S09 | Entrar (2 steps) | v1, v2 | missing | |
+| S10 | Painel | v1, v2 | missing | |
+| S11 | Páginas e contato | v1, v2 | missing | |
+| S12 | Projetos (lista) | v1, v2 | missing | |
+| S13 | Projeto criar/editar + builder | v1, v2 | missing | adds "Novo tipo" (v1 only) and remove confirmation (N) |
+| S14 | Inscrições | v1, v2 | partial | filters, detail dialog, mask done; CSV not exercised; no term version column |
+| S15 | Ofertas | v1, v2 | missing | |
+| S16 | Editais | v1, v2 | missing | configurable cap (N) |
+| S17 | Administradores | v1, v2 | missing | |
+| S18 | Configurações | v1, v2 | missing | adds cap setting (N) |
+| S19 | Auditoria | v1, v2 | missing | |
+| S20 | Ajuda | v1, v2 | missing | |
+| S21 | Novidades | v1, v2 | missing | |
+
+Screens total: **21. Present 0, partial 3 (S01, S05, S14), missing 18.**
+
+### 4.2 Cross-cutting features and shell (25 rows)
+
+| ID | Feature | From | v3.0 | Note |
+|----|---------|------|------|------|
+| X01 | Header with reversed logo | v3 | present | colours change per manual v1.1 |
+| X02 | Public nav: 6 items | v1, v2 | partial | v3.0 has 3 links |
+| X03 | Adaptive burger drawer with focus trap | v1, v2 | missing | |
+| X04 | Admin nav (grouped, rail + drawer) | v1, v2 | missing | |
+| X05 | Skip link and `main#conteudo` | N | missing | not found in `app.js`; verify in HTML |
+| X06 | Theme toggle, label "Modo escuro", persists | v1, v2 | partial | persistence bug and fixed label |
+| X07 | `footer#contato` focus target | v1 | missing | |
+| X08 | Phone, WhatsApp, e-mail links | v1, v2 | partial | wrong `tel:` target, no WhatsApp |
+| X09 | Copy button per channel | v1 | missing | |
+| X10 | Address with map link | v1, v2 | partial | text only |
+| X11 | Instagram and YouTube links, new-tab note | v1, v2 | partial | plain text |
+| X12 | Área do administrador link | v1, v2 | missing | |
+| X13 | Links to v1 and v2 | v3 | present | |
+| X14 | Release number and Novidades link | v2 | missing | |
+| X15 | "Dados fictícios" note | v1, v2 | missing | |
+| X16 | Palette / accent switch A/B/C | v1 | missing | now a token swap (5.6) |
+| X17 | Phone-frame toggle | v1 | missing | desktop only; low priority (assumption A2) |
+| X18 | Term dialog with version | v1 | missing | |
+| X19 | Turnstile placeholder | v1, v2 | missing | |
+| X20 | Error summary with anchors, "Confira os campos marcados" | v2 | partial | summary exists; copy and anchors differ |
+| X21 | Page help "?" button and dialog | v1, v2 | missing | |
+| X22 | Toasts | v1, v2 | present | |
+| X23 | Confirmation dialogs (MudMessageBox pattern) | v1, v2 | partial | only the detail dialog exists |
+| X24 | Dynamic field types (10) rendered in forms | v1, v2 | partial | `fieldHtml` covers part; verify datetime-range |
+| X25 | Heading-font A/B switch and self-hosted fonts | N | missing | manual v1.1 finding 9 |
+
+Features total: **25. Present 3 (X01, X13, X22), partial 8 (X02, X06, X08, X10, X11, X20, X23, X24), missing 14.**
+
+### 4.3 Gaps found beyond v1/v2 (N rows, already counted above or in screens)
+
+- Term version stored on each signup and exported (S05, S14).
+- Configurable edital cap (S16, S18); v1 and v2 hard-code 2 MB.
+- Field removal confirmation (S13).
+- Theme persistence bug (X06).
+
+### 4.4 Accent group per screen (manual: one group per screen, never the primary action)
+
+| Screen | Accent element | Screen | Accent element |
+|--------|----------------|--------|----------------|
+| S01 | secondary CTA "Quero colaborar" | S12 | none |
+| S02, S03 | none | S13 | the preview note |
+| S04 | selected filter chips | S14 | selected status chip |
+| S05 | info note | S15, S19, S20, S21 | none |
+| S06 | offer-card icons | S16 | "Novo" badge uses lime; accent none |
+| S07 | none | S17 | none |
+| S08 | none | S18 | none |
+| S09 | none | S10 | "Novas inscrições" tile container |
+| S11 | none | | |
+
+## 5. Tokens
+
+Audit of `styles.css` v3.0 against manual v1.1 (sections 3.3, 3.6, 6, 8.1). Light value first, dark second. The CSS custom properties are the prototype's mirror of the `PaletteLight`/`PaletteDark` properties; names in the last column are the MudBlazor property they map to (manual 8.1). No hard-coded hex outside this token block.
+
+### 5.1 Colour tokens
+
+| v3.0 property (light / dark) | Manual token | New property | v3.1 value (light / dark) | MudBlazor | Change |
+|------------------------------|--------------|--------------|---------------------------|-----------|--------|
+| `--bg` #FAFAF3 / #121410 | surface | `--bg` | same | `Background` | keep |
+| `--surface` #EEEEE8 / #1E201C | surfaceContainer | `--surface` | same | `Surface` | keep |
+| `--ink` #1A1C18 / #E2E3DC | onSurface | `--ink` | same | `TextPrimary` | keep |
+| `--ink-2` #43483F / #C3C8BC | onSurfaceVariant | `--ink-2` | same | `TextSecondary` | keep |
+| `--outline` #73796E / #8D9387 | outline | `--outline` | same | `LinesInputs` | keep |
+| `--line` #C3C8BC / #43483F | outlineVariant | `--line` | same | `LinesDefault` | keep |
+| `--primary` #3E9528 / #67BF4D | brand | **`--brand`** | #3E9528 / #3E9528 | CSS var `--proame-brand` | rename; decoration only (logo, illustration, large fills), never text or control |
+| `--primary-text` #166E00 / #67BF4D | primary | **`--primary`** | #166E00 / #67BF4D | `Primary` | rename; text, links, controls, header |
+| `--on-primary` #000 | onPrimary | `--on-primary` | #FFFFFF / #000000 | `PrimaryContrastText` | value fix (was black) |
+| (absent) | primaryContainer / on | **add** `--primary-container`, `--on-primary-container` | #9CF97F, #032100 / #0E5300, #9CF97F | CSS vars | add |
+| (absent) | primaryHover | **add** `--primary-hover` | #297A14 / #5FB047 | `PrimaryDarken` | add (hover) |
+| (absent) | primaryPressed | **add** `--primary-pressed` | #2D7D1A / #5DAC45 | CSS var | add (pressed) |
+| (absent) | brandDeep | **add** `--brand-deep` | #035C2B / #035C2B | CSS var | add; deep logo green, large fills only |
+| `--lime` #A8CF45 / #A8CF45 | lime | `--lime` | #9ABC26 / #9FBA4B | `Secondary` | value fix (re-measured) |
+| `--on-lime` #151F00 | onLime | `--on-lime` | #161E00 | `SecondaryContrastText` | value fix (1 digit) |
+| `--accent` #3755C5 / #B8C4FF | accent (option B) | **`--tertiary`** | per option, 5.6 | `Tertiary` | rename |
+| `--on-accent` #FFF | onAccent | **`--on-tertiary`** | per option | `TertiaryContrastText` | rename |
+| `--accent-container` / `--on-accent-container` | accentContainer | **`--tertiary-container`**, **`--on-tertiary-container`** | per option | CSS vars | rename |
+| (absent) | accent hover/pressed | **add** `--tertiary-hover`, `--tertiary-pressed` | state layers, 5.3 | `TertiaryDarken` | add (gap) |
+| `--success` #0E5300 / #81DC66 | success (teal) | `--success` | #2A7766 / #8BD5C0 | `Success` | value fix (v3.0 green clashed with brand) |
+| (absent) | successContainer / on | **add** `--success-container`, `--on-success-container` | #A6F1DC, #002019 / #005143, #A6F1DC | CSS vars | add |
+| `--warning` #865300 / #FFB960 | warning (ochre) | `--warning` | #826700 / #EAC248 | `Warning` | value fix |
+| (absent) | warningContainer / on | **add** `--warning-container`, `--on-warning-container` | #FFE08A, #241A00 / #574400, #FFE08A | CSS vars | add |
+| `--error` #BA1A1A / #FFB4AB | error + errorFill | `--error` + **`--error-fill`** | #CC2925 / #FFB4AB; fill #BA1A1A / #FFB4AB | `Error` | split: text uses `--error`, solid fills use `--error-fill` |
+| (absent) | onErrorFill | **add** `--on-error-fill` | #FFFFFF / #000000 | `ErrorContrastText` | add |
+| (absent) | errorContainer / on | **add** `--error-container`, `--on-error-container` | #FFDAD6, #410002 / #93000A, #FFDAD6 | CSS vars | add |
+| `--info` #3755C5 / #B8C4FF | info (azure) | `--info` | #2C709E / #91CDFF | `Info` | value fix (v3.0 reused the accent colour) |
+| (absent) | infoContainer / on | **add** `--info-container`, `--on-info-container` | #CCE5FF, #001E31 / #004B72, #CCE5FF | CSS vars | add |
+| `--appbar` #3E9528 / #1E201C | primary (light), surfaceContainer (dark) | `--appbar` | #166E00 / #1E201C | `AppbarBackground` | value fix |
+| `--appbar-ink` #000 | onPrimary | `--appbar-ink` | #FFFFFF / #E2E3DC | `AppbarText` | value fix |
+| `--nav-current` #FAFAF3 | surface pill | `--nav-current` | #FAFAF3 / #121410 | CSS var | keep |
+| `--focus` #166E00 | primary | `--focus` | #166E00 / #67BF4D | CSS var | keep |
+| (absent) | focus on green | **add** `--focus-on-appbar` | #FFFFFF / #E2E3DC | CSS var | add; `--focus` is invisible on the green header |
+| `--scrim` | scrim | `--scrim` | unchanged | `OverlayDark` | keep |
+| `--shadow` | elevation | **`--shadow-overlay`** | unchanged | `Elevation` | rename; menus and dialogs only |
+
+Dark-mode header: v3.0 uses `surfaceContainer` with the reversed logo, kept. If the manual (2.3) is read as requiring green in dark, the fallback is `brandDeep` #035C2B with white ink (contrast about 8.2:1); 5a confirms against the manual text and does not change it alone. <!-- impl decision: dark header stays surfaceContainer, as v3.0; fallback recorded above -->
+
+Semantic text pairs (text on `--bg`): error `--error`, success `--success`, warning `--warning`, info `--info` each meet AA at 4.5:1 per the manual's contrast table; containers are used with their `on-*-container` colour. Alerts always carry an icon and a word ("Erro", "Atenção", "Informação", "Pronto").
+
+### 5.2 Shape, spacing and type
+
+| Token | Value | Status in v3.0 |
+|-------|-------|----------------|
+| `--r-input`, `--r-badge` | 4px | `--r-input` present, badge **add** |
+| `--r-button` | 8px | present |
+| `--r-card`, `--r-dialog` | 16px | card present, dialog **add** |
+| `--r-chip` | 999px | present |
+| `--s1`...`--s9` | 4, 8, 12, 16, 24, 32, 48, 64, 96 px | present; 5a verifies the values and converts to `rem` |
+| `--wrap` | 1200px | present; gutters 4/16 compact, 8/16 medium, 12/24 expanded (manual grid) |
+| `--font-body` | Source Sans 3 | present |
+| `--font-head` | Fraunces or Source Serif 4 (switch) | present, single value; **add** switch |
+| `--target` | 3rem (48 px) | **add**; minimum interactive size |
+
+Type scale (ratio 1.25, `rem` plus `clamp()` because MudBlazor has no typography breakpoints; manual 6). Values interpolate from the compact size at 390 px to the expanded size at 1200 px:
+
+| Token | Compact / expanded | `clamp()` | MudBlazor Typo |
+|-------|-------------------|-----------|----------------|
+| `--fs-h1` | 36 / 44 px | `clamp(2.25rem, 2.01rem + 0.99vw, 2.75rem)` | `h3` |
+| `--fs-h2` | 30 / 36 px | `clamp(1.875rem, 1.69rem + 0.74vw, 2.25rem)` | `h4` |
+| `--fs-h3` | 25 / 30 px | `clamp(1.5625rem, 1.41rem + 0.62vw, 1.875rem)` | `h5` |
+| `--fs-h4` | 20 / 24 px | `clamp(1.25rem, 1.13rem + 0.49vw, 1.5rem)` | `h6` |
+| `--fs-body` | 16 px (1rem) | none | `body1` |
+| `--fs-caption` | 14 px (0.875rem) | none | `body2` and `subtitle2`, `caption` |
+
+Line heights: body 1.5, headings 1.2 (H1 1.15). <!-- impl decision: line heights chosen by the 1.25 scale convention; the manual gives sizes only. Record in manual v1.1 changes note if confirmed -->
+
+v3.0 uses px sizes, a single 900 breakpoint and no `transition`; all three change.
+
+### 5.3 State tokens (gap closed)
+
+| State | Rule |
+|-------|------|
+| Hover | primary: `--primary-hover`. Others: a state layer, `color-mix(in srgb, var(--on-X) 8%, var(--X))` |
+| Pressed | primary: `--primary-pressed`. Others: 12% state layer |
+| Focus | 2 px ring in `--focus` (`--focus-on-appbar` inside the header and drawer header), offset 2 px; never removed |
+| Disabled | 38% opacity on ink; also not focusable for native controls; an explanatory text accompanies any disabled primary action |
+| Selected chip | `--tertiary-container` fill with `--on-tertiary-container` text plus a check icon |
+| Error field | `--error` border 2 px plus icon plus message |
+
+Accent hover/pressed are not in the manual; the 8%/12% layers are an addition to be recorded in a manual v1.1 note (not blocking). The 5d task contrast-checks every hover and pressed result for all three options in both modes.
+
+### 5.4 Motion
+
+| Token | Value | Use |
+|-------|-------|-----|
+| `--dur-fast` | 150ms | hover, press, chip select |
+| `--dur-base` | 250ms | drawer, dialog, toast |
+| `--ease` | `cubic-bezier(0.2, 0, 0, 1)` | all |
+
+`@media (prefers-reduced-motion: reduce)` sets both durations to `0.01ms` (the manual's reduced-motion rule). No non-user-triggered motion except one hero reveal at most; this spec adds none.
+
+### 5.5 Fonts
+
+Self-hosted woff2 from `Docs/Benchmark/prototype/assets/fonts/` (latin subset, `font-display: swap`), replacing the Google CDN links in `index.html` (LGPD: no IP transfer to Google; offline use). 5a lists the weights actually used and drops the rest.
+
+### 5.6 Accent switch (`?acento=a|b|c`) and other prototype switches
+
+- The accent changes only the `--tertiary*` set (container and on-colours included). Primary, lime, semantic and neutral tokens never change.
+- Selector: `html[data-accent="a"]`, `[data-accent="c"]`; B is the default (no attribute needed, but written as `data-accent="b"` for clarity). Dark values live under `html[data-theme="dark"][data-accent="..."]`.
+- Priority: URL `?acento=` (then stored) > stored (`proame-v3-accent`) > default B. A URL value is stored only after the user picks it in the footer; opening a shared link must not overwrite a visitor's saved choice. <!-- impl decision: URL param is a preview, not a write -->
+- The pre-paint inline script in `index.html` sets `data-theme` and `data-accent` before first paint (no flash).
+- `<meta name="theme-color">` follows the header colour per mode (#166E00 / #1E201C).
+
+Values (from manual v1.1 section 3.6; Option C is a fill only, never text on light):
+
+| Option | Light accent / on | Light container / on | Dark accent / on | Dark container / on |
+|--------|-------------------|----------------------|------------------|---------------------|
+| A purple | #6B47BB / #FFFFFF | #E9DDFF / #23005C | #D0BCFF / #000000 | #522CA2 / #E9DDFF |
+| B blue-violet (default, provisional) | #3755C5 / #FFFFFF | #DDE1FF / #001454 | #B8C4FF / #000000 | #173AAC / #DDE1FF |
+| C amber | #D87900 / #000000 | #FFDCC1 / #2E1500 | #FFB779 / #000000 | #6C3A00 / #FFDCC1 |
+
+Other persisted switches: theme `proame-v3-theme` (written only on a user toggle), heading font `proame-v3-font` (`?fonte=a|b`, a = Fraunces, b = Source Serif 4; a Fraunces/Source Serif A/B of Helder's choice, no default declared "final"), phone frame `proame-v3-frame`.
+
+### 5.7 Theme persistence bug (5d)
+
+Hypothesis: `init()` calls `setTheme(currentTheme())` unconditionally, which writes the OS-derived default to `proame-v3-theme` as if the user had chosen it; a later OS or browser change then appears to "reset to dark". 5d must reproduce first with a failing Playwright check:
+
+1. Clear storage, emulate `prefers-color-scheme: dark`, load: `localStorage['proame-v3-theme']` must be null (currently expected to be `dark`).
+2. Re-emulate `light`, reload: `data-theme` must be `light`.
+3. Click the toggle, reload: the chosen mode must persist.
+
+If the check passes on v3.0, the hypothesis is wrong and 5d reports the actual cause before changing code. Fix: apply the attribute without writing; write only in the toggle handler. The button keeps the fixed visible label "Modo escuro" with `aria-pressed` reflecting the state (a state toggle does not rename itself). <!-- impl decision: fixed label + aria-pressed chosen over a label that flips between Modo escuro and Modo claro -->
+
+## 6. Layout direction
+
+The identity is fixed by the manual; this section only decides arrangement and hierarchy.
+
+### 6.1 Two modes
+
+| | Persuade (public) | Operate (admin) |
+|---|-------------------|-----------------|
+| Goal | convince a beneficiary or collaborator to act | let one person finish routine tasks quickly and safely |
+| Grid | 12 columns, `--wrap` 1200, gutters 12/24 | left rail 256 + content max 1200; content uses a 12 col grid with 1-2 columns of forms |
+| Density | generous: section padding `--s7` to `--s8` (48-64), card padding `--s5` (24) | compact: section gap `--s5` (24), card padding `--s4` (16), table rows 56 px |
+| Type | H1 large serif; body 16; line length <= 65ch | H1 = H3 size (25-30 px) so the title does not dominate; body 16; table text 14-16 |
+| Components | hero, cards, chips, galleries, long forms in one column | tables, filters, stats tiles, dialogs, side-by-side fields |
+| Images | photo slots 16:9 | none except project photo manager |
+| Interactive target | >= 48 px | >= 48 px (density is spacing, not smaller controls) |
+
+### 6.2 Page patterns
+
+- S01: hero (H1 + mission card + two CTAs, left-aligned), services as a 4-up card grid (2-up medium, 1-up compact), next projects (3 cards, newest first), tonal full-bleed band with the collaboration CTA.
+- S02, S03: a reading column of 65ch with a services list; S03 cards link to S04 filtered by type when one exists.
+- S04: filter row of chips (Tipo, Data, Foto) above the count and card grid; chips wrap; count is a polite live region.
+- S05: two columns >= 960 (text + gallery | form), single column below with the form first on compact (the action is the reason for the visit).
+- S06: 4 offer cards (2x2) then the form in a 65ch column.
+- S07: a list of editais, each a row with title, date, size and the download button; a plain-language intro.
+- Forms: single column, label above input, help text under the label, error under the field, 24 px between fields, submit left-aligned.
+- Admin tables reflow into blocks under 600 px with `DataLabel`-style labels. Row actions use a text button, not an icon-only button.
+
+### 6.3 Components mapped to MudBlazor
+
+Names checked against the MudBlazor MCP `list_components` (served version 9.5.0; the manifest in `Directory.Packages.props` pins 9.14.0, so every parameter is re-verified against 9.14.0 in the Razor port). `MudTable` breakpoint reflow was confirmed with `get_component_parameters MudTableBase`.
+
+| Prototype component | MudBlazor | Notes |
+|---------------------|-----------|-------|
+| Header, admin top bar | `MudAppBar` | |
+| Burger drawer, admin rail | `MudDrawer` (Temporary / Persistent) inside `MudLayout` | focus trap: `MudFocusTrap` is available |
+| Nav items and groups | `MudNavMenu`, `MudNavLink`, `MudNavGroup` | `Match` for `aria-current` |
+| Adaptive nav measurement | `MudBreakpointProvider` | replaces the v2 JS `fitNav` |
+| Page container | `MudMainContent`, `MudStack`, `MudGrid` + `MudItem` | `MudContainer` is not in the MCP list for 9.5.0; confirm on 9.14.0 or use a wrapper `div` with the CSS `--wrap` |
+| Buttons | `MudButton` (Filled / Outlined / Text), `MudIconButton` | lime only on `Filled` |
+| Text field, textarea | `MudTextField` (`Variant.Outlined`, `Lines`) | `HelperText`, `Error`, `ErrorText`, `Required` |
+| Number | `MudNumericField` | |
+| Select, option list | `MudSelect` + `MudSelectItem` | |
+| Checkbox, switch, radios | `MudCheckBox`, `MudSwitch`, `MudRadioGroup` + `MudRadio` | |
+| Date, time | `MudDatePicker`, `MudTimePicker` | **no datetime picker**: "Intervalo de datas e horas" is two `MudDatePicker` + two `MudTimePicker`. `MudDateRangePicker` covers dates only |
+| Phone / CadÚnico mask | `MudMask` | |
+| Form and validation | `MudForm` | summary built by a shared component, not per page |
+| File | `MudFileUpload` | size cap checked in the service, shown in the UI |
+| Chips | `MudChip` + `MudChipSet` | neutral by default; selected uses `Tertiary` |
+| Cards, panels | `MudCard` family, `MudPaper` (`Outlined`, `Elevation=0`) | no shadow |
+| Tables | `MudTable` (`Breakpoint`, `MudTd DataLabel`) | `MudDataGrid` is unnecessary at this size |
+| Dialogs | `MudDialog` via `IDialogService`; confirmations `MudMessageBox` | never native dialogs |
+| Toasts | `MudSnackbarProvider` + `ISnackbar` | |
+| Inline alerts | `MudAlert` (`Severity`) | icon plus word always |
+| Skeletons, progress | `MudSkeleton`, `MudProgressLinear` | |
+| FAQ | `MudExpansionPanels`, `MudExpansionPanel` | |
+| Breadcrumb | `MudBreadcrumbs` | |
+| Image, gallery | `MudImage`, `MudCarousel` (optional) | alt text required |
+| Links | `MudLink` | |
+| Tooltip | `MudTooltip` | never the only carrier of meaning |
+| Stat tiles | `MudCard` + `MudText` | |
+
+Shared components to build once in the RCL (no per-page versions): list base with loading/empty/error, `ErrorSummary`, `ContactBlock` (links + copy buttons), `ConfirmDialog`, `FieldRenderer` (10 types). Creating them is a new-component task (no consumers yet); once two pages bind to one it becomes governed per `component-change-governance.md`.
+
+## 7. Copy (pt-BR)
+
+Tone: "você", sentence case, plain words, short sentences, no jargon, no exclamation marks in errors. Explain "edital" on first use. Errors say what happened and what to do, and never rely on colour. Same name for the same thing everywhere (a button "Salvar projeto" produces the toast "Projeto salvo."). Strings in `{}` are values.
+
+### 7.1 Global
+
+| Element | Copy |
+|---------|------|
+| Skip link | Ir para o conteúdo |
+| Burger (open / close) | Abrir menu / Fechar menu |
+| Theme toggle | Modo escuro |
+| New-tab note (sr-only) | (abre em nova aba) |
+| Required legend | Campos com * são obrigatórios. |
+| Optional suffix | (opcional) |
+| Copy button name | Copiar {telefone, WhatsApp, e-mail} |
+| Copy success (toast and live region) | {Telefone} copiado. |
+| Copy failure | Não foi possível copiar. Selecione o texto e copie. |
+| Prototype note | Protótipo com dados fictícios. Nada é enviado: tudo fica só neste navegador. |
+| Loading | Carregando… |
+| List error | Não foi possível carregar a lista. Tente de novo. (button: Tentar de novo) |
+| 404 title / body | Página não encontrada / O endereço não existe ou foi trocado. Volte ao início ou veja os projetos. |
+| 404 buttons | Ir para o início / Ver projetos |
+
+### 7.2 Footer
+
+| Element | Copy |
+|---------|------|
+| Contact heading | Contato |
+| Labels | Endereço, Telefone, WhatsApp, E-mail, Instagram, YouTube |
+| Map link | Ver no mapa |
+| Nav heading | Navegue |
+| Admin link | Área do administrador |
+| Options heading | Opções do protótipo |
+| Accent group | Cor de destaque: Opção A (roxo), Opção B (azul-violeta), Opção C (âmbar) |
+| Heading font group | Fonte dos títulos: Opção A (Fraunces), Opção B (Source Serif 4) |
+| Frame option | Ver em moldura de celular |
+| Release | Versão {0.5.0}. Ver novidades |
+
+### 7.3 Signup (S05) and collaborator offer (S06)
+
+| Element | Copy |
+|---------|------|
+| Form heading (S05) | Inscrição |
+| Base-field helps | Nome: nome completo. Endereço: rua, número e bairro. Telefone: com DDD, por exemplo (61) 99999-9999. CadÚnico: Número do Cadastro Único (governo). Se não souber, procure o CRAS. |
+| Consent label | Li e concordo com o uso dos meus dados pessoais pelo PROAME para fins de inscrição e contato, conforme a Lei Geral de Proteção de Dados (LGPD). |
+| Term link | Ler o termo completo (versão {2}) |
+| Term dialog title / subtitle | Termo de uso dos dados pessoais / Versão {2}, de {20/11/2026} |
+| Term dialog body | O PROAME usa os seus dados só para organizar o projeto e falar com você. (1) Quais dados: nome, endereço, telefone, número do CadÚnico e as respostas do formulário. (2) Para quê: confirmar a sua vaga, avisar sobre datas e entrar em contato, inclusive por WhatsApp. (3) Quem vê: apenas pessoas autorizadas da equipe do PROAME. Não vendemos nem repassamos os seus dados. (4) Por quanto tempo: enquanto o projeto durar e pelo prazo que a lei pedir. (5) Seus direitos: você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento, pelo e-mail {contato@proame.org}. |
+| Term dialog note | Texto de exemplo do protótipo. O texto jurídico final será revisado pelo PROAME. |
+| Term dialog button | Fechar |
+| Turnstile heading | Verificação de segurança |
+| Turnstile text | Aqui aparece a verificação anti-robô (Cloudflare Turnstile). No protótipo ela já vem concluída. |
+| Turnstile error | Não foi possível confirmar que você não é um robô. Tente de novo. |
+| Submit | Enviar inscrição / Enviar oferta |
+| Error summary title | Confira os campos marcados |
+| Error summary intro | Corrija os itens abaixo para enviar. |
+| Summary item | {Rótulo}: {mensagem} |
+| Field error prefix (icon + word) | Erro: |
+| Messages | Preencha este campo. / Informe o telefone com DDD, por exemplo (61) 99999-9999. / Informe um e-mail válido, como nome@exemplo.com. / Informe um número. / Escolha uma opção. / Informe o início e o fim. / O fim deve ser depois do início. / Marque para concordar com o uso dos seus dados. / Complete a verificação de segurança. |
+| Signup success | Inscrição enviada. Recebemos a sua inscrição em {projeto}. A equipe do PROAME entra em contato pelo telefone informado. (links: Ver outros projetos, Voltar ao início) |
+| Signup closed | Inscrições fechadas. Acompanhe os próximos projetos na página inicial. |
+| Offer success | Obrigado por querer colaborar. Recebemos a sua oferta. A equipe do PROAME entra em contato em breve. |
+| Offer fields | Seu nome / Como você se descreve? / Como você quer colaborar? / Telefone / E-mail (opcional) / Quer contar mais? (opcional) |
+| Offer card button | Quero oferecer isto |
+| Page help "?" | Ajuda sobre esta página |
+
+### 7.4 Projetos (S04) and Transparência (S07)
+
+| Element | Copy |
+|---------|------|
+| Filter groups | Tipo / Data / Foto |
+| Count (polite) | {n} projetos encontrados (singular: 1 projeto encontrado) |
+| Empty | Nenhum projeto com esses filtros. Limpe os filtros para ver todos. (button: Limpar filtros) |
+| Transparência intro | Aqui ficam os editais do PROAME. Edital é um documento público com as regras de um projeto ou de uma seleção. |
+| Download button | Baixar edital {título} |
+| Download file info | PDF, {1,2} MB |
+| Download toast | Download iniciado. No protótipo o arquivo é de exemplo. |
+| Empty | Nenhum edital publicado no momento. Volte em breve. |
+
+### 7.5 Admin: login and shell
+
+| Element | Copy |
+|---------|------|
+| Step 1 title | Entrar na área do administrador |
+| Step 1 fields / button | E-mail / Senha / Continuar |
+| Step 1 error | E-mail ou senha incorretos. Confira os dados e tente de novo. |
+| Step 2 title / help | Verificação em duas etapas / Digite o código de 6 dígitos do aplicativo autenticador. |
+| Step 2 field / buttons | Código de 6 dígitos / Entrar, Voltar |
+| Step 2 error | Código incorreto. Confira o aplicativo e tente de novo. |
+| Recovery | Perdeu o acesso? Use um código de recuperação. |
+| Gate message | Entre para acessar a área do administrador. |
+| Logout toast | Você saiu da área do administrador. |
+| Logout button | Sair |
+
+### 7.6 Admin: Painel, Páginas e contato, Ofertas, Auditoria, Ajuda
+
+| Element | Copy |
+|---------|------|
+| Tiles | Novas inscrições / Novas ofertas / Editais publicados / Projetos publicados |
+| Recent empty | Nada por aqui ainda. Quando alguém se inscrever, aparece neste quadro. |
+| Restore dialog | Restaurar dados de exemplo? / Isso apaga o que você mudou neste navegador e volta aos dados de exemplo. / Restaurar dados, Cancelar |
+| Páginas fieldsets | Página inicial / Quem somos / Serviços / Contato |
+| Page fields | Título principal / Texto de apresentação / Missão / Texto / Endereço / Telefone / WhatsApp / E-mail / Instagram / YouTube |
+| Test link | Testar link (abre em nova aba) |
+| Save | Salvar páginas -> toast "Páginas salvas." |
+| Ofertas empty | Nenhuma oferta recebida ainda. Quando alguém preencher “Como posso colaborar”, ela aparece aqui. |
+| Auditoria columns / empty | Quando, Quem, O que / Nenhuma ação registrada ainda. |
+| Ajuda | Perguntas frequentes. Cada resposta abre ao clicar na pergunta. |
+
+### 7.7 Admin: Projetos, field builder
+
+| Element | Copy |
+|---------|------|
+| Titles | Novo projeto / Editar projeto |
+| New button | Novo projeto |
+| Fields | Título / Descrição / Tipo de projeto / Início / Fim / Fotos / Receber inscrições / Publicar no site |
+| Description help | Separe os parágrafos com uma linha em branco. |
+| Photo help | Cada foto pode ter até 1 MB. Descreva a foto para quem usa leitor de tela. |
+| Photo over 1 MB | A foto “{nome}” tem {2,4} MB e o limite é 1 MB. Escolha uma foto menor. |
+| New type button / dialog | Novo tipo / Novo tipo de projeto, field "Nome do tipo", help "Exemplos: Curso, Esporte, Dança.", buttons Criar tipo / Cancelar |
+| New type errors | Informe o nome do tipo. / Já existe um tipo com esse nome. |
+| Builder heading | Campos do formulário de inscrição |
+| Builder intro | Nome, Endereço, Telefone e CadÚnico sempre aparecem e não podem ser removidos. |
+| Locked badge | Fixo |
+| Add field | Adicionar campo |
+| Field settings | Rótulo do campo / Tipo de campo / Campo obrigatório / Texto de ajuda (opcional) / Opções (uma por linha) |
+| Type names | Texto / Texto longo / Número / Data / Hora / E-mail / Telefone / Seleção (lista) / Sim/não (caixa de seleção) / Intervalo de datas e horas |
+| Reorder | Subir / Descer |
+| Remove | Remover |
+| Remove dialog | Remover o campo “{rótulo}”? / Quem já se inscreveu mantém as respostas dadas a este campo. As próximas inscrições não terão esse campo. / Remover campo, Manter campo |
+| Builder errors | Dê um nome ao campo. / Informe pelo menos 2 opções. |
+| Preview heading / note | Prévia do formulário / É assim que o formulário aparece no site. |
+| Save / toasts | Salvar projeto / Projeto salvo. / Projeto criado. |
+| Project list empty | Nenhum projeto criado. Crie o primeiro para abrir inscrições. (button: Novo projeto) |
+
+### 7.8 Admin: Inscrições
+
+| Element | Copy |
+|---------|------|
+| Filters | Projeto (Todos os projetos) / Status / Buscar por nome |
+| Count | {n} inscrições (singular: 1 inscrição) |
+| CadÚnico note | O CadÚnico aparece parcialmente na lista. O arquivo CSV traz o número completo. |
+| CSV button / help | Baixar CSV / O arquivo traz os dados completos, inclusive o CadÚnico. Guarde com cuidado. |
+| CSV toast | Arquivo gerado: inscricoes-proame-exemplo.csv |
+| Empty | Nenhuma inscrição encontrada. Tente limpar os filtros. (button: Limpar filtros) |
+| Detail dialog | Inscrição de {nome} / Termo aceito: versão {2} / Status / Salvar status, Fechar |
+| Status toast | Status atualizado. |
+
+### 7.9 Admin: Editais
+
+| Element | Copy |
+|---------|------|
+| Fields | Título do edital / Data / Arquivo PDF |
+| File help | Somente PDF, até {2} MB. O arquivo é publicado exatamente como você enviou, sem compressão. |
+| Wrong type | O arquivo precisa ser um PDF. |
+| Over-cap dialog | Arquivo acima de {2} MB / O arquivo “{nome}” tem {3,1} MB e o limite é {2} MB. Reduza o PDF ou peça a um administrador Root para aumentar o limite em Configurações. / Escolher outro arquivo, Fechar |
+| Hash line | Impressão digital (SHA-256): {a3f1c9…} |
+| Upload toast | Edital enviado. Ele ainda não está publicado. |
+| Publish switch | Publicado no site |
+| Delete dialog | Excluir o edital “{título}”? / Ele sai do site e ninguém mais poderá baixar. Esta ação não pode ser desfeita. / Excluir edital, Manter edital |
+| Empty | Nenhum edital enviado. Envie o primeiro PDF acima. |
+
+### 7.10 Admin: Administradores and Configurações
+
+| Element | Copy |
+|---------|------|
+| Table columns | Nome / Perfil / Duas etapas / Situação / Último acesso / Root até |
+| 2FA state | Ativa / Inativa (icon + word) |
+| Temp Root button | Dar acesso Root temporário |
+| Temp Root dialog | Acesso Root temporário / Root controla tudo, inclusive Configurações. O acesso volta ao normal na data escolhida. / Administrador, Até quando / Conceder acesso, Cancelar |
+| Date error | Escolha uma data futura. |
+| Last-Root guard | Deve haver pelo menos um Root ativo. Defina outro Root antes de alterar este. |
+| One-Root warning | Há só um Root ativo. Recomendamos ter pelo menos dois, para não perder o acesso. |
+| Deactivate dialog | Desativar {nome}? / A pessoa não consegue mais entrar. Você pode reativar depois. / Desativar, Manter ativo |
+| Config non-Root | Somente administradores Root podem alterar as configurações. |
+| SMTP | E-mail (SMTP) / Servidor / Porta / Usuário / Senha (ph: Senha já salva. Deixe em branco para manter.) / Remetente / Enviar e-mail de teste |
+| Term | Termo de uso dos dados (LGPD) / Texto do termo / Cada edição cria uma nova versão. Inscrições antigas continuam ligadas à versão em que foram aceitas. / Publicar nova versão |
+| History row | Versão {2}, {20/11/2026}: {nota} |
+| Notifications | Avisar por e-mail quando houver: nova inscrição / nova oferta de colaboração / novo edital |
+| Cap | Editais / Tamanho máximo do PDF (MB) / Valor entre 1 e 50. |
+| Cap error | Informe um valor entre 1 e 50. |
+| Save / toast | Salvar configurações / Configurações salvas. |
+
+## 8. Not in v3 and open items
+
+Not in v3.1:
+
+- Real persistence and authentication: everything is in `localStorage`/`sessionStorage`; the real LGPD controls live in the private API.
+- A real Turnstile widget, real SMTP, real PDF storage.
+- The Razor/MudBlazor port (this prototype feeds `HANDOFF.md` and a later governed theme task; `ProameTheme.cs` is untouched here).
+
+Open items for Helder (none block this spec):
+
+1. **Accent A / B / C** and **heading font Fraunces / Source Serif 4**: v3.1 offers each equally; only Helder confirms.
+2. A1 (hash SPA with redirect stubs) and A2 (phone-frame toggle kept, low priority).
+3. Legal text of the term dialog is a placeholder; retention period wording needs PROAME review.
+4. Edital cap bounds (1-50 MB) are an assumption; the Operate default is 2 MB.
+5. Server-side parameter checks: MudBlazor MCP serves 9.5.0 while the manifest pins 9.14.0.
+6. Seed project-type colours (`#386663`, `#8a5100` in `data.js`) are hard-coded hex values. v3.1 ignores them and renders type chips neutral; the production model needs no per-type colour.
+
+Verification of v3.0 (kept for the record): Playwright at 390/768/1280, light and dark: 0 horizontal overflow, 0 console errors, 0 axe violations on the three pages. v3.1 must repeat this on all 21 routes, light and dark, accent A/B/C (task 5d), plus a keyboard-only walk through signup, offer, login and edital upload.
