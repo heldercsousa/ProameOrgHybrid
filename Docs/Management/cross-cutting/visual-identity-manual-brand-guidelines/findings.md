@@ -83,3 +83,5 @@ Accessibility audit (design:accessibility-review): axe-core 4.10.2 with wcag2a/w
 **Recommendation (tool-advised, Helder decides):** Option B, split-complementary blue-violet `#526EDF`. Reasons: it keeps about 150° of hue distance from the brand green, so it stays distinct in both modes; the accent button passes with the same margin as the others; and it avoids the pink reading of A. Option A is the alternative if a warmer, more playful accent is wanted.
 
 Helder's choice: [ ] A  [ ] B  [ ] C  (amber raw check needed if C)
+
+**Chosen: B — provisional, tool-advised 2026-11-28.** Decided autonomously on the tool recommendation above. Helder may override; the manual (`manual.md`) and brand board then change accordingly.

@@ -271,6 +271,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "visual-identity-manual-bran
 	ProjectSection(SolutionItems) = preProject
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\README.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\README.md
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\findings.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\findings.md
+		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\manual.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\manual.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "accent-options", "accent-options", "{361F9403-C000-508A-80D0-7CD49D8497E2}"
@@ -282,6 +283,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "identity", "identity", "{89FEDA69-B2A1-5819-8EB9-8C920EA2D08C}"
 	ProjectSection(SolutionItems) = preProject
 		Docs\Benchmark\prototype\identity\index.html = Docs\Benchmark\prototype\identity\index.html
+		Docs\Benchmark\prototype\identity\manual.html = Docs\Benchmark\prototype\identity\manual.html
 	EndProjectSection
 EndProject
 Global
