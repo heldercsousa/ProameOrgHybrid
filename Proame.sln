@@ -293,6 +293,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "identity", "identity", "{89
 		Docs\Benchmark\prototype\identity\manual.html = Docs\Benchmark\prototype\identity\manual.html
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-redesign-parity-tool-guided", "prototype-v3-redesign-parity-tool-guided", "{0780C6AA-8347-540F-83D5-B66F74DE92F8}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\README.md = Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\README.md
+		Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\plan.md = Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\plan.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -478,5 +484,6 @@ Global
 		{8891D2FA-B98F-5348-9BA6-513712A9139D} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{361F9403-C000-508A-80D0-7CD49D8497E2} = {8891D2FA-B98F-5348-9BA6-513712A9139D}
 		{89FEDA69-B2A1-5819-8EB9-8C920EA2D08C} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
+		{0780C6AA-8347-540F-83D5-B66F74DE92F8} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 	EndGlobalSection
 EndGlobal
