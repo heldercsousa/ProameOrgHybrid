@@ -24,6 +24,7 @@ Plan review (against the "generic AI page" traits): no tracked all-caps eyebrows
 - **Form:** validation runs on submit only. Errors use an icon and words, `aria-invalid`, and a summary that takes focus (pt-BR copy from manual section 1).
 - **Photos:** no photos exist in the repo, so the project photo slots are neutral placeholder blocks with the caption as the alt text (manual 5 alt-text rule).
 - **Spacing:** 4 px scale tokens only (`--s1`…`--s9`).
+- **Design-critique fixes (2026-11-28):** (1) Header: the theme toggle sits outside the nav, so at 390 px it stays on the brand row and the links take row 2. (2) Projeto: text and the signup form share the row evenly (1fr / 1fr), and the photo slots (16:9) stack under the text in the left column, so the left column fills instead of ending early. (3) Home: the collaboration section is a full-bleed `--surface` band with `--line` edges and `--bg` cards, a tonal pause between the card sections, using only manual tokens.
 
 ## Not in v3
 

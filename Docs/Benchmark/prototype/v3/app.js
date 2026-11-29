@@ -75,9 +75,9 @@
     var dark = currentTheme() === 'dark';
     return '<header class="appbar"><div class="wrap appbar-inner">' +
       '<a class="brand" href="index.html"><img src="../assets/logo/logo-light@2x.png" alt="PROAME.org"></a>' +
-      '<nav class="nav" aria-label="Principal">' + nav +
+      '<nav class="nav" aria-label="Principal">' + nav + '</nav>' +
       '<button type="button" class="theme-toggle" aria-pressed="' + dark + '">Modo escuro</button>' +
-      '</nav></div></header>';
+      '</div></header>';
   }
   function footer() {
     var c = S.contact;
@@ -143,13 +143,13 @@
           return '<article class="card service-card"><h3 class="card-title">' + esc(s.title) + '</h3><p>' + esc(s.description) + '</p></article>';
         }).join('') + '</div>' +
       '</section>' +
-      '<section class="wrap section" id="colaborar" aria-labelledby="collab-title">' +
+      '<section class="band" id="colaborar" aria-labelledby="collab-title"><div class="wrap">' +
         '<div class="section-head"><h2 id="collab-title">Como posso colaborar</h2>' +
         '<p class="caption">Escolha uma forma de ajudar. Entraremos em contato pelo telefone ou e-mail informado.</p></div>' +
         '<div class="grid-cards four">' + S.helpOffers.map(function (o) {
           return '<article class="card service-card"><h3 class="card-title">' + esc(o.title) + '</h3><p>' + esc(o.text) + '</p></article>';
         }).join('') + '</div>' +
-      '</section>';
+      '</div></section>';
   }
 
   /* ---------- projeto + inscrição ---------- */

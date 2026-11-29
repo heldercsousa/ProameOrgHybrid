@@ -146,7 +146,9 @@ a:hover { text-decoration-thickness: 2px; }
 @media (min-width: 600px) { .appbar-inner { padding: var(--s3) var(--s5); } }
 .brand { display: inline-flex; align-items: center; min-height: 44px; }
 .brand img { height: 40px; width: auto; display: block; }
-.nav { display: flex; flex-wrap: wrap; gap: var(--s1); margin-left: auto; align-items: center; }
+/* Phones: brand + toggle share row 1; the nav links take a full row 2. Wide: one row. */
+.nav { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; order: 3; flex: 1 0 100%; }
+@media (min-width: 600px) { .nav { order: 0; flex: 0 1 auto; margin-left: auto; } .theme-toggle { margin-left: 0; } }
 .nav a {
   display: inline-flex; align-items: center; min-height: 44px; padding: var(--s2) var(--s3);
   color: var(--appbar-ink); text-decoration: none; border-radius: var(--r-button); font-weight: 600;
@@ -156,6 +158,7 @@ a:hover { text-decoration-thickness: 2px; }
 [data-theme="dark"] .nav a:hover { background: rgba(255, 255, 255, 0.08); }
 
 .theme-toggle {
+  margin-left: auto; white-space: nowrap;
   min-height: 44px; padding: var(--s2) var(--s3); border-radius: var(--r-button);
   background: transparent; color: var(--appbar-ink); border: 1px solid currentColor; font: 600 14px/20px var(--font-body); cursor: pointer;
 }
@@ -216,6 +219,9 @@ textarea.input { min-height: 96px; resize: vertical; }
 @media (min-width: 900px) { .hero { grid-template-columns: 1.4fr 1fr; gap: var(--s8); padding-top: var(--s8); padding-bottom: var(--s8); } }
 .hero-cta { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
 .section { padding-top: var(--s7); }
+/* tonal pause between card sections: full-bleed surface band (tokens only) */
+.band { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: var(--s7); padding: var(--s7) 0; }
+.band .card { background: var(--bg); }
 .section-head { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); align-items: baseline; justify-content: space-between; margin-bottom: var(--s5); }
 .grid-cards { display: grid; gap: var(--s4); grid-template-columns: 1fr; }
 @media (min-width: 600px) { .grid-cards.two { grid-template-columns: 1fr 1fr; } .grid-cards.four { grid-template-columns: 1fr 1fr; } }
@@ -229,7 +235,7 @@ textarea.input { min-height: 96px; resize: vertical; }
 .service-card p { color: var(--ink-2); }
 .nav a[aria-current="page"] { background: var(--nav-current); color: var(--ink); }
 .photo { margin: 0; border-radius: var(--r-card); overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
-.photo .ph-block { aspect-ratio: 4 / 3; display: grid; place-items: center; padding: var(--s4); text-align: center; background: var(--bg); color: var(--ink-2); font-weight: 600; }
+.photo .ph-block { aspect-ratio: 16 / 9; display: grid; place-items: center; padding: var(--s4); text-align: center; background: var(--bg); color: var(--ink-2); font-weight: 600; }
 .fieldset { border: 0; padding: 0; margin: 0 0 var(--s4); min-width: 0; }
 .fieldset legend { padding: 0; }
 .field-label { font-weight: 600; color: var(--ink); margin-bottom: var(--s1); }
@@ -241,15 +247,15 @@ textarea.input { min-height: 96px; resize: vertical; }
 
 /* ---------- project page ---------- */
 .project-layout { display: grid; gap: var(--s6); padding-top: var(--s5); padding-bottom: var(--s6); }
-@media (min-width: 900px) { .project-layout { grid-template-columns: 1.1fr 1fr; gap: var(--s7); padding-top: var(--s6); padding-bottom: var(--s7); align-items: start; } }
+/* Wide: text and the signup form share the row evenly; photos stack under the text so the left column fills. */
+@media (min-width: 900px) { .project-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); padding-top: var(--s6); padding-bottom: var(--s7); align-items: start; } }
 .project-layout .sticky { position: sticky; top: var(--s4); }
 .facts { display: grid; gap: var(--s2); margin: var(--s4) 0; }
 .facts div { display: grid; gap: 0; grid-template-columns: 1fr; }
 .facts dt { font-weight: 600; font-size: 14px; line-height: 20px; color: var(--ink-2); }
 .facts dd { margin: 0; }
 .prose { max-width: 66ch; margin-top: var(--s4); white-space: pre-line; }
-.photos { display: grid; gap: var(--s3); grid-template-columns: 1fr; margin-top: var(--s5); }
-@media (min-width: 600px) { .photos { grid-template-columns: 1fr 1fr; } }
+.photos { display: grid; gap: var(--s4); grid-template-columns: 1fr; margin-top: var(--s6); }
 .form-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s5); }
 .form-card h2 { font-size: 24px; line-height: 32px; margin-bottom: var(--s2); }
 .form-done { display: grid; gap: var(--s4); }
