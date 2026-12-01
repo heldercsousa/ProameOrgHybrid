@@ -388,7 +388,7 @@ textarea.input { min-height: 96px; resize: vertical; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--s2); padding-bottom: var(--s4); }
 .filter { min-height: 44px; padding: 0 var(--s3); border-radius: var(--r-chip); border: 1px solid var(--outline); background: transparent; color: var(--ink); font: 600 var(--fs-caption)/1.43 var(--font-body); cursor: pointer; }
 .filter[aria-pressed="true"] { background: var(--tertiary); color: var(--on-tertiary); border-color: var(--tertiary); }
-.table-wrap { border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; background: var(--surface); }
+.table-wrap { border: 1px solid var(--line); border-radius: var(--r-card); position: relative; overflow-x: auto; overflow-y: hidden; background: var(--surface); }
 table.dense { width: 100%; border-collapse: collapse; font-size: var(--fs-caption); line-height: 1.43; }
 table.dense th, table.dense td { text-align: left; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--line); vertical-align: middle; }
 table.dense th { font-weight: 600; color: var(--ink-2); background: var(--surface); position: sticky; top: 0; }
