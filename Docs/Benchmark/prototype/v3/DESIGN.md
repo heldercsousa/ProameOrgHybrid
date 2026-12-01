@@ -187,7 +187,7 @@ Notation: Trigger -> steps -> end states. Every flow has a keyboard path (Tab or
 ### F5. Project create/edit with field builder (S12, S13)
 
 1. S12 lists projects (title, tipo, dates, published, signups count) with "Novo projeto" and per-row "Editar".
-2. S13 sections: Dados do projeto (título, descrição, tipo + "Novo tipo", início, fim), Fotos (up to the shown count, each <= 1 MB, with alt text input and a **"Remover foto"** button per photo, v2 `pages-admin.js` 268), Inscrições (open/closed, published), Campos do formulário, Prévia.
+2. S13 sections: Dados do projeto (título, descrição, tipo + "Novo tipo", início, fim), Fotos (up to 6 per project <!-- impl decision: DESIGN gave no number; 6 is a prototype assumption, final cap to be set by Helder -->, each each <= 1 MB, with alt text input and a **"Remover foto"** button per photo, v2 `pages-admin.js` 268), Inscrições (open/closed, published), Campos do formulário, Prévia.
 3. **Novo tipo**: a MudDialog with one text field; creates the type and selects it. Duplicate or empty names show an inline error.
 4. **Field builder**: the 4 base fields are locked (no remove/reorder, lock icon plus text "Fixo"). "Adicionar campo" appends a custom field with: label, type (10), required, help text, options (only for Seleção, one per line). Reorder with "Subir" / "Descer" (keyboard-first, no drag required). "Remover" opens a confirmation dialog (v2 had none).
 5. The 10 types: Texto, Texto longo, Número, Data, Hora, E-mail, Telefone, Seleção (lista), Sim/não (caixa de seleção), Intervalo de datas e horas.
@@ -642,7 +642,8 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Fields | Título / Descrição / Tipo de projeto / Início / Fim / Fotos / Receber inscrições / Publicar no site |
 | Description help | Separe os parágrafos com uma linha em branco. |
 | Remove photo | Remover foto {descrição} |
-| Photo help | Cada foto pode ter até 1 MB. Descreva a foto para quem usa leitor de tela. |
+| Photo help | Cada foto pode ter até 1 MB e cada projeto, até 6 fotos. Descreva a foto para quem usa leitor de tela. |
+| Photo count over cap | Este projeto já tem 6 fotos, que é o máximo. Remova uma foto para adicionar outra. |
 | Photo over 1 MB | A foto “{nome}” tem {2,4} MB e o limite é 1 MB. Escolha uma foto menor. |
 | New type button / dialog | Novo tipo / Novo tipo de projeto, field "Nome do tipo", help "Exemplos: Curso, Esporte, Dança.", buttons Criar tipo / Cancelar |
 | New type errors | Informe o nome do tipo. / Já existe um tipo com esse nome. |

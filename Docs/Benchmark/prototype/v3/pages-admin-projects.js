@@ -10,6 +10,7 @@
   var KEY_PROJECTS = 'proame-v3-projects';
   var KEY_TYPES = 'proame-v3-project-types';
   var MAX_PHOTO_BYTES = 1048576; /* 1 MB (DESIGN 7.7 photo help) */
+  var MAX_PHOTOS = 6; /* photo-count cap (DESIGN F5; value is a prototype assumption) */
   var SKELETON_MS = 150;
   /* The 10 field types (DESIGN 3.3 / 7.7) mapped to the fieldHtml types in forms.js. */
   var FIELD_TYPES = [
@@ -181,7 +182,7 @@
   }
   function photosSection(d) {
     return '<section class="card form-section" aria-labelledby="sec-fotos"><h2 id="sec-fotos">Fotos</h2>' +
-      '<p class="caption">Cada foto pode ter até 1 MB. Descreva a foto para quem usa leitor de tela.</p>' +
+      '<p class="caption">Cada foto pode ter até 1 MB e cada projeto, até ' + MAX_PHOTOS + ' fotos. Descreva a foto para quem usa leitor de tela.</p>' +
       '<ul class="photo-list" id="photo-list">' + d.photos.map(photoRowHtml).join('') + '</ul>' +
       '<div class="field"><label for="pj-photo">Adicionar foto (até 1 MB)</label>' +
       '<input class="input" id="pj-photo" type="file" accept="image/*" aria-describedby="e-photo"></div>' +
@@ -426,6 +427,13 @@
     var file = input.files && input.files[0];
     var err = document.getElementById('e-photo');
     if (!file) { return; }
+    if (ed.draft.photos.length >= MAX_PHOTOS) {
+      err.innerHTML = '<span>Erro:</span> Este projeto já tem ' + MAX_PHOTOS + ' fotos, que é o máximo. Remova uma foto para adicionar outra.';
+      err.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.value = '';
+      return;
+    }
     if (file.size > MAX_PHOTO_BYTES) {
       err.innerHTML = '<span>Erro:</span> A foto “' + esc(file.name) + '” tem ' + megabytes(file.size) +
         ' MB e o limite é 1 MB. Escolha uma foto menor.';

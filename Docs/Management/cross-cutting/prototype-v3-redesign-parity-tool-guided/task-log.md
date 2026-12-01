@@ -75,7 +75,7 @@ Evidence: routed and matrix cell passes with the h1 present; S05, S06, S09, S14,
 | S10 | present | Painel h1; "Restaurar dados de exemplo" |
 | S11 | present | admin/paginas in matrix |
 | S12 | present | admin/projetos in matrix, 3 accents |
-| S13 | present | builder: Novo tipo, remove field/photo, Subir/Descer; remove-confirm trap not individually run |
+| S13 | present | builder: Novo tipo, remove field/photo, Subir/Descer; remove-confirm trap pass (steps 6-8); photo-count cap was missing, now enforced (max 6, assumption) |
 | S14 | present | filters, detail dialog (trap pass), Baixar CSV |
 | S15 | present | admin/ofertas in matrix |
 | S16 | present | upload, cap dialog, Excluir confirm |
@@ -109,7 +109,7 @@ Evidence: routed and matrix cell passes with the h1 present; S05, S06, S09, S14,
 | X25 | present | heading-font radios A/B; Fraunces and Source Sans 3 loaded |
 | X26 | present | S22 and simulators; 12 of 12 simulator cells clean |
 
-Totals: screens **21 present, 0 partial, 0 missing**; features **26 present, 0 partial, 0 missing**.
+Totals (corrected in steps 6-8: the earlier 21/21 overstated S13, whose photo-count cap (F5) was not enforced until steps 6-8): screens **21 present, 0 partial, 0 missing**; features **26 present, 0 partial, 0 missing**.
 
 ### Open items
 1. 195 px stress reflow: 16 of 23 routes overflow by 54-176 px (below the 320 px WCAG reference; 640 from 1280 passes everywhere). DESIGN states no 195 px requirement: spec ambiguity.
@@ -138,3 +138,31 @@ Static prototype, no .NET build. Matrix after final fix: cells 204, bad 0. Commi
 
 ### Verification
 Evidence (Playwright, 1280 light and dark): checking shows an iframe 390x844 centred in a phone outline on `--surface`, `?moldura=0` so no nested frame; hash synced both ways; unchecking restores the page; `proame-v3-frame` persists on reload and is in KEEP_KEYS; 768 and 390 show the checkbox disabled with the note "Disponível só em telas largas." and no frame; 0 overflow, 0 console errors, axe 4.10.2 wcag2a/aa/21aa 0 serious/critical on outer page and inside the frame. Footer "Início" link measured 48x48 (`min-width: var(--target)`). Server on port 8800 stopped.
+
+---
+## Steps 6-8: critique, accessibility review, handoff
+**Status:** To Review | **Date:** 2026-12-01
+
+### Changed files
+- `Docs/Benchmark/prototype/v3/pages-admin-projects.js` (photo-count cap, max 6)
+- `Docs/Benchmark/prototype/v3/DESIGN.md` (F5 cap + copy row, tagged impl decision)
+- `Docs/Benchmark/prototype/v3/HANDOFF.md` (new)
+- `Docs/Management/cross-cutting/prototype-v3-redesign-parity-tool-guided/task-log.md`
+- `Proame.sln` (HANDOFF.md registered)
+
+### Critique summary (design-critique, 6 pages x 390/1280 x light/dark)
+No clear low-risk cosmetic findings, so no style edits. Deferred recommendations:
+- Project page photo placeholder is a large empty block; give it an empty-state treatment.
+- "Cad. Único" label differs from "CadÚnico" elsewhere; copy decision.
+- Photo cap value (6) is an assumption; Helder to set the real number.
+
+### Accessibility summary (WCAG 2.1 AA, axe-core 4.10.2)
+- 42-cell sweep (pages + S22, 390/768/1280, light/dark): 0 overflow, 0 console errors, 0 axe violations of any impact.
+- Keyboard: focus trap, Esc and focus return pass for S13 remove-field and S17 deactivate / temporary Root.
+- Not covered: real screen readers (NVDA, VoiceOver, TalkBack); headless Chrome only.
+
+### F5 result
+DESIGN F5 had no photo-count cap and the editor did not enforce one. Implemented `MAX_PHOTOS = 6` with a pt-BR block message; 7 uploads left 6 photos plus the error, remove-then-add cleared it. Spec gap (Blocking: No): 6 is an assumption tagged in DESIGN; Helder decides the final number.
+
+### Verification
+Editor re-checked at 390/768/1280, light and dark: 0 overflow, 0 console errors, axe 0 serious/critical. Build: n/a (static prototype).
