@@ -85,6 +85,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backlog-archive", "backlog-archive", "{92064A96-E690-5A3F-AEB1-1DD409DF4E4B}"
 	ProjectSection(SolutionItems) = preProject
 		Docs\Management\backlog-archive\BACKLOG-ARCHIVE-2026-11.md = Docs\Management\backlog-archive\BACKLOG-ARCHIVE-2026-11.md
+		Docs\Management\backlog-archive\BACKLOG-ARCHIVE-2026-12.md = Docs\Management\backlog-archive\BACKLOG-ARCHIVE-2026-12.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "api-foundation", "api-foundation", "{31741BA4-A845-5857-A1E1-B261B228A106}"

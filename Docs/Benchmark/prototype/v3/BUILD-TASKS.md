@@ -60,7 +60,7 @@ Checklist:
 - [x] X18, X19, X20, X21 (page help "?" on S05 and S06), X24.
 - [x] S06 Como posso colaborar: 4 offer cards with "Quero oferecer isto" preselect and focus, full form (Nome, Perfil, Colaboração, Telefone, E-mail, Observação, consent), success state.
 - [x] S07 Transparência: plain-language intro, editais list (número, title, "Publicado em ... · Prazo: ..."), download with file info in the accessible name, empty state.
-- [ ] Keyboard-only walk through signup and offer passes (Tab order, Enter on summary link focuses field).
+- [x] Keyboard-only walk through signup and offer passes (Tab order, Enter on summary link focuses field). Evidence: task-log Keyboard table (S05, S06); 2026-12-01 Playwright check: Enter on the first error-summary link moves focus to `#f-nome` on S05 and S06.
 
 ## 5c1. Admin shell, login, Painel, Páginas e contato, Ajuda, Novidades, Auditoria (~2 h, 4 files)
 

@@ -1,0 +1,18 @@
+# BACKLOG Archive — 2026-12
+
+> Closed backlog rows completed in 2026-12, moved out of `Docs/Management/BACKLOG.md`. Rows use the slim PO template: Goal + one-sentence outcome + pointer. **Past BUG-NNN / feature lookups must grep all `backlog-archive/` files.**
+
+## Business Features
+
+<!-- BACKLOG:GENERATED:BEGIN archive-business -->
+| Target | Feature/Item | Status | Notes |
+|--------|--------------|--------|-------|
+<!-- BACKLOG:GENERATED:END archive-business -->
+
+## Dev Cycle Craft
+
+<!-- BACKLOG:GENERATED:BEGIN archive-craft -->
+| Target | Feature/Item | Status | Notes |
+|--------|--------------|--------|-------|
+| 2026-12 | Prototype v3 redesign — parity + tool-guided | ✅ Done | Goal: Identity review (manual v1.1) then v3 rebuilt with full v1/v2 parity, A/B/C accent demo, tools used in order Pointer: `cross-cutting/prototype-v3-redesign-parity-tool-guided/`. |
+<!-- BACKLOG:GENERATED:END archive-craft -->
