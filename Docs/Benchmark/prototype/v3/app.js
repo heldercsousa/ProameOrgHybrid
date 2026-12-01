@@ -146,6 +146,58 @@
     try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
   }
 
+  /* phone-frame preview (X17): >= 960 px only; an iframe of the same page with ?moldura=0 so it never nests */
+  var KEY_FRAME = 'proame-v3-frame';
+  var IN_FRAME = new URLSearchParams(location.search).get('moldura') === '0';
+  var WIDE = window.matchMedia('(min-width: 960px)');
+  function frameWanted() {
+    try { return localStorage.getItem(KEY_FRAME) === '1'; } catch (e) { return false; }
+  }
+  function frameSrc() {
+    return location.pathname.replace(/[^\/]*$/, '') + 'index.html?moldura=0' + location.hash;
+  }
+  function frameToggleHtml() {
+    return '<div class="phone-bar"><label class="opt-check"><input type="checkbox" name="frame-stage" checked><span>Ver em moldura de celular</span></label></div>';
+  }
+  function applyFrame() {
+    if (IN_FRAME) { return; }
+    var root = document.documentElement;
+    var on = frameWanted() && WIDE.matches;
+    var stage = document.getElementById('phone-stage');
+    root.classList.toggle('frame-on', on);
+    if (on && !stage) {
+      stage = document.createElement('div');
+      stage.id = 'phone-stage';
+      stage.innerHTML = frameToggleHtml() + '<div class="phone-shell"><iframe class="phone-frame" title="Pré-visualização em celular" src="' + frameSrc() + '"></iframe></div>';
+      document.body.appendChild(stage);
+    } else if (!on && stage) {
+      stage.remove();
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="frame"]'), function (i) { i.checked = frameWanted(); i.disabled = !WIDE.matches; });
+  }
+  function onFrameChoice(ev) {
+    var t = ev.target;
+    if (!t || t.type !== 'checkbox' || (t.name !== 'frame' && t.name !== 'frame-stage')) { return; }
+    writeOption(KEY_FRAME, t.checked ? '1' : '0');
+    applyFrame();
+    if (!t.checked) { var f = document.querySelector('input[name="frame"]'); if (f && WIDE.matches) { f.focus(); } }
+  }
+  function syncFrameHash() {
+    var fr = document.querySelector('#phone-stage iframe');
+    if (fr && fr.contentWindow && fr.contentWindow.location.hash !== location.hash) { fr.contentWindow.location.hash = location.hash; }
+  }
+  function initFrame() {
+    if (IN_FRAME) {
+      document.documentElement.classList.add('in-frame');
+      window.addEventListener('hashchange', function () { if (parent !== window && parent.location.hash !== location.hash) { parent.location.hash = location.hash; } });
+      return;
+    }
+    document.addEventListener('change', onFrameChoice);
+    window.addEventListener('hashchange', syncFrameHash);
+    if (WIDE.addEventListener) { WIDE.addEventListener('change', applyFrame); }
+    applyFrame();
+  }
+
   /* ---------- chrome ---------- */
   /* public nav (X02): 6 items in order; routes are hash routes, the router lands in 5a2 */
   var NAV_PUBLIC = [
@@ -231,7 +283,8 @@
           optionRadios('accent', [['a', 'Opção A (roxo)'], ['b', 'Opção B (azul-violeta)'], ['c', 'Opção C (âmbar)']], currentAccent()) + '</fieldset>' +
         '<fieldset class="opt-group"><legend>Fonte dos títulos</legend>' +
           optionRadios('heading', [['a', 'Opção A (Fraunces)'], ['b', 'Opção B (Source Serif 4)']], currentFont()) + '</fieldset>' +
-        '<label class="opt-check"><input type="checkbox" name="frame"><span>Ver em moldura de celular</span></label>' +
+        '<div class="opt-frame"><label class="opt-check"><input type="checkbox" name="frame"' + (frameWanted() ? ' checked' : '') + (WIDE.matches ? '' : ' disabled') + '><span>Ver em moldura de celular</span></label>' +
+          '<p class="caption opt-frame-note">Disponível só em telas largas.</p></div>' +
         '<ul><li><a href="../index.html">Protótipo v1</a></li><li><a href="../v2/index.html">Protótipo v2</a></li>' +
           '<li><a href="index.html#/acessibilidade">Testar acessibilidade</a></li></ul>' +
       '</section>' +
@@ -383,6 +436,7 @@
     document.addEventListener('click', onOptionChoice);
     document.addEventListener('change', onOptionChoice);
     document.addEventListener('keydown', onDrawerKey);
+    initFrame();
     window.addEventListener('hashchange', function () { closeDrawer(false); });
     // leaving the burger range (960 px and up) closes an open drawer
     window.matchMedia('(min-width: 960px)').addEventListener('change', function (ev) { if (ev.matches) { closeDrawer(false); } });

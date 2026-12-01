@@ -45,7 +45,7 @@ Routes: 21 screens + S22 + 404 + aliases. Widths 390, 768, 1280. Modes light and
 | S16 edital upload | fields and file input reachable by Tab; the native picker cannot be driven headless, file attached with `setInputFiles`; Enter on submit gives toast "Edital enviado. Ele ainda não está publicado.": pass |
 | Focus trap, Esc, focus return | PASS: S16 over-cap, S16 Excluir confirm, S05 term, S05 help, S06 term, drawer 390, S14 detail |
 | Not individually trapped | S13 remove-field and S17 dialogs (same `sheet` helper): OPEN, low risk |
-| Targets >= 48 px | before: controls were 44 px; fixed in 1c1287d. Remaining under 48: native checkbox/radio inputs (24 px; label rows are 48 px), footer "Início" link (37x48), admin switch inputs (44x24; label rows 48 px) |
+| Targets >= 48 px | before: controls were 44 px; fixed in 1c1287d. Remaining under 48: native checkbox/radio inputs (24 px; label rows are 48 px), footer "Início" link (now 48x48), admin switch inputs (44x24; label rows 48 px) |
 
 Tab from the last control of a native modal `<dialog>` passes to the browser UI (`activeElement` BODY): the native modal cycle, not a leak.
 
@@ -98,7 +98,7 @@ Evidence: routed and matrix cell passes with the h1 present; S05, S06, S09, S14,
 | X14 | present | "Versão 0.5.0. Ver novidades" |
 | X15 | present | "Protótipo com dados fictícios" |
 | X16 | present | accent radios A/B/C (roxo, azul-violeta, âmbar), token swap |
-| X17 | present | "Ver em moldura de celular" checkbox exists; behaviour not visually verified (low priority, A2) |
+| X17 | present | Corrected: the 5e check was wrong (checkbox did nothing). Built in the X17 follow-up; checking shows an iframe 390x844 centred in a phone outline on `--surface`, `?moldura=0` so no nested frame; hash synced both ways; unchecking restores the page; `proame-v3-frame` persists on reload and is in KEEP_KEYS; 768 and 390 show the checkbox disabled with the note "Disponível só em telas largas." and no frame; 0 overflow, 0 console errors, axe 4.10.2 wcag2a/aa/21aa 0 serious/critical on outer page and inside the frame. |
 | X18 | present | term dialog with version (S05, S06) |
 | X19 | present | Turnstile placeholder in S05 |
 | X20 | present | "Confira os campos marcados" with anchors |
@@ -113,14 +113,28 @@ Totals: screens **21 present, 0 partial, 0 missing**; features **26 present, 0 p
 
 ### Open items
 1. 195 px stress reflow: 16 of 23 routes overflow by 54-176 px (below the 320 px WCAG reference; 640 from 1280 passes everywhere). DESIGN states no 195 px requirement: spec ambiguity.
-2. Under 48 px: native checkbox/radio and switch inputs (label rows are 48 px); footer "Início" link 37x48.
+2. Under 48 px: native checkbox/radio and switch inputs (label rows are 48 px); footer "Início" link now 48x48 (follow-up).
 3. S13 remove-field and S17 dialogs not individually focus-trapped.
 4. Banner at 390 with all simulators on is 263-271 px (about 29% of a 900 px viewport).
 5. Header is not fixed (note only).
 6. Native file picker not drivable headless; `setInputFiles` used.
 7. 6 contrast samples not measured (chip accent selector absent).
-8. X17 phone-frame behaviour only checked as present.
+8. (closed in the X17 follow-up)
 9. Cleanup of worktree, task branch and server: deferred to final cleanup.
 
 ### Build notes
 Static prototype, no .NET build. Matrix after final fix: cells 204, bad 0. Commit: `test(prototype-v3): 5e QA matrix and parity evidence`.
+
+---
+## X17 follow-up: phone-frame preview, footer target size
+**Status:** To Review
+
+### Changed files:
+- `Docs/Benchmark/prototype/v3/app.js`
+- `Docs/Benchmark/prototype/v3/styles.css`
+- `Docs/Benchmark/prototype/v3/admin-shell.js`
+- `Docs/Benchmark/prototype/v3/BUILD-TASKS.md`
+- `Docs/Management/cross-cutting/prototype-v3-redesign-parity-tool-guided/task-log.md`
+
+### Verification
+Evidence (Playwright, 1280 light and dark): checking shows an iframe 390x844 centred in a phone outline on `--surface`, `?moldura=0` so no nested frame; hash synced both ways; unchecking restores the page; `proame-v3-frame` persists on reload and is in KEEP_KEYS; 768 and 390 show the checkbox disabled with the note "Disponível só em telas largas." and no frame; 0 overflow, 0 console errors, axe 4.10.2 wcag2a/aa/21aa 0 serious/critical on outer page and inside the frame. Footer "Início" link measured 48x48 (`min-width: var(--target)`). Server on port 8800 stopped.

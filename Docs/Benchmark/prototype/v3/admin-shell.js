@@ -19,7 +19,7 @@
     consentVersion: S.consentVersion, termHistory: S.termHistory, termBody: S.termBody
   }));
   /* Keys a restore keeps: the admin session and the reader's preferences (theme, accent, heading font). */
-  var KEEP_KEYS = ['proame-v3-session', 'proame-v3-theme', 'proame-v3-accent', 'proame-v3-font'];
+  var KEEP_KEYS = ['proame-v3-session', 'proame-v3-theme', 'proame-v3-accent', 'proame-v3-font', 'proame-v3-frame'];
 
   /* Local storage helpers: app.js helpers are not ready at load time. */
   function readStore(key, fallback) {

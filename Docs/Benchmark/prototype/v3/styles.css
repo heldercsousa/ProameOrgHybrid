@@ -290,7 +290,7 @@ a:hover { text-decoration-thickness: 2px; }
 .footer-grid h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin-bottom: var(--s2); }
 .footer-grid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
 .footer-grid li { min-height: 32px; display: flex; align-items: center; }
-.footer-grid li a { display: inline-flex; align-items: center; min-height: var(--target); }
+.footer-grid li a { display: inline-flex; align-items: center; min-height: var(--target); min-width: var(--target); }
 .footer-meta { margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); }
 
 /* ---------- surfaces, chips, badges ---------- */
@@ -716,3 +716,13 @@ html[data-sim-structure] h6::before { content: "h6"; }
 .sim-switch[aria-checked="true"] .sim-track::after { background: var(--on-primary); transform: translateX(20px); }
 .sim-switch[aria-checked="true"] .sim-label::after { content: " (ligado)"; font-weight: 400; }
 .sim-switch[aria-checked="false"] .sim-label::after { content: " (desligado)"; font-weight: 400; }
+
+/* ---------- phone-frame preview (X17) ---------- */
+.opt-frame-note { margin: 0; display: none; }
+@media (max-width: 959.98px) { .opt-frame-note { display: block; } }
+.in-frame .opt-frame { display: none; }
+.frame-on body > *:not(#phone-stage) { display: none !important; }
+#phone-stage { min-height: 100vh; background: var(--surface); display: flex; flex-direction: column; align-items: center; gap: var(--s3); padding: var(--s4); box-sizing: border-box; }
+.phone-bar { align-self: stretch; display: flex; justify-content: center; }
+.phone-shell { width: calc(390px + 2 * var(--s3) + 4px); max-width: 100%; box-sizing: border-box; padding: var(--s3); border: 2px solid var(--ink); border-radius: calc(var(--r-card) * 2); background: var(--bg); }
+.phone-frame { display: block; width: 390px; max-width: 100%; height: 844px; border: 0; border-radius: var(--r-card); background: var(--bg); }
