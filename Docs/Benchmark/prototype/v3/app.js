@@ -395,10 +395,16 @@
       projectById: projectById, published: published, typeName: typeName, setCurrent: setCurrent,
       KEYS: { signups: KEY_SIGNUPS, offers: KEY_OFFERS }, S: S
     };
+    /* WCAG 2.4.2: the document title follows the route (first h1; the home hero heading is long, so Início). */
+    function syncTitle(main, name) {
+      var h = main.querySelector('h1');
+      var label = name === 'home' ? 'Início' : (h ? h.textContent.replace(/\s+/g, ' ').trim() : 'Início');
+      document.title = 'PROAME – ' + label + ' (v3)';
+    }
     ProameRouter.start({
       main: function () { return document.getElementById('conteudo'); },
-      render: renderRoute,
-      notFound: renderNotFound,
+      render: function (main, name, params) { renderRoute(main, name, params); syncTitle(main, name); },
+      notFound: function (main) { renderNotFound(main); syncTitle(main, 'notfound'); },
       guard: adminGuard
     });
   }
