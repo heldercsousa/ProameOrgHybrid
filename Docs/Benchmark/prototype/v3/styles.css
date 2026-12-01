@@ -107,6 +107,16 @@
   color-scheme: dark;
 }
 
+/* ---------- accent options (DESIGN.md 5.6): only the tertiary set changes; B is the :root / dark default ---------- */
+/* Light: A and C (B needs no rule). Dark rules are more specific, so they win in dark mode. */
+html[data-accent="a"] { --tertiary: #6B47BB; --on-tertiary: #FFFFFF; --tertiary-container: #E9DDFF; --on-tertiary-container: #23005C; }
+html[data-accent="c"] { --tertiary: #D87900; --on-tertiary: #000000; --tertiary-container: #FFDCC1; --on-tertiary-container: #2E1500; }
+html[data-theme="dark"][data-accent="a"] { --tertiary: #D0BCFF; --on-tertiary: #000000; --tertiary-container: #522CA2; --on-tertiary-container: #E9DDFF; }
+html[data-theme="dark"][data-accent="c"] { --tertiary: #FFB779; --on-tertiary: #000000; --tertiary-container: #6C3A00; --on-tertiary-container: #FFDCC1; }
+
+/* heading font option B (DESIGN.md X25): Source Serif 4; absent = A (Fraunces) */
+html[data-font="b"] { --font-head: 'Source Serif 4', Georgia, serif; }
+
 /* ---------- shape, spacing, layout, fonts (shared by both modes) ---------- */
 :root {
   --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem; --s8: 4rem; --s9: 6rem;

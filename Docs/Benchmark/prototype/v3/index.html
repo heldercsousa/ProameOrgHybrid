@@ -10,12 +10,28 @@
   <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/SourceSans3-latin.woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script>
-    // Pre-paint: saved or OS colour scheme, before first render (no flash).
+    // Pre-paint: saved or OS colour scheme, accent and heading font, before first render (no flash).
+    // Read-only: nothing is written to storage here (only the footer and toggle write, on a click).
+    // URL previews (?acento=, ?fonte=) win over the saved value for this page view only.
     (function () {
+      var root = document.documentElement;
       var t = null;
       try { t = localStorage.getItem('proame-v3-theme'); } catch (e) { t = null; }
       if (t !== 'light' && t !== 'dark') { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
-      document.documentElement.setAttribute('data-theme', t);
+      root.setAttribute('data-theme', t);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) { meta.setAttribute('content', t === 'dark' ? '#1E201C' : '#166E00'); }
+      var q = null;
+      try { q = new URLSearchParams(location.search); } catch (e) { q = null; }
+      function pick(param, key, allowed, dflt) {
+        var u = q ? q.get(param) : null;
+        if (allowed.indexOf(u) >= 0) { return u; }
+        var s = null;
+        try { s = localStorage.getItem(key); } catch (e) { s = null; }
+        return allowed.indexOf(s) >= 0 ? s : dflt;
+      }
+      root.setAttribute('data-accent', pick('acento', 'proame-v3-accent', ['a', 'b', 'c'], 'b'));
+      root.setAttribute('data-font', pick('fonte', 'proame-v3-font', ['a', 'b'], 'a'));
     })();
   </script>
 </head>

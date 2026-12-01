@@ -5,6 +5,8 @@
 
   var S = window.PROAME_V3_SEED;
   var KEY_THEME = 'proame-v3-theme';
+  var KEY_ACCENT = 'proame-v3-accent';
+  var KEY_FONT = 'proame-v3-font';
   var KEY_SIGNUPS = 'proame-v3-signups';
   var KEY_OFFERS = 'proame-v3-offers';
 
@@ -110,11 +112,38 @@
 
   /* ---------- theme ---------- */
   function currentTheme() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
-  function setTheme(t) {
+  /* applies the mode without writing storage (load path); meta theme-color follows the mode (DESIGN.md 5.6) */
+  function applyTheme(t) {
     document.documentElement.setAttribute('data-theme', t);
-    try { localStorage.setItem(KEY_THEME, t); } catch (e) { /* ignore */ }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) { meta.setAttribute('content', t === 'dark' ? '#1E201C' : '#166E00'); }
     var b = $('.theme-toggle');
     if (b) { b.setAttribute('aria-pressed', String(t === 'dark')); }
+  }
+  /* user toggle only: the one place that writes the theme key */
+  function setTheme(t) {
+    applyTheme(t);
+    try { localStorage.setItem(KEY_THEME, t); } catch (e) { /* ignore */ }
+  }
+  /* accent and heading font: URL preview (?acento= / ?fonte=) > saved > default; the pre-paint script applies the same rule */
+  function optionValue(param, key, allowed, dflt) {
+    var u = new URLSearchParams(location.search).get(param);
+    if (allowed.indexOf(u) >= 0) { return u; }
+    var s = null;
+    try { s = localStorage.getItem(key); } catch (e) { s = null; }
+    return allowed.indexOf(s) >= 0 ? s : dflt;
+  }
+  function currentAccent() { return optionValue('acento', KEY_ACCENT, ['a', 'b', 'c'], 'b'); }
+  function currentFont() { return optionValue('fonte', KEY_FONT, ['a', 'b'], 'a'); }
+  /* footer radios: a click persists the choice; the URL preview never writes */
+  function onOptionChoice(ev) {
+    var t = ev.target;
+    if (!t || t.type !== 'radio') { return; }
+    if (t.name === 'accent') { document.documentElement.setAttribute('data-accent', t.value); writeOption(KEY_ACCENT, t.value); }
+    else if (t.name === 'heading') { document.documentElement.setAttribute('data-font', t.value); writeOption(KEY_FONT, t.value); }
+  }
+  function writeOption(key, value) {
+    try { localStorage.setItem(key, value); } catch (e) { /* ignore */ }
   }
 
   /* ---------- chrome ---------- */
@@ -199,9 +228,9 @@
         '<li><a href="index.html#/admin">Área do administrador</a></li></ul></nav>' +
       '<section class="footer-block footer-options" aria-labelledby="opcoes-titulo"><h2 id="opcoes-titulo">Opções do protótipo</h2>' +
         '<fieldset class="opt-group"><legend>Cor de destaque</legend>' +
-          optionRadios('accent', [['a', 'Opção A (roxo)'], ['b', 'Opção B (azul-violeta)'], ['c', 'Opção C (âmbar)']], 'b') + '</fieldset>' +
+          optionRadios('accent', [['a', 'Opção A (roxo)'], ['b', 'Opção B (azul-violeta)'], ['c', 'Opção C (âmbar)']], currentAccent()) + '</fieldset>' +
         '<fieldset class="opt-group"><legend>Fonte dos títulos</legend>' +
-          optionRadios('heading', [['a', 'Opção A (Fraunces)'], ['b', 'Opção B (Source Serif 4)']], 'b') + '</fieldset>' +
+          optionRadios('heading', [['a', 'Opção A (Fraunces)'], ['b', 'Opção B (Source Serif 4)']], currentFont()) + '</fieldset>' +
         '<label class="opt-check"><input type="checkbox" name="frame"><span>Ver em moldura de celular</span></label>' +
         '<ul><li><a href="../index.html">Protótipo v1</a></li><li><a href="../v2/index.html">Protótipo v2</a></li></ul>' +
       '</section>' +
@@ -349,11 +378,15 @@
     document.body.appendChild(drawerRoot);
     document.addEventListener('click', onChromeClick);
     document.addEventListener('click', onDocClick);
+    // footer radios: 'click' catches re-selecting the checked option, 'change' catches arrow keys; both are idempotent
+    document.addEventListener('click', onOptionChoice);
+    document.addEventListener('change', onOptionChoice);
     document.addEventListener('keydown', onDrawerKey);
     window.addEventListener('hashchange', function () { closeDrawer(false); });
     // leaving the burger range (960 px and up) closes an open drawer
     window.matchMedia('(min-width: 960px)').addEventListener('change', function (ev) { if (ev.matches) { closeDrawer(false); } });
-    setTheme(currentTheme());
+    // load path: reflect the mode without writing storage (the old unconditional setTheme write is the persistence bug)
+    applyTheme(currentTheme());
     // shared helpers for 5b and 5c screens and for QA
     window.ProameUI = {
       toast: toast, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,

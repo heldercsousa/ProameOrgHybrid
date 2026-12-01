@@ -405,6 +405,7 @@ Self-hosted woff2 from `Docs/Benchmark/prototype/assets/fonts/` (latin subset, `
 - Priority: URL `?acento=` (then stored) > stored (`proame-v3-accent`) > default B. A URL value is stored only after the user picks it in the footer; opening a shared link must not overwrite a visitor's saved choice. <!-- impl decision: URL param is a preview, not a write -->
 - The pre-paint inline script in `index.html` sets `data-theme` and `data-accent` before first paint (no flash).
 - `<meta name="theme-color">` follows the header colour per mode (#166E00 / #1E201C).
+> **Spec updated 2026-12-01:** B has no `data-accent` rule (it is the `:root` / dark default); A and C have light rules plus `html[data-theme="dark"][data-accent]` rules that win in dark mode. Heading font default with nothing stored or in the URL is A (Fraunces), the value the CSS already used; the footer previously pre-checked B. Fonts stay in `Docs/Benchmark/prototype/assets/fonts/` (existing, referenced as `../assets/fonts/`), not a new `v3/assets/fonts/` folder.
 
 Values (from manual v1.1 section 3.6; Option C is a fill only, never text on light):
 

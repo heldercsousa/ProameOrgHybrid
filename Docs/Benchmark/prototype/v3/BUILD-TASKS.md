@@ -111,11 +111,11 @@ Depends on: 5a1-5c3.
 
 Checklist:
 
-- [ ] **Failing check first** for the persistence bug (`DESIGN.md` 5.7 steps 1-3). Red observed on v3.0 @ 7e1a16a: a light choice is overwritten with dark after reload and the OS default is written without a click; confirmed cause is the unconditional `setTheme(currentTheme())` write in `init()` (`app.js` 499-501); the origin of the stale read was not isolated. Re-run the check with Storage/`setAttribute` hooks on the build at hand, record the result, and report any remaining cause if it still fails after the fix.
-- [ ] Fix: apply theme without writing; write only on user toggle; reload keeps the choice. Check passes.
-- [ ] X16 accent A/B/C (replaces the v2 three-palette switcher): `html[data-accent]` token swaps for light and dark from `DESIGN.md` 5.6; `?acento=` preview without write; footer radio group persists `proame-v3-accent`; B default; `meta theme-color` per mode.
-- [ ] X25 heading-font A/B: `?fonte=a|b`, footer group, persists `proame-v3-font`; both fonts self-hosted.
-- [ ] X17 phone-frame option (desktop only) if time allows; otherwise record as deferred, assumption A2.
+- [x] **Failing check first** for the persistence bug (`DESIGN.md` 5.7 steps 1-3). Red on the build at hand (224d104, Playwright, OS dark, empty storage, load with Storage hook): step 1 fails, `proame-v3-theme` = `dark` written with no click (the `init()` write). Step 3 (click light, reload) did not reproduce the stale-read symptom in this run (storage stayed `light`, no remaining cause reported). The 7e1a16a observation is not re-verified here.
+- [x] Fix: apply theme without writing; write only on user toggle; reload keeps the choice. Green: step 1 `stored` null with zero storage writes on load; click writes `light` once; reload under OS dark keeps `light`; `meta theme-color` follows the mode (#166E00 / #1E201C).
+- [x] X16 accent A/B/C (replaces the v2 three-palette switcher): `html[data-accent]` token swaps for light and dark from `DESIGN.md` 5.6; `?acento=` preview without write; footer radio group persists `proame-v3-accent`; B default; `meta theme-color` per mode. Evidence: `?acento=c` gives `--tertiary` #D87900 (light) / #FFB779 (dark), no storage write; footer click and arrow keys persist; a URL preview does not override the saved value on reload; 36 axe cells (3 accents x 2 modes x Home, S05, admin x 390/1280) 0 violations.
+- [x] X25 heading-font A/B: `?fonte=a|b`, footer group, persists `proame-v3-font`; both fonts self-hosted. Evidence: `?fonte=b` gives `Source Serif 4` with no write; footer persists; default A (Fraunces) when nothing is stored. Fonts were already self-hosted at `Docs/Benchmark/prototype/assets/fonts/` (Fraunces 600, Source Serif 4 600, OFL texts present) and referenced as `../assets/fonts/`; no new files, so no `.sln` change.
+- [ ] X17 phone-frame option (desktop only): **deferred** (not built in 5d), assumption A2 applies. Left unticked on purpose.
 
 ## 5e. QA matrix and parity evidence (~2 h, 0 code files)
 
