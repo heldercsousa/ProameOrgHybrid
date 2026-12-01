@@ -11,7 +11,6 @@
   var GENERIC_LOGIN_ERROR = 'E-mail ou senha incorretos. Confira os dados e tente de novo.';
   /* Prototype demo accounts: e-mail -> seed administrator id (data.js). Any non-empty password is accepted. */
   var DEMO_EMAILS = { 'ana@exemplo.org': 'adm-1', 'pedro@exemplo.org': 'adm-2' };
-  var SKELETON_MS = 150;
 
   function pageHead(title, intro) {
     return '<div class="admin-head"><h1>' + esc(title) + '</h1>' +
@@ -36,19 +35,8 @@
   function newestFirst(list) {
     return list.slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
   }
-  /* Loading state for admin lists (code-principles UI rules): skeleton first, then one assignment with the rows. */
-  function loadInto(id, build) {
-    var el = document.getElementById(id);
-    if (!el) { return; }
-    el.setAttribute('aria-busy', 'true');
-    el.innerHTML = '<div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>';
-    setTimeout(function () {
-      var target = document.getElementById(id);
-      if (!target) { return; }
-      target.innerHTML = build();
-      target.removeAttribute('aria-busy');
-    }, SKELETON_MS);
-  }
+  /* Admin lists load through window.ProameListState.loadList (pages-admin-projects.js): skeleton, then data, empty or error. */
+  function L() { return window.ProameListState; }
 
   /* ---------- S09 Entrar (two steps, F4) ---------- */
   var login = { step: 1, recovery: false, message: '', returnTo: '', account: null, email: '' };
@@ -136,18 +124,8 @@
   /* ---------- S10 Painel (DESIGN 7.6) ---------- */
   function ans(s, key) { return answerOf(s, key); }
   function renderPainel(main) {
-    var signups = A().signupsAll();
-    var offers = A().offersAll();
-    var tiles = [
-      [signups.filter(function (s) { return s.status === 'Nova'; }).length, 'Novas inscrições', 'index.html#/admin/inscricoes'],
-      [offers.filter(function (o) { return o.status === 'Nova'; }).length, 'Novas ofertas', 'index.html#/admin/ofertas'],
-      [S.editais.filter(function (e) { return e.status === 'published'; }).length, 'Editais publicados', 'index.html#/admin/editais'],
-      [U().published().length, 'Projetos publicados', 'index.html#/admin/projetos']
-    ];
     main.innerHTML = '<div class="wrap admin-page">' + pageHead('Painel') +
-      '<ul class="tiles">' + tiles.map(function (t) {
-        return '<li><a class="tile card" href="' + t[2] + '"><strong class="tile-num">' + t[0] + '</strong><span>' + esc(t[1]) + '</span></a></li>';
-      }).join('') + '</ul>' +
+      '<div id="painel-tiles"></div>' +
       '<div class="two-col">' +
         '<section class="card" aria-labelledby="rec-signups-title"><h2 id="rec-signups-title">Inscrições recentes</h2><div id="rec-signups"></div></section>' +
         '<section class="card" aria-labelledby="rec-offers-title"><h2 id="rec-offers-title">Ofertas recentes</h2><div id="rec-offers"></div></section>' +
@@ -156,8 +134,23 @@
         '<p class="mt-2">Restaura o conteúdo de exemplo neste navegador.</p>' +
         '<div class="mt-4"><button type="button" class="btn btn-outline" id="restore">Restaurar dados de exemplo</button></div></section>' +
       '</div>';
-    loadInto('rec-signups', function () {
-      var rows = newestFirst(signups).slice(0, 5);
+    L().loadList('painel-tiles', function () {
+      var signups = A().signupsAll();
+      var offers = A().offersAll();
+      return [
+        [signups.filter(function (s) { return s.status === 'Nova'; }).length, 'Novas inscrições', 'index.html#/admin/inscricoes'],
+        [offers.filter(function (o) { return o.status === 'Nova'; }).length, 'Novas ofertas', 'index.html#/admin/ofertas'],
+        [S.editais.filter(function (e) { return e.status === 'published'; }).length, 'Editais publicados', 'index.html#/admin/editais'],
+        [U().published().length, 'Projetos publicados', 'index.html#/admin/projetos']
+      ];
+    }, function (tiles) {
+      return '<ul class="tiles">' + tiles.map(function (t) {
+        return '<li><a class="tile card" href="' + t[2] + '"><strong class="tile-num">' + t[0] + '</strong><span>' + esc(t[1]) + '</span></a></li>';
+      }).join('') + '</ul>';
+    });
+    L().loadList('rec-signups', function () {
+      return newestFirst(A().signupsAll()).slice(0, 5);
+    }, function (rows) {
       if (!rows.length) { return emptyNote('Nada por aqui ainda. Quando alguém se inscrever, aparece neste quadro.'); }
       return '<ul class="ruled recent">' + rows.map(function (s) {
         var p = U().projectById(s.projectId);
@@ -165,8 +158,9 @@
           '<p class="caption">' + esc(stamp(s.createdAt)) + ' · ' + esc(s.status) + '</p></li>';
       }).join('') + '</ul>';
     });
-    loadInto('rec-offers', function () {
-      var rows = newestFirst(offers).slice(0, 5);
+    L().loadList('rec-offers', function () {
+      return newestFirst(A().offersAll()).slice(0, 5);
+    }, function (rows) {
       if (!rows.length) { return emptyNote('Nada por aqui ainda. Quando alguém se inscrever, aparece neste quadro.'); }
       return '<ul class="ruled recent">' + rows.map(function (o) {
         return '<li><strong>' + esc(o.name) + '</strong> · ' + esc(o.contribution) +
@@ -300,8 +294,9 @@
     main.innerHTML = '<div class="wrap admin-page">' +
       pageHead('Auditoria', 'Registro das ações sensíveis. Os eventos não podem ser editados.') +
       '<div class="table-wrap mt-4" id="audit-list"></div></div>';
-    loadInto('audit-list', function () {
-      var rows = A().auditEntries();
+    L().loadList('audit-list', function () {
+      return A().auditEntries();
+    }, function (rows) {
       if (!rows.length) { return '<p class="empty">Nenhuma ação registrada ainda.</p>'; }
       return '<table class="dense"><caption class="sr-only">Ações registradas</caption>' +
         '<thead><tr><th scope="col">Quando</th><th scope="col">Quem</th><th scope="col">O que</th></tr></thead><tbody>' +
@@ -324,10 +319,15 @@
   function renderNovidades(main) {
     main.innerHTML = '<div class="wrap admin-page">' +
       pageHead('Novidades', 'O que mudou em cada versão do aplicativo.') +
-      S.releases.map(function (r) {
+      '<div id="releases-list"></div></div>';
+    L().loadList('releases-list', function () {
+      return S.releases;
+    }, function (releases) {
+      return releases.map(function (r) {
         return '<section class="card release mt-4"><h2>Versão ' + esc(r.version) + ' · ' + esc(U().fmtDate(r.date)) + '</h2>' +
           '<ul class="release-list">' + r.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></section>';
-      }).join('') + '</div>';
+      }).join('');
+    });
   }
 
   window.ProamePages = window.ProamePages || {};

@@ -28,7 +28,6 @@
   ];
 
   var MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=';
-  var SAMPLE_EDITAL_SIZE = '1,2 MB';
 
   /* ---------- helpers ---------- */
   function paragraphs(text) {
@@ -121,15 +120,32 @@
   }
 
   /* ---------- S03 O que realizamos ---------- */
+  /* A service links to S04 filtered by the project type with the same name (exact, case and accent insensitive).
+     With no matching type, the link opens S04 unfiltered. */
+  function normKey(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+  function typeForService(s) {
+    var key = normKey(s.title);
+    return S.projectTypes.filter(function (t) { return normKey(t.name) === key; })[0] || null;
+  }
+  function serviceItem(s) {
+    var t = typeForService(s);
+    return '<li class="card service-item"><h2 class="card-title"><a href="index.html#/projetos"' +
+      (t ? ' data-type-filter="' + esc(t.id) + '"' : '') + '>' + esc(s.title) + '</a></h2>' +
+      '<p>' + esc(s.description) + '</p></li>';
+  }
   function renderServicos(main) {
+    var intro = S.pages.servicos ? S.pages.servicos.intro : '';
     main.innerHTML = '<section class="wrap section col-read">' +
       '<h1>O que realizamos</h1>' +
-      '<p class="mt-3">Conheça os serviços oferecidos pelo PROAME.</p>' +
-      '<ul class="service-list mt-5">' + activeServices().map(function (s) {
-        return '<li class="card service-item"><h2 class="card-title">' + esc(s.title) + '</h2><p>' + esc(s.description) + '</p></li>';
-      }).join('') + '</ul>' +
+      (intro ? '<div class="mt-3">' + paragraphs(intro) + '</div>' : '') +
+      '<ul class="service-list mt-5">' + activeServices().map(serviceItem).join('') + '</ul>' +
       '</section>';
   }
+  /* Sets the S04 type filter before the hash change renders it. */
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest('[data-type-filter]');
+    if (a) { filters.type = a.getAttribute('data-type-filter'); }
+  });
 
   /* ---------- S04 O que temos (filters, live count, empty state) ---------- */
   function filteredProjects() {
@@ -328,14 +344,24 @@
   }
 
   /* ---------- S07 Transparência ---------- */
+  /* An uploaded edital carries its PDF (base64 in dataUrl, S16). A seed edital has no file and is labelled as the TXT placeholder. */
+  function hasFile(e) { return !!e.dataUrl; }
+  /* Real size: MB with one decimal from 100 KB up (DESIGN "PDF, 1,2 MB"); smaller files in KB, so a tiny PDF never reads 0,0 MB. */
+  function sizeLabel(bytes) {
+    return bytes >= 102400 ? (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  }
+  function fileInfo(e) {
+    return hasFile(e) ? 'PDF, ' + sizeLabel(e.fileSize) : 'Arquivo de exemplo (TXT, sem PDF)';
+  }
   function editalRow(e) {
+    var info = fileInfo(e);
     return '<li class="edital-row"><div>' +
       '<p class="caption">Edital nº ' + esc(e.number) + '</p>' +
       '<h2 class="edital-title">' + esc(e.title) + '</h2>' +
       '<p class="caption">Publicado em ' + esc(U().fmtDate(e.date)) + (e.deadline ? ' · Prazo: ' + esc(U().fmtDate(e.deadline)) : '') + '</p>' +
-      '<p class="caption">PDF, ' + SAMPLE_EDITAL_SIZE + '</p></div>' +
+      '<p class="caption">' + esc(info) + '</p></div>' +
       '<button type="button" class="btn btn-outline" data-edital="' + esc(e.id) + '">Baixar edital' +
-      '<span class="sr-only"> ' + esc(e.title) + ', PDF, ' + SAMPLE_EDITAL_SIZE + '</span></button></li>';
+      '<span class="sr-only"> ' + esc(e.title) + ', ' + esc(info) + '</span></button></li>';
   }
 
   function renderTransparencia(main) {
@@ -350,20 +376,34 @@
       '</section>';
   }
 
-  /* Prototype download: seed editais have no file, so a text placeholder stands in for the PDF. */
-  function downloadEdital(id) {
-    var e = S.editais.filter(function (x) { return x.id === id; })[0];
-    if (!e) { return; }
-    var text = 'PROAME - Edital ' + e.number + '\n' + e.title + '\n\n' +
-      'Arquivo de demonstração (protótipo). O PDF oficial será disponibilizado na versão final.\n';
-    var url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+  function bytesOf(dataUrl) {
+    var bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
+    return bytes;
+  }
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'edital-' + e.number.replace(/\W+/g, '-') + '-exemplo.txt';
+    a.download = name;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  /* Uploaded PDFs download byte-identical with their real name (S16). Seed editais download a labelled TXT placeholder. */
+  function downloadEdital(id) {
+    var e = S.editais.filter(function (x) { return x.id === id; })[0];
+    if (!e) { return; }
+    if (hasFile(e)) {
+      saveBlob(new Blob([bytesOf(e.dataUrl)], { type: 'application/pdf' }), e.fileName || 'edital.pdf');
+      U().toast('Download iniciado.');
+      return;
+    }
+    var text = 'PROAME - Edital ' + e.number + '\n' + e.title + '\n\n' +
+      'Arquivo de demonstração (protótipo). O PDF oficial será disponibilizado na versão final.\n';
+    saveBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'edital-' + e.number.replace(/\W+/g, '-') + '-exemplo.txt');
     U().toast('Download iniciado. No protótipo o arquivo é de exemplo.');
   }
 

@@ -14,7 +14,7 @@
 
   /* Pristine seed values, copied before any override is applied; "Restaurar dados de exemplo" reads them back. */
   var PRISTINE = JSON.parse(JSON.stringify({
-    home: S.pages.home, quemSomos: S.pages.quemSomos, contact: S.contact,
+    home: S.pages.home, quemSomos: S.pages.quemSomos, servicos: S.pages.servicos, contact: S.contact,
     editais: S.editais, admins: S.admins, settings: S.settings, smtp: S.smtp, notifications: S.notifications,
     consentVersion: S.consentVersion, termHistory: S.termHistory, termBody: S.termBody
   }));
@@ -37,6 +37,7 @@
     if (!o) { return; }
     if (o.home) { Object.assign(S.pages.home, o.home); }
     if (o.quemSomos) { Object.assign(S.pages.quemSomos, o.quemSomos); }
+    if (o.servicos) { Object.assign(S.pages.servicos, o.servicos); }
     if (o.contact) { Object.assign(S.contact, o.contact); }
   }
   applyStoredPages();
@@ -88,7 +89,7 @@
     return {
       home: { heroTitle: S.pages.home.heroTitle, heroText: S.pages.home.heroText, missionText: S.pages.home.missionText },
       quemSomos: { body: S.pages.quemSomos.body },
-      servicos: { intro: (readStore(KEY_PAGES, {}).servicos || {}).intro || '' },
+      servicos: { intro: S.pages.servicos.intro },
       contact: Object.assign({}, S.contact)
     };
   }
@@ -102,6 +103,7 @@
     writeStore(KEY_PAGES, stored);
     Object.assign(S.pages.home, v.home);
     Object.assign(S.pages.quemSomos, v.quemSomos);
+    Object.assign(S.pages.servicos, v.servicos);
     Object.assign(S.contact, v.contact);
   }
   /* "Restaurar dados de exemplo": clears what this browser changed and returns the seed values (theme is a preference, kept). */
@@ -117,6 +119,7 @@
     var fresh = JSON.parse(JSON.stringify(PRISTINE));
     Object.assign(S.pages.home, fresh.home);
     Object.assign(S.pages.quemSomos, fresh.quemSomos);
+    Object.assign(S.pages.servicos, fresh.servicos);
     Object.assign(S.contact, fresh.contact);
     S.editais = fresh.editais;
     S.admins = fresh.admins;
@@ -142,7 +145,7 @@
     ] },
     { title: 'Sistema', items: [
       ['admin-administradores', 'Administradores', 'index.html#/admin/administradores'],
-      ['admin-configuracoes', 'Configurações', 'index.html#/admin/configuracoes'],
+      ['admin-configuracoes', 'Configurações (Root)', 'index.html#/admin/configuracoes'],
       ['admin-auditoria', 'Auditoria', 'index.html#/admin/auditoria']
     ] },
     { title: 'Suporte', items: [

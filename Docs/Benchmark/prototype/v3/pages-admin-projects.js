@@ -62,7 +62,7 @@
   /* ---------- shared list state: skeleton, then data, empty or error (DESIGN F10; code-principles UI rules) ---------- */
   var retries = {};
   function errorHtml(id) {
-    return '<div class="empty" role="alert"><p><span class="error-word">Erro:</span> Não foi possível carregar esta lista.</p>' +
+    return '<div class="empty" role="alert"><p><span class="error-word">Erro:</span> Não foi possível carregar a lista. Tente de novo.</p>' +
       '<p class="mt-4"><button type="button" class="btn btn-outline" data-retry="' + id + '">Tentar de novo</button></p></div>';
   }
   /* read() returns the data (may throw); render(data) returns the list markup, including its empty state. */
@@ -279,7 +279,7 @@
   /* Validation (DESIGN F5 step 7): same error-summary pattern as the public forms. */
   function validate(d) {
     var errs = [];
-    if (!d.title.trim()) { errs.push({ id: 'pj-title', message: 'Título: Preencha este campo.' }); }
+    if (!d.title.trim()) { errs.push({ id: 'pj-title', message: 'Preencha este campo.' }); }
     if (!d.typeId) { errs.push({ id: 'pj-type', message: 'Tipo de projeto: Escolha uma opção.' }); }
     if (d.startsAt && d.endsAt && d.endsAt <= d.startsAt) { errs.push({ id: 'pj-end', message: 'Fim: O fim deve ser depois do início.' }); }
     d.photos.forEach(function (p, i) {

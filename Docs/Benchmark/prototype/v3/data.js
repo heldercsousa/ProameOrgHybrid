@@ -36,6 +36,9 @@
       },
       quemSomos: {
         body: 'O PROAME – Projeto Amor e Esperança atua em Gama (DF), identificando vulnerabilidades sociais de idosos, mulheres e crianças.\n\nOferecemos cursos profissionalizantes, cestas básicas, esporte, palestras, arte, atendimento odontológico e psicológico e alimentos prontos, sempre buscando condições para uma vida mais digna.'
+      },
+      servicos: {
+        intro: 'Conheça os serviços oferecidos pelo PROAME.'
       }
     },
 

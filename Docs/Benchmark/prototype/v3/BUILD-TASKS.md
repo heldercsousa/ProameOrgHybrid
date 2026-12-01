@@ -75,7 +75,7 @@ Checklist:
 - [x] S10 Painel: 4 tiles, recent lists, restore sample data with confirmation dialog.
 - [x] S11 Páginas e contato: all fields, "Testar link" opens new tab, saving updates the public site and footer.
 - [x] S19 Auditoria (read-only; entries appended by the actions of `DESIGN.md` F11; empty state after restore), S20 Ajuda (expansion panels), S21 Novidades (release list).
-- [ ] Every admin list has loading skeleton, empty and error states.
+- [x] Every admin list has loading skeleton, empty and error states.
 
 ## 5c2. Admin projects and field builder, Inscrições, Ofertas (~2 h, 4 files)
 
