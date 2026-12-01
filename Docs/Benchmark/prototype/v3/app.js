@@ -67,17 +67,45 @@
   }
 
   /* ---------- chrome ---------- */
-  function header(page) {
-    var links = [['home', 'Início', 'index.html'], ['projeto', 'Projeto e inscrição', 'projeto.html'], ['admin', 'Admin', 'admin.html']];
-    var nav = links.map(function (l) {
-      return '<a href="' + l[2] + '"' + (l[0] === page ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
+  /* public nav (X02): 6 items in order; routes are hash routes, the router lands in 5a2 */
+  var NAV_PUBLIC = [
+    ['home', 'Início', 'index.html#/'],
+    ['quem-somos', 'Quem somos', 'index.html#/quem-somos'],
+    ['servicos', 'O que realizamos', 'index.html#/servicos'],
+    ['projetos', 'O que temos', 'index.html#/projetos'],
+    ['colaborar', 'Como posso colaborar', 'index.html#/colaborar'],
+    ['transparencia', 'Transparência', 'index.html#/transparencia']
+  ];
+  /* body[data-page] -> current public nav item */
+  var PAGE_CURRENT = { home: 'home', projeto: 'projetos' };
+  var ICON_BURGER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"/></svg>';
+
+  function navLinks(current) {
+    return NAV_PUBLIC.map(function (l) {
+      return '<a href="' + l[2] + '"' + (l[0] === current ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
     }).join('');
+  }
+  function header(current) {
     var dark = currentTheme() === 'dark';
     return '<header class="appbar"><div class="wrap appbar-inner">' +
       '<a class="brand" href="index.html"><img src="../assets/logo/logo-light@2x.png" alt="PROAME.org"></a>' +
-      '<nav class="nav" aria-label="Principal">' + nav + '</nav>' +
+      '<button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="drawer">' + ICON_BURGER + '<span class="sr-only">Abrir menu</span></button>' +
+      '<nav class="nav-inline" aria-label="Principal">' + navLinks(current) + '</nav>' +
       '<button type="button" class="theme-toggle" aria-pressed="' + dark + '">Modo escuro</button>' +
       '</div></header>';
+  }
+  /* adaptive drawer (X03): role=dialog, shown below 960 px through the burger; footer and admin rows last */
+  function drawerHtml(current) {
+    var rows = NAV_PUBLIC.map(function (l) {
+      return '<li><a href="' + l[2] + '"' + (l[0] === current ? ' aria-current="page"' : '') + '>' + l[1] + '</a></li>';
+    }).join('');
+    return '<div class="drawer-scrim" data-drawer-close hidden></div>' +
+      '<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>' +
+      '<div class="drawer-head"><button type="button" class="drawer-close" data-drawer-close>Fechar</button></div>' +
+      '<nav class="drawer-nav" aria-label="Principal"><ul>' + rows +
+      '<li class="drawer-sep"><a href="#contato" data-contato>Contato</a></li>' +
+      '<li><a href="admin.html">Área do administrador</a></li>' +
+      '</ul></nav></div>';
   }
   function footer() {
     var c = S.contact;
@@ -490,12 +518,75 @@
     renderTable();
   }
 
+  /* ---------- drawer (X03) ---------- */
+  function focusables(root) {
+    return Array.prototype.slice.call(root.querySelectorAll('a[href], button:not([disabled])'));
+  }
+  function setPageInert(on) {
+    // While the modal drawer is open, everything outside it is inert (no focus, no clicks).
+    Array.prototype.forEach.call(document.body.children, function (el) {
+      if (el.id === 'drawer-root') { return; }
+      if (on) { el.setAttribute('inert', ''); } else { el.removeAttribute('inert'); }
+    });
+  }
+  function openDrawer() {
+    document.getElementById('drawer').hidden = false;
+    document.querySelector('.drawer-scrim').hidden = false;
+    $('#burger').setAttribute('aria-expanded', 'true');
+    setPageInert(true);
+    // focus moves to the first nav item on open, per DESIGN 2.3
+    document.querySelector('#drawer .drawer-nav a').focus();
+  }
+  function closeDrawer(returnFocus) {
+    if (document.getElementById('drawer').hidden) { return; }
+    document.getElementById('drawer').hidden = true;
+    document.querySelector('.drawer-scrim').hidden = true;
+    $('#burger').setAttribute('aria-expanded', 'false');
+    setPageInert(false);
+    if (returnFocus) { $('#burger').focus(); }
+  }
+  function onDrawerKey(ev) {
+    var d = document.getElementById('drawer');
+    if (d.hidden) { return; }
+    if (ev.key === 'Escape') { ev.preventDefault(); closeDrawer(true); return; }
+    if (ev.key !== 'Tab') { return; }
+    // focus trap: Tab wraps between the first and last focusable inside the drawer
+    var f = focusables(d);
+    var first = f[0];
+    var last = f[f.length - 1];
+    var inside = d.contains(document.activeElement);
+    if (ev.shiftKey && (!inside || document.activeElement === first)) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && (!inside || document.activeElement === last)) { ev.preventDefault(); first.focus(); }
+  }
+  function onChromeClick(ev) {
+    var t = ev.target;
+    if (t.closest('#burger')) { openDrawer(); return; }
+    if (t.closest('[data-drawer-close]')) { closeDrawer(true); return; }
+    var contato = t.closest('[data-contato]');
+    if (contato) {
+      // jumps to footer#contato and focuses it; focus does not return to the burger
+      ev.preventDefault();
+      closeDrawer(false);
+      var target = document.getElementById('contato');
+      if (target) { target.setAttribute('tabindex', '-1'); target.focus(); }
+    }
+  }
+
   /* ---------- mount ---------- */
   function init() {
     var page = document.body.getAttribute('data-page');
-    document.getElementById('site-header').innerHTML = header(page);
+    var current = PAGE_CURRENT[page] || '';
+    document.getElementById('site-header').innerHTML = header(current);
     document.getElementById('site-footer').innerHTML = footer();
-    var main = document.getElementById('main');
+    var drawerRoot = document.createElement('div');
+    drawerRoot.id = 'drawer-root';
+    drawerRoot.innerHTML = drawerHtml(current);
+    document.body.appendChild(drawerRoot);
+    document.addEventListener('click', onChromeClick);
+    document.addEventListener('keydown', onDrawerKey);
+    // leaving the burger range (960 px and up) closes an open drawer
+    window.matchMedia('(min-width: 960px)').addEventListener('change', function (ev) { if (ev.matches) { closeDrawer(false); } });
+    var main = document.getElementById('conteudo') || document.getElementById('main');
     var toggle = $('.theme-toggle');
     toggle.addEventListener('click', function () { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); });
     setTheme(currentTheme());

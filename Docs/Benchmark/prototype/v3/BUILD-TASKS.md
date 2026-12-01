@@ -22,12 +22,12 @@ Depends on: tokens in `DESIGN.md` section 5.
 
 Checklist (IDs from `DESIGN.md` section 4):
 
-- [ ] Token block of `styles.css` rewritten per 5.1-5.4 (renames, additions, values, state tokens with hover 8% and pressed 10%, `--error` #CC2925 for text and fill with `--error-hover` #BA1A1A, motion, reduced-motion). Type scale copied verbatim from manual 8.3 (5.2). No leftover v3.0 names.
-- [ ] Self-hosted woff2 fonts (latin subset, `font-display: swap`); Google CDN links removed. Only used weights shipped. `<link rel="preload" as="font" type="font/woff2" crossorigin>` for Source Sans 3 regular. One render check of pt-BR glyphs (ã, õ, ç, é, ê).
-- [ ] X01 header: reversed logo on `--appbar`, white ink, focus ring `--focus-on-appbar`.
-- [ ] X02 public nav with the 6 items; X03 adaptive burger drawer with focus trap, Escape, scrim, focus return, `aria-current`, breakpoints 600/960 (390 and 768 burger, 1280 inline).
-- [ ] X05 skip link and `main#conteudo`.
-- [ ] X06 theme toggle with fixed label "Modo escuro" and `aria-pressed` (the persistence fix lands in 5d; 5a1 only keeps the structure).
+- [x] Token block of `styles.css` rewritten per 5.1-5.4 (renames, additions, values, state tokens with hover 8% and pressed 10%, `--error` #CC2925 for text and fill with `--error-hover` #BA1A1A, motion, reduced-motion). Type scale copied verbatim from manual 8.3 (5.2). No leftover v3.0 names.
+- [x] Self-hosted woff2 fonts (latin subset, `font-display: swap`); Google CDN links removed.  <!-- impl note: index.html only; projeto.html and admin.html still link Google until 5a2 rewrites them as stubs --> Only used weights shipped. `<link rel="preload" as="font" type="font/woff2" crossorigin>` for Source Sans 3 regular. One render check of pt-BR glyphs (ã, õ, ç, é, ê).
+- [x] X01 header: reversed logo on `--appbar`, white ink, focus ring `--focus-on-appbar`.
+- [x] X02 public nav with the 6 items; X03 adaptive burger drawer with focus trap, Escape, scrim, focus return, `aria-current`, breakpoints 600/960 (390 and 768 burger, 1280 inline).
+- [x] X05 skip link and `main#conteudo`.
+- [x] X06 theme toggle with fixed label "Modo escuro" and `aria-pressed` (the persistence fix lands in 5d; 5a1 only keeps the structure).
 
 ## 5a2. Footer, helpers, router, redirect stubs (~2 h, 5 files)
 
