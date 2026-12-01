@@ -117,19 +117,33 @@ Checklist:
 - [x] X25 heading-font A/B: `?fonte=a|b`, footer group, persists `proame-v3-font`; both fonts self-hosted. Evidence: `?fonte=b` gives `Source Serif 4` with no write; footer persists; default A (Fraunces) when nothing is stored. Fonts were already self-hosted at `Docs/Benchmark/prototype/assets/fonts/` (Fraunces 600, Source Serif 4 600, OFL texts present) and referenced as `../assets/fonts/`; no new files, so no `.sln` change.
 - [ ] X17 phone-frame option (desktop only): **deferred** (not built in 5d), assumption A2 applies. Left unticked on purpose.
 
+## 5d2. Accessibility test page S22 and small gap fixes (~2 h, 5 files)
+
+Files: new `pages-a11y.js` (S22 and the simulators), `styles.css` (simulator classes, banner), `index.html` (script tag, inline SVG filters, pre-paint read of `proame-v3-a11ysim`), `app.js` (route, footer link, banner), `pages-admin-system.js` (gap fixes). New file registered in `Proame.sln`.
+
+Depends on: 5d. Spec: `DESIGN.md` 2.5 and X26.
+
+Checklist:
+
+- [ ] S22 route `#/acessibilidade` with sections A1-A6, copy as in 2.5; footer link in "Opções do protótipo".
+- [ ] Simulators: "Texto maior", colour simulation (5 options), "Destacar foco", "Reduzir movimento", "Espaçamento de texto", "Mostrar estrutura"; session-only persistence; applied on every route before paint; banner with "Desligar tudo".
+- [ ] Gap fix: S16 Editais and S17 Administradores lists follow the loading/error pattern of the 5c1 lists ("Tentar de novo").
+- [ ] Gap fix: file sizes under 0.1 MB show in KB (e.g. "48 KB"), not "0,0 MB".
+- [ ] Verify: S22 and 3 other routes with each simulator on, 390/768/1280 x light/dark; 0 overflow, 0 console errors, axe 0 serious/critical; fixed header and drawer keep their place under the colour filter; reload in the same tab keeps the simulators, a new tab starts clean.
+
 ## 5e. QA matrix and parity evidence (~2 h, 0 code files)
 
 Runner: **Playwright MCP** on a local static server, with axe-core injected at test time (`browser_evaluate` or `page.addScriptTag`). No script is added to the v3 folder and no npm dependency is created. Results and the executed matrix go in the task-log.
 
-Depends on: 5d.
+Depends on: 5d2.
 
-Coverage (explicit): all 21 screens plus the 404 and alias routes; widths 390, 768, 1280; modes light and dark; accents A, B, C on S01, S05, S12 and S16 (the screens that use the accent groups, `DESIGN.md` 4.4), the other routes once with accent B.
+Coverage (explicit): all 21 screens plus S22 (prototype-only) and the 404 and alias routes; widths 390, 768, 1280; modes light and dark; accents A, B, C on S01, S05, S12 and S16 (the screens that use the accent groups, `DESIGN.md` 4.4), the other routes once with accent B.
 
 - [ ] Per cell: no horizontal overflow, 0 console errors, axe 0 serious/critical (run after animations finish).
 - [ ] Contrast: 0 failures across all text/surface pairs, states (hover, pressed, selected chip, disabled note) x 2 modes x 3 options.
 - [ ] 200% zoom: no loss of content or function and no two-dimensional scroll, on every route.
 - [ ] Keyboard-only walk: signup, offer, login, edital upload; focus trap in drawer and every dialog; targets >= 48 px.
-- [ ] Parity checklist: every row of `DESIGN.md` section 4 (21 screens, 25 features) marked present with evidence in the task log.
+- [ ] Parity checklist: every row of `DESIGN.md` section 4 (21 screens, 26 features) marked present with evidence in the task log.
 - [ ] Update the "Status of this file" line of `DESIGN.md` and the verification note, then clean up the worktree, the task branch and the local server.
 
 ## After 5d (not part of this build)

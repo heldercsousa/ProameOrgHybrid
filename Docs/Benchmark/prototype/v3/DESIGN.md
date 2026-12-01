@@ -59,6 +59,12 @@ Public (8 routes):
 | S07 | Transparência | `#/transparencia` | published editais, download |
 | S08 | Página não encontrada | any unknown route | 404 |
 
+Prototype-only (1 route, not part of the final app, not counted in the 21):
+
+| # | Screen | Route | Source |
+|---|--------|-------|--------|
+| S22 | Testar acessibilidade | `#/acessibilidade` | guided test script and simulators for the stakeholder (section 2.5); linked from the footer zone "Opções do protótipo" |
+
 Admin (13 routes, session gate; unauthenticated visits go to S09 with a message):
 
 | # | Screen | Route | Notes |
@@ -116,10 +122,34 @@ Skip link: first focusable element, text "Ir para o conteúdo", visible on focus
 |------|---------|-------|
 | Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; telefone, WhatsApp, e-mail, each a real link plus a copy button; Instagram, YouTube links | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; social links `target="_blank" rel="noopener"` with sr-only " (abre em nova aba)"; copy button gives a toast and an `aria-live` message |
 | Navegue | the 6 public items, Transparência (also an item), "Área do administrador" | |
-| Opções do protótipo | Acento A/B/C (radio group), Fonte dos títulos A/B (radio group), "Ver em moldura de celular" (checkbox, v1 parity, desktop only), links "Protótipo v1" and "Protótipo v2" | all options persist; see section 5.6 |
+| Opções do protótipo | Acento A/B/C (radio group), Fonte dos títulos A/B (radio group), "Ver em moldura de celular" (checkbox, v1 parity, desktop only), links "Protótipo v1" and "Protótipo v2", link "Testar acessibilidade" (S22) | all options persist; see section 5.6 |
 | Base bar | "© 2026 PROAME", "Protótipo com dados fictícios", "Versão 0.5.0" linking to S21 | the release number comes from `releases[0]` |
 
 Data source: `org` and `contact` in `data.js` (address, phone, whatsapp, email, instagram, youtube); editable from S11 (admin autonomy). The `wa.me` and `tel:` targets are derived from the digits, never typed twice. Instagram `@proame.rede` -> `https://www.instagram.com/proame.rede`; YouTube `ProameCast` -> `https://www.youtube.com/@ProameCast`. <!-- impl decision: social URL shapes derived from the handles in data.js; S11 "Testar" verifies them -->
+
+### 2.5 S22 Testar acessibilidade (prototype-only)
+
+Purpose: let the stakeholder test the accessibility features on any device **with nothing installed**: only the screen readers built into the operating system and simulators inside the prototype. The page states its limit in plain words: "Estas simulações ajudam a revisar, mas não substituem testes com pessoas com deficiência." and recommends one session with 1-2 beneficiaries with disabilities before launch.
+
+Layout: `h1` "Testar acessibilidade", a short intro, then one `h2` section per profile, each with (a) what the feature is, (b) how to turn it on, (c) 2-4 numbered tasks to try with the expected result. Sections:
+
+| # | Section (h2) | How it is tested | Expected result stated on the page |
+|---|--------------|------------------|-------------------------------------|
+| A1 | Cegueira (leitor de tela) | built-in readers, instructions per OS: Windows Narrador `Ctrl + Win + Enter`; macOS VoiceOver `Cmd + F5`; iPhone/iPad Ajustes > Acessibilidade > VoiceOver; Android Configurações > Acessibilidade > TalkBack; Chromebook ChromeVox `Ctrl + Alt + Z`. Tasks: skip to content, find a project and sign up, send an offer, download an edital | every control is announced with a name and role; errors are read when they appear; status is announced by words, not colour |
+| A2 | Baixa visão | browser zoom to 200% (`Ctrl +` / `Cmd +`) and the toggle **"Texto maior"** (root font size 125%) | no content is cut, no sideways scroll, nothing overlaps |
+| A3 | Daltonismo | select **"Simular visão de cores"**: Nenhuma, Protanopia, Deuteranopia, Tritanopia, Acromatopsia (inline SVG `feColorMatrix` filters, applied at the root element so fixed elements keep their place) | every status, chip and error stays readable because it has an icon and a word, never colour alone |
+| A4 | Uso só com teclado (deficiência motora) | key list (Tab, Shift + Tab, Enter, Espaço, Esc, setas) and the toggle **"Destacar foco"** (4 px focus ring, focus token) | every action reachable; focus always visible; drawer and dialogs keep focus inside and return it on close; targets at least 48 px |
+| A5 | Movimento e leitura (deficiência cognitiva, sensibilidade a movimento) | toggles **"Reduzir movimento"** (same effect as `prefers-reduced-motion: reduce`) and **"Espaçamento de texto"** (WCAG 1.4.12: line height 1.5, paragraph spacing 2x font size, letter spacing 0.12em, word spacing 0.16em) | no animation; no text cut or overlapped with the extra spacing |
+| A6 | Estrutura da página | toggle **"Mostrar estrutura"**: outlines landmarks (header, nav, main, footer) and headings with a small label (`h1`, `h2`...), and shows each image's alt text in a badge (or "decorativa") | one `h1` per page, headings in order, every image described |
+
+Behaviour rules:
+
+- Toggles are `role="switch"` buttons (MudSwitch equivalent) with visible labels; the colour select is a native `<select>` with a `<label>` (MudSelect equivalent).
+- The simulators apply to **every route**, so the stakeholder can browse the whole site with them on. State lives in `sessionStorage` key `proame-v3-a11ysim` (session only, so nobody stays stuck after closing the tab) and is applied before paint by the existing pre-paint script.
+- While any simulator is on, a **banner** shows on every route: "Simulação de acessibilidade ativa: (nomes)." with the button **"Desligar tudo"** and a link back to S22. It uses icon + words and reserves its own space (never covers content).
+- "Desligar tudo" (on S22 and in the banner) clears the key and restores the page.
+- The page passes the same checks as every other screen (axe 0 serious/critical, keyboard, 390/768/1280, light/dark). No external script, no network call, no personal data.
+- Copy is pt-BR, plain language, short sentences (the manual's voice).
 
 ## 3. Flows
 
@@ -233,7 +263,7 @@ Status key: **present** = works as specified; **partial** = exists in v3.0 but d
 
 Screens total: **21. Present 0, partial 3 (S01, S05, S14), missing 18.**
 
-### 4.2 Cross-cutting features and shell (25 rows)
+### 4.2 Cross-cutting features and shell (26 rows)
 
 | ID | Feature | From | v3.0 | Note |
 |----|---------|------|------|------|
@@ -262,8 +292,9 @@ Screens total: **21. Present 0, partial 3 (S01, S05, S14), missing 18.**
 | X23 | Confirmation dialogs (MudMessageBox pattern) | v1, v2 | partial | only the detail dialog exists |
 | X24 | Dynamic field types (10) rendered in forms | v1, v2 | partial | `fieldHtml` covers part; verify datetime-range |
 | X25 | Heading-font A/B switch and self-hosted fonts | N | missing | manual v1.1 finding 9 |
+| X26 | Accessibility test page S22 and simulators (section 2.5), nothing to install | N | missing | prototype-only; added 2026-12-01 at Helder's request |
 
-Features total: **25. Present 3 (X01, X13, X22), partial 8 (X02, X06, X08, X10, X11, X20, X23, X24), missing 14.**
+Features total: **26. Present 3 (X01, X13, X22), partial 8 (X02, X06, X08, X10, X11, X20, X23, X24), missing 15.**
 
 ### 4.3 Gaps found beyond v1/v2 (N rows, already counted above or in screens)
 
