@@ -423,3 +423,27 @@ dialog.sheet::backdrop { background: var(--scrim); }
   :root { --dur-fast: 0.01ms; --dur-base: 0.01ms; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- 5a2: footer, helpers (toast, confirm dialog, error summary), 404 ---------- */
+.footer-grid { grid-template-columns: 1fr; }
+@media (min-width: 600px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 960px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1.2fr; } }
+.footer-block { display: grid; gap: var(--s2); align-content: start; }
+.footer-block h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin: 0 0 var(--s1); }
+.footer-block ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
+.footer-logo { width: 107px; height: auto; }
+.contact-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); min-height: 44px; }
+.contact-label { font-weight: 600; color: var(--ink); min-width: 92px; }
+.contact-list a { color: var(--primary); }
+.copy-btn { min-height: 44px; min-width: 44px; padding: 0 var(--s3); border: 1px solid var(--outline); border-radius: var(--r-button); background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-caption); cursor: pointer; }
+.copy-btn:hover { background: var(--surface); }
+.copy-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.opt-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s1); min-width: 0; }
+.opt-group legend { font-weight: 600; color: var(--ink); padding: 0; margin-bottom: var(--s1); }
+.opt-radio, .opt-check { display: flex; align-items: center; gap: var(--s2); min-height: 44px; color: var(--ink); }
+.opt-radio input, .opt-check input { width: 24px; height: 24px; margin: 0; accent-color: var(--primary); }
+.footer-meta a { color: var(--primary); min-height: 44px; display: inline-flex; align-items: center; }
+.btn-danger { background: var(--error); color: var(--on-error); }
+.btn-danger:hover { background: var(--error-hover); }
+/* toast: bottom-centre on mobile, bottom-left on desktop (DESIGN F10) */
+@media (min-width: 960px) { .toast { left: var(--s4); right: auto; margin: 0; } }

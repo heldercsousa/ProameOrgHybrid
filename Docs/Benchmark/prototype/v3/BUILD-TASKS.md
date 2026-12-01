@@ -37,13 +37,13 @@ Depends on: 5a1.
 
 Checklist:
 
-- [ ] X07-X12 footer: `footer#contato` tabindex -1, logo, address + map link, correct `tel:`, `wa.me` and `mailto:` links, copy buttons with toast and live region, Instagram and YouTube links with new-tab note, Área do administrador, mobile order contact first.
-- [ ] X13-X15 links to v1/v2, release number linking to Novidades, "Dados fictícios" note.
-- [ ] S08 404 page.
-- [ ] X22, X23 toast and confirmation-dialog helpers (generic, reused by 5b/5c); X20 `errorSummary()` helper with anchor links and copy "Confira os campos marcados".
-- [ ] Router: all 21 routes registered (unbuilt ones render a "Em construção" stub that 5b/5c replace); aliases `#/home` -> `#/` and `#/admin/projeto/:id` -> `#/admin/projetos/:id`; admin gate redirects to S09 when no session.
-- [ ] `projeto.html?id=X` and `admin.html` redirect stubs work.
-- [ ] Footer options group is present but A/B/C and font switches are wired in 5d.
+- [x] X07-X12 footer: `footer#contato` tabindex -1, logo, address + map link, correct `tel:`, `wa.me` and `mailto:` links, copy buttons with toast and live region, Instagram and YouTube links with new-tab note, Área do administrador, mobile order contact first.
+- [x] X13-X15 links to v1/v2, release number linking to Novidades, "Dados fictícios" note.
+- [x] S08 404 page.
+- [x] X22, X23 toast and confirmation-dialog helpers (generic, reused by 5b/5c); X20 `errorSummary()` helper with anchor links and copy "Confira os campos marcados".
+- [x] Router: all 21 routes registered (unbuilt ones render a "Em construção" stub that 5b/5c replace); aliases `#/home` -> `#/` and `#/admin/projeto/:id` -> `#/admin/projetos/:id`; admin gate redirects to S09 when no session.
+- [x] `projeto.html?id=X` and `admin.html` redirect stubs work.
+- [x] Footer options group is present but A/B/C and font switches are wired in 5d.
 
 ## 5b. Public screens and forms (~2 h, 4 files)
 

@@ -7,6 +7,7 @@
   var KEY_THEME = 'proame-v3-theme';
   var KEY_SIGNUPS = 'proame-v3-signups';
   var KEY_STATUS = 'proame-v3-status';
+  var KEY_SESSION = 'proame-v3-session';
   var STATUSES = ['Nova', 'Confirmada', 'Lista de espera', 'Recusada'];
   var STATUS_CLASS = { 'Nova': 'status-nova', 'Confirmada': 'status-confirmada', 'Lista de espera': 'status-espera', 'Recusada': 'status-recusada' };
   var STATUS_ICON = { 'Nova': '●', 'Confirmada': '✓', 'Lista de espera': '◷', 'Recusada': '✕' };
@@ -49,12 +50,71 @@
     var a = signup.answers.filter(function (x) { return x.key === key; })[0];
     return a ? a.value : '';
   }
+  /* ---------- shared UI helpers (X20, X22, X23): reused by 5b and 5c ---------- */
+  /* Toast (X22): #toast is the role=status live region, 5 s, never takes focus. */
   function toast(msg) {
     var t = document.getElementById('toast');
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { t.hidden = true; }, 3500);
+    toast.timer = setTimeout(function () { t.hidden = true; }, 5000);
+  }
+  /* Copies text: Clipboard API first, textarea fallback (file:// and older browsers). */
+  function copyText(text, done, fail) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) { done(); } else { fail(); }
+    }
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done, fallback); }
+    else { fallback(); }
+  }
+  /* Confirmation dialog (X23, MudMessageBox pattern): native <dialog>, resolves true for the primary action.
+     Destructive: focus starts on the safe button. Escape cancels. Focus returns to the opener on close. */
+  function confirmDialog(o) {
+    return new Promise(function (resolve) {
+      var opener = document.activeElement;
+      var dlg = document.createElement('dialog');
+      dlg.className = 'sheet';
+      dlg.setAttribute('aria-labelledby', 'confirm-title');
+      dlg.innerHTML = '<div class="sheet-body"><h2 id="confirm-title">' + esc(o.title) + '</h2><p>' + esc(o.body) + '</p></div>' +
+        '<div class="sheet-actions">' +
+        '<button type="button" class="btn btn-outline" data-confirm="cancel">' + esc(o.cancel) + '</button>' +
+        '<button type="button" class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" data-confirm="ok">' + esc(o.ok) + '</button>' +
+        '</div>';
+      document.body.appendChild(dlg);
+      dlg.addEventListener('click', function (ev) {
+        var b = ev.target.closest('[data-confirm]');
+        if (b) { dlg.close(b.getAttribute('data-confirm')); }
+      });
+      dlg.addEventListener('close', function () {
+        var accepted = dlg.returnValue === 'ok';
+        dlg.remove();
+        if (opener && opener.focus) { opener.focus(); }
+        resolve(accepted);
+      });
+      dlg.showModal();
+      dlg.querySelector(o.danger ? '[data-confirm="cancel"]' : '[data-confirm="ok"]').focus();
+    });
+  }
+  /* Error summary (X20): heading "Confira os campos marcados", one anchor per invalid field.
+     errors: [{ id: control id, message }]. Empty list hides it. Anchor clicks are handled in onDocClick. */
+  function errorSummary(host, errors) {
+    if (!errors.length) { host.hidden = true; host.innerHTML = ''; return; }
+    host.classList.add('summary-error');
+    host.innerHTML = '<strong>Confira os campos marcados</strong><ul>' + errors.map(function (e) {
+      return '<li><a href="#' + esc(e.id) + '">' + esc(e.message) + '</a></li>';
+    }).join('') + '</ul>';
+    host.hidden = false;
+    host.focus();
   }
 
   /* ---------- theme ---------- */
@@ -76,54 +136,88 @@
     ['colaborar', 'Como posso colaborar', 'index.html#/colaborar'],
     ['transparencia', 'Transparência', 'index.html#/transparencia']
   ];
-  /* body[data-page] -> current public nav item */
-  var PAGE_CURRENT = { home: 'home', projeto: 'projetos' };
+  /* route name -> public nav item (DESIGN 2.3); admin routes have no public item */
+  var ROUTE_NAV = { 'home': 'home', 'quem-somos': 'quem-somos', 'servicos': 'servicos', 'projetos': 'projetos', 'projeto': 'projetos', 'colaborar': 'colaborar', 'transparencia': 'transparencia' };
   var ICON_BURGER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"/></svg>';
 
-  function navLinks(current) {
+  /* data-nav marks each public link; setCurrent() sets aria-current on every link with the active key */
+  function navLinks() {
     return NAV_PUBLIC.map(function (l) {
-      return '<a href="' + l[2] + '"' + (l[0] === current ? ' aria-current="page"' : '') + '>' + l[1] + '</a>';
+      return '<a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a>';
     }).join('');
   }
-  function header(current) {
+  function setCurrent(routeName) {
+    var key = ROUTE_NAV[routeName] || '';
+    document.querySelectorAll('[data-nav]').forEach(function (a) {
+      if (key && a.getAttribute('data-nav') === key) { a.setAttribute('aria-current', 'page'); }
+      else { a.removeAttribute('aria-current'); }
+    });
+  }
+  function header() {
     var dark = currentTheme() === 'dark';
     return '<header class="appbar"><div class="wrap appbar-inner">' +
       '<a class="brand" href="index.html"><img src="../assets/logo/logo-light@2x.png" alt="PROAME.org"></a>' +
       '<button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="drawer">' + ICON_BURGER + '<span class="sr-only">Abrir menu</span></button>' +
-      '<nav class="nav-inline" aria-label="Principal">' + navLinks(current) + '</nav>' +
+      '<nav class="nav-inline" aria-label="Principal">' + navLinks() + '</nav>' +
       '<button type="button" class="theme-toggle" aria-pressed="' + dark + '">Modo escuro</button>' +
       '</div></header>';
   }
   /* adaptive drawer (X03): role=dialog, shown below 960 px through the burger; footer and admin rows last */
-  function drawerHtml(current) {
+  function drawerHtml() {
     var rows = NAV_PUBLIC.map(function (l) {
-      return '<li><a href="' + l[2] + '"' + (l[0] === current ? ' aria-current="page"' : '') + '>' + l[1] + '</a></li>';
+      return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>';
     }).join('');
     return '<div class="drawer-scrim" data-drawer-close hidden></div>' +
       '<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>' +
       '<div class="drawer-head"><button type="button" class="drawer-close" data-drawer-close>Fechar</button></div>' +
       '<nav class="drawer-nav" aria-label="Principal"><ul>' + rows +
       '<li class="drawer-sep"><a href="#contato" data-contato>Contato</a></li>' +
-      '<li><a href="admin.html">Área do administrador</a></li>' +
+      '<li><a href="index.html#/admin">Área do administrador</a></li>' +
       '</ul></nav></div>';
+  }
+  /* footer#contato (X07-X15, DESIGN 2.4 and 7.2). Mobile order: contact, navigation, prototype options. */
+  function copyButton(value, label, name) {
+    return ' <button type="button" class="copy-btn" data-copy="' + esc(value) + '" data-label="' + esc(label) + '" aria-label="' + esc(name) + '">Copiar</button>';
+  }
+  function optionRadios(name, items, checked) {
+    return items.map(function (it) {
+      return '<label class="opt-radio"><input type="radio" name="' + name + '" value="' + it[0] + '"' + (it[0] === checked ? ' checked' : '') + '><span>' + esc(it[1]) + '</span></label>';
+    }).join('');
   }
   function footer() {
     var c = S.contact;
-    return '<footer class="site-footer"><div class="wrap">' +
-      '<div class="footer-grid">' +
-      '<div><h2>' + esc(S.org.fullName) + '</h2><p class="caption">Projetos que transformam a vida de quem vive na comunidade de Gama (DF).</p></div>' +
-      '<div><h2>Contato</h2><ul>' +
-      '<li><a href="tel:+' + esc(c.whatsapp) + '">' + esc(c.phone) + '</a></li>' +
-      '<li><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a></li>' +
-      '<li>' + esc(c.address) + '</li></ul></div>' +
-      '<div><h2>Redes e versões</h2><ul>' +
-      '<li>Instagram ' + esc(c.instagram) + '</li>' +
-      '<li>YouTube ' + esc(c.youtube) + '</li>' +
-      '<li><a href="../index.html">Protótipo v1</a></li>' +
-      '<li><a href="../v2/index.html">Protótipo v2</a></li></ul></div>' +
+    var digits = c.whatsapp;
+    var newTab = ' <span class="sr-only">(abre em nova aba)</span>';
+    var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address);
+    var nav = NAV_PUBLIC.map(function (l) { return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>'; }).join('');
+    return '<footer class="site-footer" id="contato" tabindex="-1" aria-labelledby="contato-titulo"><div class="wrap footer-grid">' +
+      '<section class="footer-block" aria-labelledby="contato-titulo">' +
+        '<img class="footer-logo" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="PROAME">' +
+        '<p class="caption">' + esc(S.org.fullName) + ', Gama (DF)</p>' +
+        '<h2 id="contato-titulo">Contato</h2>' +
+        '<ul class="contact-list">' +
+          '<li><span class="contact-label">Endereço</span><span>' + esc(c.address) + '</span> <a href="' + mapUrl + '" target="_blank" rel="noopener">Ver no mapa' + newTab + '</a></li>' +
+          '<li><span class="contact-label">Telefone</span><a href="tel:+' + esc(digits) + '">' + esc(c.phone) + '</a>' + copyButton(c.phone, 'Telefone', 'Copiar telefone') + '</li>' +
+          '<li><span class="contact-label">WhatsApp</span><a href="https://wa.me/' + esc(digits) + '">' + esc(c.phone) + '</a>' + copyButton('+' + digits, 'WhatsApp', 'Copiar WhatsApp') + '</li>' +
+          '<li><span class="contact-label">E-mail</span><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + copyButton(c.email, 'E-mail', 'Copiar e-mail') + '</li>' +
+          '<li><span class="contact-label">Instagram</span><a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '</a>' + newTab + '</li>' +
+          '<li><span class="contact-label">YouTube</span><a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '</a>' + newTab + '</li>' +
+        '</ul>' +
+      '</section>' +
+      '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav +
+        '<li><a href="index.html#/admin">Área do administrador</a></li></ul></nav>' +
+      '<section class="footer-block footer-options" aria-labelledby="opcoes-titulo"><h2 id="opcoes-titulo">Opções do protótipo</h2>' +
+        '<fieldset class="opt-group"><legend>Cor de destaque</legend>' +
+          optionRadios('accent', [['a', 'Opção A (roxo)'], ['b', 'Opção B (azul-violeta)'], ['c', 'Opção C (âmbar)']], 'b') + '</fieldset>' +
+        '<fieldset class="opt-group"><legend>Fonte dos títulos</legend>' +
+          optionRadios('heading', [['a', 'Opção A (Fraunces)'], ['b', 'Opção B (Source Serif 4)']], 'b') + '</fieldset>' +
+        '<label class="opt-check"><input type="checkbox" name="frame"><span>Ver em moldura de celular</span></label>' +
+        '<ul><li><a href="../index.html">Protótipo v1</a></li><li><a href="../v2/index.html">Protótipo v2</a></li></ul>' +
+      '</section>' +
       '</div>' +
-      '<div class="footer-meta caption"><span>Protótipo v3, com base no manual de identidade v1.0</span></div>' +
-      '</div></footer>';
+      '<div class="wrap footer-meta caption"><span>© 2026 PROAME</span><span>Protótipo com dados fictícios</span>' +
+        '<a href="index.html#/admin/novidades">Versão ' + esc(S.releases[0].version) + '. Ver novidades</a></div>' +
+      '</footer>';
   }
 
   /* ---------- home (persuade) ---------- */
@@ -136,8 +230,8 @@
       '<p class="caption">' + esc(p.location) + '</p>' +
       '<p>' + esc(p.description.split('\n')[0]) + '</p>' +
       '<div class="foot">' + (open
-        ? '<a class="btn-text" href="projeto.html?id=' + esc(p.id) + '">Ver projeto e inscrição</a>'
-        : '<a class="btn-text" href="projeto.html?id=' + esc(p.id) + '">Ver projeto</a>') + '</div>' +
+        ? '<a class="btn-text" href="index.html#/projeto/' + esc(p.id) + '">Ver projeto e inscrição</a>'
+        : '<a class="btn-text" href="index.html#/projeto/' + esc(p.id) + '">Ver projeto</a>') + '</div>' +
       '</article>';
   }
   function renderHome(main) {
@@ -150,8 +244,8 @@
           '<h1 id="hero-title">' + esc(h.heroTitle) + '</h1>' +
           '<p class="lead">' + esc(h.heroText) + '</p>' +
           '<div class="hero-cta">' +
-            '<a class="btn btn-primary" href="projeto.html?id=' + esc(pubs[0].id) + '">Inscreva-se</a>' +
-            '<a class="btn btn-accent" href="#colaborar">Quero colaborar</a>' +
+            '<a class="btn btn-primary" href="index.html#/projeto/' + esc(pubs[0].id) + '">Inscreva-se</a>' +
+            '<a class="btn btn-accent" href="index.html#/colaborar">Quero colaborar</a>' +
           '</div>' +
         '</div>' +
         '<section class="card" aria-labelledby="mission-title">' +
@@ -275,11 +369,10 @@
     });
   }
 
-  function renderProjeto(main) {
-    var id = new URLSearchParams(window.location.search).get('id');
-    var p = projectById(id) || published()[0];
+  function renderProjeto(main, id) {
+    var p = projectById(id);
     if (!p) {
-      main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1><p style="margin-top:var(--s3)"><a href="index.html#projetos">Ver projetos</a></p></div>';
+      main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1><p class="mt-3"><a href="index.html#/projetos">Ver projetos</a></p></div>';
       return;
     }
     var facts = '<dl class="facts">' +
@@ -297,7 +390,7 @@
       '<form class="form-card" id="signup" novalidate aria-labelledby="signup-title">' +
         '<h2 id="signup-title">Inscrição</h2>' +
         '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
-        '<div class="summary-error" id="form-summary" tabindex="-1" role="alert" hidden><strong>Não conseguimos enviar sua inscrição.</strong>Confira os campos em vermelho e tente de novo.</div>' +
+        '<div class="summary-error" id="form-summary" tabindex="-1" role="alert" hidden></div>' +
         p.fields.map(fieldHtml).join('') +
         '<div class="consent">' +
           '<div class="check"><input type="checkbox" id="f-consent" name="consent" aria-describedby="e-consent"><label for="f-consent">' + esc(S.consentText) + '</label></div>' +
@@ -308,7 +401,7 @@
       '</form>';
     main.innerHTML =
       '<div class="wrap">' +
-        '<div class="pt-4"><a class="btn-text" href="index.html#projetos">Voltar aos projetos</a></div>' +
+        '<div class="pt-4"><a class="btn-text" href="index.html#/projetos">Voltar aos projetos</a></div>' +
         '<div class="project-layout">' +
           '<article>' +
             '<span class="chip">' + esc(typeName(p)) + '</span>' +
@@ -321,6 +414,19 @@
         '</div>' +
       '</div>';
     if (p.signupOpen) { bindSignup(p, $('#signup')); }
+  }
+
+  /* Turns the inline errors of the signup form into errorSummary entries; each links to its first control. */
+  function signupErrors(fields) {
+    var list = [];
+    fields.forEach(function (f) {
+      var el = document.getElementById('e-' + f.key);
+      if (!el || el.hidden) { return; }
+      list.push({ id: (f.type === 'datetime-range' ? 'f-' + f.key + '_ini' : 'f-' + f.key), message: f.label + ': ' + el.textContent });
+    });
+    var cErr = document.getElementById('e-consent');
+    if (!cErr.hidden) { list.push({ id: 'f-consent', message: cErr.textContent }); }
+    return list;
   }
 
   function bindSignup(p, form) {
@@ -342,11 +448,10 @@
       }
       var summary = document.getElementById('form-summary');
       if (!ok) {
-        summary.hidden = false;
-        summary.focus();
+        errorSummary(summary, signupErrors(p.fields));
         return;
       }
-      summary.hidden = true;
+      errorSummary(summary, []);
       var list = readJSON(KEY_SIGNUPS, []);
       list.push({
         id: 'l-' + Date.now(), projectId: p.id, status: 'Nova', createdAt: new Date().toISOString(),
@@ -356,7 +461,7 @@
       var area = form.parentNode;
       area.innerHTML = '<div class="form-done card" tabindex="-1" id="done"><h2>Inscrição enviada</h2>' +
         '<p role="status">Entraremos em contato pelo telefone informado.</p>' +
-        '<p><a href="index.html#projetos">Ver outros projetos</a></p></div>';
+        '<p><a href="index.html#/projetos">Ver outros projetos</a></p></div>';
       document.getElementById('done').focus();
     });
   }
@@ -498,12 +603,14 @@
       '</div>';
 
     document.getElementById('proj').value = admin.project;
-    main.addEventListener('click', function (ev) {
+    /* bound to the rendered root, which is replaced on every visit (main itself persists across routes) */
+    var root = main.firstElementChild;
+    root.addEventListener('click', function (ev) {
       var t = ev.target;
       var f = t.closest('[data-status]');
       if (f) {
         admin.status = f.getAttribute('data-status');
-        main.querySelectorAll('[data-status]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); });
+        root.querySelectorAll('[data-status]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); });
         renderTable();
         return;
       }
@@ -572,27 +679,88 @@
     }
   }
 
+  /* ---------- clicks: skip link, copy buttons, error-summary anchors ---------- */
+  function onDocClick(ev) {
+    var t = ev.target;
+    var skip = t.closest('a.skip');
+    if (skip) { ev.preventDefault(); document.getElementById('conteudo').focus(); return; }
+    var copy = t.closest('[data-copy]');
+    if (copy) {
+      var label = copy.getAttribute('data-label');
+      copyText(copy.getAttribute('data-copy'),
+        function () { toast(label + ' copiado.'); },
+        function () { toast('Não foi possível copiar. Selecione o texto e copie.'); });
+      return;
+    }
+    var anchor = t.closest('.summary-error a[href^="#"]');
+    if (anchor) {
+      // summary links focus their field; they must not change the hash (the router would read it as a route)
+      ev.preventDefault();
+      var target = document.getElementById(anchor.getAttribute('href').slice(1));
+      if (target) { target.focus(); }
+    }
+  }
+
+  /* ---------- routes (router.js owns the table; these are the screens) ---------- */
+  /* Admin gate (DESIGN F4): no session -> S09 with the message. The session is written by S09 in 5c1. */
+  var GATE = null;
+  function sessionActive() {
+    try { return !!sessionStorage.getItem(KEY_SESSION); } catch (e) { return false; }
+  }
+  function adminGuard(route) {
+    if (route.name === 'admin-login' || !route.admin || sessionActive()) { return null; }
+    GATE = { message: 'Entre para acessar a área do administrador.', returnTo: route.name };
+    return 'admin/login';
+  }
+  /* S08 page not found (DESIGN 7.1 copy). */
+  function renderNotFound(main) {
+    setCurrent('');
+    main.innerHTML = '<div class="wrap section"><h1>Página não encontrada</h1>' +
+      '<p class="mt-3">O endereço não existe ou foi trocado. Volte ao início ou veja os projetos.</p>' +
+      '<p class="mt-4"><a class="btn btn-primary" href="index.html#/">Ir para o início</a> ' +
+      '<a class="btn btn-outline" href="index.html#/projetos">Ver projetos</a></p></div>';
+  }
+  /* Routes whose screens arrive in 5b and 5c. The admin login shows the gate message until S09 replaces it. */
+  function renderStub(main, name) {
+    var msg = name === 'admin-login' && GATE ? GATE.message : 'Esta tela ainda não está montada neste protótipo.';
+    main.innerHTML = '<div class="wrap section"><h1>Em construção</h1><p class="mt-3">' + esc(msg) + '</p>' +
+      '<p class="mt-4"><a class="btn btn-outline" href="index.html#/">Ir para o início</a></p></div>';
+  }
+  var PAGES = {
+    'home': function (main) { renderHome(main); },
+    'projeto': function (main, params) { renderProjeto(main, params.id); },
+    'admin-inscricoes': function (main) { renderAdmin(main); }
+  };
+  function renderRoute(main, name, params) {
+    setCurrent(name);
+    if (PAGES[name]) { PAGES[name](main, params); } else { renderStub(main, name); }
+  }
+
   /* ---------- mount ---------- */
   function init() {
-    var page = document.body.getAttribute('data-page');
-    var current = PAGE_CURRENT[page] || '';
-    document.getElementById('site-header').innerHTML = header(current);
+    document.getElementById('site-header').innerHTML = header();
     document.getElementById('site-footer').innerHTML = footer();
     var drawerRoot = document.createElement('div');
     drawerRoot.id = 'drawer-root';
-    drawerRoot.innerHTML = drawerHtml(current);
+    drawerRoot.innerHTML = drawerHtml();
     document.body.appendChild(drawerRoot);
     document.addEventListener('click', onChromeClick);
+    document.addEventListener('click', onDocClick);
     document.addEventListener('keydown', onDrawerKey);
+    window.addEventListener('hashchange', function () { closeDrawer(false); });
     // leaving the burger range (960 px and up) closes an open drawer
     window.matchMedia('(min-width: 960px)').addEventListener('change', function (ev) { if (ev.matches) { closeDrawer(false); } });
-    var main = document.getElementById('conteudo') || document.getElementById('main');
     var toggle = $('.theme-toggle');
     toggle.addEventListener('click', function () { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); });
     setTheme(currentTheme());
-    if (page === 'home') { renderHome(main); }
-    else if (page === 'projeto') { renderProjeto(main); }
-    else if (page === 'admin') { renderAdmin(main); }
+    // shared helpers for 5b and 5c screens and for QA
+    window.ProameUI = { toast: toast, confirmDialog: confirmDialog, errorSummary: errorSummary };
+    ProameRouter.start({
+      main: function () { return document.getElementById('conteudo'); },
+      render: renderRoute,
+      notFound: renderNotFound,
+      guard: adminGuard
+    });
   }
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
