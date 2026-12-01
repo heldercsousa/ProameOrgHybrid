@@ -4,35 +4,44 @@ Spec: `DESIGN.md` (same folder). Plan: `Docs/Management/cross-cutting/prototype-
 
 Rules for every task:
 
-- Run in a worktree on branch `task/prototype-v3-parity`, one implementor at a time, in the order 5a, 5b, 5c1, 5c2, 5c3, 5d. Each task ends with: build/serve check, commit, `git push origin HEAD`, merge to `develop`, then `git push origin develop` and `git push origin develop:main` (fast-forward).
-- Plain HTML/CSS/JS, no build step, no new dependencies, no `src/**` and no `ProameTheme.cs`.
+- Run in a worktree on branch `task/prototype-v3-parity`, one implementor at a time, in the order 5a1, 5a2, 5b, 5c1, 5c2, 5c3, 5d, 5e. Each task ends with: build/serve check, commit, `git push origin HEAD`, merge to `develop`, then `git push origin develop` and `git push origin develop:main` (fast-forward).
+- Plain HTML/CSS/JS, no build step, no new dependencies (QA uses the Playwright MCP with axe-core injected at test time; nothing is added to served files and there is no `package.json`), no `src/**` and no `ProameTheme.cs`.
 - No hard-coded hex outside the token block of `styles.css`. UI text pt-BR from `DESIGN.md` section 7; code and comments English.
 - Edit one file at a time; after each edit re-read the changed section, then reload in the browser.
 - A task is done when its checklist is ticked and the checks pass at 390, 768 and 1280 px, light and dark: 0 horizontal overflow, 0 console errors, axe 0 serious/critical.
-- Before 5a starts: the Opus (medium effort) reviewer gate on Phase 1 output and `DESIGN.md` (plan, Governance) must be passed and its findings applied.
+- Before 5a1 starts: the Opus (medium effort) reviewer gate on Phase 1 output and `DESIGN.md` (plan, Governance) must be passed and its findings applied.
 - `Proame.sln`: any new Docs file must be registered in the same commit.
 
 Shared-file note: `styles.css`, `app.js` and `data.js` are touched by several tasks. They run sequentially, so no concurrent writers. To keep each task at <= 5 files, 5b and 5c add new files and only append small hooks to the shared ones.
 
-## 5a. Shell, navigation and footer (~2 h, 5 files)
+## 5a1. Tokens, fonts, header, navigation, drawer, skip link (~2 h, 3 files + assets)
 
-Files: `index.html`, `styles.css`, `app.js`, `router.js` (new: hash router, route table, 404, redirect stubs), `projeto.html` and `admin.html` (reduced to redirect stubs; counted as one file edit each, trivial). Fonts: add `Docs/Benchmark/prototype/assets/fonts/*.woff2` (assets, not code).
+Files: `index.html`, `styles.css`, `app.js`. Fonts: add `Docs/Benchmark/prototype/assets/fonts/*.woff2` (assets, not code).
 
 Depends on: tokens in `DESIGN.md` section 5.
 
 Checklist (IDs from `DESIGN.md` section 4):
 
-- [ ] Token block of `styles.css` rewritten per 5.1-5.4 (renames, additions, values, state tokens, motion, reduced-motion). Manual v1.1 values; no leftover v3.0 names.
-- [ ] Self-hosted woff2 fonts (latin subset, `font-display: swap`); Google CDN links removed. Only used weights shipped. One render check of pt-BR glyphs (ã, õ, ç, é, ê).
+- [ ] Token block of `styles.css` rewritten per 5.1-5.4 (renames, additions, values, state tokens with hover 8% and pressed 10%, `--error` #CC2925 for text and fill with `--error-hover` #BA1A1A, motion, reduced-motion). Type scale copied verbatim from manual 8.3 (5.2). No leftover v3.0 names.
+- [ ] Self-hosted woff2 fonts (latin subset, `font-display: swap`); Google CDN links removed. Only used weights shipped. `<link rel="preload" as="font" type="font/woff2" crossorigin>` for Source Sans 3 regular. One render check of pt-BR glyphs (ã, õ, ç, é, ê).
 - [ ] X01 header: reversed logo on `--appbar`, white ink, focus ring `--focus-on-appbar`.
 - [ ] X02 public nav with the 6 items; X03 adaptive burger drawer with focus trap, Escape, scrim, focus return, `aria-current`, breakpoints 600/960 (390 and 768 burger, 1280 inline).
 - [ ] X05 skip link and `main#conteudo`.
-- [ ] X06 theme toggle with fixed label "Modo escuro" and `aria-pressed` (the persistence fix itself lands in 5d; 5a only keeps the structure).
+- [ ] X06 theme toggle with fixed label "Modo escuro" and `aria-pressed` (the persistence fix lands in 5d; 5a1 only keeps the structure).
+
+## 5a2. Footer, helpers, router, redirect stubs (~2 h, 5 files)
+
+Files: `index.html`, `styles.css`, `app.js`, `router.js` (new: hash router, route table, 404), and the two redirect stubs `projeto.html` and `admin.html` (trivial edits, counted as one file).
+
+Depends on: 5a1.
+
+Checklist:
+
 - [ ] X07-X12 footer: `footer#contato` tabindex -1, logo, address + map link, correct `tel:`, `wa.me` and `mailto:` links, copy buttons with toast and live region, Instagram and YouTube links with new-tab note, Área do administrador, mobile order contact first.
 - [ ] X13-X15 links to v1/v2, release number linking to Novidades, "Dados fictícios" note.
 - [ ] S08 404 page.
 - [ ] X22, X23 toast and confirmation-dialog helpers (generic, reused by 5b/5c); X20 `errorSummary()` helper with anchor links and copy "Confira os campos marcados".
-- [ ] Router: all 21 routes registered (unbuilt ones render a "Em construção" stub that 5b/5c replace); admin gate redirects to S09 when no session.
+- [ ] Router: all 21 routes registered (unbuilt ones render a "Em construção" stub that 5b/5c replace); aliases `#/home` -> `#/` and `#/admin/projeto/:id` -> `#/admin/projetos/:id`; admin gate redirects to S09 when no session.
 - [ ] `projeto.html?id=X` and `admin.html` redirect stubs work.
 - [ ] Footer options group is present but A/B/C and font switches are wired in 5d.
 
@@ -40,7 +49,7 @@ Checklist (IDs from `DESIGN.md` section 4):
 
 Files: `pages-public.js` (new: S01-S07), `forms.js` (new: `fieldHtml`, 10 field types, validation, consent, Turnstile placeholder, term dialog), `styles.css`, `data.js` (append `consentVersion` on signups, term dialog text from `termHistory`).
 
-Depends on: 5a (router, dialog, toast, error summary helpers).
+Depends on: 5a2 (router, dialog, toast, error summary helpers).
 
 Checklist:
 
@@ -50,22 +59,22 @@ Checklist:
 - [ ] S05 Projeto + inscrição: 4 locked base fields + custom fields of all 10 types incl. datetime range, consent with term dialog showing version, Turnstile placeholder, error summary focused on submit with anchor links, "Inscrições fechadas" state, success box, signup stored with `consentText` and `consentVersion`.
 - [ ] X18, X19, X20, X21 (page help "?" on S05 and S06), X24.
 - [ ] S06 Como posso colaborar: 4 offer cards with "Quero oferecer isto" preselect and focus, full form (Nome, Perfil, Colaboração, Telefone, E-mail, Observação, consent), success state.
-- [ ] S07 Transparência: plain-language intro, editais list, download with file info in the accessible name, empty state.
+- [ ] S07 Transparência: plain-language intro, editais list (número, title, "Publicado em ... · Prazo: ..."), download with file info in the accessible name, empty state.
 - [ ] Keyboard-only walk through signup and offer passes (Tab order, Enter on summary link focuses field).
 
 ## 5c1. Admin shell, login, Painel, Páginas e contato, Ajuda, Novidades, Auditoria (~2 h, 4 files)
 
-Files: `pages-admin.js` (new: S09, S10, S11, S19, S20, S21), `admin-shell.js` (new: rail/drawer, top bar, help dialog, session), `styles.css`, `data.js` (read-only use; add `pageHelp` entries if missing).
+Files: `pages-admin.js` (new: S09, S10, S11, S19, S20, S21), `admin-shell.js` (new: rail/drawer, top bar with "Ver site" link, help dialog, session), `styles.css`, `data.js` (read-only use; add `pageHelp` entries if missing).
 
 Depends on: 5b (`forms.js`).
 
 Checklist:
 
 - [ ] X04 admin nav groups, permanent rail at >= 960, drawer below; page help "?" dialog per page.
-- [ ] S09 two-step login, generic errors, session in `sessionStorage` (`proame-v3-session`), gate message, logout toast, return to the requested route.
+- [ ] S09 two-step login with the "Usar código de recuperação" toggle (label "Código de recuperação", v2 parity), generic errors, session in `sessionStorage` (`proame-v3-session`), gate message, logout toast, return to the requested route.
 - [ ] S10 Painel: 4 tiles, recent lists, restore sample data with confirmation dialog.
 - [ ] S11 Páginas e contato: all fields, "Testar link" opens new tab, saving updates the public site and footer.
-- [ ] S19 Auditoria (read-only, empty state), S20 Ajuda (expansion panels), S21 Novidades (release list).
+- [ ] S19 Auditoria (read-only; entries appended by the actions of `DESIGN.md` F11; empty state after restore), S20 Ajuda (expansion panels), S21 Novidades (release list).
 - [ ] Every admin list has loading skeleton, empty and error states.
 
 ## 5c2. Admin projects and field builder, Inscrições, Ofertas (~2 h, 4 files)
@@ -78,8 +87,8 @@ Checklist:
 
 - [ ] S12 projects list with publish state, signup count, "Novo projeto".
 - [ ] S13 project editor: data, photos (<= 1 MB with alt text and over-limit message), open/closed, publish, "Novo tipo" dialog with duplicate and empty errors.
-- [ ] Field builder: 4 locked base fields, add, 10 types, required, help, options (Seleção), Subir/Descer, remove with confirmation dialog, live preview using the same `fieldHtml`, validation with error summary, toasts.
-- [ ] S14 Inscrições: project select, status chips, name search, polite count, masked CadÚnico, reflow under 600 px, detail dialog with consent version and status save, CSV (`;`, UTF-8 BOM, full CadÚnico, version column, answer columns, respects filters).
+- [ ] Field builder: 4 locked base fields, add, 10 types, required, help, options (Seleção), Subir/Descer, remove with confirmation dialog, photo removal ("Remover foto", v2 `pages-admin.js` 268), live preview using the same `fieldHtml`, validation with error summary, toasts.
+- [ ] S14 Inscrições: project select, status chips, name search, polite count, masked CadÚnico with a "Mostrar CadÚnico completo" reveal in the detail dialog logged to audit, reflow under 600 px, detail dialog with consent version and status save, CSV (`;`, UTF-8 BOM, full CadÚnico, version column, answer columns, respects filters).
 - [ ] S15 Ofertas list with empty state and reflow.
 
 ## 5c3. Editais, Administradores, Configurações (~2 h, 3 files)
@@ -90,26 +99,36 @@ Depends on: 5c2.
 
 Checklist:
 
-- [ ] S16 Editais: title, date, PDF; wrong-type error; over-cap MudMessageBox-style dialog reading the cap from Configurações; SHA-256 via `crypto.subtle` shown (first 12 hex); stored byte-identical; publish switch; delete confirmation; toasts.
-- [ ] S17 Administradores: table, 2FA state with icon + words, temporary Root dialog with future-date validation, last-Root guard, one-Root warning, deactivate confirmation.
+- [ ] S16 Editais: número, title, publication date, prazo, situação (Rascunho/Publicado/Arquivado), PDF; wrong-type error; over-cap MudMessageBox-style dialog reading the cap from Configurações; SHA-256 via `crypto.subtle` shown (first 12 hex); stored byte-identical; publish switch and "Arquivar"; delete confirmation; toasts; audit entries.
+- [ ] S17 Administradores: table, 2FA state with icon + words, temporary Root dialog, a non-Root demo login (Pedro Lima, role Admin) for the read-only check in S18, with future-date validation, last-Root guard, one-Root warning, deactivate confirmation.
 - [ ] S18 Configurações: non-Root read-only notice; SMTP with test email; term version publish and history; notifications; edital cap field (1-50) with validation; saved values used by S16 and S05/S06 term link.
 
-## 5d. Accent switch, heading-font switch, persistence fix and final QA (~2 h, 4 files)
+## 5d. Accent switch, heading-font switch and persistence fix (~2 h, 3 files)
 
-Files: `styles.css` (accent blocks), `index.html` (pre-paint script), `app.js` (switch handlers, persistence), `qa.mjs` (new Playwright script in the v3 folder; contrast and axe runner; register it in `Proame.sln`).
+Files: `styles.css` (accent blocks), `index.html` (pre-paint script), `app.js` (switch handlers, persistence).
 
-Depends on: 5a-5c3.
+Depends on: 5a1-5c3.
 
 Checklist:
 
-- [ ] **Failing check first** for the persistence bug (`DESIGN.md` 5.7 steps 1-3): record that it fails on the pre-fix code, or report the real cause if it passes.
+- [ ] **Failing check first** for the persistence bug (`DESIGN.md` 5.7 steps 1-3). Red observed on v3.0 @ 7e1a16a: a light choice is overwritten with dark after reload and the OS default is written without a click; confirmed cause is the unconditional `setTheme(currentTheme())` write in `init()` (`app.js` 499-501); the origin of the stale read was not isolated. Re-run the check with Storage/`setAttribute` hooks on the build at hand, record the result, and report any remaining cause if it still fails after the fix.
 - [ ] Fix: apply theme without writing; write only on user toggle; reload keeps the choice. Check passes.
-- [ ] X16 accent A/B/C: `html[data-accent]` token swaps for light and dark from `DESIGN.md` 5.6; `?acento=` preview without write; footer radio group persists `proame-v3-accent`; B default; `meta theme-color` per mode.
+- [ ] X16 accent A/B/C (replaces the v2 three-palette switcher): `html[data-accent]` token swaps for light and dark from `DESIGN.md` 5.6; `?acento=` preview without write; footer radio group persists `proame-v3-accent`; B default; `meta theme-color` per mode.
 - [ ] X25 heading-font A/B: `?fonte=a|b`, footer group, persists `proame-v3-font`; both fonts self-hosted.
 - [ ] X17 phone-frame option (desktop only) if time allows; otherwise record as deferred, assumption A2.
-- [ ] Contrast script: 0 failures across all text/surface pairs, states (hover, pressed, selected chip, disabled note) x 2 modes x 3 options.
-- [ ] Playwright on a local server: 390/768/1280 x light/dark x accent A/B/C on all 21 routes: no horizontal overflow, 0 console errors, axe 0 serious/critical (run after animations finish).
-- [ ] Keyboard-only walk: signup, offer, login, edital upload; focus trap in drawer and every dialog; 200% zoom; targets >= 48 px.
+
+## 5e. QA matrix and parity evidence (~2 h, 0 code files)
+
+Runner: **Playwright MCP** on a local static server, with axe-core injected at test time (`browser_evaluate` or `page.addScriptTag`). No script is added to the v3 folder and no npm dependency is created. Results and the executed matrix go in the task-log.
+
+Depends on: 5d.
+
+Coverage (explicit): all 21 screens plus the 404 and alias routes; widths 390, 768, 1280; modes light and dark; accents A, B, C on S01, S05, S12 and S16 (the screens that use the accent groups, `DESIGN.md` 4.4), the other routes once with accent B.
+
+- [ ] Per cell: no horizontal overflow, 0 console errors, axe 0 serious/critical (run after animations finish).
+- [ ] Contrast: 0 failures across all text/surface pairs, states (hover, pressed, selected chip, disabled note) x 2 modes x 3 options.
+- [ ] 200% zoom: no loss of content or function and no two-dimensional scroll, on every route.
+- [ ] Keyboard-only walk: signup, offer, login, edital upload; focus trap in drawer and every dialog; targets >= 48 px.
 - [ ] Parity checklist: every row of `DESIGN.md` section 4 (21 screens, 25 features) marked present with evidence in the task log.
 - [ ] Update the "Status of this file" line of `DESIGN.md` and the verification note, then clean up the worktree, the task branch and the local server.
 

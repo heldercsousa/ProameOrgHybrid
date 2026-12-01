@@ -4,7 +4,7 @@ Source of truth: `Docs/Management/cross-cutting/visual-identity-manual-brand-gui
 
 Tools used for this spec, in order: `ux/information-architecture` + `ux/interaction-design` (sections IA, Flows, Parity), `design:design-system` (Tokens), `frontend-design` (Layout direction), `design:ux-copy` (Copy). The identity is fixed by the manual; `frontend-design` only shapes layout and hierarchy.
 
-Status of this file: spec for the rebuild. The files `index.html`, `projeto.html`, `admin.html`, `styles.css`, `app.js`, `data.js` still describe v3.0 (3 pages) until task 5a-5d land. "Present / partial / missing" below always refers to v3.0.
+Status of this file: spec for the rebuild. The files `index.html`, `projeto.html`, `admin.html`, `styles.css`, `app.js`, `data.js` still describe v3.0 (3 pages) until tasks 5a1-5e land. "Present / partial / missing" below always refers to v3.0.
 
 ## Contents
 
@@ -16,6 +16,7 @@ Status of this file: spec for the rebuild. The files `index.html`, `projeto.html
 6. Layout direction
 7. Copy (pt-BR)
 8. Not in v3 and open items
+9. Review log
 
 ## 1. Direction and decisions kept
 
@@ -76,6 +77,8 @@ Admin (13 routes, session gate; unauthenticated visits go to S09 with a message)
 | S20 | Ajuda | `#/admin/ajuda` | FAQ (`helpTopics`) |
 | S21 | Novidades | `#/admin/novidades` | release notes (`releases`) |
 
+Route aliases (links from v1, v2 and v3.0 keep working; the redirect replaces the history entry): `#/home` -> `#/`, `#/admin/projeto/:id` -> `#/admin/projetos/:id`, `#/admin/projeto/novo` -> `#/admin/projetos/novo`.
+
 Counting rule: the plan cites "18 screens" from the Explore inventory; this spec lists **21 routes** because it counts the project list and the project editor separately, plus the 404 and the login. Parity is measured on the 21.
 
 ### 2.3 Navigation model
@@ -101,9 +104,9 @@ Admin nav groups (plain sentence-case headings, no all-caps):
 - Sistema: Administradores, Configurações (Root), Auditoria
 - Suporte: Ajuda, Novidades
 
-Admin top bar: logo, current section title (an `h1` in the content, not in the bar), "?" help button (opens the page-help dialog from `pageHelp`), "Sair". Breadcrumb only on S13 (Projetos > Editar projeto).
+Admin top bar: logo, current section title (an `h1` in the content, not in the bar), "?" help button (opens the page-help dialog from `pageHelp`), **"Ver site"** link (to `#/`, same tab; v2 parity, `v2/app.js` lines 250 and 273), "Sair". Breadcrumb only on S13 (Projetos > Editar projeto).
 
-Skip link: first focusable element, text "Ir para o conteúdo", visible on focus, targets `main#conteudo` (`tabindex="-1"`). Not found in `app.js` v3.0; 5a adds it or confirms it in the HTML.
+Skip link: first focusable element, text "Ir para o conteúdo", visible on focus, targets `main#conteudo` (`tabindex="-1"`). Not found in `app.js` v3.0; 5a1 adds it or confirms it in the HTML.
 
 ### 2.4 Footer content model
 
@@ -140,21 +143,21 @@ Notation: Trigger -> steps -> end states. Every flow has a keyboard path (Tab or
 
 ### F3. Edital download (S07)
 
-1. List of published editais (title, date, size). Each has "Baixar edital {título}" with the file type and size in the accessible name ("PDF, 1,2 MB").
+1. List of published editais: **número**, title, **"Publicado em {data} · Prazo: {data}"** (prazo shown only when set; v2 parity, `v2/pages-public.js` 358-361), size. Only editais with situação Publicado are listed (Rascunho and Arquivado are not). Each has "Baixar edital {título}" with the file type and size in the accessible name ("PDF, 1,2 MB").
 2. Click starts the download of the prototype sample file and shows a toast. Plain-language intro explains what an edital is.
 3. Empty state when none is published.
 
 ### F4. Admin login with 2-step gate (S09)
 
 1. Step 1: e-mail and password -> "Continuar". Wrong credentials: a single generic error (no hint which field).
-2. Step 2: 6-digit code from the authenticator app -> "Entrar"; "Voltar" returns to step 1; a link explains recovery codes.
+2. Step 2: 6-digit code from the authenticator app -> "Entrar"; "Voltar" returns to step 1. A toggle button **"Usar código de recuperação"** swaps the field for **"Código de recuperação"** (free text) and then reads "Usar código do aplicativo" (v2 parity, `v2/pages-admin.js` 76-86 and 118). The prototype accepts any code and says so in a warning alert.
 3. Success sets the session (`sessionStorage`, key `proame-v3-session`) and routes to S10, or to the originally requested admin route.
-4. Visiting any admin route without a session routes to S09 with the message "Entre para acessar a área do administrador." "Sair" clears the session and routes to S01 with a toast. Demo credentials are the v2 ones; the form shows a one-line prototype hint.
+4. Visiting any admin route without a session routes to S09 with the message "Entre para acessar a área do administrador." "Sair" clears the session and routes to S01 with a toast. Demo credentials are the v2 ones; the form shows a one-line prototype hint. A second, non-Root demo account (fictitious: Pedro Lima, role Admin, active, 2FA on, from `data.js`) is listed in the hint next to the Root account (Ana Ribeiro), so S18 non-Root read-only behaviour can be tested.
 
 ### F5. Project create/edit with field builder (S12, S13)
 
 1. S12 lists projects (title, tipo, dates, published, signups count) with "Novo projeto" and per-row "Editar".
-2. S13 sections: Dados do projeto (título, descrição, tipo + "Novo tipo", início, fim), Fotos (up to the shown count, each <= 1 MB, with alt text input), Inscrições (open/closed, published), Campos do formulário, Prévia.
+2. S13 sections: Dados do projeto (título, descrição, tipo + "Novo tipo", início, fim), Fotos (up to the shown count, each <= 1 MB, with alt text input and a **"Remover foto"** button per photo, v2 `pages-admin.js` 268), Inscrições (open/closed, published), Campos do formulário, Prévia.
 3. **Novo tipo**: a MudDialog with one text field; creates the type and selects it. Duplicate or empty names show an inline error.
 4. **Field builder**: the 4 base fields are locked (no remove/reorder, lock icon plus text "Fixo"). "Adicionar campo" appends a custom field with: label, type (10), required, help text, options (only for Seleção, one per line). Reorder with "Subir" / "Descer" (keyboard-first, no drag required). "Remover" opens a confirmation dialog (v2 had none).
 5. The 10 types: Texto, Texto longo, Número, Data, Hora, E-mail, Telefone, Seleção (lista), Sim/não (caixa de seleção), Intervalo de datas e horas.
@@ -164,15 +167,15 @@ Notation: Trigger -> steps -> end states. Every flow has a keyboard path (Tab or
 ### F6. Inscrições filter and CSV (S14)
 
 1. Filters: Projeto (select), Status (neutral chips, the selected one uses the accent), search by name. Count line is `aria-live="polite"`.
-2. Row opens the detail dialog (answers, consent text and version, status select + "Salvar status").
+2. Row opens the detail dialog (answers, consent text and version, status select + "Salvar status"). **CadÚnico is masked in the dialog too**; a "Mostrar CadÚnico completo" button reveals it for that dialog only, appends a "CadÚnico revelado" entry to the audit log (F11) and closing the dialog masks it again (LGPD).
 3. "Baixar CSV": separator `;`, UTF-8 with BOM, file `inscricoes-proame-exemplo.csv`, columns: Projeto, Nome, Endereço, Telefone, CadÚnico (full), Status, Recebida em, Versão do termo, then one column per answer key. Applies the current filters.
 
 ### F7. Editais upload with over-cap dialog (S16)
 
-1. Fields: Título, Data, Arquivo (PDF). Help states the current cap (read from Configurações, not hard-coded).
+1. Fields (v2 parity, `v2/pages-admin.js` 546-552): **Número** (e.g. 004/2026), Título, Data de publicação, **Prazo** (optional), **Situação** (Rascunho, Publicado, Arquivado), Arquivo (PDF). Help states the current cap (read from Configurações, not hard-coded).
 2. Choosing a file: wrong type -> inline error. Size > cap -> **over-cap dialog** (MudMessageBox) with the file name, its size, the cap, and the two ways out; the file is not kept.
 3. Valid file: the prototype computes SHA-256 (`crypto.subtle`) and shows the first 12 hex characters with the label "Impressão digital (SHA-256)"; the file is stored byte-identical (no conversion). Toast "Edital enviado. Ele ainda não está publicado."
-4. List: publish switch, "Excluir" with a confirmation dialog; toast on each action.
+4. List: número, title, dates, situação; the publish switch toggles Rascunho/Publicado, "Arquivar" moves a published edital to Arquivado (kept in admin, hidden from the site), "Excluir" with a confirmation dialog; toast on each action. Upload, publish, archive and delete append audit entries (F11).
 
 ### F8. Administradores with temporary Root (S17)
 
@@ -186,11 +189,16 @@ Notation: Trigger -> steps -> end states. Every flow has a keyboard path (Tab or
 2. Sections: E-mail (SMTP) with "Enviar e-mail de teste"; Termo de uso dos dados (LGPD) with "Publicar nova versão" and the version history; Notificações (3 switches); **Editais: tamanho máximo do PDF (MB)** (new in v3.1, default 2, allowed 1 to 50). <!-- impl decision: bounds 1-50 MB are a prototype assumption; the real cap is configured in the admin per CLAUDE.md and is validated server-side -->
 3. Publishing a new term version appends to `termHistory` and bumps `consentVersion`; existing signups keep their own version.
 
+### F11. Audit log entries (S19)
+
+S19 is never empty after normal use. These actions append an entry (time, administrator, action text, no personal data of beneficiaries): login success; edital upload, publish, archive, delete; administrator added, deactivated, reactivated; temporary Root granted or removed; Configurações saved (including term version and edital cap); project saved (including field add, remove, reorder) and published or unpublished; signup status changed; CadÚnico revealed (F6). Entries are append-only. v2 has the same mechanism (`v2/app.js` `audit(event)`, line 131). "Restaurar dados de exemplo" resets the log, so the empty state stays testable.
+
 ### F10. Shared interaction rules
 
 - Confirmation dialogs: title states the object and the action; primary button repeats the verb; the safe button is labelled with the safe verb ("Manter edital"); focus starts on the safe button for destructive actions.
 - Toasts: bottom-centre on mobile, bottom-left on desktop, 5 s, `role="status"`, never the only record of an error.
 - Every admin list has loading (skeleton), empty and error states per `code-principles.md § UI Rendering`.
+- **200% zoom pass criterion:** at 200% browser zoom there is no loss of content or function and no two-dimensional scroll (vertical scroll only), on every route.
 - Theme, accent and heading-font choices persist across reloads; none of them is written until the user chooses (section 5.6).
 
 ## 4. Parity matrix
@@ -206,20 +214,20 @@ Status key: **present** = works as specified; **partial** = exists in v3.0 but d
 | S03 | O que realizamos | v1, v2 | missing | |
 | S04 | O que temos (filters) | v1, v2 | missing | v3.0 has a project list inside Início, no filters |
 | S05 | Projeto + inscrição | v1, v2 | partial | no term dialog, no Turnstile, summary copy and anchors, no version stored, no help "?" |
-| S06 | Como posso colaborar | v1, v2 | missing | |
-| S07 | Transparência | v1, v2 | missing | |
+| S06 | Como posso colaborar | v1, v2 | missing | offers store `consentText` and `consentVersion` like signups |
+| S07 | Transparência | v1, v2 | missing | list shows número and prazo (v2) |
 | S08 | 404 | v1, v2 | missing | |
-| S09 | Entrar (2 steps) | v1, v2 | missing | |
+| S09 | Entrar (2 steps) | v1, v2 | missing | recovery-code toggle (v2) |
 | S10 | Painel | v1, v2 | missing | |
 | S11 | Páginas e contato | v1, v2 | missing | |
 | S12 | Projetos (lista) | v1, v2 | missing | |
 | S13 | Projeto criar/editar + builder | v1, v2 | missing | adds "Novo tipo" (v1 only) and remove confirmation (N) |
-| S14 | Inscrições | v1, v2 | partial | filters, detail dialog, mask done; CSV not exercised; no term version column |
+| S14 | Inscrições | v1, v2 | partial | filters, detail dialog, mask done; CSV not exercised; no term version column; masked CadÚnico with logged reveal (N) |
 | S15 | Ofertas | v1, v2 | missing | |
-| S16 | Editais | v1, v2 | missing | configurable cap (N) |
+| S16 | Editais | v1, v2 | missing | número, prazo, situação Rascunho/Publicado/Arquivado (v2); configurable cap (N) |
 | S17 | Administradores | v1, v2 | missing | |
 | S18 | Configurações | v1, v2 | missing | adds cap setting (N) |
-| S19 | Auditoria | v1, v2 | missing | |
+| S19 | Auditoria | v1, v2 | missing | entries appended by the actions in F11 |
 | S20 | Ajuda | v1, v2 | missing | |
 | S21 | Novidades | v1, v2 | missing | |
 
@@ -244,7 +252,7 @@ Screens total: **21. Present 0, partial 3 (S01, S05, S14), missing 18.**
 | X13 | Links to v1 and v2 | v3 | present | |
 | X14 | Release number and Novidades link | v2 | missing | |
 | X15 | "Dados fictícios" note | v1, v2 | missing | |
-| X16 | Palette / accent switch A/B/C | v1 | missing | now a token swap (5.6) |
+| X16 | Palette / accent switch A/B/C | v1 | missing | now a token swap (5.6); **replaces the v2 three-palette switcher** |
 | X17 | Phone-frame toggle | v1 | missing | desktop only; low priority (assumption A2) |
 | X18 | Term dialog with version | v1 | missing | |
 | X19 | Turnstile placeholder | v1, v2 | missing | |
@@ -263,15 +271,17 @@ Features total: **25. Present 3 (X01, X13, X22), partial 8 (X02, X06, X08, X10, 
 - Configurable edital cap (S16, S18); v1 and v2 hard-code 2 MB.
 - Field removal confirmation (S13).
 - Theme persistence bug (X06).
+- **Intentional change vs v2 (edital over cap):** v3.1 rejects an over-cap PDF with a dialog and does not keep the file; v2 offered "send anyway". The cap is a hard limit (`CLAUDE.md`: admin-configurable cap, stored file byte-identical).
+- Editais número, prazo and situação (S07, S16), the login recovery-code toggle (S09), photo removal (S13), the admin "Ver site" link, audit entries (S19) and offer `consentVersion` (S06) are v2 parity items the first matrix omitted (Opus review findings 5, 6, 7, 11, 14, 17).
 
 ### 4.4 Accent group per screen (manual: one group per screen, never the primary action)
 
 | Screen | Accent element | Screen | Accent element |
 |--------|----------------|--------|----------------|
-| S01 | secondary CTA "Quero colaborar" | S12 | none |
+| S01 | "Quero colaborar" is a **Filled tertiary** button (never the primary action; the primary CTA is "Ver projetos") | S12 | none |
 | S02, S03 | none | S13 | the preview note |
 | S04 | selected filter chips | S14 | selected status chip |
-| S05 | info note | S15, S19, S20, S21 | none |
+| S05 | the "what happens after sending" note is an **`--info` alert** (info container, icon + word "Informação"), decided here so the screen has one accent group | S15, S19, S20, S21 | none |
 | S06 | offer-card icons | S16 | "Novo" badge uses lime; accent none |
 | S07 | none | S17 | none |
 | S08 | none | S18 | none |
@@ -309,8 +319,8 @@ Audit of `styles.css` v3.0 against manual v1.1 (sections 3.3, 3.6, 6, 8.1). Ligh
 | (absent) | successContainer / on | **add** `--success-container`, `--on-success-container` | #A6F1DC, #002019 / #005143, #A6F1DC | CSS vars | add |
 | `--warning` #865300 / #FFB960 | warning (ochre) | `--warning` | #826700 / #EAC248 | `Warning` | value fix |
 | (absent) | warningContainer / on | **add** `--warning-container`, `--on-warning-container` | #FFE08A, #241A00 / #574400, #FFE08A | CSS vars | add |
-| `--error` #BA1A1A / #FFB4AB | error + errorFill | `--error` + **`--error-fill`** | #CC2925 / #FFB4AB; fill #BA1A1A / #FFB4AB | `Error` | split: text uses `--error`, solid fills use `--error-fill` |
-| (absent) | onErrorFill | **add** `--on-error-fill` | #FFFFFF / #000000 | `ErrorContrastText` | add |
+| `--error` #BA1A1A / #FFB4AB | error (manual 3.3, 8.2) | `--error` + **`--error-hover`** | `--error` #CC2925 / #FFB4AB for text AND solid fill; `--error-hover` #BA1A1A (light), 8% state layer (dark) | `Error` + `ErrorDarken` | value fix: #CC2925 is both text and fill colour; #BA1A1A is the hover and destructive-emphasis colour (`ErrorDarken`, manual 8.2) |
+| (absent) | onError | **add** `--on-error` | #FFFFFF / #000000 | `ErrorContrastText` | add (ink on solid error fills) |
 | (absent) | errorContainer / on | **add** `--error-container`, `--on-error-container` | #FFDAD6, #410002 / #93000A, #FFDAD6 | CSS vars | add |
 | `--info` #3755C5 / #B8C4FF | info (azure) | `--info` | #2C709E / #91CDFF | `Info` | value fix (v3.0 reused the accent colour) |
 | (absent) | infoContainer / on | **add** `--info-container`, `--on-info-container` | #CCE5FF, #001E31 / #004B72, #CCE5FF | CSS vars | add |
@@ -322,7 +332,7 @@ Audit of `styles.css` v3.0 against manual v1.1 (sections 3.3, 3.6, 6, 8.1). Ligh
 | `--scrim` | scrim | `--scrim` | unchanged | `OverlayDark` | keep |
 | `--shadow` | elevation | **`--shadow-overlay`** | unchanged | `Elevation` | rename; menus and dialogs only |
 
-Dark-mode header: v3.0 uses `surfaceContainer` with the reversed logo, kept. If the manual (2.3) is read as requiring green in dark, the fallback is `brandDeep` #035C2B with white ink (contrast about 8.2:1); 5a confirms against the manual text and does not change it alone. <!-- impl decision: dark header stays surfaceContainer, as v3.0; fallback recorded above -->
+Dark-mode header: v3.0 uses `surfaceContainer` with the reversed logo, kept. If the manual (2.3) is read as requiring green in dark, the fallback is `brandDeep` #035C2B with white ink (contrast about 8.2:1); 5a1 confirms against the manual text and does not change it alone. <!-- impl decision: dark header stays surfaceContainer, as v3.0; fallback recorded above -->
 
 Semantic text pairs (text on `--bg`): error `--error`, success `--success`, warning `--warning`, info `--info` each meet AA at 4.5:1 per the manual's contrast table; containers are used with their `on-*-container` colour. Alerts always carry an icon and a word ("Erro", "Atenção", "Informação", "Pronto").
 
@@ -334,24 +344,30 @@ Semantic text pairs (text on `--bg`): error `--error`, success `--success`, warn
 | `--r-button` | 8px | present |
 | `--r-card`, `--r-dialog` | 16px | card present, dialog **add** |
 | `--r-chip` | 999px | present |
-| `--s1`...`--s9` | 4, 8, 12, 16, 24, 32, 48, 64, 96 px | present; 5a verifies the values and converts to `rem` |
+| `--s1`...`--s9` | 4, 8, 12, 16, 24, 32, 48, 64, 96 px | present; 5a1 verifies the values and converts to `rem` |
 | `--wrap` | 1200px | present; gutters 4/16 compact, 8/16 medium, 12/24 expanded (manual grid) |
 | `--font-body` | Source Sans 3 | present |
 | `--font-head` | Fraunces or Source Serif 4 (switch) | present, single value; **add** switch |
 | `--target` | 3rem (48 px) | **add**; minimum interactive size |
 
-Type scale (ratio 1.25, `rem` plus `clamp()` because MudBlazor has no typography breakpoints; manual 6). Values interpolate from the compact size at 390 px to the expanded size at 1200 px:
+Type scale: copied from manual v1.1 section 4.1 and 8.3 (nothing re-derived). Sizes are `rem`; the heading `clamp()` strings interpolate between a **360 px** viewport (compact size) and 1200 px (expanded size), because MudBlazor typography has no breakpoints.
 
-| Token | Compact / expanded | `clamp()` | MudBlazor Typo |
-|-------|-------------------|-----------|----------------|
-| `--fs-h1` | 36 / 44 px | `clamp(2.25rem, 2.01rem + 0.99vw, 2.75rem)` | `h3` |
-| `--fs-h2` | 30 / 36 px | `clamp(1.875rem, 1.69rem + 0.74vw, 2.25rem)` | `h4` |
-| `--fs-h3` | 25 / 30 px | `clamp(1.5625rem, 1.41rem + 0.62vw, 1.875rem)` | `h5` |
-| `--fs-h4` | 20 / 24 px | `clamp(1.25rem, 1.13rem + 0.49vw, 1.5rem)` | `h6` |
-| `--fs-body` | 16 px (1rem) | none | `body1` |
-| `--fs-caption` | 14 px (0.875rem) | none | `body2` and `subtitle2`, `caption` |
+| Token | Compact / expanded | `clamp()` (verbatim, manual 8.3) | Line height | Weight | MudBlazor typography |
+|-------|--------------------|----------------------------------|-------------|--------|----------------------|
+| `--fs-h1` | 36 / 44 px | `clamp(2.25rem, 2.036rem + 0.952vw, 2.75rem)` | 1.2 | 600 | `H1Typography` (heading font) |
+| `--fs-h2` | 30 / 36 px | `clamp(1.875rem, 1.714rem + 0.714vw, 2.25rem)` | 1.2 | 600 | `H2Typography` (heading font) |
+| `--fs-h3` | 25 / 30 px | `clamp(1.5625rem, 1.429rem + 0.595vw, 1.875rem)` | 1.2 | 600 | `H3Typography` (heading font) |
+| `--fs-h4` | 20 / 24 px | `clamp(1.25rem, 1.143rem + 0.476vw, 1.5rem)` | 1.3 | 600 | `H4Typography` (heading font) |
+| `--fs-h5` | 20 px (1.25rem) | none | 1.4 | 600 | `H5Typography` |
+| `--fs-h6` | 16 px (1rem) | none | 1.5 | 600 | `H6Typography` |
+| `--fs-subtitle1` | 20 px | none | 1.4 | 400 | `Subtitle1Typography` |
+| `--fs-subtitle2` | 16 px | none | 1.5 | **500** | `Subtitle2Typography` |
+| `--fs-body` | 16 px (1rem) | none | 1.5 | 400 | `Body1Typography` and `Body2Typography` (both 16 px) |
+| `--fs-caption` | 14 px (0.875rem) | none | 1.43 | 400 | `CaptionTypography` |
+| overline | 14 px | none | 1.43 | 600 | `OverlineTypography`, `TextTransform` none |
+| button | 16 px | none | 1.5 | 600 | `ButtonTypography`, `TextTransform` none |
 
-Line heights: body 1.5, headings 1.2 (H1 1.15). <!-- impl decision: line heights chosen by the 1.25 scale convention; the manual gives sizes only. Record in manual v1.1 changes note if confirmed -->
+Default font Source Sans 3; H1-H4 use the heading font (Fraunces or Source Serif 4, switch in 5.6). Sentence case everywhere, no all-caps labels. **Usage rule (not a token):** admin screens render the page title (`h1` element) at the `--fs-h3` size so it does not dominate dense screens; the token scale has no admin variant.
 
 v3.0 uses px sizes, a single 900 breakpoint and no `transition`; all three change.
 
@@ -360,13 +376,13 @@ v3.0 uses px sizes, a single 900 breakpoint and no `transition`; all three chang
 | State | Rule |
 |-------|------|
 | Hover | primary: `--primary-hover`. Others: a state layer, `color-mix(in srgb, var(--on-X) 8%, var(--X))` |
-| Pressed | primary: `--primary-pressed`. Others: 12% state layer |
+| Pressed | primary: `--primary-pressed`. Others: 10% state layer (manual 3.6, `RippleOpacity` 0.10) |
 | Focus | 2 px ring in `--focus` (`--focus-on-appbar` inside the header and drawer header), offset 2 px; never removed |
 | Disabled | 38% opacity on ink; also not focusable for native controls; an explanatory text accompanies any disabled primary action |
 | Selected chip | `--tertiary-container` fill with `--on-tertiary-container` text plus a check icon |
 | Error field | `--error` border 2 px plus icon plus message |
 
-Accent hover/pressed are not in the manual; the 8%/12% layers are an addition to be recorded in a manual v1.1 note (not blocking). The 5d task contrast-checks every hover and pressed result for all three options in both modes.
+The manual fixes hover 8% and pressed 10% (3.6, 8.2 `HoverOpacity` 0.08, `RippleOpacity` 0.10) and says to reuse them for accent, lime and error until their values are generated; the computed accent hover/pressed colours are therefore an addition to be recorded in a manual v1.1 note (not blocking). The 5d task contrast-checks every hover and pressed result for all three options in both modes.
 
 ### 5.4 Motion
 
@@ -380,7 +396,7 @@ Accent hover/pressed are not in the manual; the 8%/12% layers are an addition to
 
 ### 5.5 Fonts
 
-Self-hosted woff2 from `Docs/Benchmark/prototype/assets/fonts/` (latin subset, `font-display: swap`), replacing the Google CDN links in `index.html` (LGPD: no IP transfer to Google; offline use). 5a lists the weights actually used and drops the rest.
+Self-hosted woff2 from `Docs/Benchmark/prototype/assets/fonts/` (latin subset, `font-display: swap`), replacing the Google CDN links in `index.html` (LGPD: no IP transfer to Google; offline use). 5a1 lists the weights actually used and drops the rest. **Preload:** `index.html` carries `<link rel="preload" as="font" type="font/woff2" crossorigin>` for Source Sans 3 regular (body text, first paint) so text does not reflow when the font arrives; the heading font is not preloaded (swap is acceptable for headings).
 
 ### 5.6 Accent switch (`?acento=a|b|c`) and other prototype switches
 
@@ -402,6 +418,8 @@ Other persisted switches: theme `proame-v3-theme` (written only on a user toggle
 
 ### 5.7 Theme persistence bug (5d)
 
+**Red observed on v3.0 @ 7e1a16a (Playwright MCP, local static server, OS scheme light):** (a) empty storage, first load: `data-theme="dark"` and `proame-v3-theme` = `dark` were written without any click, so the OS-default write reproduces (step 1 fails; also the page came up dark under a light OS scheme); (b) toggle to light (`data-theme="light"`, storage `light`, `aria-pressed="false"`), reload: `data-theme="dark"`, storage overwritten with `dark`, `aria-pressed="true"` - the choice does not persist (step 3 fails; reproduced repeatedly, also with `light` set directly in storage). Instrumented reload (Storage and `setAttribute` hooks): the first `getItem` of the new document already returned `dark`, the pre-paint script set `dark`, and `init()` wrote `dark` back at `readyState=interactive`; storage still read `light` in the old document up to `beforeunload`. **Confirmed cause:** `init()` (`app.js` lines 499-501) calls `setTheme(currentTheme())` unconditionally, so whatever value the load resolved is persisted as a user choice. **Not isolated:** why the stored `light` read as `dark` in the new document (the pre-paint script is correct on paper; the harness profile also had a second origin entry for the same key). 5d re-runs the three steps with the hooks, fixes the unconditional write, and reports any remaining cause if the check still fails; it must not close on the hypothesis alone.
+
 Hypothesis: `init()` calls `setTheme(currentTheme())` unconditionally, which writes the OS-derived default to `proame-v3-theme` as if the user had chosen it; a later OS or browser change then appears to "reset to dark". 5d must reproduce first with a failing Playwright check:
 
 1. Clear storage, emulate `prefers-color-scheme: dark`, load: `localStorage['proame-v3-theme']` must be null (currently expected to be `dark`).
@@ -421,7 +439,7 @@ The identity is fixed by the manual; this section only decides arrangement and h
 | Goal | convince a beneficiary or collaborator to act | let one person finish routine tasks quickly and safely |
 | Grid | 12 columns, `--wrap` 1200, gutters 12/24 | left rail 256 + content max 1200; content uses a 12 col grid with 1-2 columns of forms |
 | Density | generous: section padding `--s7` to `--s8` (48-64), card padding `--s5` (24) | compact: section gap `--s5` (24), card padding `--s4` (16), table rows 56 px |
-| Type | H1 large serif; body 16; line length <= 65ch | H1 = H3 size (25-30 px) so the title does not dominate; body 16; table text 14-16 |
+| Type | H1 large serif; body 16; line length <= 65ch | page title (`h1` element) set at the `--fs-h3` size (usage rule, 5.2) so it does not dominate; body 16; table text 14-16 |
 | Components | hero, cards, chips, galleries, long forms in one column | tables, filters, stats tiles, dialogs, side-by-side fields |
 | Images | photo slots 16:9 | none except project photo manager |
 | Interactive target | >= 48 px | >= 48 px (density is spacing, not smaller controls) |
@@ -446,8 +464,8 @@ Names checked against the MudBlazor MCP `list_components` (served version 9.5.0;
 | Header, admin top bar | `MudAppBar` | |
 | Burger drawer, admin rail | `MudDrawer` (Temporary / Persistent) inside `MudLayout` | focus trap: `MudFocusTrap` is available |
 | Nav items and groups | `MudNavMenu`, `MudNavLink`, `MudNavGroup` | `Match` for `aria-current` |
-| Adaptive nav measurement | `MudBreakpointProvider` | replaces the v2 JS `fitNav` |
-| Page container | `MudMainContent`, `MudStack`, `MudGrid` + `MudItem` | `MudContainer` is not in the MCP list for 9.5.0; confirm on 9.14.0 or use a wrapper `div` with the CSS `--wrap` |
+| Adaptive nav | `MudBreakpointProvider` | reports the breakpoint only; it does **not** measure whether 6 items fit as v2 `fitNav` does. The port therefore fixes the rule per breakpoint (burger below 960, inline from 960); the "measured at 768" behaviour in 2.3 is prototype-only |
+| Page container | `MudMainContent`, `MudStack`, `MudGrid` + `MudItem` | **MudBlazor MCP check (v9.5.0): `MudContainer` is not found** (`search_components` returns no container component of that name, `get_component_detail` errors "not found"). Decision: a theme-owned wrapper `div` with `max-width: var(--wrap)` and the manual grid gutters; re-check `MudContainer` on 9.14.0 only if the port wants its presets |
 | Buttons | `MudButton` (Filled / Outlined / Text), `MudIconButton` | lime only on `Filled` |
 | Text field, textarea | `MudTextField` (`Variant.Outlined`, `Lines`) | `HelperText`, `Error`, `ErrorText`, `Required` |
 | Number | `MudNumericField` | |
@@ -560,9 +578,10 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Step 1 fields / button | E-mail / Senha / Continuar |
 | Step 1 error | E-mail ou senha incorretos. Confira os dados e tente de novo. |
 | Step 2 title / help | Verificação em duas etapas / Digite o código de 6 dígitos do aplicativo autenticador. |
-| Step 2 field / buttons | Código de 6 dígitos / Entrar, Voltar |
+| Step 2 field / buttons | Código de verificação (6 dígitos) / Entrar, Voltar; toggle: Usar código de recuperação / Usar código do aplicativo; recovery field: Código de recuperação |
 | Step 2 error | Código incorreto. Confira o aplicativo e tente de novo. |
-| Recovery | Perdeu o acesso? Use um código de recuperação. |
+| Recovery help | Perdeu o acesso ao aplicativo? Use um código de recuperação. |
+| Prototype hint | Dados de exemplo: Root ana@exemplo.org, Admin pedro@exemplo.org; qualquer código é aceito. |
 | Gate message | Entre para acessar a área do administrador. |
 | Logout toast | Você saiu da área do administrador. |
 | Logout button | Sair |
@@ -590,6 +609,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | New button | Novo projeto |
 | Fields | Título / Descrição / Tipo de projeto / Início / Fim / Fotos / Receber inscrições / Publicar no site |
 | Description help | Separe os parágrafos com uma linha em branco. |
+| Remove photo | Remover foto {descrição} |
 | Photo help | Cada foto pode ter até 1 MB. Descreva a foto para quem usa leitor de tela. |
 | Photo over 1 MB | A foto “{nome}” tem {2,4} MB e o limite é 1 MB. Escolha uma foto menor. |
 | New type button / dialog | Novo tipo / Novo tipo de projeto, field "Nome do tipo", help "Exemplos: Curso, Esporte, Dança.", buttons Criar tipo / Cancelar |
@@ -618,20 +638,22 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | CSV button / help | Baixar CSV / O arquivo traz os dados completos, inclusive o CadÚnico. Guarde com cuidado. |
 | CSV toast | Arquivo gerado: inscricoes-proame-exemplo.csv |
 | Empty | Nenhuma inscrição encontrada. Tente limpar os filtros. (button: Limpar filtros) |
-| Detail dialog | Inscrição de {nome} / Termo aceito: versão {2} / Status / Salvar status, Fechar |
+| Detail dialog | Inscrição de {nome} / Termo aceito: versão {2} / Status / Salvar status, Fechar / CadÚnico: {***.***.789}, Mostrar CadÚnico completo (logged) |
 | Status toast | Status atualizado. |
 
 ### 7.9 Admin: Editais
 
 | Element | Copy |
 |---------|------|
-| Fields | Título do edital / Data / Arquivo PDF |
+| Fields | Número (ph: Ex.: 004/2026) / Título do edital / Data de publicação / Prazo (opcional) / Situação (Rascunho, Publicado, Arquivado) / Arquivo PDF |
 | File help | Somente PDF, até {2} MB. O arquivo é publicado exatamente como você enviou, sem compressão. |
 | Wrong type | O arquivo precisa ser um PDF. |
 | Over-cap dialog | Arquivo acima de {2} MB / O arquivo “{nome}” tem {3,1} MB e o limite é {2} MB. Reduza o PDF ou peça a um administrador Root para aumentar o limite em Configurações. / Escolher outro arquivo, Fechar |
 | Hash line | Impressão digital (SHA-256): {a3f1c9…} |
 | Upload toast | Edital enviado. Ele ainda não está publicado. |
 | Publish switch | Publicado no site |
+| Archive | Arquivar / toast: Edital arquivado. Ele saiu do site. |
+| Public row meta (S07) | Edital {número} · Publicado em {data} · Prazo: {data} |
 | Delete dialog | Excluir o edital “{título}”? / Ele sai do site e ninguém mais poderá baixar. Esta ação não pode ser desfeita. / Excluir edital, Manter edital |
 | Empty | Nenhum edital enviado. Envie o primeiro PDF acima. |
 
@@ -673,4 +695,28 @@ Open items for Helder (none block this spec):
 5. Server-side parameter checks: MudBlazor MCP serves 9.5.0 while the manifest pins 9.14.0.
 6. Seed project-type colours (`#386663`, `#8a5100` in `data.js`) are hard-coded hex values. v3.1 ignores them and renders type chips neutral; the production model needs no per-type colour.
 
-Verification of v3.0 (kept for the record): Playwright at 390/768/1280, light and dark: 0 horizontal overflow, 0 console errors, 0 axe violations on the three pages. v3.1 must repeat this on all 21 routes, light and dark, accent A/B/C (task 5d), plus a keyboard-only walk through signup, offer, login and edital upload.
+QA runner (v3.1): the **Playwright MCP** with **axe-core injected at test time**; no file is added to the prototype and no npm dependency exists. The matrix (route x width x mode x accent) is task 5e in `BUILD-TASKS.md`.
+
+Verification of v3.0 (kept for the record): Playwright at 390/768/1280, light and dark: 0 horizontal overflow, 0 console errors, 0 axe violations on the three pages. v3.1 must repeat this on all 21 routes, light and dark, accent A/B/C (task 5e), plus a keyboard-only walk through signup, offer, login and edital upload.
+
+## 9. Review log (Opus spec review, 17 findings)
+
+| # | Finding | Resolution |
+|---|---------|------------|
+| 1 | Task 5a too large | Split into 5a1 (tokens, fonts, header, nav, drawer, skip link) and 5a2 (footer, helpers, router, redirect stubs); each at most 5 files (`BUILD-TASKS.md`). |
+| 2 | Theme red check not observed | Observed on v3.0 @ 7e1a16a: choice does not persist, OS default written without a click; confirmed cause and the not-isolated part recorded in 5.7 and in 5d. |
+| 3 | QA runner vs "no dependencies" | Runner is the Playwright MCP with injected axe-core, nothing in served files; `qa.mjs` dropped; new task 5e with explicit coverage (8, `BUILD-TASKS.md`). |
+| 4 | Typography vs manual 4.1/8.3 | 5.2 table copied verbatim (`H1Typography`..`H4Typography`, Body2 and Subtitle2 16 px, Subtitle2 500, clamp anchored at 360 px, manual line heights); admin H1 = H3 is a usage rule. |
+| 5 | Editais número, prazo, situação | F3, F7, S07/S16 rows, copy 7.9. |
+| 6 | Recovery-code toggle | F4, copy 7.5. |
+| 7 | Audit actions | New F11. |
+| 8 | Pressed 12% | 10%, 5.3. |
+| 9 | Error colour wording | `#CC2925` text and fill, `#BA1A1A` hover via `ErrorDarken`, 5.1. |
+| 10 | S01 CTA, S05 note | Filled tertiary; `--info` alert, 4.4. |
+| 11 | "Ver site" | Admin top bar, 2.3. |
+| 12 | Router aliases | 2.2. |
+| 13 | X16 and over-cap | X16 row, 4.3 note. |
+| 14 | Photo removal | F5, 7.7, 5c2 checklist. |
+| 15 | Source Sans 3 preload | 5.5, 5a1. |
+| 16 | MudContainer | MCP 9.5.0: not found, wrapper div decided; `MudBreakpointProvider` limitation, 6.3. |
+| 17 | Testability | 200% zoom criterion (F10), non-Root demo login (F4), offer `consentVersion` (S06 row), masked CadÚnico reveal logged (F6, F11). |
