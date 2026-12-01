@@ -7,6 +7,7 @@
   var KEY_THEME = 'proame-v3-theme';
   var KEY_SIGNUPS = 'proame-v3-signups';
   var KEY_STATUS = 'proame-v3-status';
+  var KEY_OFFERS = 'proame-v3-offers';
   var KEY_SESSION = 'proame-v3-session';
   var STATUSES = ['Nova', 'Confirmada', 'Lista de espera', 'Recusada'];
   var STATUS_CLASS = { 'Nova': 'status-nova', 'Confirmada': 'status-confirmada', 'Lista de espera': 'status-espera', 'Recusada': 'status-recusada' };
@@ -78,18 +79,22 @@
     else { fallback(); }
   }
   /* Confirmation dialog (X23, MudMessageBox pattern): native <dialog>, resolves true for the primary action.
-     Destructive: focus starts on the safe button. Escape cancels. Focus returns to the opener on close. */
+     Destructive: focus starts on the safe button. Escape cancels. Focus returns to the opener on close.
+     info: true renders an information dialog (X18 term, X21 help) with one "Fechar" button; body is then o.lines (paragraphs). */
   function confirmDialog(o) {
     return new Promise(function (resolve) {
       var opener = document.activeElement;
       var dlg = document.createElement('dialog');
       dlg.className = 'sheet';
       dlg.setAttribute('aria-labelledby', 'confirm-title');
-      dlg.innerHTML = '<div class="sheet-body"><h2 id="confirm-title">' + esc(o.title) + '</h2><p>' + esc(o.body) + '</p></div>' +
-        '<div class="sheet-actions">' +
-        '<button type="button" class="btn btn-outline" data-confirm="cancel">' + esc(o.cancel) + '</button>' +
-        '<button type="button" class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" data-confirm="ok">' + esc(o.ok) + '</button>' +
-        '</div>';
+      var paras = o.info ? o.lines : [o.body];
+      var body = paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+      var actions = o.info
+        ? '<button type="button" class="btn btn-primary" data-confirm="ok">' + esc(o.ok || 'Fechar') + '</button>'
+        : '<button type="button" class="btn btn-outline" data-confirm="cancel">' + esc(o.cancel) + '</button>' +
+          '<button type="button" class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" data-confirm="ok">' + esc(o.ok) + '</button>';
+      dlg.innerHTML = '<div class="sheet-body"><h2 id="confirm-title">' + esc(o.title) + '</h2>' + body + '</div>' +
+        '<div class="sheet-actions">' + actions + '</div>';
       document.body.appendChild(dlg);
       dlg.addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-confirm]');
@@ -102,7 +107,7 @@
         resolve(accepted);
       });
       dlg.showModal();
-      dlg.querySelector(o.danger ? '[data-confirm="cancel"]' : '[data-confirm="ok"]').focus();
+      dlg.querySelector(o.danger && !o.info ? '[data-confirm="cancel"]' : '[data-confirm="ok"]').focus();
     });
   }
   /* Error summary (X20): heading "Confira os campos marcados", one anchor per invalid field.
@@ -218,252 +223,6 @@
       '<div class="wrap footer-meta caption"><span>© 2026 PROAME</span><span>Protótipo com dados fictícios</span>' +
         '<a href="index.html#/admin/novidades">Versão ' + esc(S.releases[0].version) + '. Ver novidades</a></div>' +
       '</footer>';
-  }
-
-  /* ---------- home (persuade) ---------- */
-  function projectCard(p, first) {
-    var open = p.signupOpen;
-    return '<article class="card project-card">' +
-      '<div class="meta"><span class="chip">' + esc(typeName(p)) + '</span>' + (first ? '<span class="badge-lime">Novo</span>' : '') + '</div>' +
-      '<h3 class="card-title">' + esc(p.title) + '</h3>' +
-      '<p class="caption">' + esc(fmtDate(p.startsAt)) + ' a ' + esc(fmtDate(p.endsAt)) + '</p>' +
-      '<p class="caption">' + esc(p.location) + '</p>' +
-      '<p>' + esc(p.description.split('\n')[0]) + '</p>' +
-      '<div class="foot">' + (open
-        ? '<a class="btn-text" href="index.html#/projeto/' + esc(p.id) + '">Ver projeto e inscrição</a>'
-        : '<a class="btn-text" href="index.html#/projeto/' + esc(p.id) + '">Ver projeto</a>') + '</div>' +
-      '</article>';
-  }
-  function renderHome(main) {
-    var h = S.pages.home;
-    var pubs = published();
-    var services = S.services.filter(function (s) { return s.active; }).sort(function (a, b) { return a.sort - b.sort; });
-    main.innerHTML =
-      '<section class="wrap hero" aria-labelledby="hero-title">' +
-        '<div>' +
-          '<h1 id="hero-title">' + esc(h.heroTitle) + '</h1>' +
-          '<p class="lead">' + esc(h.heroText) + '</p>' +
-          '<div class="hero-cta">' +
-            '<a class="btn btn-primary" href="index.html#/projeto/' + esc(pubs[0].id) + '">Inscreva-se</a>' +
-            '<a class="btn btn-accent" href="index.html#/colaborar">Quero colaborar</a>' +
-          '</div>' +
-        '</div>' +
-        '<section class="card" aria-labelledby="mission-title">' +
-          '<h2 id="mission-title">Nossa missão</h2>' +
-          '<p class="mt-3">' + esc(h.missionText) + '</p>' +
-          '<p class="caption mt-4">' + esc(S.contact.address) + '</p>' +
-        '</section>' +
-      '</section>' +
-      '<section class="wrap section" id="projetos" aria-labelledby="projects-title">' +
-        '<div class="section-head"><h2 id="projects-title">Projetos</h2>' +
-        '<p class="caption">' + pubs.length + ' projetos publicados</p></div>' +
-        '<div class="grid-cards three">' + pubs.map(function (p, i) { return projectCard(p, i === 0); }).join('') + '</div>' +
-      '</section>' +
-      '<section class="wrap section" id="servicos" aria-labelledby="services-title">' +
-        '<div class="section-head"><h2 id="services-title">O que realizamos</h2></div>' +
-        '<div class="grid-cards four">' + services.map(function (s) {
-          return '<article class="card service-card"><h3 class="card-title">' + esc(s.title) + '</h3><p>' + esc(s.description) + '</p></article>';
-        }).join('') + '</div>' +
-      '</section>' +
-      '<section class="band" id="colaborar" aria-labelledby="collab-title"><div class="wrap">' +
-        '<div class="section-head"><h2 id="collab-title">Como posso colaborar</h2>' +
-        '<p class="caption">Escolha uma forma de ajudar. Entraremos em contato pelo telefone ou e-mail informado.</p></div>' +
-        '<div class="grid-cards four">' + S.helpOffers.map(function (o) {
-          return '<article class="card service-card"><h3 class="card-title">' + esc(o.title) + '</h3><p>' + esc(o.text) + '</p></article>';
-        }).join('') + '</div>' +
-      '</div></section>';
-  }
-
-  /* ---------- projeto + inscrição ---------- */
-  function fieldHtml(f) {
-    var id = 'f-' + f.key;
-    var req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : '';
-    var helpId = f.help ? 'h-' + f.key : '';
-    var describe = (helpId ? helpId + ' ' : '') + 'e-' + f.key;
-    var help = f.help ? '<p class="help" id="' + helpId + '">' + esc(f.help) + '</p>' : '';
-    var err = '<p class="error-msg" id="e-' + f.key + '" hidden></p>';
-    var reqAttr = f.required ? ' aria-required="true"' : '';
-    var ctl = '';
-    if (f.type === 'checkbox') {
-      return '<div class="field"><div class="check"><input type="checkbox" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '">' +
-        '<label for="' + id + '">' + esc(f.label) + '</label></div>' + help + err + '</div>';
-    }
-    if (f.type === 'datetime-range') {
-      return '<fieldset class="field fieldset"><legend class="field-label">' + esc(f.label) + req + '</legend>' + help +
-        '<div class="datetime-pair">' +
-        '<div><label for="' + id + '_ini">Início</label><input class="input" type="datetime-local" id="' + id + '_ini" name="' + f.key + '_ini" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
-        '<div><label for="' + id + '_fim">Fim</label><input class="input" type="datetime-local" id="' + id + '_fim" name="' + f.key + '_fim" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
-        '</div>' + err + '</fieldset>';
-    }
-    if (f.type === 'select') {
-      ctl = '<select class="input" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '"' + reqAttr + '>' +
-        '<option value="">Selecione</option>' +
-        f.options.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>';
-    } else if (f.type === 'textarea') {
-      ctl = '<textarea class="input" id="' + id + '" name="' + f.key + '" rows="4" aria-describedby="' + describe + '"' + reqAttr + '></textarea>';
-    } else {
-      var type = f.type === 'phone' ? 'tel' : f.type;
-      var extra = '';
-      if (f.key === 'nome') { extra = ' autocomplete="name"'; }
-      if (f.key === 'telefone') { extra = ' autocomplete="tel" inputmode="tel"'; }
-      if (f.key === 'cad_unico') { extra = ' inputmode="numeric"'; }
-      if (f.type === 'email') { extra = ' autocomplete="email"'; }
-      if (f.type === 'number') { extra = ' inputmode="numeric" min="0"'; }
-      ctl = '<input class="input" id="' + id + '" name="' + f.key + '" type="' + type + '"' + extra + ' aria-describedby="' + describe + '"' + reqAttr + '>';
-    }
-    return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + ctl + help + err + '</div>';
-  }
-
-  function readValue(f, form) {
-    if (f.type === 'datetime-range') {
-      return { ini: form.elements[f.key + '_ini'].value, fim: form.elements[f.key + '_fim'].value };
-    }
-    var el = form.elements[f.key];
-    if (!el) { return ''; }
-    if (f.type === 'checkbox') { return el.checked; }
-    return String(el.value).trim();
-  }
-
-  function setError(key, msg, control) {
-    var el = document.getElementById('e-' + key);
-    if (msg) {
-      el.textContent = msg;
-      el.hidden = false;
-      control.setAttribute('aria-invalid', 'true');
-    } else {
-      el.textContent = '';
-      el.hidden = true;
-      control.removeAttribute('aria-invalid');
-    }
-  }
-
-  function validateField(f, form) {
-    var v = readValue(f, form);
-    var msg = '';
-    if (f.type === 'checkbox') { return true; }
-    if (f.type === 'datetime-range') {
-      if (!v.ini || !v.fim) { msg = 'Informe início e fim do período.'; }
-      else if (v.fim <= v.ini) { msg = 'A data final deve ser depois da inicial.'; }
-      setError(f.key, msg, form.elements[f.key + '_ini']);
-      return !msg;
-    }
-    var el = form.elements[f.key];
-    var digits = String(v).replace(/\D/g, '');
-    if (f.required && !v) { msg = 'Preencha este campo.'; }
-    else if (v && f.key === 'telefone' && !/^\d{10,11}$/.test(digits)) { msg = 'Informe seu telefone com DDD.'; }
-    else if (v && f.key === 'cad_unico' && !/^\d{9,11}$/.test(digits)) { msg = 'Informe só os números do Cadastro Único.'; }
-    else if (v && f.type === 'email' && !el.checkValidity()) { msg = 'Informe um e-mail válido.'; }
-    else if (v && f.type === 'number' && Number(v) <= 0) { msg = 'Informe um número maior que zero.'; }
-    setError(f.key, msg, el);
-    return !msg;
-  }
-
-  function answersFor(fields, form) {
-    return fields.map(function (f) {
-      var v = readValue(f, form);
-      var val;
-      if (f.type === 'datetime-range') { val = fmtDT(v.ini) + ' até ' + fmtDT(v.fim); }
-      else if (f.type === 'checkbox') { val = v ? 'Sim' : 'Não'; }
-      else { val = v; }
-      return { key: f.key, label: f.label, value: val };
-    });
-  }
-
-  function renderProjeto(main, id) {
-    var p = projectById(id);
-    if (!p) {
-      main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1><p class="mt-3"><a href="index.html#/projetos">Ver projetos</a></p></div>';
-      return;
-    }
-    var facts = '<dl class="facts">' +
-      '<div><dt>Período</dt><dd>' + esc(fmtDate(p.startsAt)) + ' a ' + esc(fmtDate(p.endsAt)) + '</dd></div>' +
-      '<div><dt>Local</dt><dd>' + esc(p.location) + '</dd></div>' +
-      '<div><dt>Vagas</dt><dd>' + esc(p.capacity) + '</dd></div></dl>';
-    var photos = p.photos.length ? '<div class="photos">' + p.photos.map(function (ph) {
-      return '<figure class="photo"><div class="ph-block" role="img" aria-label="' + esc(ph.caption) + '">' + esc(ph.caption) + '</div>' +
-        '<figcaption>' + esc(ph.caption) + '</figcaption></figure>';
-    }).join('') + '</div>' : '';
-    var openNote = p.signupOpen
-      ? '<div class="info-msg" role="note"><span aria-hidden="true">i</span><p><strong>Inscrições abertas.</strong> Vagas: ' + esc(p.capacity) + '. Preencha o formulário ao lado.</p></div>'
-      : '<div class="info-msg" role="note"><span aria-hidden="true">i</span><p><strong>Inscrições fechadas.</strong> Acompanhe os próximos projetos na página inicial.</p></div>';
-    var form = !p.signupOpen ? '' :
-      '<form class="form-card" id="signup" novalidate aria-labelledby="signup-title">' +
-        '<h2 id="signup-title">Inscrição</h2>' +
-        '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
-        '<div class="summary-error" id="form-summary" tabindex="-1" role="alert" hidden></div>' +
-        p.fields.map(fieldHtml).join('') +
-        '<div class="consent">' +
-          '<div class="check"><input type="checkbox" id="f-consent" name="consent" aria-describedby="e-consent"><label for="f-consent">' + esc(S.consentText) + '</label></div>' +
-          '<p class="error-msg" id="e-consent" hidden></p>' +
-          '<p class="caption mt-2">Usamos seus dados só para organizar a inscrição. Você pode pedir a remoção a qualquer momento.</p>' +
-        '</div>' +
-        '<button type="submit" class="btn btn-primary btn-block mt-5">Inscreva-se</button>' +
-      '</form>';
-    main.innerHTML =
-      '<div class="wrap">' +
-        '<div class="pt-4"><a class="btn-text" href="index.html#/projetos">Voltar aos projetos</a></div>' +
-        '<div class="project-layout">' +
-          '<article>' +
-            '<span class="chip">' + esc(typeName(p)) + '</span>' +
-            '<h1 class="mt-3">' + esc(p.title) + '</h1>' +
-            facts +
-            '<p class="prose">' + esc(p.description) + '</p>' +
-            photos +
-          '</article>' +
-          '<div class="sticky">' + openNote + '<div class="mt-4">' + form + '</div></div>' +
-        '</div>' +
-      '</div>';
-    if (p.signupOpen) { bindSignup(p, $('#signup')); }
-  }
-
-  /* Turns the inline errors of the signup form into errorSummary entries; each links to its first control. */
-  function signupErrors(fields) {
-    var list = [];
-    fields.forEach(function (f) {
-      var el = document.getElementById('e-' + f.key);
-      if (!el || el.hidden) { return; }
-      list.push({ id: (f.type === 'datetime-range' ? 'f-' + f.key + '_ini' : 'f-' + f.key), message: f.label + ': ' + el.textContent });
-    });
-    var cErr = document.getElementById('e-consent');
-    if (!cErr.hidden) { list.push({ id: 'f-consent', message: cErr.textContent }); }
-    return list;
-  }
-
-  function bindSignup(p, form) {
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var ok = true;
-      p.fields.forEach(function (f) { if (!validateField(f, form)) { ok = false; } });
-      var consent = form.elements.consent;
-      var cErr = document.getElementById('e-consent');
-      if (!consent.checked) {
-        cErr.textContent = 'Marque o termo para enviar sua inscrição.';
-        cErr.hidden = false;
-        consent.setAttribute('aria-invalid', 'true');
-        ok = false;
-      } else {
-        cErr.hidden = true;
-        cErr.textContent = '';
-        consent.removeAttribute('aria-invalid');
-      }
-      var summary = document.getElementById('form-summary');
-      if (!ok) {
-        errorSummary(summary, signupErrors(p.fields));
-        return;
-      }
-      errorSummary(summary, []);
-      var list = readJSON(KEY_SIGNUPS, []);
-      list.push({
-        id: 'l-' + Date.now(), projectId: p.id, status: 'Nova', createdAt: new Date().toISOString(),
-        consent: true, consentText: S.consentText, answers: answersFor(p.fields, form)
-      });
-      writeJSON(KEY_SIGNUPS, list);
-      var area = form.parentNode;
-      area.innerHTML = '<div class="form-done card" tabindex="-1" id="done"><h2>Inscrição enviada</h2>' +
-        '<p role="status">Entraremos em contato pelo telefone informado.</p>' +
-        '<p><a href="index.html#/projetos">Ver outros projetos</a></p></div>';
-      document.getElementById('done').focus();
-    });
   }
 
   /* ---------- admin > inscrições (operate, dense) ---------- */
@@ -727,13 +486,13 @@
       '<p class="mt-4"><a class="btn btn-outline" href="index.html#/">Ir para o início</a></p></div>';
   }
   var PAGES = {
-    'home': function (main) { renderHome(main); },
-    'projeto': function (main, params) { renderProjeto(main, params.id); },
     'admin-inscricoes': function (main) { renderAdmin(main); }
   };
+  /* Public screens (S01-S07) register into window.ProamePages from pages-public.js (loaded before this file). */
   function renderRoute(main, name, params) {
     setCurrent(name);
-    if (PAGES[name]) { PAGES[name](main, params); } else { renderStub(main, name); }
+    var page = PAGES[name] || (window.ProamePages && window.ProamePages[name]);
+    if (page) { page(main, params); } else { renderStub(main, name); }
   }
 
   /* ---------- mount ---------- */
@@ -754,7 +513,12 @@
     toggle.addEventListener('click', function () { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); });
     setTheme(currentTheme());
     // shared helpers for 5b and 5c screens and for QA
-    window.ProameUI = { toast: toast, confirmDialog: confirmDialog, errorSummary: errorSummary };
+    window.ProameUI = {
+      toast: toast, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,
+      esc: esc, fmtDate: fmtDate, fmtDT: fmtDT, readJSON: readJSON, writeJSON: writeJSON,
+      projectById: projectById, published: published, typeName: typeName, setCurrent: setCurrent,
+      KEYS: { signups: KEY_SIGNUPS, offers: KEY_OFFERS }, S: S
+    };
     ProameRouter.start({
       main: function () { return document.getElementById('conteudo'); },
       render: renderRoute,

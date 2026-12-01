@@ -53,13 +53,13 @@ Depends on: 5a2 (router, dialog, toast, error summary helpers).
 
 Checklist:
 
-- [ ] S01 Início: hero, 4 services, next projects, collaboration band; accent group per screen as in 4.4.
-- [ ] S02 Quem somos, S03 O que realizamos (admin-editable data).
-- [ ] S04 O que temos: filter chips Tipo / Data / Foto (neutral, selected uses accent), live polite count, empty state and clear-filters.
-- [ ] S05 Projeto + inscrição: 4 locked base fields + custom fields of all 10 types incl. datetime range, consent with term dialog showing version, Turnstile placeholder, error summary focused on submit with anchor links, "Inscrições fechadas" state, success box, signup stored with `consentText` and `consentVersion`.
-- [ ] X18, X19, X20, X21 (page help "?" on S05 and S06), X24.
-- [ ] S06 Como posso colaborar: 4 offer cards with "Quero oferecer isto" preselect and focus, full form (Nome, Perfil, Colaboração, Telefone, E-mail, Observação, consent), success state.
-- [ ] S07 Transparência: plain-language intro, editais list (número, title, "Publicado em ... · Prazo: ..."), download with file info in the accessible name, empty state.
+- [x] S01 Início: hero, 4 services, next projects, collaboration band; accent group per screen as in 4.4.
+- [x] S02 Quem somos, S03 O que realizamos (admin-editable data).
+- [x] S04 O que temos: filter chips Tipo / Data / Foto (neutral, selected uses accent), live polite count, empty state and clear-filters.
+- [x] S05 Projeto + inscrição: 4 locked base fields + custom fields of all 10 types incl. datetime range, consent with term dialog showing version, Turnstile placeholder, error summary focused on submit with anchor links, "Inscrições fechadas" state, success box, signup stored with `consentText` and `consentVersion`.
+- [x] X18, X19, X20, X21 (page help "?" on S05 and S06), X24.
+- [x] S06 Como posso colaborar: 4 offer cards with "Quero oferecer isto" preselect and focus, full form (Nome, Perfil, Colaboração, Telefone, E-mail, Observação, consent), success state.
+- [x] S07 Transparência: plain-language intro, editais list (número, title, "Publicado em ... · Prazo: ..."), download with file info in the accessible name, empty state.
 - [ ] Keyboard-only walk through signup and offer passes (Tab order, Enter on summary link focuses field).
 
 ## 5c1. Admin shell, login, Painel, Páginas e contato, Ajuda, Novidades, Auditoria (~2 h, 4 files)

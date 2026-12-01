@@ -17,10 +17,10 @@
   }
 
   var BASE_FIELDS = [
-    baseField('nome', 'Nome', 'text'),
-    baseField('endereco', 'Endereço', 'text'),
-    baseField('telefone', 'Telefone', 'phone'),
-    baseField('cad_unico', 'Cad. Único', 'text', 'Número do Cadastro Único (governo).')
+    baseField('nome', 'Nome', 'text', 'Nome completo.'),
+    baseField('endereco', 'Endereço', 'text', 'Rua, número e bairro.'),
+    baseField('telefone', 'Telefone', 'phone', 'Com DDD, por exemplo (61) 99999-9999.'),
+    baseField('cad_unico', 'Cad. Único', 'text', 'Número do Cadastro Único (governo). Se não souber, procure o CRAS.')
   ];
 
   global.PROAME_V3_SEED = {
@@ -54,6 +54,9 @@
       { version: 1, date: '2026-10-02', note: 'Versão inicial do termo.' },
       { version: 2, date: '2026-11-20', note: 'Inclusão da finalidade de contato por WhatsApp.' }
     ],
+    /* Term dialog body (DESIGN 7.3). Plain-language prototype text; the final legal text is reviewed by PROAME. */
+    termBody: 'O PROAME usa os seus dados só para organizar o projeto e falar com você. (1) Quais dados: nome, endereço, telefone, número do CadÚnico e as respostas do formulário. (2) Para quê: confirmar a sua vaga, avisar sobre datas e entrar em contato, inclusive por WhatsApp. (3) Quem vê: apenas pessoas autorizadas da equipe do PROAME. Não vendemos nem repassamos os seus dados. (4) Por quanto tempo: enquanto o projeto durar e pelo prazo que a lei pedir. (5) Seus direitos: você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento, pelo e-mail contato@proame.org.',
+    termNote: 'Texto de exemplo do protótipo. O texto jurídico final será revisado pelo PROAME.',
 
     admins: [
       { id: 'adm-1', name: 'Ana Ribeiro', role: 'Root', active: true, twoFactor: true, lastAccess: '2026-11-27T11:40:00.000Z', rootUntil: '' },
@@ -258,6 +261,7 @@
         createdAt: '2026-11-22T10:15:00.000Z',
         consent: true,
         consentText: 'Exemplo de consentimento registrado.',
+        consentVersion: 2,
         answers: [
           answer('nome', 'Nome', 'Maria Exemplo'),
           answer('endereco', 'Endereço', 'Rua Exemplo, 10, Gama (DF)'),
@@ -276,6 +280,7 @@
         createdAt: '2026-11-23T16:40:00.000Z',
         consent: true,
         consentText: 'Exemplo de consentimento registrado.',
+        consentVersion: 2,
         answers: [
           answer('nome', 'Nome', 'João Exemplo'),
           answer('endereco', 'Endereço', 'Quadra 5, Conjunto B, Gama (DF)'),

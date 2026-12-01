@@ -1,0 +1,385 @@
+/* PROAME v3 prototype - public screens S01-S07 (Persuade mode, DESIGN 4.1 and 6.2).
+   Registers into window.ProamePages under the router names; app.js renderRoute() picks them up.
+   Plain script, no build step. Uses window.ProameUI (app.js) and window.ProameForms (forms.js). */
+(function () {
+  'use strict';
+
+  var S = window.PROAME_V3_SEED;
+  function U() { return window.ProameUI; }
+  function F() { return window.ProameForms; }
+  function esc(v) { return U().esc(v); }
+
+  /* S06 collaboration fields (v2 COLLAB_FIELDS, copy from DESIGN 7.3). */
+  var COLLAB_FIELDS = [
+    { key: 'nome', label: 'Seu nome', type: 'text', required: true, help: '', options: [] },
+    { key: 'perfil', label: 'Como você se descreve?', type: 'select', required: true, help: '', options: S.collab.profiles },
+    { key: 'colaboracao', label: 'Como você quer colaborar?', type: 'select', required: true, help: '', options: S.collab.contributions },
+    { key: 'telefone', label: 'Telefone', type: 'phone', required: true, help: 'Com DDD, por exemplo (61) 99999-9999.', options: [] },
+    { key: 'email', label: 'E-mail', type: 'email', required: false, help: '', options: [] },
+    { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, help: '', options: [] }
+  ];
+
+  /* S04 filter state (v2 parity): type, date window, photo. Kept while the visitor stays in the prototype. */
+  var filters = { type: 'all', date: 'all', cover: 'all' };
+  var FILTER_GROUPS = [
+    { group: 'type', label: 'Tipo' },
+    { group: 'date', label: 'Data' },
+    { group: 'cover', label: 'Foto' }
+  ];
+
+  var MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=';
+  var SAMPLE_EDITAL_SIZE = '1,2 MB';
+
+  /* ---------- helpers ---------- */
+  function paragraphs(text) {
+    return String(text || '').split(/\n\s*\n/).map(function (p) { return '<p>' + esc(p.trim()) + '</p>'; }).join('');
+  }
+  function activeServices() {
+    return S.services.filter(function (s) { return s.active; }).sort(function (a, b) { return a.sort - b.sort; });
+  }
+  function byStartDesc(a, b) { return a.startsAt < b.startsAt ? 1 : -1; }
+  function plural(n) { return n === 1 ? '1 projeto encontrado' : n + ' projetos encontrados'; }
+  function daysFromToday(iso) {
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
+    return Math.round((d - today) / 86400000);
+  }
+  function answerValue(answers, key) {
+    var a = answers.filter(function (x) { return x.key === key; })[0];
+    return a ? a.value : '';
+  }
+  function mapsLink(address) { return MAPS_URL + encodeURIComponent(address); }
+
+  /* Project card (home and S04). `badge` marks the newest project on the home page. */
+  function projectCard(p, badge) {
+    return '<article class="card project-card">' +
+      '<div class="meta"><span class="chip">' + esc(U().typeName(p)) + '</span>' + (badge ? '<span class="badge-lime">Novo</span>' : '') + '</div>' +
+      '<h3 class="card-title">' + esc(p.title) + '</h3>' +
+      '<p class="caption">' + esc(U().fmtDate(p.startsAt)) + ' a ' + esc(U().fmtDate(p.endsAt)) + '</p>' +
+      '<p class="caption">' + esc(p.location) + '</p>' +
+      '<p>' + esc(String(p.description).split('\n')[0]) + '</p>' +
+      '<div class="foot"><a class="btn-text" href="index.html#/projeto/' + esc(p.id) + '">' +
+        (p.signupOpen ? 'Ver projeto e inscrição' : 'Ver projeto') + '<span class="sr-only"> ' + esc(p.title) + '</span></a></div>' +
+      '</article>';
+  }
+
+  function serviceCard(s) {
+    return '<article class="card service-card"><h3 class="card-title">' + esc(s.title) + '</h3><p>' + esc(s.description) + '</p></article>';
+  }
+
+  /* ---------- S01 Início ---------- */
+  function renderHome(main) {
+    var h = S.pages.home;
+    var pubs = U().published().slice().sort(byStartDesc);
+    main.innerHTML =
+      '<section class="wrap hero" aria-labelledby="hero-title">' +
+        '<div>' +
+          '<h1 id="hero-title">' + esc(h.heroTitle) + '</h1>' +
+          '<p class="lead">' + esc(h.heroText) + '</p>' +
+          '<div class="hero-cta">' +
+            '<a class="btn btn-primary" href="index.html#/projetos">Ver projetos</a>' +
+            '<a class="btn btn-accent" href="index.html#/colaborar">Quero colaborar</a>' +
+          '</div>' +
+        '</div>' +
+        '<section class="card" aria-labelledby="mission-title">' +
+          '<h2 id="mission-title">Nossa missão</h2>' +
+          '<p class="mt-3">' + esc(h.missionText) + '</p>' +
+          '<p class="caption mt-4">' + esc(S.contact.address) + '</p>' +
+        '</section>' +
+      '</section>' +
+      '<section class="wrap section" aria-labelledby="services-title">' +
+        '<div class="section-head"><h2 id="services-title">O que realizamos</h2>' +
+        '<a href="index.html#/servicos">Ver todos os serviços</a></div>' +
+        '<div class="grid-cards four">' + activeServices().slice(0, 4).map(serviceCard).join('') + '</div>' +
+      '</section>' +
+      '<section class="wrap section" aria-labelledby="projects-title">' +
+        '<div class="section-head"><h2 id="projects-title">Projetos</h2>' +
+        '<a href="index.html#/projetos">Todos os projetos</a></div>' +
+        (pubs.length
+          ? '<div class="grid-cards three">' + pubs.slice(0, 3).map(function (p, i) { return projectCard(p, i === 0); }).join('') + '</div>'
+          : '<p>Em breve novos projetos.</p>') +
+      '</section>' +
+      '<section class="band" aria-labelledby="collab-title"><div class="wrap">' +
+        '<h2 id="collab-title">Como posso colaborar?</h2>' +
+        '<p class="mt-3">Empresas, professores, monitores e seguranças podem apoiar nossos projetos com recursos, cestas básicas, serviços ou formação.</p>' +
+        '<p class="mt-4"><a class="btn btn-outline" href="index.html#/colaborar">Ver formas de colaborar</a></p>' +
+      '</div></section>';
+  }
+
+  /* ---------- S02 Quem somos ---------- */
+  function renderQuemSomos(main) {
+    var c = S.contact;
+    main.innerHTML = '<section class="wrap section col-read">' +
+      '<h1>Quem somos</h1>' +
+      '<div class="mt-4">' + paragraphs(S.pages.quemSomos.body) + '</div>' +
+      '<dl class="facts mt-5"><div><dt>Endereço</dt><dd>' + esc(c.address) + '</dd></div></dl>' +
+      '<p class="mt-4"><a href="' + esc(mapsLink(c.address)) + '" target="_blank" rel="noopener">Como chegar' +
+        '<span class="sr-only"> (abre em nova aba)</span></a></p>' +
+      '<p class="mt-3">Fale com a gente pelos contatos no rodapé. <a href="#contato" data-contato>Ir para os contatos</a></p>' +
+      '</section>';
+  }
+
+  /* ---------- S03 O que realizamos ---------- */
+  function renderServicos(main) {
+    main.innerHTML = '<section class="wrap section col-read">' +
+      '<h1>O que realizamos</h1>' +
+      '<p class="mt-3">Conheça os serviços oferecidos pelo PROAME.</p>' +
+      '<ul class="service-list mt-5">' + activeServices().map(function (s) {
+        return '<li class="card service-item"><h2 class="card-title">' + esc(s.title) + '</h2><p>' + esc(s.description) + '</p></li>';
+      }).join('') + '</ul>' +
+      '</section>';
+  }
+
+  /* ---------- S04 O que temos (filters, live count, empty state) ---------- */
+  function filteredProjects() {
+    return U().published().filter(function (p) {
+      if (filters.type !== 'all' && p.typeId !== filters.type) { return false; }
+      var days = daysFromToday(p.startsAt);
+      if (filters.date === '30' && (days < 0 || days > 30)) { return false; }
+      if (filters.date === 'later' && days <= 30) { return false; }
+      if (filters.cover === 'with' && !p.photos.length) { return false; }
+      if (filters.cover === 'without' && p.photos.length) { return false; }
+      return true;
+    });
+  }
+
+  function filterOptions(group) {
+    if (group === 'type') { return [['all', 'Todos os tipos']].concat(S.projectTypes.map(function (t) { return [t.id, t.name]; })); }
+    if (group === 'date') { return [['all', 'Todas as datas'], ['30', 'Próximos 30 dias'], ['later', 'Depois de 30 dias']]; }
+    return [['all', 'Com ou sem foto'], ['with', 'Com foto'], ['without', 'Sem foto']];
+  }
+
+  function chipGroupHtml(g) {
+    return '<div class="filter-group" role="group" aria-labelledby="flt-' + g.group + '">' +
+      '<p class="filter-label" id="flt-' + g.group + '">' + esc(g.label) + '</p><div class="chips">' +
+      filterOptions(g.group).map(function (o) {
+        return '<button type="button" class="chip-btn" data-filter="' + g.group + '" data-value="' + esc(o[0]) +
+          '" aria-pressed="' + (filters[g.group] === o[0]) + '">' + esc(o[1]) + '</button>';
+      }).join('') + '</div></div>';
+  }
+
+  /* Updates the count and the list in place, so the focused chip keeps focus and the count is announced. */
+  function refreshProjects() {
+    var list = filteredProjects();
+    document.getElementById('project-count').textContent = plural(list.length);
+    var host = document.getElementById('project-list');
+    host.innerHTML = list.length
+      ? '<div class="grid-cards three">' + list.map(function (p) { return projectCard(p, false); }).join('') + '</div>'
+      : '<div class="empty-note card"><p>Nenhum projeto com esses filtros. Limpe os filtros para ver todos.</p>' +
+        '<p class="mt-3"><button type="button" class="btn btn-outline" data-clear-filters>Limpar filtros</button></p></div>';
+    document.querySelectorAll('[data-filter]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(filters[b.getAttribute('data-filter')] === b.getAttribute('data-value')));
+    });
+    var clear = host.querySelector('[data-clear-filters]');
+    if (clear) { clear.addEventListener('click', clearFilters); }
+  }
+
+  function clearFilters() {
+    filters = { type: 'all', date: 'all', cover: 'all' };
+    refreshProjects();
+    document.querySelector('[data-filter="type"]').focus();
+  }
+
+  function renderProjetos(main) {
+    main.innerHTML = '<section class="wrap section">' +
+      '<h1 id="page-title">O que temos</h1>' +
+      '<p class="mt-3">Projetos agendados com inscrições para beneficiários.</p>' +
+      '<div class="filter-block">' + FILTER_GROUPS.map(chipGroupHtml).join('') + '</div>' +
+      '<p class="count" id="project-count" role="status" aria-live="polite"></p>' +
+      '<div id="project-list"></div>' +
+      '</section>';
+    main.querySelectorAll('[data-filter]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filters[b.getAttribute('data-filter')] = b.getAttribute('data-value');
+        refreshProjects();
+        b.focus();
+      });
+    });
+    refreshProjects();
+  }
+
+  /* ---------- S05 Projeto + inscrição ---------- */
+  function signupBlock(p) {
+    return '<section class="form-card" id="form-area" aria-labelledby="signup-title">' +
+      '<div class="section-head"><h2 id="signup-title">Inscrição</h2>' + F().helpButton('/projeto') + '</div>' +
+      '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
+      '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
+      '<form id="signup" novalidate>' +
+        p.fields.map(function (f) { return F().fieldHtml(f); }).join('') +
+        F().consentBlock() +
+        F().turnstileBlock() +
+        '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
+        '<span><strong>Informação:</strong> depois de enviar, a equipe do PROAME entra em contato pelo telefone informado.</span></p>' +
+        '<button type="submit" class="btn btn-primary btn-block">Enviar inscrição</button>' +
+      '</form>' +
+      '</section>';
+  }
+
+  function closedBlock() {
+    return '<section class="form-card" aria-labelledby="signup-title"><h2 id="signup-title">Inscrição</h2>' +
+      '<div class="info-msg" role="note"><span aria-hidden="true">i</span>' +
+      '<p><strong>Inscrições fechadas.</strong> Acompanhe os próximos projetos na página inicial.</p></div></section>';
+  }
+
+  function finishSignup(p, answers) {
+    var list = U().readJSON(U().KEYS.signups, []);
+    list.push({
+      id: 'l-' + Date.now(), projectId: p.id, status: 'Nova', createdAt: new Date().toISOString(),
+      consent: true, consentText: S.consentText, consentVersion: S.consentVersion, answers: answers
+    });
+    U().writeJSON(U().KEYS.signups, list);
+    var area = document.getElementById('form-area');
+    area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Inscrição enviada</h2>' +
+      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do PROAME entra em contato pelo telefone informado.</p>' +
+      '<p class="done-links mt-4"><a href="index.html#/projetos">Ver outros projetos</a>' +
+      '<a href="index.html#/">Voltar ao início</a></p></div>';
+    document.getElementById('done').focus();
+  }
+
+  function renderProjeto(main, params) {
+    var p = U().projectById(params.id);
+    if (!p || p.status !== 'published') {
+      main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1><p class="mt-3"><a href="index.html#/projetos">Ver projetos</a></p></div>';
+      return;
+    }
+    var facts = '<dl class="facts">' +
+      '<div><dt>Período</dt><dd>' + esc(U().fmtDate(p.startsAt)) + ' a ' + esc(U().fmtDate(p.endsAt)) + '</dd></div>' +
+      '<div><dt>Local</dt><dd>' + esc(p.location) + '</dd></div>' +
+      '<div><dt>Vagas</dt><dd>' + esc(p.capacity) + '</dd></div></dl>';
+    var photos = p.photos.length ? '<div class="photos">' + p.photos.map(function (ph) {
+      return '<figure class="photo"><div class="ph-block" role="img" aria-label="' + esc(ph.caption) + '">' + esc(ph.caption) + '</div>' +
+        '<figcaption>' + esc(ph.caption) + '</figcaption></figure>';
+    }).join('') + '</div>' : '';
+    main.innerHTML = '<div class="wrap">' +
+      '<div class="pt-4"><a class="btn-text" href="index.html#/projetos">Voltar aos projetos</a></div>' +
+      '<div class="project-layout">' +
+        '<article>' +
+          '<span class="chip">' + esc(U().typeName(p)) + '</span>' +
+          '<h1 class="mt-3">' + esc(p.title) + '</h1>' +
+          facts +
+          '<div class="prose">' + paragraphs(p.description) + '</div>' +
+          photos +
+        '</article>' +
+        '<div class="sticky">' + (p.signupOpen ? signupBlock(p) : closedBlock()) + '</div>' +
+      '</div></div>';
+    if (p.signupOpen) {
+      F().bindSubmit(document.getElementById('signup'), p.fields, function (answers) { finishSignup(p, answers); });
+    }
+  }
+
+  /* ---------- S06 Como posso colaborar ---------- */
+  function offerAnswers(answers) {
+    return {
+      name: answerValue(answers, 'nome'), profile: answerValue(answers, 'perfil'),
+      contribution: answerValue(answers, 'colaboracao'), phone: answerValue(answers, 'telefone'),
+      email: answerValue(answers, 'email'), observation: answerValue(answers, 'observacao')
+    };
+  }
+
+  function finishOffer(answers) {
+    var o = offerAnswers(answers);
+    var list = U().readJSON(U().KEYS.offers, []);
+    list.push({
+      id: 'o-' + Date.now(), name: o.name, profile: o.profile, contribution: o.contribution,
+      phone: o.phone, email: o.email, observation: o.observation, status: 'Nova',
+      createdAt: new Date().toISOString(), consent: true, consentText: S.consentText, consentVersion: S.consentVersion
+    });
+    U().writeJSON(U().KEYS.offers, list);
+    var area = document.getElementById('form-area');
+    area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Obrigado por querer colaborar</h2>' +
+      '<p>Recebemos a sua oferta. A equipe do PROAME entra em contato em breve.</p>' +
+      '<p class="done-links mt-4"><a href="index.html#/">Voltar ao início</a></p></div>';
+    document.getElementById('done').focus();
+  }
+
+  function renderColaborar(main) {
+    var cards = S.helpOffers.map(function (o, i) {
+      return '<article class="card offer-card"><span class="offer-icon" aria-hidden="true"></span>' +
+        '<h2 class="card-title">' + esc(o.title) + '</h2><p>' + esc(o.text) + '</p>' +
+        '<p class="mt-4"><button type="button" class="btn btn-outline" data-offer="' + i + '">Quero oferecer isto</button></p></article>';
+    }).join('');
+    main.innerHTML = '<section class="wrap section">' +
+      '<div class="section-head"><h1>Como posso colaborar</h1>' + F().helpButton('/colaborar') + '</div>' +
+      '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe entrará em contato.</p>' +
+      '<div class="grid-cards two offer-grid mt-5">' + cards + '</div>' +
+      '<section class="form-card col-read mt-6" id="form-area" aria-labelledby="offer-title">' +
+        '<h2 id="offer-title">Sua oferta</h2>' +
+        '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
+        '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
+        '<form id="offer" novalidate>' +
+          COLLAB_FIELDS.map(function (f) { return F().fieldHtml(f); }).join('') +
+          F().consentBlock() +
+          F().turnstileBlock() +
+          '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
+          '<span><strong>Informação:</strong> depois de enviar, a equipe do PROAME entra em contato em breve.</span></p>' +
+          '<button type="submit" class="btn btn-primary btn-block">Enviar oferta</button>' +
+        '</form>' +
+      '</section>' +
+      '</section>';
+    main.querySelectorAll('[data-offer]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = Number(b.getAttribute('data-offer'));
+        document.getElementById('f-colaboracao').value = S.collab.contributions[i];
+        document.getElementById('f-nome').focus();
+      });
+    });
+    F().bindSubmit(document.getElementById('offer'), COLLAB_FIELDS, finishOffer);
+  }
+
+  /* ---------- S07 Transparência ---------- */
+  function editalRow(e) {
+    return '<li class="edital-row"><div>' +
+      '<p class="caption">Edital nº ' + esc(e.number) + '</p>' +
+      '<h2 class="edital-title">' + esc(e.title) + '</h2>' +
+      '<p class="caption">Publicado em ' + esc(U().fmtDate(e.date)) + (e.deadline ? ' · Prazo: ' + esc(U().fmtDate(e.deadline)) : '') + '</p>' +
+      '<p class="caption">PDF, ' + SAMPLE_EDITAL_SIZE + '</p></div>' +
+      '<button type="button" class="btn btn-outline" data-edital="' + esc(e.id) + '">Baixar edital' +
+      '<span class="sr-only"> ' + esc(e.title) + ', PDF, ' + SAMPLE_EDITAL_SIZE + '</span></button></li>';
+  }
+
+  function renderTransparencia(main) {
+    var list = S.editais.filter(function (e) { return e.status === 'published'; })
+      .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    main.innerHTML = '<section class="wrap section col-read">' +
+      '<h1>Transparência</h1>' +
+      '<p class="mt-3">Aqui ficam os editais do PROAME. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
+      (list.length
+        ? '<ul class="ruled mt-5">' + list.map(editalRow).join('') + '</ul>'
+        : '<p class="mt-5 empty-note">Nenhum edital publicado no momento. Volte em breve.</p>') +
+      '</section>';
+  }
+
+  /* Prototype download: seed editais have no file, so a text placeholder stands in for the PDF. */
+  function downloadEdital(id) {
+    var e = S.editais.filter(function (x) { return x.id === id; })[0];
+    if (!e) { return; }
+    var text = 'PROAME - Edital ' + e.number + '\n' + e.title + '\n\n' +
+      'Arquivo de demonstração (protótipo). O PDF oficial será disponibilizado na versão final.\n';
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'edital-' + e.number.replace(/\W+/g, '-') + '-exemplo.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    U().toast('Download iniciado. No protótipo o arquivo é de exemplo.');
+  }
+
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-edital]');
+    if (b) { downloadEdital(b.getAttribute('data-edital')); }
+  });
+
+  window.ProamePages = window.ProamePages || {};
+  Object.assign(window.ProamePages, {
+    'home': renderHome,
+    'quem-somos': renderQuemSomos,
+    'servicos': renderServicos,
+    'projetos': renderProjetos,
+    'projeto': renderProjeto,
+    'colaborar': renderColaborar,
+    'transparencia': renderTransparencia
+  });
+})();
