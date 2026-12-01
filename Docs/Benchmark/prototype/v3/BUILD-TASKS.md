@@ -145,7 +145,7 @@ Coverage (explicit): all 21 screens plus S22 (prototype-only) and the 404 and al
 - [x] Keyboard-only walk: signup, offer, login, edital upload; focus trap in drawer and every dialog; targets >= 48 px. Evidence: S05, S06, S09, S16 pass; traps pass except S13/S17 not run; targets 48 px (residual native inputs open).
 - [x] Parity checklist: every row of `DESIGN.md` section 4 (21 screens, 26 features) marked present with evidence in the task log. Evidence: 21 screens and 26 features present (task-log 5e).
 - [x] Update the "Status of this file" line of `DESIGN.md` and the verification note. Status line updated.
-- [ ] Clean up the worktree, the task branch and the local server (deferred to final cleanup).
+- [x] Clean up the worktree, the task branch and the local server. 2026-12-01: worktree unregistered (`git worktree list` shows only develop), branch `task/prototype-v3-parity` deleted locally and on origin, servers 8800-8802 stopped. Leftover: the `.claude/worktrees/v3-parity` folder stays on disk until Helder stops the servers on ports 8793 and 8797, which hold it open; then delete the folder.
 
 ## After 5d (not part of this build)
 
