@@ -85,11 +85,11 @@ Depends on: 5c1.
 
 Checklist:
 
-- [ ] S12 projects list with publish state, signup count, "Novo projeto".
-- [ ] S13 project editor: data, photos (<= 1 MB with alt text and over-limit message), open/closed, publish, "Novo tipo" dialog with duplicate and empty errors.
-- [ ] Field builder: 4 locked base fields, add, 10 types, required, help, options (Seleção), Subir/Descer, remove with confirmation dialog, photo removal ("Remover foto", v2 `pages-admin.js` 268), live preview using the same `fieldHtml`, validation with error summary, toasts.
-- [ ] S14 Inscrições: project select, status chips, name search, polite count, masked CadÚnico with a "Mostrar CadÚnico completo" reveal in the detail dialog logged to audit, reflow under 600 px, detail dialog with consent version and status save, CSV (`;`, UTF-8 BOM, full CadÚnico, version column, answer columns, respects filters).
-- [ ] S15 Ofertas list with empty state and reflow.
+- [x] S12 projects list with publish state, signup count, "Novo projeto".
+- [x] S13 project editor: data, photos (<= 1 MB with alt text and over-limit message), open/closed, publish, "Novo tipo" dialog with duplicate and empty errors.
+- [x] Field builder: 4 locked base fields, add, 10 types, required, help, options (Seleção), Subir/Descer, remove with confirmation dialog, photo removal ("Remover foto", v2 `pages-admin.js` 268), live preview using the same `fieldHtml`, validation with error summary, toasts.
+- [x] S14 Inscrições: project select, status chips, name search, polite count, masked CadÚnico with a "Mostrar CadÚnico completo" reveal in the detail dialog logged to audit, reflow under 600 px, detail dialog with consent version and status save, CSV (`;`, UTF-8 BOM, full CadÚnico, version column, answer columns, respects filters).
+- [x] S15 Ofertas list with empty state and reflow.
 
 ## 5c3. Editais, Administradores, Configurações (~2 h, 3 files)
 

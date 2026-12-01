@@ -6,11 +6,7 @@
   var S = window.PROAME_V3_SEED;
   var KEY_THEME = 'proame-v3-theme';
   var KEY_SIGNUPS = 'proame-v3-signups';
-  var KEY_STATUS = 'proame-v3-status';
   var KEY_OFFERS = 'proame-v3-offers';
-  var STATUSES = ['Nova', 'Confirmada', 'Lista de espera', 'Recusada'];
-  var STATUS_CLASS = { 'Nova': 'status-nova', 'Confirmada': 'status-confirmada', 'Lista de espera': 'status-espera', 'Recusada': 'status-recusada' };
-  var STATUS_ICON = { 'Nova': '●', 'Confirmada': '✓', 'Lista de espera': '◷', 'Recusada': '✕' };
 
   /* ---------- helpers ---------- */
   function esc(v) {
@@ -29,11 +25,6 @@
     var t = String(iso).slice(11, 16);
     return fmtDate(iso) + (t ? ' às ' + t : '');
   }
-  function fmtStamp(iso) {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) { return ''; }
-    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  }
   function readJSON(key, fallback) {
     try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
   }
@@ -45,10 +36,6 @@
   function typeName(p) {
     var t = S.projectTypes.filter(function (x) { return x.id === p.typeId; })[0];
     return t ? t.name : '';
-  }
-  function answerOf(signup, key) {
-    var a = signup.answers.filter(function (x) { return x.key === key; })[0];
-    return a ? a.value : '';
   }
   /* ---------- shared UI helpers (X20, X22, X23): reused by 5b and 5c ---------- */
   /* Toast (X22): #toast is the role=status live region, 5 s, never takes focus. */
@@ -224,165 +211,6 @@
       '</footer>';
   }
 
-  /* ---------- admin > inscrições (operate, dense) ---------- */
-  var admin = { status: 'Todas', project: '', q: '', rows: [], openId: null };
-
-  function allSignups() {
-    var overrides = readJSON(KEY_STATUS, {});
-    return S.signups.concat(readJSON(KEY_SIGNUPS, [])).map(function (s) {
-      var copy = Object.assign({}, s);
-      copy.status = overrides[s.id] || s.status;
-      return copy;
-    });
-  }
-  function maskCad(v) { var d = String(v || ''); return d ? '***.***.' + d.slice(-3) : ''; }
-  function statusChip(st) {
-    return '<span class="status-chip ' + STATUS_CLASS[st] + '"><span aria-hidden="true">' + STATUS_ICON[st] + '</span>' + esc(st) + '</span>';
-  }
-  function filteredRows() {
-    var q = admin.q.trim().toLowerCase();
-    return allSignups().filter(function (s) {
-      if (admin.status !== 'Todas' && s.status !== admin.status) { return false; }
-      if (admin.project && s.projectId !== admin.project) { return false; }
-      if (q && answerOf(s, 'nome').toLowerCase().indexOf(q) < 0) { return false; }
-      return true;
-    }).sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
-  }
-  function renderTable() {
-    var rows = filteredRows();
-    admin.rows = rows;
-    var body = document.getElementById('rows');
-    var count = document.getElementById('count');
-    var all = allSignups().length;
-    count.textContent = rows.length + (rows.length === 1 ? ' inscrição' : ' inscrições') + (rows.length !== all ? ' de ' + all : '');
-    if (!all) {
-      body.innerHTML = '';
-      document.getElementById('empty').textContent = 'Nenhuma inscrição ainda. Quando alguém se inscrever, a inscrição aparece aqui.';
-      document.getElementById('empty').hidden = false;
-      document.getElementById('table-wrap').hidden = true;
-      return;
-    }
-    document.getElementById('table-wrap').hidden = false;
-    document.getElementById('empty').hidden = rows.length > 0;
-    if (!rows.length) { document.getElementById('empty').textContent = 'Nenhuma inscrição com esses filtros.'; }
-    body.innerHTML = rows.map(function (s) {
-      var p = projectById(s.projectId);
-      var nome = answerOf(s, 'nome');
-      return '<tr data-id="' + esc(s.id) + '">' +
-        '<td class="name">' + esc(nome) + '</td>' +
-        '<td class="projeto sub">' + esc(p ? p.title : '—') + '</td>' +
-        '<td class="opt num">' + esc(answerOf(s, 'telefone')) + '</td>' +
-        '<td class="opt num">' + esc(maskCad(answerOf(s, 'cad_unico'))) + '</td>' +
-        '<td class="status">' + statusChip(s.status) + '</td>' +
-        '<td class="opt num">' + esc(fmtStamp(s.createdAt)) + '</td>' +
-        '<td class="act"><button type="button" class="row-btn" data-open="' + esc(s.id) + '" aria-label="Ver inscrição de ' + esc(nome) + '">Ver</button></td>' +
-        '</tr>';
-    }).join('');
-  }
-  function openDetail(id) {
-    var s = allSignups().filter(function (x) { return x.id === id; })[0];
-    if (!s) { return; }
-    admin.openId = id;
-    var p = projectById(s.projectId);
-    var dlg = document.getElementById('detail');
-    var kv = s.answers.map(function (a) {
-      return '<div><dt>' + esc(a.label) + '</dt><dd>' + esc(a.key === 'cad_unico' ? maskCad(a.value) : a.value) + '</dd></div>';
-    }).join('');
-    dlg.innerHTML =
-      '<form method="dialog" class="sheet-form" id="detail-form">' +
-        '<div class="sheet-body">' +
-          '<h2>' + esc(answerOf(s, 'nome')) + '</h2>' +
-          '<p class="caption">' + esc(p ? p.title : '') + ' · recebida em ' + esc(fmtStamp(s.createdAt)) + '</p>' +
-          '<dl class="kv">' + kv + '</dl>' +
-          '<div class="field"><label for="d-status">Status</label>' +
-            '<select class="input" id="d-status">' + STATUSES.map(function (st) {
-              return '<option' + (st === s.status ? ' selected' : '') + '>' + esc(st) + '</option>';
-            }).join('') + '</select></div>' +
-        '</div>' +
-        '<div class="sheet-actions">' +
-          '<button type="button" class="btn btn-outline" data-close>Fechar</button>' +
-          '<button type="button" class="btn btn-primary" data-save>Salvar status</button>' +
-        '</div>' +
-      '</form>';
-    dlg.showModal();
-    $('#d-status', dlg).focus();
-  }
-  function saveStatus() {
-    var st = document.getElementById('d-status').value;
-    var ov = readJSON(KEY_STATUS, {});
-    ov[admin.openId] = st;
-    writeJSON(KEY_STATUS, ov);
-    document.getElementById('detail').close();
-    renderTable();
-    toast('Status atualizado para ' + st + '.');
-  }
-  function exportCsv() {
-    var head = ['Projeto', 'Nome', 'Telefone', 'Cad. Único', 'Status', 'Recebida em'];
-    var lines = [head].concat(admin.rows.map(function (s) {
-      var p = projectById(s.projectId);
-      return [p ? p.title : '', answerOf(s, 'nome'), answerOf(s, 'telefone'), answerOf(s, 'cad_unico'), s.status, fmtStamp(s.createdAt)];
-    })).map(function (r) {
-      return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(';');
-    });
-    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'inscricoes-proame.csv';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    toast('CSV exportado com ' + admin.rows.length + ' inscrições.');
-  }
-  function renderAdmin(main) {
-    var projOpts = S.projects.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.title) + '</option>'; }).join('');
-    var chips = ['Todas'].concat(STATUSES).map(function (st) {
-      return '<button type="button" class="filter" data-status="' + esc(st) + '" aria-pressed="' + (st === admin.status) + '">' + esc(st) + '</button>';
-    }).join('');
-    main.innerHTML =
-      '<div class="wrap">' +
-        '<div class="admin-head">' +
-          '<p class="caption">Área admin</p>' +
-          '<h1>Inscrições</h1>' +
-        '</div>' +
-        '<div class="toolbar" role="search">' +
-          '<div class="search"><label for="q">Buscar por nome</label><input class="input" id="q" type="search" autocomplete="off" value="' + esc(admin.q) + '"></div>' +
-          '<div class="select"><label for="proj">Projeto</label><select class="input" id="proj"><option value="">Todos os projetos</option>' + projOpts + '</select></div>' +
-          '<button type="button" class="btn btn-outline" id="export">Exportar CSV</button>' +
-        '</div>' +
-        '<div class="filters" role="group" aria-label="Filtrar por status">' + chips + '</div>' +
-        '<p class="count-line" id="count" aria-live="polite"></p>' +
-        '<p class="empty card" id="empty" hidden></p>' +
-        '<div class="table-wrap" id="table-wrap">' +
-          '<table class="dense"><caption class="sr-only">Inscrições recebidas</caption>' +
-          '<thead><tr><th scope="col">Nome</th><th scope="col">Projeto</th><th scope="col">Telefone</th><th scope="col">Cad. Único</th><th scope="col">Status</th><th scope="col">Recebida em</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>' +
-          '<tbody id="rows"></tbody></table>' +
-        '</div>' +
-        '<dialog class="sheet" id="detail" aria-label="Detalhes da inscrição"></dialog>' +
-      '</div>';
-
-    document.getElementById('proj').value = admin.project;
-    /* bound to the rendered root, which is replaced on every visit (main itself persists across routes) */
-    var root = main.firstElementChild;
-    root.addEventListener('click', function (ev) {
-      var t = ev.target;
-      var f = t.closest('[data-status]');
-      if (f) {
-        admin.status = f.getAttribute('data-status');
-        root.querySelectorAll('[data-status]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === f)); });
-        renderTable();
-        return;
-      }
-      if (t.closest('#export')) { exportCsv(); return; }
-      var open = t.closest('[data-open]');
-      if (open) { openDetail(open.getAttribute('data-open')); return; }
-      if (t.closest('[data-save]')) { saveStatus(); return; }
-      if (t.closest('[data-close]')) { document.getElementById('detail').close(); }
-    });
-    document.getElementById('q').addEventListener('input', function (ev) { admin.q = ev.target.value; renderTable(); });
-    document.getElementById('proj').addEventListener('change', function (ev) { admin.project = ev.target.value; renderTable(); });
-    renderTable();
-  }
-
   /* ---------- drawer (X03) ---------- */
   function focusables(root) {
     return Array.prototype.slice.call(root.querySelectorAll('a[href], button:not([disabled])'));
@@ -482,16 +310,13 @@
     main.innerHTML = '<div class="wrap section"><h1>Em construção</h1><p class="mt-3">Esta tela ainda não está montada neste protótipo.</p>' +
       '<p class="mt-4"><a class="btn btn-outline" href="index.html#/admin">Voltar ao painel</a></p></div>';
   }
-  var PAGES = {
-    'admin-inscricoes': function (main) { renderAdmin(main); }
-  };
-  /* Public screens (S01-S07) register into window.ProamePages from pages-public.js; admin screens from pages-admin.js. */
+  /* Public screens (S01-S07) register into window.ProamePages from pages-public.js; admin screens from pages-admin*.js. */
   function renderRoute(main, name, params) {
     var admin = name.indexOf('admin') === 0;
     setMode(admin);
     setCurrent(name);
     if (admin) { ProameAdmin.markRoute(name); }
-    var page = PAGES[name] || (window.ProamePages && window.ProamePages[name]);
+    var page = window.ProamePages && window.ProamePages[name];
     if (page) { page(main, params); } else { renderStub(main, name); }
   }
 

@@ -1,0 +1,546 @@
+/* PROAME v3 prototype - admin projects 5c2: S12 Projetos, S13 Projeto (criar/editar) with the field builder,
+   photos, "Novo tipo" dialog and live preview (DESIGN 4.1, F5, F11; copy 7.7). Registers into window.ProamePages.
+   Plain script, no build step. Uses window.ProameUI (app.js), window.ProameForms (forms.js), window.ProameAdmin (admin-shell.js).
+   Project edits persist in localStorage (proame-v3-projects, proame-v3-project-types) and are overlaid on the seed at load,
+   so the public screens read them. */
+(function () {
+  'use strict';
+
+  var S = window.PROAME_V3_SEED;
+  var KEY_PROJECTS = 'proame-v3-projects';
+  var KEY_TYPES = 'proame-v3-project-types';
+  var MAX_PHOTO_BYTES = 1048576; /* 1 MB (DESIGN 7.7 photo help) */
+  var SKELETON_MS = 150;
+  /* The 10 field types (DESIGN 3.3 / 7.7) mapped to the fieldHtml types in forms.js. */
+  var FIELD_TYPES = [
+    ['text', 'Texto'], ['textarea', 'Texto longo'], ['number', 'Número'], ['date', 'Data'], ['time', 'Hora'],
+    ['email', 'E-mail'], ['phone', 'Telefone'], ['select', 'Seleção (lista)'], ['checkbox', 'Sim/não (caixa de seleção)'],
+    ['datetime-range', 'Intervalo de datas e horas']
+  ];
+  var ICON_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon-lock"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 1 0-8 0z"/></svg>';
+
+  function U() { return window.ProameUI; }
+  function F() { return window.ProameForms; }
+  function A() { return window.ProameAdmin; }
+  function esc(v) { return U().esc(v); }
+
+  /* ---------- storage (overlay on the seed) ---------- */
+  function readStore(key, fallback) {
+    try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function writeStore(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage unavailable: prototype keeps running */ }
+  }
+  (function applyStoredProjects() {
+    readStore(KEY_TYPES, []).forEach(function (t) {
+      if (!S.projectTypes.some(function (x) { return x.id === t.id; })) { S.projectTypes.push(t); }
+    });
+    readStore(KEY_PROJECTS, []).forEach(function (p) {
+      var i = indexOfProject(p.id);
+      if (i >= 0) { S.projects[i] = p; } else { S.projects.push(p); }
+    });
+  })();
+  function indexOfProject(id) {
+    for (var i = 0; i < S.projects.length; i++) { if (S.projects[i].id === id) { return i; } }
+    return -1;
+  }
+  function persistProject(p) {
+    var copy = JSON.parse(JSON.stringify(p));
+    var list = readStore(KEY_PROJECTS, []).filter(function (x) { return x.id !== copy.id; });
+    list.push(copy);
+    writeStore(KEY_PROJECTS, list);
+    var i = indexOfProject(copy.id);
+    if (i >= 0) { S.projects[i] = copy; } else { S.projects.push(copy); }
+  }
+  function persistType(t) {
+    var list = readStore(KEY_TYPES, []);
+    list.push(t);
+    writeStore(KEY_TYPES, list);
+    S.projectTypes.push(t);
+  }
+
+  /* ---------- shared list state: skeleton, then data, empty or error (DESIGN F10; code-principles UI rules) ---------- */
+  var retries = {};
+  function errorHtml(id) {
+    return '<div class="empty" role="alert"><p><span class="error-word">Erro:</span> Não foi possível carregar esta lista.</p>' +
+      '<p class="mt-4"><button type="button" class="btn btn-outline" data-retry="' + id + '">Tentar de novo</button></p></div>';
+  }
+  /* read() returns the data (may throw); render(data) returns the list markup, including its empty state. */
+  function loadList(id, read, render) {
+    retries[id] = { read: read, render: render };
+    var el = document.getElementById(id);
+    if (!el) { return; }
+    el.setAttribute('aria-busy', 'true');
+    el.innerHTML = '<div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>';
+    setTimeout(function () {
+      var target = document.getElementById(id);
+      if (!target) { return; }
+      var html;
+      try { html = render(read()); } catch (e) { html = errorHtml(id); }
+      target.innerHTML = html;
+      target.removeAttribute('aria-busy');
+    }, SKELETON_MS);
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-retry]') : null;
+    if (!b) { return; }
+    var id = b.getAttribute('data-retry');
+    if (retries[id]) { loadList(id, retries[id].read, retries[id].render); }
+  });
+
+  /* ---------- small helpers ---------- */
+  function pageHead(title) {
+    return '<div class="admin-head"><h1>' + esc(title) + '</h1></div>';
+  }
+  function fieldTypeName(type) {
+    for (var i = 0; i < FIELD_TYPES.length; i++) { if (FIELD_TYPES[i][0] === type) { return FIELD_TYPES[i][1]; } }
+    return type;
+  }
+  function cleanOptions(text) {
+    return String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
+  }
+  function periodText(p) {
+    return U().fmtDate(p.startsAt) + ' a ' + U().fmtDate(p.endsAt);
+  }
+  function megabytes(bytes) {
+    return (bytes / 1048576).toFixed(1).replace('.', ',');
+  }
+  function snapshot(p) {
+    return { title: p.title, status: p.status, fields: p.fields.map(function (f) { return { key: f.key, label: f.label, locked: !!f.locked }; }) };
+  }
+
+  /* ---------- S12 Projetos (list) ---------- */
+  function renderProjetosList(main) {
+    main.innerHTML = '<div class="wrap admin-page">' + pageHead('Projetos') +
+      '<div class="admin-meta"><a class="btn btn-primary" href="index.html#/admin/projetos/novo">Novo projeto</a></div>' +
+      '<div class="table-wrap" id="projects-list"></div></div>';
+    loadList('projects-list', function () {
+      return { projects: S.projects.slice(), signups: A().signupsAll() };
+    }, function (data) {
+      if (!data.projects.length) {
+        return '<div class="empty"><p>Nenhum projeto criado. Crie o primeiro para abrir inscrições.</p>' +
+          '<p class="mt-4"><a class="btn btn-primary" href="index.html#/admin/projetos/novo">Novo projeto</a></p></div>';
+      }
+      return '<table class="dense reflow"><caption class="sr-only">Projetos cadastrados</caption>' +
+        '<thead><tr><th scope="col">Título</th><th scope="col">Tipo</th><th scope="col">Período</th>' +
+        '<th scope="col">Publicado</th><th scope="col">Inscrições</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
+        data.projects.map(function (p) {
+          var n = data.signups.filter(function (s) { return s.projectId === p.id; }).length;
+          var pub = p.status === 'published';
+          return '<tr><th scope="row" data-label="Título">' + esc(p.title) + '</th>' +
+            '<td data-label="Tipo">' + esc(U().typeName(p)) + '</td>' +
+            '<td data-label="Período" class="num">' + esc(periodText(p)) + '</td>' +
+            '<td data-label="Publicado"><span class="chip">' + (pub ? '<span aria-hidden="true">✓</span> Publicado' : '<span aria-hidden="true">○</span> Rascunho') + '</span></td>' +
+            '<td data-label="Inscrições" class="num">' + n + '</td>' +
+            '<td class="act"><a class="row-btn" href="index.html#/admin/projetos/' + esc(p.id) + '">Editar<span class="sr-only"> ' + esc(p.title) + '</span></a></td></tr>';
+        }).join('') + '</tbody></table>';
+    });
+  }
+
+  /* ---------- S13 Projeto (editor) ---------- */
+  var ed = null; /* { isNew, draft, before } for the open editor */
+
+  function newDraft() {
+    return {
+      id: 'p-' + Date.now(), typeId: '', title: '', description: '', location: '', startsAt: '', endsAt: '',
+      capacity: 20, signupOpen: false, status: 'draft', photos: [], fields: JSON.parse(JSON.stringify(S.baseFields))
+    };
+  }
+  function customFields(d) { return d.fields.filter(function (f) { return !f.locked; }); }
+  function fieldByKey(d, key) {
+    for (var i = 0; i < d.fields.length; i++) { if (d.fields[i].key === key) { return d.fields[i]; } }
+    return null;
+  }
+  function uniqueKey() { return 'c' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36); }
+
+  function typeOptionsHtml(selected) {
+    return '<option value="">Escolha um tipo</option>' + S.projectTypes.map(function (t) {
+      return '<option value="' + esc(t.id) + '"' + (t.id === selected ? ' selected' : '') + '>' + esc(t.name) + '</option>';
+    }).join('');
+  }
+  function dataSection(d) {
+    return '<section class="card form-section" aria-labelledby="sec-dados"><h2 id="sec-dados">Dados do projeto</h2>' +
+      '<div class="field"><label for="pj-title">Título <span class="req" aria-hidden="true">*</span></label>' +
+      '<input class="input" id="pj-title" type="text" data-bind="title" value="' + esc(d.title) + '" aria-required="true"></div>' +
+      '<div class="field"><label for="pj-desc">Descrição</label>' +
+      '<textarea class="input" id="pj-desc" rows="5" data-bind="description" aria-describedby="pj-desc-help">' + esc(d.description) + '</textarea>' +
+      '<p class="help" id="pj-desc-help">Separe os parágrafos com uma linha em branco.</p></div>' +
+      '<div class="field"><label for="pj-type">Tipo de projeto <span class="req" aria-hidden="true">*</span></label>' +
+      '<div class="input-row"><select class="input" id="pj-type" data-bind="typeId" aria-required="true">' + typeOptionsHtml(d.typeId) + '</select>' +
+      '<button type="button" class="btn btn-outline" id="new-type" aria-haspopup="dialog">Novo tipo</button></div></div>' +
+      '<div class="datetime-pair">' +
+      '<div class="field"><label for="pj-start">Início</label><input class="input" id="pj-start" type="datetime-local" data-bind="startsAt" value="' + esc(d.startsAt) + '"></div>' +
+      '<div class="field"><label for="pj-end">Fim</label><input class="input" id="pj-end" type="datetime-local" data-bind="endsAt" value="' + esc(d.endsAt) + '"></div>' +
+      '</div></section>';
+  }
+  function photoRowHtml(p) {
+    return '<li class="photo-row"><div class="field"><label for="ph-alt-' + esc(p.id) + '">Descrição da foto (texto alternativo)</label>' +
+      '<input class="input" id="ph-alt-' + esc(p.id) + '" type="text" data-photo-alt="' + esc(p.id) + '" value="' + esc(p.caption) + '">' +
+      (p.name ? '<p class="caption">Arquivo: ' + esc(p.name) + '</p>' : '') + '</div>' +
+      '<button type="button" class="btn btn-text" data-photo-remove="' + esc(p.id) + '">Remover foto<span class="sr-only"> ' + esc(p.caption) + '</span></button></li>';
+  }
+  function photosSection(d) {
+    return '<section class="card form-section" aria-labelledby="sec-fotos"><h2 id="sec-fotos">Fotos</h2>' +
+      '<p class="caption">Cada foto pode ter até 1 MB. Descreva a foto para quem usa leitor de tela.</p>' +
+      '<ul class="photo-list" id="photo-list">' + d.photos.map(photoRowHtml).join('') + '</ul>' +
+      '<div class="field"><label for="pj-photo">Adicionar foto (até 1 MB)</label>' +
+      '<input class="input" id="pj-photo" type="file" accept="image/*" aria-describedby="e-photo"></div>' +
+      '<p class="error-msg" id="e-photo" role="alert" hidden></p></section>';
+  }
+  function statusSection(d) {
+    return '<section class="card form-section" aria-labelledby="sec-insc"><h2 id="sec-insc">Inscrições</h2>' +
+      '<div class="check"><input type="checkbox" id="pj-open" data-bind="signupOpen"' + (d.signupOpen ? ' checked' : '') + '>' +
+      '<label for="pj-open">Receber inscrições</label></div>' +
+      '<div class="check"><input type="checkbox" id="pj-pub" data-bind="published"' + (d.status === 'published' ? ' checked' : '') + '>' +
+      '<label for="pj-pub">Publicar no site</label></div></section>';
+  }
+  function builderItemHtml(f, n, total) {
+    var k = f.key;
+    var opts = f.type === 'select'
+      ? '<div class="field"><label for="fb-opts-' + k + '">Opções (uma por linha)</label>' +
+        '<textarea class="input" id="fb-opts-' + k + '" rows="4" data-fb="options" data-key="' + k + '">' + esc((f.options || []).join('\n')) + '</textarea></div>'
+      : '';
+    return '<li class="fb-item" data-key="' + k + '"><fieldset class="fb-body"><legend class="fb-legend">Campo ' + n + '</legend>' +
+      '<div class="fb-grid">' +
+      '<div class="field"><label for="fb-label-' + k + '">Rótulo do campo <span class="req" aria-hidden="true">*</span></label>' +
+      '<input class="input" id="fb-label-' + k + '" type="text" data-fb="label" data-key="' + k + '" value="' + esc(f.label) + '"></div>' +
+      '<div class="field"><label for="fb-type-' + k + '">Tipo de campo</label>' +
+      '<select class="input" id="fb-type-' + k + '" data-fb="type" data-key="' + k + '">' +
+      FIELD_TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === f.type ? ' selected' : '') + '>' + esc(t[1]) + '</option>'; }).join('') +
+      '</select></div></div>' +
+      '<div class="check"><input type="checkbox" id="fb-req-' + k + '" data-fb="required" data-key="' + k + '"' + (f.required ? ' checked' : '') + '>' +
+      '<label for="fb-req-' + k + '">Campo obrigatório</label></div>' +
+      '<div class="field"><label for="fb-help-' + k + '">Texto de ajuda (opcional)</label>' +
+      '<input class="input" id="fb-help-' + k + '" type="text" data-fb="help" data-key="' + k + '" value="' + esc(f.help) + '"></div>' +
+      opts +
+      '<div class="fb-actions">' +
+      '<button type="button" class="btn btn-outline" id="fb-up-' + k + '" data-act="up" data-key="' + k + '"' + (n === 1 ? ' disabled' : '') + '>Subir</button> ' +
+      '<button type="button" class="btn btn-outline" id="fb-down-' + k + '" data-act="down" data-key="' + k + '"' + (n === total ? ' disabled' : '') + '>Descer</button> ' +
+      '<button type="button" class="btn btn-text btn-danger-text" data-act="remove" data-key="' + k + '">Remover<span class="sr-only"> campo ' + esc(f.label) + '</span></button>' +
+      '</div></fieldset></li>';
+  }
+  function builderHtml(d) {
+    var custom = customFields(d);
+    return '<section class="card form-section" aria-labelledby="sec-builder"><h2 id="sec-builder">Campos do formulário de inscrição</h2>' +
+      '<p class="caption">Nome, Endereço, Telefone e CadÚnico sempre aparecem e não podem ser removidos.</p>' +
+      '<ul class="fb-list" id="fb-list" aria-label="Campos do formulário">' +
+      d.fields.filter(function (f) { return f.locked; }).map(function (f) {
+        return '<li class="fb-item fb-locked"><span class="fb-fixed-name">' + esc(f.label) + '</span> <span class="fb-type">' + esc(fieldTypeName(f.type)) + '</span> ' +
+          '<span class="chip">' + ICON_LOCK + ' Fixo</span></li>';
+      }).join('') +
+      custom.map(function (f, i) { return builderItemHtml(f, i + 1, custom.length); }).join('') +
+      '</ul>' +
+      '<p class="mt-4"><button type="button" class="btn btn-outline" id="add-field">Adicionar campo</button></p></section>';
+  }
+  function editorHtml(d) {
+    return '<div class="wrap admin-page">' +
+      '<nav class="breadcrumb" aria-label="Você está aqui"><ol><li><a href="index.html#/admin/projetos">Projetos</a></li>' +
+      '<li aria-current="page">' + (ed.isNew ? 'Novo projeto' : 'Editar projeto') + '</li></ol></nav>' +
+      pageHead(ed.isNew ? 'Novo projeto' : 'Editar projeto') +
+      '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
+      '<div class="project-layout">' +
+        '<form id="project-form" class="admin-form-col" novalidate>' +
+          dataSection(d) + photosSection(d) + statusSection(d) + builderHtml(d) +
+          '<div class="form-actions"><button type="submit" class="btn btn-primary">Salvar projeto</button></div>' +
+        '</form>' +
+        '<aside class="sticky" aria-labelledby="prev-title"><section class="card form-section">' +
+          '<h2 id="prev-title">Prévia do formulário</h2>' +
+          '<p class="caption">É assim que o formulário aparece no site.</p>' +
+          '<div class="preview-form" id="preview-body" inert></div>' +
+        '</section></aside>' +
+      '</div></div>';
+  }
+  function renderPreview() {
+    var host = document.getElementById('preview-body');
+    if (!host || !ed) { return; }
+    host.innerHTML = ed.draft.fields.map(function (f) { return F().fieldHtml(f); }).join('') + F().consentBlock() +
+      '<button type="button" class="btn btn-primary btn-block" tabindex="-1">Enviar inscrição</button>';
+  }
+  /* Re-renders the builder section only; focusIds are tried in order (a disabled Subir/Descer falls back to the other). */
+  function renderBuilder(focusIds) {
+    var list = document.getElementById('fb-list');
+    if (!list) { return; }
+    list.closest('section').outerHTML = builderHtml(ed.draft);
+    (Array.isArray(focusIds) ? focusIds : [focusIds]).some(function (id) {
+      var el = id ? document.getElementById(id) : null;
+      if (el && !el.disabled) { el.focus(); return true; }
+      return false;
+    });
+  }
+  function renderPhotos() {
+    var list = document.getElementById('photo-list');
+    if (list) { list.innerHTML = ed.draft.photos.map(photoRowHtml).join(''); }
+  }
+  function findPhoto(id) {
+    for (var i = 0; i < ed.draft.photos.length; i++) { if (ed.draft.photos[i].id === id) { return ed.draft.photos[i]; } }
+    return null;
+  }
+
+  /* Validation (DESIGN F5 step 7): same error-summary pattern as the public forms. */
+  function validate(d) {
+    var errs = [];
+    if (!d.title.trim()) { errs.push({ id: 'pj-title', message: 'Título: Preencha este campo.' }); }
+    if (!d.typeId) { errs.push({ id: 'pj-type', message: 'Tipo de projeto: Escolha uma opção.' }); }
+    if (d.startsAt && d.endsAt && d.endsAt <= d.startsAt) { errs.push({ id: 'pj-end', message: 'Fim: O fim deve ser depois do início.' }); }
+    d.photos.forEach(function (p, i) {
+      if (!String(p.caption || '').trim()) {
+        errs.push({ id: 'ph-alt-' + p.id, message: 'Foto ' + (i + 1) + ': Descreva a foto para quem usa leitor de tela.' });
+      }
+    });
+    customFields(d).forEach(function (f, i) {
+      if (!f.label.trim()) { errs.push({ id: 'fb-label-' + f.key, message: 'Campo ' + (i + 1) + ': Dê um nome ao campo.' }); }
+      if (f.type === 'select' && cleanOptions(f.options.join('\n')).length < 2) {
+        errs.push({ id: 'fb-opts-' + f.key, message: 'Campo ' + (i + 1) + ': Informe pelo menos 2 opções.' });
+      }
+    });
+    return errs;
+  }
+
+  function auditSave(before, after, isNew) {
+    var audit = A().audit;
+    var t = after.title;
+    audit((isNew ? 'Projeto criado: ' : 'Projeto salvo: ') + t);
+    if (!isNew && before.status !== after.status) {
+      audit((after.status === 'published' ? 'Projeto publicado: ' : 'Projeto despublicado: ') + t);
+    }
+    var beforeKeys = before.fields.map(function (f) { return f.key; });
+    var afterKeys = after.fields.map(function (f) { return f.key; });
+    after.fields.forEach(function (f) {
+      if (beforeKeys.indexOf(f.key) < 0) { audit('Campo adicionado: ' + f.label + ' (' + t + ')'); }
+    });
+    before.fields.forEach(function (f) {
+      if (afterKeys.indexOf(f.key) < 0) { audit('Campo removido: ' + f.label + ' (' + t + ')'); }
+    });
+    var kept = beforeKeys.filter(function (k) { return afterKeys.indexOf(k) >= 0; });
+    var keptAfter = afterKeys.filter(function (k) { return beforeKeys.indexOf(k) >= 0; });
+    if (!isNew && kept.join('|') !== keptAfter.join('|')) { audit('Campos reordenados: ' + t); }
+  }
+
+  function save(ev) {
+    ev.preventDefault();
+    var d = ed.draft;
+    var summary = document.getElementById('form-summary');
+    d.title = d.title.trim();
+    d.description = d.description.trim();
+    customFields(d).forEach(function (f) { f.label = f.label.trim(); f.options = cleanOptions(f.options.join('\n')); });
+    var errs = validate(d);
+    if (errs.length) { U().errorSummary(summary, errs); return; }
+    U().errorSummary(summary, []);
+    var after = snapshot(d);
+    var before = ed.before;
+    var isNew = ed.isNew;
+    persistProject(d);
+    auditSave(before, after, isNew);
+    U().toast(isNew ? 'Projeto criado.' : 'Projeto salvo.');
+    if (isNew) {
+      location.hash = '#/admin/projetos/' + d.id;
+    } else {
+      ed.before = after;
+    }
+  }
+
+  /* Novo tipo: one text field in a dialog; duplicate and empty names show inline errors (DESIGN F5 step 3). */
+  function openNewType(opener) {
+    var dlg = document.createElement('dialog');
+    dlg.className = 'sheet';
+    dlg.setAttribute('aria-labelledby', 'nt-title');
+    dlg.innerHTML = '<form class="sheet-body" id="nt-form" novalidate>' +
+      '<h2 id="nt-title">Novo tipo de projeto</h2>' +
+      '<div class="field"><label for="nt-name">Nome do tipo <span class="req" aria-hidden="true">*</span></label>' +
+      '<input class="input" id="nt-name" type="text" aria-describedby="nt-help nt-err">' +
+      '<p class="help" id="nt-help">Exemplos: Curso, Esporte, Dança.</p>' +
+      '<p class="error-msg" id="nt-err" role="alert" hidden></p></div>' +
+      '<div class="sheet-actions"><button type="button" class="btn btn-outline" data-nt="cancel">Cancelar</button>' +
+      '<button type="submit" class="btn btn-primary">Criar tipo</button></div></form>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener('close', function () {
+      dlg.remove();
+      if (opener && opener.focus) { opener.focus(); }
+    });
+    dlg.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-nt="cancel"]')) { dlg.close(); }
+    });
+    dlg.querySelector('#nt-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var input = dlg.querySelector('#nt-name');
+      var err = dlg.querySelector('#nt-err');
+      var name = input.value.trim();
+      var msg = '';
+      if (!name) { msg = 'Informe o nome do tipo.'; }
+      else if (S.projectTypes.some(function (t) { return t.name.toLowerCase() === name.toLowerCase(); })) { msg = 'Já existe um tipo com esse nome.'; }
+      if (msg) {
+        err.innerHTML = '<span>Erro:</span> ' + esc(msg);
+        err.hidden = false;
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      var t = { id: 't-' + Date.now().toString(36), name: name };
+      persistType(t);
+      ed.draft.typeId = t.id;
+      document.getElementById('pj-type').innerHTML = typeOptionsHtml(t.id);
+      dlg.close();
+    });
+    dlg.showModal();
+    dlg.querySelector('#nt-name').focus();
+  }
+
+  /* Builder moves and removals (DESIGN F5 step 4): keyboard-first, focus follows the moved field. */
+  function moveField(key, dir) {
+    var custom = customFields(ed.draft);
+    var i = -1;
+    custom.forEach(function (f, idx) { if (f.key === key) { i = idx; } });
+    var j = i + dir;
+    if (i < 0 || j < 0 || j >= custom.length) { return; }
+    var tmp = custom[i]; custom[i] = custom[j]; custom[j] = tmp;
+    ed.draft.fields = ed.draft.fields.filter(function (f) { return f.locked; }).concat(custom);
+    var same = dir < 0 ? ['fb-up-' + key, 'fb-down-' + key] : ['fb-down-' + key, 'fb-up-' + key];
+    renderBuilder(same);
+    renderPreview();
+  }
+  function removeField(key) {
+    var f = fieldByKey(ed.draft, key);
+    if (!f) { return; }
+    U().confirmDialog({
+      danger: true,
+      title: 'Remover o campo “' + (f.label || 'sem nome') + '”?',
+      body: 'Quem já se inscreveu mantém as respostas dadas a este campo. As próximas inscrições não terão esse campo.',
+      cancel: 'Manter campo',
+      ok: 'Remover campo'
+    }).then(function (ok) {
+      if (!ok) { return; }
+      ed.draft.fields = ed.draft.fields.filter(function (x) { return x.key !== key; });
+      renderBuilder(['add-field']);
+      renderPreview();
+    });
+  }
+  function addField() {
+    ed.draft.fields.push({ key: uniqueKey(), label: '', type: 'text', required: false, help: '', options: [], locked: false });
+    var added = customFields(ed.draft);
+    renderBuilder(['fb-label-' + added[added.length - 1].key]);
+    renderPreview();
+  }
+
+  /* Photos (DESIGN F5 step 2): <= 1 MB, over-limit message, alt text, "Remover foto". */
+  function onPhotoPicked(input) {
+    var file = input.files && input.files[0];
+    var err = document.getElementById('e-photo');
+    if (!file) { return; }
+    if (file.size > MAX_PHOTO_BYTES) {
+      err.innerHTML = '<span>Erro:</span> A foto “' + esc(file.name) + '” tem ' + megabytes(file.size) +
+        ' MB e o limite é 1 MB. Escolha uma foto menor.';
+      err.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.value = '';
+      return;
+    }
+    err.textContent = '';
+    err.hidden = true;
+    input.removeAttribute('aria-invalid');
+    ed.draft.photos.push({ id: 'ph-' + Date.now().toString(36), caption: '', name: file.name });
+    input.value = '';
+    renderPhotos();
+    var added = ed.draft.photos[ed.draft.photos.length - 1];
+    var alt = document.getElementById('ph-alt-' + added.id);
+    if (alt) { alt.focus(); }
+  }
+  function removePhoto(id) {
+    ed.draft.photos = ed.draft.photos.filter(function (p) { return p.id !== id; });
+    renderPhotos();
+    document.getElementById('pj-photo').focus();
+  }
+
+  /* One delegated handler per form: inputs update the draft and the preview; structural actions re-render the builder. */
+  function bindEditor(form) {
+    form.addEventListener('submit', save);
+    form.addEventListener('input', function (ev) {
+      var t = ev.target;
+      if (t.hasAttribute('data-bind')) {
+        var bind = t.getAttribute('data-bind');
+        if (bind === 'published') { ed.draft.status = t.checked ? 'published' : 'draft'; }
+        else if (bind === 'signupOpen') { ed.draft.signupOpen = t.checked; }
+        else { ed.draft[bind] = t.value; }
+      } else if (t.hasAttribute('data-photo-alt')) {
+        var p = findPhoto(t.getAttribute('data-photo-alt'));
+        if (p) { p.caption = t.value; }
+      } else if (t.getAttribute('data-fb') === 'label') {
+        var f1 = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (f1) { f1.label = t.value; }
+      } else if (t.getAttribute('data-fb') === 'help') {
+        var f2 = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (f2) { f2.help = t.value; }
+      } else if (t.getAttribute('data-fb') === 'options') {
+        var f3 = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (f3) { f3.options = cleanOptions(t.value); }
+      } else {
+        return;
+      }
+      renderPreview();
+    });
+    form.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t.id === 'pj-photo') { onPhotoPicked(t); return; }
+      if (t.getAttribute('data-fb') === 'type') {
+        var f = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (f) { f.type = t.value; }
+        renderBuilder(['fb-type-' + t.getAttribute('data-key')]);
+        renderPreview();
+      } else if (t.getAttribute('data-fb') === 'required') {
+        var f4 = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (f4) { f4.required = t.checked; }
+        renderPreview();
+      } else if (t.getAttribute('data-bind') && t.type !== 'text') {
+        var bind = t.getAttribute('data-bind');
+        if (bind === 'published') { ed.draft.status = t.checked ? 'published' : 'draft'; }
+        else if (bind === 'signupOpen') { ed.draft.signupOpen = t.checked; }
+        else { ed.draft[bind] = t.value; }
+        renderPreview();
+      }
+    });
+    form.addEventListener('click', function (ev) {
+      var t = ev.target;
+      var act = t.closest('[data-act]');
+      if (act) {
+        var key = act.getAttribute('data-key');
+        var a = act.getAttribute('data-act');
+        if (a === 'up') { moveField(key, -1); }
+        else if (a === 'down') { moveField(key, 1); }
+        else if (a === 'remove') { removeField(key); }
+        return;
+      }
+      var rm = t.closest('[data-photo-remove]');
+      if (rm) { removePhoto(rm.getAttribute('data-photo-remove')); return; }
+      if (t.closest('#add-field')) { addField(); return; }
+      if (t.closest('#new-type')) { openNewType(t.closest('#new-type')); }
+    });
+  }
+
+  function renderEditor(main, params) {
+    var id = params && params.id;
+    if (id) {
+      var p = S.projects[indexOfProject(id)];
+      if (!p) {
+        main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1>' +
+          '<p class="mt-3"><a href="index.html#/admin/projetos">Voltar à lista de projetos</a></p></div>';
+        ed = null;
+        return;
+      }
+      ed = { isNew: false, draft: JSON.parse(JSON.stringify(p)), before: snapshot(p) };
+    } else {
+      var d = newDraft();
+      ed = { isNew: true, draft: d, before: snapshot(d) };
+    }
+    main.innerHTML = editorHtml(ed.draft);
+    bindEditor(document.getElementById('project-form'));
+    renderPreview();
+  }
+
+  /* ---------- routes ---------- */
+  window.ProamePages = window.ProamePages || {};
+  Object.assign(window.ProamePages, {
+    'admin-projetos': renderProjetosList,
+    'admin-projeto-novo': renderEditor,
+    'admin-projeto': renderEditor
+  });
+  window.ProameListState = { loadList: loadList, errorHtml: errorHtml };
+})();
