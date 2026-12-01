@@ -6,7 +6,7 @@ name: Prototype - GitHub Pages
 
 on:
   push:
-    branches: [develop, main]
+    branches: [develop]
     paths:
       - "Docs/Benchmark/prototype/**"
       - ".github/workflows/prototype-pages.yml"
