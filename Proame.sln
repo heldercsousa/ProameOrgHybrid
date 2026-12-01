@@ -251,6 +251,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v2", "v2", "{2A282A6D-8E5B-
 		Docs\Benchmark\prototype\v3\pages-admin-projects.js = Docs\Benchmark\prototype\v3\pages-admin-projects.js
 		Docs\Benchmark\prototype\v3\pages-admin-inbox.js = Docs\Benchmark\prototype\v3\pages-admin-inbox.js
 		Docs\Benchmark\prototype\v3\pages-admin-system.js = Docs\Benchmark\prototype\v3\pages-admin-system.js
+		Docs\Benchmark\prototype\v3\pages-a11y.js = Docs\Benchmark\prototype\v3\pages-a11y.js
 		Docs\Benchmark\prototype\v3\pages-public.js = Docs\Benchmark\prototype\v3\pages-public.js
 		Docs\Benchmark\prototype\v3\index.html = Docs\Benchmark\prototype\v3\index.html
 		Docs\Benchmark\prototype\v3\projeto.html = Docs\Benchmark\prototype\v3\projeto.html

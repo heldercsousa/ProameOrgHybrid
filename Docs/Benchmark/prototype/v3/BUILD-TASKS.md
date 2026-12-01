@@ -125,11 +125,11 @@ Depends on: 5d. Spec: `DESIGN.md` 2.5 and X26.
 
 Checklist:
 
-- [ ] S22 route `#/acessibilidade` with sections A1-A6, copy as in 2.5; footer link in "Opções do protótipo".
-- [ ] Simulators: "Texto maior", colour simulation (5 options), "Destacar foco", "Reduzir movimento", "Espaçamento de texto", "Mostrar estrutura"; session-only persistence; applied on every route before paint; banner with "Desligar tudo".
-- [ ] Gap fix: S16 Editais and S17 Administradores lists follow the loading/error pattern of the 5c1 lists ("Tentar de novo").
-- [ ] Gap fix: file sizes under 0.1 MB show in KB (e.g. "48 KB"), not "0,0 MB".
-- [ ] Verify: S22 and 3 other routes with each simulator on, 390/768/1280 x light/dark; 0 overflow, 0 console errors, axe 0 serious/critical; fixed header and drawer keep their place under the colour filter; reload in the same tab keeps the simulators, a new tab starts clean.
+- [x] S22 route `#/acessibilidade` with sections A1-A6, copy as in 2.5; footer link in "Opções do protótipo". Done: pages-a11y.js, route in router.js, footer link in app.js.
+- [x] Simulators: "Texto maior", colour simulation (5 options), "Destacar foco", "Reduzir movimento", "Espaçamento de texto", "Mostrar estrutura"; session-only persistence; applied on every route before paint; banner with "Desligar tudo". Done: html data-sim-* set pre-paint from sessionStorage proame-v3-a11ysim; banner + Desligar tudo verified; reload keeps, new tab clean.
+- [x] Gap fix: S16 Editais and S17 Administradores lists follow the loading/error pattern of the 5c1 lists ("Tentar de novo"). Done: strict storage read makes the error state reachable; Tentar de novo retry verified.
+- [x] Gap fix: file sizes under 0.1 MB show in KB (e.g. "48 KB"), not "0,0 MB". Done: fmtMb gives 48 KB, 1,5 MB.
+- [x] Verify: S22 and 3 other routes with each simulator on, 390/768/1280 x light/dark; 0 overflow, 0 console errors, axe 0 serious/critical; fixed header and drawer keep their place under the colour filter; reload in the same tab keeps the simulators, a new tab starts clean. Done: all 6 simulators on, 3 widths x light/dark x 4 routes: 0 overflow, 0 console errors, axe 4.10.2 0 serious/critical; fixed drawer holds under filter.
 
 ## 5e. QA matrix and parity evidence (~2 h, 0 code files)
 

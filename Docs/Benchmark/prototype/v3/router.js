@@ -14,6 +14,7 @@
     { name: 'projeto', path: 'projeto/:id', admin: false },
     { name: 'colaborar', path: 'colaborar', admin: false },
     { name: 'transparencia', path: 'transparencia', admin: false },
+    { name: 'acessibilidade', path: 'acessibilidade', admin: false }, /* S22, prototype-only (DESIGN 2.5) */
     { name: 'admin-login', path: 'admin/login', admin: true },
     { name: 'admin-painel', path: 'admin', admin: true },
     { name: 'admin-paginas', path: 'admin/paginas', admin: true },

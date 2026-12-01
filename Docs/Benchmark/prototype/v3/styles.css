@@ -652,3 +652,66 @@ body.is-admin main { flex: 1 1 auto; min-width: 0; }
 .sys-inline > .btn { min-height: 44px; }
 .sys-cap { max-width: 320px; }
 .error-msg[hidden] { display: none; }
+
+/* ---------- S22 accessibility simulators (DESIGN 2.5): attributes on <html> set by pages-a11y.js and the pre-paint script ---------- */
+.sim-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
+html[data-sim-cvd="protanopia"] { filter: url(#sim-protanopia); }
+html[data-sim-cvd="deuteranopia"] { filter: url(#sim-deuteranopia); }
+html[data-sim-cvd="tritanopia"] { filter: url(#sim-tritanopia); }
+html[data-sim-cvd="acromatopsia"] { filter: url(#sim-acromatopsia); }
+html[data-sim-large] { font-size: 125%; }
+html[data-sim-focus] :focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+html[data-sim-focus] .appbar :focus-visible, html[data-sim-focus] .drawer-nav :focus-visible { outline-color: var(--focus-on-appbar); }
+html[data-sim-motion] *, html[data-sim-motion] *::before, html[data-sim-motion] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+html[data-sim-spacing] body *:not(.sim-banner, .sim-banner *) { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
+html[data-sim-spacing] body p { margin-bottom: 2em !important; }
+/* structure: outlines and labels never take layout space (absolute badges keep their static position) */
+html[data-sim-structure] :is(header, nav, main, footer) { outline: 2px dashed var(--tertiary); outline-offset: -2px; }
+html[data-sim-structure] :is(header, nav, main, footer, h1, h2, h3, h4, h5, h6)::before {
+  position: absolute; z-index: 5; padding: 0 var(--s1); border-radius: var(--r-badge);
+  background: var(--ink); color: var(--bg); font: 600 0.75rem/1.4 var(--font-body); letter-spacing: 0; word-spacing: 0; pointer-events: none;
+}
+html[data-sim-structure] header::before { content: "header"; }
+html[data-sim-structure] nav::before { content: "nav"; }
+html[data-sim-structure] main::before { content: "main"; }
+html[data-sim-structure] footer::before { content: "footer"; }
+html[data-sim-structure] h1::before { content: "h1"; }
+html[data-sim-structure] h2::before { content: "h2"; }
+html[data-sim-structure] h3::before { content: "h3"; }
+html[data-sim-structure] h4::before { content: "h4"; }
+html[data-sim-structure] h5::before { content: "h5"; }
+html[data-sim-structure] h6::before { content: "h6"; }
+.sim-badge {
+  position: absolute; z-index: 5; max-width: 16rem; padding: 0 var(--s1); border-radius: var(--r-badge);
+  background: var(--ink); color: var(--bg); font: 600 0.75rem/1.4 var(--font-body); pointer-events: none;
+}
+.sim-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4);
+  padding: var(--s2) var(--s4); background: var(--info-container); color: var(--on-info-container); border-bottom: 1px solid var(--line);
+}
+.sim-banner p { flex: 1 1 14rem; min-width: 0; font-size: 0.875rem; }
+.sim-banner a { color: var(--on-info-container); }
+.sim-banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+.sim-icon {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 50%;
+  border: 2px solid currentColor; font-weight: 700; font-size: 0.8125rem;
+}
+.sim-sections { display: grid; gap: var(--s5); }
+.sim-section { display: grid; gap: var(--s3); min-width: 0; }
+.sim-section ul, .sim-section ol { margin: 0; padding-left: var(--s5); display: grid; gap: var(--s1); }
+.sim-section kbd { padding: 0 var(--s1); border: 1px solid var(--outline); border-radius: var(--r-badge); font: inherit; font-weight: 600; }
+.sim-row { display: grid; gap: var(--s1); }
+.sim-field-label { font-weight: 600; }
+.sim-select { max-width: 20rem; }
+.sim-switch {
+  display: inline-flex; align-items: center; gap: var(--s3); min-height: var(--target); padding: 0; border: 0; background: transparent;
+  color: var(--ink); font: 600 var(--fs-body)/var(--lh-body) var(--font-body); cursor: pointer; text-align: left;
+}
+.sim-track { position: relative; flex: 0 0 44px; width: 44px; height: 24px; border-radius: 12px; border: 2px solid var(--outline); background: transparent; }
+.sim-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--outline); transition: transform var(--dur-fast) ease; }
+.sim-switch[aria-checked="true"] .sim-track { background: var(--primary); border-color: var(--primary); }
+.sim-switch[aria-checked="true"] .sim-track::after { background: var(--on-primary); transform: translateX(20px); }
+.sim-switch[aria-checked="true"] .sim-label::after { content: " (ligado)"; font-weight: 400; }
+.sim-switch[aria-checked="false"] .sim-label::after { content: " (desligado)"; font-weight: 400; }

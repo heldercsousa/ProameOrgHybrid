@@ -33,13 +33,25 @@
   function dateBr(iso) { return iso ? U().fmtDate(iso) : ''; }
   /* Decimal comma, as in the copy ("1,2 MB"); 1 MB = 1 048 576 bytes. */
   function capText(mb) { return String(mb).replace('.', ','); }
-  function fmtMb(bytes) { return (bytes / MB).toFixed(1).replace('.', ',') + ' MB'; }
+  /* Under 0,1 MB (102 400 bytes) the size shows in KB ("48 KB"), so a tiny PDF never reads "0,0 MB". */
+  function fmtMb(bytes) {
+    if (bytes < MB / 10) { return Math.max(1, Math.round(bytes / 1024)).toLocaleString('pt-BR') + ' KB'; }
+    return (bytes / MB).toFixed(1).replace('.', ',') + ' MB';
+  }
   function capMb() { var c = Number(S.settings.editalCapMb); return c >= CAP_MIN && c <= CAP_MAX ? c : CAP_DEFAULT; }
   function val(id) { var el = document.getElementById(id); return el ? String(el.value).trim() : ''; }
 
   /* ---------- storage: saved values are applied at load, written on every change ---------- */
   function readStore(key, fallback) {
     try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+  }
+  /* Strict read for list loads: throws when storage is blocked or the saved value is not a list, so the list shows its error state. */
+  function readListOrThrow(key, current) {
+    var raw = localStorage.getItem(key);
+    if (raw == null) { return current; }
+    var v = JSON.parse(raw);
+    if (!Array.isArray(v)) { throw new Error('invalid list'); }
+    return v;
   }
   /* Returns false when the browser refuses the write (quota, private mode); callers say so. */
   function writeStore(key, value) {
@@ -333,7 +345,7 @@
       ev.preventDefault();
       onUploadSubmit(ev.target);
     });
-    L().loadList('ed-list', function () { return S.editais; }, function () {
+    L().loadList('ed-list', function () { S.editais = readListOrThrow(KEY_EDITAIS, S.editais); return S.editais; }, function () {
       updateEditaisCount();
       return editaisTable();
     });
@@ -497,7 +509,7 @@
       else if (b.hasAttribute('data-reactivate')) { reactivateAdmin(b.getAttribute('data-reactivate')); }
       else { endTempRoot(b.getAttribute('data-end-root')); }
     });
-    L().loadList('adm-list', function () { return S.admins; }, function () {
+    L().loadList('adm-list', function () { S.admins = readListOrThrow(KEY_ADMINS, S.admins); return S.admins; }, function () {
       renderAdminWarning();
       return adminsTable();
     });

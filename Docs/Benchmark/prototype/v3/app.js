@@ -232,7 +232,8 @@
         '<fieldset class="opt-group"><legend>Fonte dos títulos</legend>' +
           optionRadios('heading', [['a', 'Opção A (Fraunces)'], ['b', 'Opção B (Source Serif 4)']], currentFont()) + '</fieldset>' +
         '<label class="opt-check"><input type="checkbox" name="frame"><span>Ver em moldura de celular</span></label>' +
-        '<ul><li><a href="../index.html">Protótipo v1</a></li><li><a href="../v2/index.html">Protótipo v2</a></li></ul>' +
+        '<ul><li><a href="../index.html">Protótipo v1</a></li><li><a href="../v2/index.html">Protótipo v2</a></li>' +
+          '<li><a href="index.html#/acessibilidade">Testar acessibilidade</a></li></ul>' +
       '</section>' +
       '</div>' +
       '<div class="wrap footer-meta caption"><span>© 2026 PROAME</span><span>Protótipo com dados fictícios</span>' +

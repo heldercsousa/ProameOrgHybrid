@@ -32,10 +32,25 @@
       }
       root.setAttribute('data-accent', pick('acento', 'proame-v3-accent', ['a', 'b', 'c'], 'b'));
       root.setAttribute('data-font', pick('fonte', 'proame-v3-font', ['a', 'b'], 'a'));
+      // Accessibility simulators (S22): session-only, applied on every route before paint.
+      var sim = null;
+      try { sim = JSON.parse(sessionStorage.getItem('proame-v3-a11ysim')); } catch (e) { sim = null; }
+      if (sim && typeof sim === 'object') {
+        ['large', 'focus', 'motion', 'spacing', 'structure'].forEach(function (k) {
+          if (sim[k] === true) { root.setAttribute('data-sim-' + k, ''); }
+        });
+        if (['protanopia', 'deuteranopia', 'tritanopia', 'acromatopsia'].indexOf(sim.cvd) >= 0) { root.setAttribute('data-sim-cvd', sim.cvd); }
+      }
     })();
   </script>
 </head>
 <body data-page="home">
+  <svg class="sim-filters" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="sim-protanopia" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.567 0.433 0 0 0  0.558 0.442 0 0 0  0 0.242 0.758 0 0  0 0 0 1 0"/></filter>
+    <filter id="sim-deuteranopia" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.625 0.375 0 0 0  0.7 0.3 0 0 0  0 0.3 0.7 0 0  0 0 0 1 0"/></filter>
+    <filter id="sim-tritanopia" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.95 0.05 0 0 0  0 0.433 0.567 0 0  0 0.475 0.525 0 0  0 0 0 1 0"/></filter>
+    <filter id="sim-acromatopsia" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0.299 0.587 0.114 0 0  0 0 0 1 0"/></filter>
+  </svg>
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
   <div id="site-header"></div>
   <div class="admin-body">
@@ -53,6 +68,7 @@
   <script src="pages-admin-projects.js"></script>
   <script src="pages-admin-inbox.js"></script>
   <script src="pages-admin-system.js"></script>
+  <script src="pages-a11y.js"></script>
   <script src="router.js"></script>
   <script src="app.js"></script>
 </body>
