@@ -13,7 +13,13 @@
   var KEY_STATUS = 'proame-v3-status';
 
   /* Pristine seed values, copied before any override is applied; "Restaurar dados de exemplo" reads them back. */
-  var PRISTINE = JSON.parse(JSON.stringify({ home: S.pages.home, quemSomos: S.pages.quemSomos, contact: S.contact }));
+  var PRISTINE = JSON.parse(JSON.stringify({
+    home: S.pages.home, quemSomos: S.pages.quemSomos, contact: S.contact,
+    editais: S.editais, admins: S.admins, settings: S.settings, smtp: S.smtp, notifications: S.notifications,
+    consentVersion: S.consentVersion, termHistory: S.termHistory, termBody: S.termBody
+  }));
+  /* Keys a restore keeps: the admin session and the reader's preferences (theme, accent, heading font). */
+  var KEEP_KEYS = ['proame-v3-session', 'proame-v3-theme', 'proame-v3-accent', 'proame-v3-font'];
 
   /* Local storage helpers: app.js helpers are not ready at load time. */
   function readStore(key, fallback) {
@@ -100,13 +106,26 @@
   }
   /* "Restaurar dados de exemplo": clears what this browser changed and returns the seed values (theme is a preference, kept). */
   function restoreSample() {
-    [KEY_PAGES, KEY_STATUS, U().KEYS.signups, U().KEYS.offers].forEach(function (k) {
-      try { localStorage.removeItem(k); } catch (e) { /* ignore */ }
+    var keys = [];
+    for (var i = 0; i < localStorage.length; i++) { keys.push(localStorage.key(i)); }
+    keys.forEach(function (k) {
+      if (k && k.indexOf('proame-v3-') === 0 && KEEP_KEYS.indexOf(k) < 0) {
+        try { localStorage.removeItem(k); } catch (e) { /* ignore */ }
+      }
     });
     writeStore(KEY_AUDIT, []);
-    Object.assign(S.pages.home, PRISTINE.home);
-    Object.assign(S.pages.quemSomos, PRISTINE.quemSomos);
-    Object.assign(S.contact, PRISTINE.contact);
+    var fresh = JSON.parse(JSON.stringify(PRISTINE));
+    Object.assign(S.pages.home, fresh.home);
+    Object.assign(S.pages.quemSomos, fresh.quemSomos);
+    Object.assign(S.contact, fresh.contact);
+    S.editais = fresh.editais;
+    S.admins = fresh.admins;
+    S.settings = fresh.settings;
+    S.smtp = fresh.smtp;
+    S.notifications = fresh.notifications;
+    S.consentVersion = fresh.consentVersion;
+    S.termHistory = fresh.termHistory;
+    S.termBody = fresh.termBody;
   }
 
   /* ---------- chrome (X04): groups from DESIGN 2.3; route names match the router table ---------- */

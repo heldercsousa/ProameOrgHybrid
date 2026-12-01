@@ -99,9 +99,9 @@ Depends on: 5c2.
 
 Checklist:
 
-- [ ] S16 Editais: número, title, publication date, prazo, situação (Rascunho/Publicado/Arquivado), PDF; wrong-type error; over-cap MudMessageBox-style dialog reading the cap from Configurações; SHA-256 via `crypto.subtle` shown (first 12 hex); stored byte-identical; publish switch and "Arquivar"; delete confirmation; toasts; audit entries.
-- [ ] S17 Administradores: table, 2FA state with icon + words, temporary Root dialog, a non-Root demo login (Pedro Lima, role Admin) for the read-only check in S18, with future-date validation, last-Root guard, one-Root warning, deactivate confirmation.
-- [ ] S18 Configurações: non-Root read-only notice; SMTP with test email; term version publish and history; notifications; edital cap field (1-50) with validation; saved values used by S16 and S05/S06 term link.
+- [x] S16 Editais: número, title, publication date, prazo, situação (Rascunho/Publicado/Arquivado), PDF; wrong-type error; over-cap MudMessageBox-style dialog reading the cap from Configurações; SHA-256 via `crypto.subtle` shown (first 12 hex); stored byte-identical; publish switch and "Arquivar"; delete confirmation; toasts; audit entries.
+- [x] S17 Administradores: table, 2FA state with icon + words, temporary Root dialog, a non-Root demo login (Pedro Lima, role Admin) for the read-only check in S18, with future-date validation, last-Root guard, one-Root warning, deactivate confirmation.
+- [x] S18 Configurações: non-Root read-only notice; SMTP with test email; term version publish and history; notifications; edital cap field (1-50) with validation; saved values used by S16 and S05/S06 term link.
 
 ## 5d. Accent switch, heading-font switch and persistence fix (~2 h, 3 files)
 
