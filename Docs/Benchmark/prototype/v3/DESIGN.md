@@ -4,7 +4,7 @@ Source of truth: `Docs/Management/cross-cutting/visual-identity-manual-brand-gui
 
 Tools used for this spec, in order: `ux/information-architecture` + `ux/interaction-design` (sections IA, Flows, Parity), `design:design-system` (Tokens), `frontend-design` (Layout direction), `design:ux-copy` (Copy). The identity is fixed by the manual; `frontend-design` only shapes layout and hierarchy.
 
-Status of this file: spec for the rebuild. The files `index.html`, `projeto.html`, `admin.html`, `styles.css`, `app.js`, `data.js` still describe v3.0 (3 pages) until tasks 5a1-5e land. "Present / partial / missing" below always refers to v3.0.
+Status of this file: v3.1 built (tasks 5a1-5e landed); QA 2026-12-01, see `Docs/Management/cross-cutting/prototype-v3-redesign-parity-tool-guided/task-log.md`. "Present / partial / missing" in section 4 refers to v3.0, the state before the rebuild.
 
 ## Contents
 

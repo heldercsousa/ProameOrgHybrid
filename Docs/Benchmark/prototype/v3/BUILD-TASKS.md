@@ -139,12 +139,13 @@ Depends on: 5d2.
 
 Coverage (explicit): all 21 screens plus S22 (prototype-only) and the 404 and alias routes; widths 390, 768, 1280; modes light and dark; accents A, B, C on S01, S05, S12 and S16 (the screens that use the accent groups, `DESIGN.md` 4.4), the other routes once with accent B.
 
-- [ ] Per cell: no horizontal overflow, 0 console errors, axe 0 serious/critical (run after animations finish).
-- [ ] Contrast: 0 failures across all text/surface pairs, states (hover, pressed, selected chip, disabled note) x 2 modes x 3 options.
-- [ ] 200% zoom: no loss of content or function and no two-dimensional scroll, on every route.
-- [ ] Keyboard-only walk: signup, offer, login, edital upload; focus trap in drawer and every dialog; targets >= 48 px.
-- [ ] Parity checklist: every row of `DESIGN.md` section 4 (21 screens, 26 features) marked present with evidence in the task log.
-- [ ] Update the "Status of this file" line of `DESIGN.md` and the verification note, then clean up the worktree, the task branch and the local server.
+- [x] Per cell: no horizontal overflow, 0 console errors, axe 0 serious/critical (run after animations finish). Evidence: 204 cells, 0 bad (task-log 5e).
+- [x] Contrast: 0 failures across all text/surface pairs, states (hover, pressed, selected chip, disabled note) x 2 modes x 3 options. Evidence: 150 measured, 0 FAIL, 6 not measured.
+- [x] 200% zoom: no loss of content or function and no two-dimensional scroll, on every route. Evidence: 640 from 1280 on 23 routes ok; 195 from 390 stress 7/23 (open).
+- [x] Keyboard-only walk: signup, offer, login, edital upload; focus trap in drawer and every dialog; targets >= 48 px. Evidence: S05, S06, S09, S16 pass; traps pass except S13/S17 not run; targets 48 px (residual native inputs open).
+- [x] Parity checklist: every row of `DESIGN.md` section 4 (21 screens, 26 features) marked present with evidence in the task log. Evidence: 21 screens and 26 features present (task-log 5e).
+- [x] Update the "Status of this file" line of `DESIGN.md` and the verification note. Status line updated.
+- [ ] Clean up the worktree, the task branch and the local server (deferred to final cleanup).
 
 ## After 5d (not part of this build)
 

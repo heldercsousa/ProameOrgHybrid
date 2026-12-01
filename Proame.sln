@@ -309,6 +309,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-redesign-parit
 	ProjectSection(SolutionItems) = preProject
 		Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\README.md = Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\README.md
 		Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\plan.md = Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\plan.md
+		Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\task-log.md = Docs\Management\cross-cutting\prototype-v3-redesign-parity-tool-guided\task-log.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "fonts", "fonts", "{46365433-0537-522A-A4F0-AF21C65AD0C0}"
