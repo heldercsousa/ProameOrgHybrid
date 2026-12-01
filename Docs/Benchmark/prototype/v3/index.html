@@ -22,13 +22,18 @@
 <body data-page="home">
   <a class="skip" href="#conteudo">Ir para o conteúdo</a>
   <div id="site-header"></div>
-  <main id="conteudo" tabindex="-1"></main>
+  <div class="admin-body">
+    <nav class="admin-rail" id="admin-rail" aria-label="Administração" hidden></nav>
+    <main id="conteudo" tabindex="-1"></main>
+  </div>
   <div id="site-footer"></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <noscript><p class="wrap">Esta amostra precisa de JavaScript habilitado.</p></noscript>
   <script src="data.js"></script>
   <script src="forms.js"></script>
+  <script src="admin-shell.js"></script>
   <script src="pages-public.js"></script>
+  <script src="pages-admin.js"></script>
   <script src="router.js"></script>
   <script src="app.js"></script>
 </body>

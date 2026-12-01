@@ -70,11 +70,11 @@ Depends on: 5b (`forms.js`).
 
 Checklist:
 
-- [ ] X04 admin nav groups, permanent rail at >= 960, drawer below; page help "?" dialog per page.
-- [ ] S09 two-step login with the "Usar código de recuperação" toggle (label "Código de recuperação", v2 parity), generic errors, session in `sessionStorage` (`proame-v3-session`), gate message, logout toast, return to the requested route.
-- [ ] S10 Painel: 4 tiles, recent lists, restore sample data with confirmation dialog.
-- [ ] S11 Páginas e contato: all fields, "Testar link" opens new tab, saving updates the public site and footer.
-- [ ] S19 Auditoria (read-only; entries appended by the actions of `DESIGN.md` F11; empty state after restore), S20 Ajuda (expansion panels), S21 Novidades (release list).
+- [x] X04 admin nav groups, permanent rail at >= 960, drawer below; page help "?" dialog per page.
+- [x] S09 two-step login with the "Usar código de recuperação" toggle (label "Código de recuperação", v2 parity), generic errors, session in `sessionStorage` (`proame-v3-session`), gate message, logout toast, return to the requested route.
+- [x] S10 Painel: 4 tiles, recent lists, restore sample data with confirmation dialog.
+- [x] S11 Páginas e contato: all fields, "Testar link" opens new tab, saving updates the public site and footer.
+- [x] S19 Auditoria (read-only; entries appended by the actions of `DESIGN.md` F11; empty state after restore), S20 Ajuda (expansion panels), S21 Novidades (release list).
 - [ ] Every admin list has loading skeleton, empty and error states.
 
 ## 5c2. Admin projects and field builder, Inscrições, Ofertas (~2 h, 4 files)

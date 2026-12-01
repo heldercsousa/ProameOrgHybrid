@@ -8,7 +8,6 @@
   var KEY_SIGNUPS = 'proame-v3-signups';
   var KEY_STATUS = 'proame-v3-status';
   var KEY_OFFERS = 'proame-v3-offers';
-  var KEY_SESSION = 'proame-v3-session';
   var STATUSES = ['Nova', 'Confirmada', 'Lista de espera', 'Recusada'];
   var STATUS_CLASS = { 'Nova': 'status-nova', 'Confirmada': 'status-confirmada', 'Lista de espera': 'status-espera', 'Recusada': 'status-recusada' };
   var STATUS_ICON = { 'Nova': '●', 'Confirmada': '✓', 'Lista de espera': '◷', 'Recusada': '✕' };
@@ -168,17 +167,17 @@
       '</div></header>';
   }
   /* adaptive drawer (X03): role=dialog, shown below 960 px through the burger; footer and admin rows last */
-  function drawerHtml() {
-    var rows = NAV_PUBLIC.map(function (l) {
+  function drawerHtml(adminTree) {
+    var nav = adminTree ? ProameAdmin.drawerNavHtml() : '<nav class="drawer-nav" aria-label="Principal"><ul>' + NAV_PUBLIC.map(function (l) {
       return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>';
-    }).join('');
+    }).join('') +
+      '<li class="drawer-sep"><a href="#contato" data-contato>Contato</a></li>' +
+      '<li><a href="index.html#/admin">Área do administrador</a></li>' +
+      '</ul></nav>';
     return '<div class="drawer-scrim" data-drawer-close hidden></div>' +
       '<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>' +
       '<div class="drawer-head"><button type="button" class="drawer-close" data-drawer-close>Fechar</button></div>' +
-      '<nav class="drawer-nav" aria-label="Principal"><ul>' + rows +
-      '<li class="drawer-sep"><a href="#contato" data-contato>Contato</a></li>' +
-      '<li><a href="index.html#/admin">Área do administrador</a></li>' +
-      '</ul></nav></div>';
+      nav + '</div>';
   }
   /* footer#contato (X07-X15, DESIGN 2.4 and 7.2). Mobile order: contact, navigation, prototype options. */
   function copyButton(value, label, name) {
@@ -426,6 +425,8 @@
   }
   function onChromeClick(ev) {
     var t = ev.target;
+    // delegated: the header is rebuilt when the chrome mode changes (public / admin)
+    if (t.closest('.theme-toggle')) { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); return; }
     if (t.closest('#burger')) { openDrawer(); return; }
     if (t.closest('[data-drawer-close]')) { closeDrawer(true); return; }
     var contato = t.closest('[data-contato]');
@@ -461,38 +462,56 @@
   }
 
   /* ---------- routes (router.js owns the table; these are the screens) ---------- */
-  /* Admin gate (DESIGN F4): no session -> S09 with the message. The session is written by S09 in 5c1. */
-  var GATE = null;
-  function sessionActive() {
-    try { return !!sessionStorage.getItem(KEY_SESSION); } catch (e) { return false; }
-  }
+  /* Admin gate (DESIGN F4): no session -> S09 with the message; S09 returns to the stored hash after login. */
   function adminGuard(route) {
-    if (route.name === 'admin-login' || !route.admin || sessionActive()) { return null; }
-    GATE = { message: 'Entre para acessar a área do administrador.', returnTo: route.name };
+    if (route.name === 'admin-login' || !route.admin || ProameAdmin.isLoggedIn()) { return null; }
+    ProameAdmin.setGate({ message: 'Entre para acessar a área do administrador.', returnTo: location.hash });
     return 'admin/login';
   }
   /* S08 page not found (DESIGN 7.1 copy). */
   function renderNotFound(main) {
+    setMode(false);
     setCurrent('');
     main.innerHTML = '<div class="wrap section"><h1>Página não encontrada</h1>' +
       '<p class="mt-3">O endereço não existe ou foi trocado. Volte ao início ou veja os projetos.</p>' +
       '<p class="mt-4"><a class="btn btn-primary" href="index.html#/">Ir para o início</a> ' +
       '<a class="btn btn-outline" href="index.html#/projetos">Ver projetos</a></p></div>';
   }
-  /* Routes whose screens arrive in 5b and 5c. The admin login shows the gate message until S09 replaces it. */
-  function renderStub(main, name) {
-    var msg = name === 'admin-login' && GATE ? GATE.message : 'Esta tela ainda não está montada neste protótipo.';
-    main.innerHTML = '<div class="wrap section"><h1>Em construção</h1><p class="mt-3">' + esc(msg) + '</p>' +
-      '<p class="mt-4"><a class="btn btn-outline" href="index.html#/">Ir para o início</a></p></div>';
+  /* Routes whose screens arrive in 5c2 and 5c3. */
+  function renderStub(main) {
+    main.innerHTML = '<div class="wrap section"><h1>Em construção</h1><p class="mt-3">Esta tela ainda não está montada neste protótipo.</p>' +
+      '<p class="mt-4"><a class="btn btn-outline" href="index.html#/admin">Voltar ao painel</a></p></div>';
   }
   var PAGES = {
     'admin-inscricoes': function (main) { renderAdmin(main); }
   };
-  /* Public screens (S01-S07) register into window.ProamePages from pages-public.js (loaded before this file). */
+  /* Public screens (S01-S07) register into window.ProamePages from pages-public.js; admin screens from pages-admin.js. */
   function renderRoute(main, name, params) {
+    var admin = name.indexOf('admin') === 0;
+    setMode(admin);
     setCurrent(name);
+    if (admin) { ProameAdmin.markRoute(name); }
     var page = PAGES[name] || (window.ProamePages && window.ProamePages[name]);
     if (page) { page(main, params); } else { renderStub(main, name); }
+  }
+
+  /* ---------- chrome mode: public header/footer/drawer, or admin top bar + rail (X04) ---------- */
+  var MODE_KEY = '';
+  /* Rebuilds the chrome only when the mode or the session changes; theme and route do not need a rebuild. */
+  function setMode(admin) {
+    var loggedIn = admin && ProameAdmin.isLoggedIn();
+    var key = !admin ? 'public' : (loggedIn ? 'admin-in' : 'admin-out');
+    if (key === MODE_KEY) { return; }
+    MODE_KEY = key;
+    document.body.classList.toggle('is-admin', admin);
+    document.getElementById('site-header').innerHTML = admin ? ProameAdmin.barHtml(loggedIn) : header();
+    var foot = document.getElementById('site-footer');
+    foot.innerHTML = admin ? '' : footer();
+    foot.hidden = admin;
+    var rail = document.getElementById('admin-rail');
+    rail.innerHTML = loggedIn ? ProameAdmin.railHtml() : '';
+    rail.hidden = !loggedIn;
+    document.getElementById('drawer-root').innerHTML = drawerHtml(loggedIn);
   }
 
   /* ---------- mount ---------- */
@@ -509,8 +528,6 @@
     window.addEventListener('hashchange', function () { closeDrawer(false); });
     // leaving the burger range (960 px and up) closes an open drawer
     window.matchMedia('(min-width: 960px)').addEventListener('change', function (ev) { if (ev.matches) { closeDrawer(false); } });
-    var toggle = $('.theme-toggle');
-    toggle.addEventListener('click', function () { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); });
     setTheme(currentTheme());
     // shared helpers for 5b and 5c screens and for QA
     window.ProameUI = {
