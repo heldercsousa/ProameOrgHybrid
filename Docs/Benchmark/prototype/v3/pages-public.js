@@ -302,7 +302,7 @@
   function closedBlock() {
     return '<section class="form-card" aria-labelledby="signup-title"><h2 id="signup-title">Inscrição</h2>' +
       '<div class="info-msg" role="note"><span aria-hidden="true">i</span>' +
-      '<p><strong>Inscrições encerradas.</strong> Este projeto não recebe mais inscrições. <a href="index.html#/projetos">Ver projetos</a> com inscrições abertas.</p></div></section>';
+      '<p><strong>Inscrições encerradas.</strong> Este projeto não recebe mais inscrições. Veja outros projetos com inscrições abertas. <a href="index.html#/projetos">Ver projetos</a></p></div></section>';
   }
 
   function finishSignup(p, answers) {
