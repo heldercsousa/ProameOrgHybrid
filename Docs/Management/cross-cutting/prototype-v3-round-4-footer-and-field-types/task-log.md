@@ -1,16 +1,11 @@
 # Task log: prototype v3 round 4 (footer contact + field-type settings)
 
 ### Checkpoint
-- **Step:** spec and plan reviewed, findings fixed (plan split into T1, T2a–c, T3a–b, T4a–b, T5). Next: commit the docs on develop, create the worktree `task/prototype-v3-round4`, dispatch the implementor for T1–T5.
+- **Step:** round 4 closed. T1–T5 and 4 ITFs committed on `task/prototype-v3-round4` (HEAD c83b07f). Wave-0 regression run green (T6 entry below). Next: verifier → merge into develop → main → backlog ✅. Follow-up work continues in `cross-cutting/prototype-v3-deep-review/`.
 - **Context manifest:**
   - `design.md` + `plan.md` (this folder)
-  - `Docs/Benchmark/prototype/v3/app.js` (contactRow ~322, contact rows ~420-436)
-  - `Docs/Benchmark/prototype/v3/styles.css` (footer ~306-311, ~460-484)
-  - `Docs/Benchmark/prototype/v3/forms.js` (choiceHtml, fieldHtml, validateField, readValue)
-  - `Docs/Benchmark/prototype/v3/pages-admin-projects.js` (FIELD_TYPES 16-19, builderItemHtml ~200, new field ~429)
-  - `Docs/Benchmark/prototype/v3/data.js` (field() 6, seeds 222/241-246)
+  - `Docs/Benchmark/prototype/v3/app.js`, `styles.css`, `forms.js`, `field-rules.js`, `pages-admin-projects.js`, `data.js`
 - **Updated:** 2026-12-02
-
 ---
 ## Task: T3b Public forms: numbers, text, hints, error a11y
 **Plan:** Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/plan.md
@@ -157,3 +152,40 @@ R3-8 row marked superseded by R4-1 (AC-R4-1a–e). New §12 with R4-1, R4-2, a f
 Prototype has no build. Tests: t5_seeds 16 passed, 0 failed; regressions as listed above.
 Files written and re-read: data.js (withSettings, periodo, data_nascimento, horario, pessoas_casa, releases), DESIGN.md (R3-8 row, §12), plan.md (T5 boxes).
 Commit SHA: (see git log on task/prototype-v3-round-4)
+
+---
+## Task: Round 4 T6 closure (orchestrator: ITFs, regression run, AC matrix)
+**Plan:** `plan.md` (Task 6)
+**Status:** To Review
+**Started:** 2026-12-02
+**Completed:** 2026-12-02
+
+### Changed files:
+- `Docs/Benchmark/prototype/v3/data.js` (ITF 37302f7: version 0.8.0, sample `horario` answer "08:00 – 12:00"; ITF 3840535: `pessoas_casa` help without jargon)
+- `Docs/Benchmark/prototype/v3/field-rules.js` (ITF 7055e7d: lowercase after "Início e fim:")
+- `Docs/Benchmark/prototype/v3/styles.css` (ITF c83b07f: `.contact-value` top-aligned, `.copy-btn` `margin-block: -8px 0`)
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/task-log.md`
+
+### T5 spec gaps, resolved
+- Release label: semantic version `0.8.0` (37302f7). Stale sample answer `horario`: fixed (37302f7).
+- `pessoas_casa` LGPD help: plain text "Usada só pelo PROAME para organizar o atendimento à família. Inclua você na conta." (3840535). **Still a draft pending Helder's approval** (design §5).
+- Seed refresh without a version key: still open, carried to the deep review (W3/W9).
+
+### AC traceability matrix (round 4)
+| AC | Criterion (short) | Implementation location | Test |
+|----|-------------------|-------------------------|------|
+| AC-R4-1a | copy button ≤ 48 px from value, same row, ≥ 32 px from Navegue, no hit overlap | app.js contactRow; styles.css footer | t1_footer.py 1a |
+| AC-R4-1b | no border, glyph 20, hit ≥ 48 (::before), names unchanged | styles.css `.copy-btn` | t1_footer.py 1b |
+| AC-R4-1c | label→value ≤ 4 px, row gap ≥ 16 | styles.css `.contact-value` (c83b07f) | t1_footer.py 1c/1e; foot_m.py |
+| AC-R4-1d | Endereço → Maps, `_blank`, sr-only text, no "Ver no mapa" | app.js contact rows | t1_footer.py 1d |
+| AC-R4-1e | WhatsApp glyph, not `CONTACT_ICON.chat` | app.js contact icons | t1_footer.py 1e (path = whatsapp.svg) |
+| AC-R4-2 | Exibição Automática/Botões/Lista, C-12 warning | pages-admin-projects.js; forms.js choiceHtml | t3a_forms.py; t4b_admin.py |
+| AC-R4-3a–f | type picker 16 types / 4 groups, masks, intervals, number, money, text min length | pages-admin-projects.js FIELD_TYPES; forms.js; field-rules.js | t4a_admin.py; t4a_fix.py; t3a_forms.py; t3b_forms.py; rules_test.py |
+| AC-R4-4a–f | checkConfig block/warn rules, live conflict checks, save blocked + summary focus | field-rules.js checkConfig; pages-admin-projects.js | rules_test.py (141); t4b_admin.py (111) |
+| AC-R4-5 | seeds: periodo, data_nascimento, horario, pessoas_casa; all seeds pass checkConfig | data.js | t5_seeds.py (16) |
+| AC-R4-G | 22 pages × 3 widths × 2 modes: no overflow, 0 console errors, axe 0 serious/critical; axe any-impact 0 on footer/signup/builder; interval error-summary focus | all | matrix.py; acs4.py (G, G2) |
+
+### Verification evidence (2026-12-02, HEAD c83b07f)
+rules_test 141/141 · t3a_forms 27/27 · t3b_forms 30/30 · t4a_admin 20/20 · t4a_fix 19/19 · t4b_admin 111/111 · t5_seeds 16/16 · t1_footer ALL PASS (3 widths) · acs4 11/11 (axe any-impact 0 in 8 states; G2: summary focused after submit, `horario` link → `#f-horario_fim`, Enter focuses it) · r3 acs.py 31/31 · matrix.py 132 combos: overflow 0, console errors 0, axe serious/critical 0.
+- `acs4.py` rewrite: axe path resolved from `__file__`; the duplicate footer block was removed (it measured the 40 px box instead of the 48 px `::before` hit area and matched unrelated `li`), because t1_footer.py is authoritative for AC-R4-1a–e; G2 interval error-summary check added.
+
