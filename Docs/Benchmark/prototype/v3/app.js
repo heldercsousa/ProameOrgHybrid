@@ -9,6 +9,7 @@
   var KEY_FONT = 'proame-v3-font';
   var KEY_SIGNUPS = 'proame-v3-signups';
   var KEY_OFFERS = 'proame-v3-offers';
+  var KEY_PROJECTS = 'proame-v3-projects'; /* same key as pages-admin-projects.js (D13 demo cleanup) */
 
   /* ---------- helpers ---------- */
   function esc(v) {
@@ -286,7 +287,7 @@
     return allowed.indexOf(s) >= 0 ? s : dflt;
   }
   function currentAccent() { return optionValue('acento', KEY_ACCENT, ['a', 'b', 'c'], 'b'); }
-  function currentFont() { return optionValue('fonte', KEY_FONT, ['a', 'b'], 'a'); }
+  function currentFont() { return optionValue('fonte', KEY_FONT, ['a', 'b'], 'b'); }
   /* footer radios: a click persists the choice; the URL preview never writes */
   function onOptionChoice(ev) {
     var t = ev.target;
@@ -452,6 +453,9 @@
         optionRadios('heading', [['a', 'Opção A (Fraunces)'], ['b', 'Opção B (Source Serif 4)']], currentFont()) + '</fieldset>' +
       '<fieldset class="opt-group"><legend>Listas</legend>' +
         '<label class="opt-check"><input type="checkbox" name="empty"' + (emptyWanted() ? ' checked' : '') + '><span>Simular listas vazias</span></label></fieldset>' +
+      '<fieldset class="opt-group"><legend>Projetos de exemplo</legend>' +
+        '<label class="opt-check"><input type="checkbox" name="demo-projects"' + (demoOn ? ' checked' : '') + '><span>Mostrar mais projetos de exemplo</span></label>' +
+        '<p class="caption">Só nesta sessão: ao recarregar a página, a opção volta ao padrão.</p></fieldset>' +
       '<div class="opt-frame"><label class="opt-check"><input type="checkbox" name="frame"' + (frameWanted() ? ' checked' : '') + (WIDE.matches ? '' : ' disabled') + '><span>Ver em moldura de celular</span></label>' +
         '<p class="caption opt-frame-note">Disponível só em telas largas.</p></div>' +
       '<ul class="proto-links"><li><a href="../index.html">Protótipo v1</a></li><li><a href="../v2/index.html">Protótipo v2</a></li>' +
@@ -471,9 +475,27 @@
     var d = protoDialog();
     if (d && d.open) { d.close(); }
   }
+  /* D13: demo projects are in memory only. Turning the toggle on adds them to S.projects; off (or any load) removes them,
+     including any stored copy, so they never survive a reload. Admin-saved projects with other ids are untouched. */
+  var demoOn = false;
+  function setDemoProjects(on) {
+    var ids = S.demoExtraProjects.map(function (p) { return p.id; });
+    var isDemo = function (p) { return ids.indexOf(p.id) >= 0; };
+    for (var i = S.projects.length - 1; i >= 0; i--) { if (isDemo(S.projects[i])) { S.projects.splice(i, 1); } }
+    var stored = readJSON(KEY_PROJECTS, null);
+    if (Array.isArray(stored) && stored.some(isDemo)) { writeJSON(KEY_PROJECTS, stored.filter(function (p) { return !isDemo(p); })); }
+    if (on) { S.demoExtraProjects.forEach(function (p) { S.projects.push(JSON.parse(JSON.stringify(p))); }); }
+    demoOn = on;
+  }
+  /* re-renders the current route in place (the Protótipo dialog stays open) */
+  function rerenderCurrent() {
+    var r = ProameRouter.resolve(location.hash);
+    if (r.route && !r.redirect) { renderRoute(document.getElementById('conteudo'), r.route.name, r.params); }
+  }
   function onEmptyChoice(ev) {
     var t = ev.target;
     if (t && t.type === 'checkbox' && t.name === 'empty') { writeOption(KEY_EMPTY, t.checked ? '1' : '0'); }
+    if (t && t.type === 'checkbox' && t.name === 'demo-projects') { setDemoProjects(t.checked); rerenderCurrent(); }
   }
   /* floating button (bottom-left, 16 px) and its native dialog; the phone-frame iframe hides both (CSS) */
   function initProto() {
@@ -512,8 +534,8 @@
     var nav = NAV_PUBLIC.map(function (l) { return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>'; }).join('');
     return '<footer class="site-footer" id="contato" tabindex="-1" aria-label="Rodapé"><div class="wrap footer-grid">' +
       '<div class="footer-block footer-brand">' +
-        '<img class="footer-logo footer-logo-full" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
-        '<img class="footer-logo footer-logo-light" src="' + S.org.logoLightBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
+        '<img class="footer-logo footer-logo-full" src="' + S.org.logoBase + '@2x.png" width="120" height="45" alt="' + esc(S.org.name) + '">' +
+        '<img class="footer-logo footer-logo-light" src="' + S.org.logoLightBase + '@2x.png" width="120" height="45" alt="' + esc(S.org.name) + '">' +
         '<p class="caption">' + esc(S.org.fullName) + ', ' + esc(S.org.city) + '</p>' +
       '</div>' +
       '<section class="footer-block footer-contact" aria-labelledby="contato-titulo">' +
@@ -708,6 +730,7 @@
       var area = name.indexOf('admin') === 0 ? ' · Administração' : ''; /* W2-05 */
     document.title = S.org.name + ' – ' + label + area + ' (v3)';
     }
+    setDemoProjects(false); // D13: demo projects never survive a load, even if a stored copy exists
     ProameRouter.start({
       main: function () { return document.getElementById('conteudo'); },
       render: function (main, name, params) { renderRoute(main, name, params); syncTitle(main, name); },

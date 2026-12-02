@@ -14,6 +14,7 @@
 <!-- BACKLOG:GENERATED:BEGIN archive-craft -->
 | Target | Feature/Item | Status | Notes |
 |--------|--------------|--------|-------|
+| 2026-12 | Prototype v3 decisions D1-D24 applied | ✅ Done | Goal: Apply the recommended options for the deep-review decisions D1 to D24 to the v3 prototype and its specs Pointer: `cross-cutting/prototype-v3-decisions-d1-d24-applied/`. |
 | 2026-12 | Prototype v3 deep review | ✅ Done | Goal: Systematic multi-wave review of prototype v3 (identity first), with fix waves and a Helder decision list Pointer: `cross-cutting/prototype-v3-deep-review/`. |
 | 2026-12 | Prototype v3 redesign — parity + tool-guided | ✅ Done | Goal: Identity review (manual v1.1) then v3 rebuilt with full v1/v2 parity, A/B/C accent demo, tools used in order Pointer: `cross-cutting/prototype-v3-redesign-parity-tool-guided/`. |
 | 2026-12 | Prototype v3 round 2 — Helder review a–n | ✅ Done | Goal: Theme menu, prototype-options panel, contact icons, adaptive filters, margins, colaborar layout + Outro, empty states, SR verbosity, input masks, copy-form-from-project, conformance review Pointer: `cross-cutting/prototype-v3-round-2-helder-review-a-n/`. |

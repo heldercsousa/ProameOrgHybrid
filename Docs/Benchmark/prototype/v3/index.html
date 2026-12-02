@@ -31,7 +31,7 @@
         return allowed.indexOf(s) >= 0 ? s : dflt;
       }
       root.setAttribute('data-accent', pick('acento', 'proame-v3-accent', ['a', 'b', 'c'], 'b'));
-      root.setAttribute('data-font', pick('fonte', 'proame-v3-font', ['a', 'b'], 'a'));
+      root.setAttribute('data-font', pick('fonte', 'proame-v3-font', ['a', 'b'], 'b'));
       // Accessibility simulators (S22): session-only, applied on every route before paint.
       var sim = null;
       try { sim = JSON.parse(sessionStorage.getItem('proame-v3-a11ysim')); } catch (e) { sim = null; }
