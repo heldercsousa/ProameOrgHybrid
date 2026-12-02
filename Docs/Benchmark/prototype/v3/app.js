@@ -288,7 +288,7 @@
   }
   function header() {
     return '<header class="appbar"><div class="wrap appbar-inner">' +
-      '<a class="brand" href="index.html"><img src="../assets/logo/logo-light@2x.png" alt="PROAME.org"></a>' +
+      '<a class="brand" href="index.html" aria-label="' + esc(S.org.domain) + '"><img src="../assets/logo/logo-light@2x.png" alt="" aria-hidden="true"></a>' +
       '<button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="drawer">' + ICON_BURGER + '<span class="sr-only">Abrir menu</span></button>' +
       '<nav class="nav-inline" aria-label="Principal">' + navLinks() + '</nav>' +
       themeControlHtml() +
@@ -419,23 +419,23 @@
     var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address);
     var nav = NAV_PUBLIC.map(function (l) { return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>'; }).join('');
     return '<footer class="site-footer" id="contato" tabindex="-1" aria-label="Rodapé"><div class="wrap footer-grid">' +
-      '<section class="footer-block" aria-labelledby="contato-titulo">' +
-        '<img class="footer-logo" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="PROAME">' +
-        '<p class="caption">' + esc(S.org.fullName) + ', Gama (DF)</p>' +
+      '<div class="footer-block">' +
+        '<img class="footer-logo" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
+        '<p class="caption">' + esc(S.org.fullName) + ', ' + esc(S.org.city) + '</p>' +
         '<h2 id="contato-titulo">Contato</h2>' +
         '<ul class="contact-list">' +
           contactRow(CONTACT_ICON.place, 'Endereço', '<span>' + esc(c.address) + '</span> <a href="' + mapUrl + '" target="_blank" rel="noopener">Ver no mapa' + newTab + '</a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
           contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
           contactRow(CONTACT_ICON.chat, 'WhatsApp', '<a href="https://wa.me/' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton('+' + digits, 'WhatsApp', 'Copiar WhatsApp')) +
           contactRow(CONTACT_ICON.mail, 'E-mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>', copyButton(c.email, 'E-mail', 'Copiar e-mail')) +
-          contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '</a>' + newTab, '') +
-          contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '</a>' + newTab, '') +
+          contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '</a>', '') +
+          contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '</a>', '') +
         '</ul>' +
-      '</section>' +
+      '</div>' +
       '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav +
         '<li><a href="index.html#/admin">Área do administrador</a></li></ul></nav>' +
       '</div>' +
-      '<div class="wrap footer-meta caption"><span>© 2026 PROAME</span>' +
+      '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span>' +
         '<a href="index.html#/admin/novidades">Versão ' + esc(S.releases[0].version) + '. Ver novidades</a></div>' +
       '</footer>';
   }
@@ -608,7 +608,7 @@
     function syncTitle(main, name) {
       var h = main.querySelector('h1');
       var label = name === 'home' ? 'Início' : (h ? h.textContent.replace(/\s+/g, ' ').trim() : 'Início');
-      document.title = 'PROAME – ' + label + ' (v3)';
+      document.title = S.org.name + ' – ' + label + ' (v3)';
     }
     ProameRouter.start({
       main: function () { return document.getElementById('conteudo'); },

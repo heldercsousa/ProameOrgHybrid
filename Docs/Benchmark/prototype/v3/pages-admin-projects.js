@@ -210,13 +210,13 @@
       FIELD_TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === f.type ? ' selected' : '') + '>' + esc(t[1]) + '</option>'; }).join('') +
       '</select></div></div>' +
       '<div class="check"><input type="checkbox" id="fb-req-' + k + '" data-fb="required" data-key="' + k + '"' + (f.required ? ' checked' : '') + '>' +
-      '<label for="fb-req-' + k + '">Campo obrigatório</label></div>' +
-      '<div class="field"><label for="fb-help-' + k + '">Texto de ajuda (opcional)</label>' +
+      '<label for="fb-req-' + k + '">Campo obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>' +
+      '<div class="field"><label for="fb-help-' + k + '">Texto de ajuda (opcional)<span class="sr-only"> do campo ' + esc(f.label) + '</span></label>' +
       '<input class="input" id="fb-help-' + k + '" type="text" data-fb="help" data-key="' + k + '" value="' + esc(f.help) + '"></div>' +
       opts +
       '<div class="fb-actions">' +
-      '<button type="button" class="btn btn-outline" id="fb-up-' + k + '" data-act="up" data-key="' + k + '"' + (n === 1 ? ' disabled' : '') + '>Subir</button> ' +
-      '<button type="button" class="btn btn-outline" id="fb-down-' + k + '" data-act="down" data-key="' + k + '"' + (n === total ? ' disabled' : '') + '>Descer</button> ' +
+      '<button type="button" class="btn btn-outline" id="fb-up-' + k + '" data-act="up" data-key="' + k + '"' + (n === 1 ? ' disabled' : '') + '>Subir<span class="sr-only"> campo ' + esc(f.label) + '</span></button> ' +
+      '<button type="button" class="btn btn-outline" id="fb-down-' + k + '" data-act="down" data-key="' + k + '"' + (n === total ? ' disabled' : '') + '>Descer<span class="sr-only"> campo ' + esc(f.label) + '</span></button> ' +
       '<button type="button" class="btn btn-text btn-danger-text" data-act="remove" data-key="' + k + '">Remover<span class="sr-only"> campo ' + esc(f.label) + '</span></button>' +
       '</div></fieldset></li>';
   }

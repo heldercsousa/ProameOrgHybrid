@@ -77,7 +77,7 @@
   function listedProjects() { return U().emptyWanted() ? [] : U().published(); }
   function listedServices() { return U().emptyWanted() ? [] : activeServices(); }
   function instagramLink() {
-    return '<a href="https://www.instagram.com/' + esc(S.contact.instagram.replace(/^@/, '')) + '">Siga o PROAME no Instagram</a>';
+    return '<a href="https://www.instagram.com/' + esc(S.contact.instagram.replace(/^@/, '')) + '">Siga o ' + esc(S.org.name) + ' no Instagram</a>';
   }
   function colaborarLink() { return '<a href="index.html#/colaborar">Veja como colaborar</a>'; }
 
@@ -110,7 +110,7 @@
           '<p class="lead">' + esc(h.heroText) + '</p>' +
           '<div class="hero-cta">' +
             '<a class="btn btn-primary" href="index.html#/projetos">Ver projetos</a>' +
-            '<a class="btn btn-accent" href="index.html#/colaborar">Quero colaborar</a>' +
+            '<a class="btn btn-outline" href="index.html#/colaborar">Quero colaborar</a>' +
           '</div>' +
         '</div>' +
         '<section class="card" aria-labelledby="mission-title">' +
@@ -131,7 +131,7 @@
         (pubs.length ? '<a href="index.html#/projetos">Todos os projetos</a>' : '') + '</div>' +
         (pubs.length
           ? '<div class="grid-cards three">' + pubs.slice(0, 3).map(function (p, i) { return projectCard(p, i === 0); }).join('') + '</div>'
-          : U().emptyState('Ainda não há projetos publicados. Acompanhe o PROAME para saber quando abrem as próximas turmas.', instagramLink())) +
+          : U().emptyState('Ainda não há projetos publicados. Acompanhe o ' + S.org.name + ' para saber quando abrem as próximas turmas.', instagramLink())) +
       '</section>' +
       '<section class="band" aria-labelledby="collab-title"><div class="wrap">' +
         '<h2 id="collab-title">Como posso colaborar?</h2>' +
@@ -312,7 +312,7 @@
         F().consentBlock() +
         F().turnstileBlock() +
         '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-        '<span><strong>Informação:</strong> depois de enviar, a equipe do PROAME entra em contato pelo telefone informado.</span></p>' +
+        '<span>Depois de enviar, a equipe do ' + S.org.name + ' entra em contato pelo telefone informado.</span></p>' +
         '<button type="submit" class="btn btn-primary btn-block">Enviar inscrição</button>' +
       '</form>' +
       '</section>';
@@ -333,7 +333,7 @@
     U().writeJSON(U().KEYS.signups, list);
     var area = document.getElementById('form-area');
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Inscrição enviada</h2>' +
-      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do PROAME entra em contato pelo telefone informado.</p>' +
+      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do ' + S.org.name + ' entra em contato pelo telefone informado.</p>' +
       '<p class="done-links mt-4"><a href="index.html#/projetos">Ver outros projetos</a>' +
       '<a href="index.html#/">Voltar ao início</a></p></div>';
     document.getElementById('done').focus();
@@ -390,7 +390,7 @@
     U().writeJSON(U().KEYS.offers, list);
     var area = document.getElementById('form-area');
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Obrigado por querer colaborar</h2>' +
-      '<p>Recebemos a sua oferta. A equipe do PROAME entra em contato em breve.</p>' +
+      '<p>Recebemos a sua oferta. A equipe do ' + S.org.name + ' entra em contato em breve.</p>' +
       '<p class="done-links mt-4"><a href="index.html#/">Voltar ao início</a></p></div>';
     document.getElementById('done').focus();
   }
@@ -414,7 +414,7 @@
           F().consentBlock() +
           F().turnstileBlock() +
           '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-          '<span><strong>Informação:</strong> depois de enviar, a equipe do PROAME entra em contato em breve.</span></p>' +
+          '<span>Depois de enviar, a equipe do ' + S.org.name + ' entra em contato em breve.</span></p>' +
           '<button type="submit" class="btn btn-primary btn-block">Enviar oferta</button>' +
         '</form>' +
       '</section>' +
@@ -452,7 +452,7 @@
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     main.innerHTML = '<section class="wrap section">' +
       '<h1>Transparência</h1>' +
-      '<p class="mt-3 col-read">Aqui ficam os editais do PROAME. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
+      '<p class="mt-3 col-read">Aqui ficam os editais do ' + S.org.name + '. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
       (list.length
         ? '<ul class="ruled mt-5">' + list.map(editalRow).join('') + '</ul>'
         : '<div class="mt-5">' + U().emptyState('Nenhum edital publicado no momento. Volte em breve.', '<a href="index.html#/projetos">Veja os projetos</a>') + '</div>') +
@@ -484,7 +484,7 @@
       U().toast('Download iniciado.');
       return;
     }
-    var text = 'PROAME - Edital ' + e.number + '\n' + e.title + '\n\n' +
+    var text = S.org.name + ' - Edital ' + e.number + '\n' + e.title + '\n\n' +
       'Arquivo de demonstração (protótipo). O PDF oficial será disponibilizado na versão final.\n';
     saveBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'edital-' + e.number.replace(/\W+/g, '-') + '-exemplo.txt');
     U().toast('Download iniciado. No protótipo o arquivo é de exemplo.');

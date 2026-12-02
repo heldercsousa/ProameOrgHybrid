@@ -418,7 +418,7 @@ table.dense tbody tr:hover { background: var(--bg); }
 table.dense td.num { font-variant-numeric: tabular-nums; }
 .row-btn { min-height: var(--target); min-width: var(--target); padding: 0 var(--s3); border-radius: var(--r-button); border: 1px solid var(--outline); background: var(--bg); color: var(--ink); font: 600 var(--fs-caption)/1.43 var(--font-body); cursor: pointer; }
 .empty { padding: var(--s6) var(--s4); text-align: center; color: var(--ink-2); }
-.count-line { font-size: var(--fs-caption); color: var(--ink-2); }
+.count-line { font-size: var(--fs-caption); color: var(--ink-2); margin-bottom: var(--s3); }
 
 @media (max-width: 599px) {
   table.dense thead { display: none; }
@@ -501,7 +501,8 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
 /* R2-H choice cards (DESIGN 10.4): radio group of cards, two columns from 600 px. */
 .choice-grid { display: grid; gap: var(--s3); }
-@media (min-width: 600px) { .choice-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 600px) { .choice-grid { grid-template-columns: 1fr 1fr; }
+.choice-grid > .choice-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .choice-card { display: flex; align-items: flex-start; gap: var(--s3); cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s4); }
 .choice-card input { width: 24px; height: 24px; margin: 0; flex: 0 0 24px; accent-color: var(--primary); }
 .choice-body { display: grid; gap: var(--s1); }

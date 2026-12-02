@@ -186,7 +186,7 @@
   function barHtml(loggedIn) {
     return '<header class="appbar admin-appbar"><div class="wrap appbar-inner">' +
       (loggedIn ? '<button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="drawer">' + ICON_BURGER + '<span class="sr-only">Abrir menu</span></button>' : '') +
-      '<a class="brand" href="index.html#/admin"><img src="../assets/logo/logo-light@2x.png" alt="PROAME.org"></a>' +
+      '<a class="brand" href="index.html#/admin" aria-label="' + esc(S.org.domain) + '"><img src="../assets/logo/logo-light@2x.png" alt="" aria-hidden="true"></a>' +
       '<div class="admin-bar-actions">' +
         (loggedIn ? '<button type="button" class="help-btn admin-help" aria-haspopup="dialog" data-page-help="/admin" aria-label="Ajuda sobre esta página">?</button>' : '') +
         '<a class="admin-bar-link" href="index.html#/">Ver site</a>' +

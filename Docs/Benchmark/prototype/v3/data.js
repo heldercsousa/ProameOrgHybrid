@@ -141,6 +141,7 @@
     org: {
       name: 'PROAME',
       fullName: 'Projeto Amor e Esperança',
+      city: 'Gama (DF)',
       domain: 'proame.org',
       logoBase: '../assets/logo/logo-full',
       logoLightBase: '../assets/logo/logo-light',

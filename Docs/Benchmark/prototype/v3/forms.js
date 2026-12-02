@@ -90,9 +90,10 @@
       return '<div class="field"><p class="field-label" id="lbl-' + f.key + '">' + esc(f.label) + req + '</p>' + helpHtml +
         '<div class="choice-grid" role="radiogroup" aria-labelledby="lbl-' + f.key + '" aria-describedby="' + describe + '">' +
         f.options.map(function (o) {
-          return '<label class="choice-card"><input type="radio" name="' + f.key + '" value="' + esc(o.value) + '"' + reqAttr + '>' +
-            '<span class="choice-body"><span class="choice-title">' + esc(o.value) + '</span>' +
-            '<span class="choice-text">' + esc(o.text) + '</span></span></label>';
+          var cid = id + '-' + o.value.replace(/\W+/g, '-').toLowerCase();
+          return '<label class="choice-card"><input type="radio" name="' + f.key + '" value="' + esc(o.value) + '" aria-label="' + esc(o.value) + '" aria-describedby="' + cid + '"' + reqAttr + '>' +
+            '<span class="choice-body"><span class="choice-title" aria-hidden="true">' + esc(o.value) + '</span>' +
+            '<span class="choice-text" id="' + cid + '">' + esc(o.text) + '</span></span></label>';
         }).join('') + '</div>' + err + '</div>';
     }
     var ctl;
