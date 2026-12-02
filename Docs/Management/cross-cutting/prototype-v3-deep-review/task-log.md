@@ -1,9 +1,8 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W1 review is done (0 Critical, 1 Major, 10 Minor, 2 decisions). Decisions D1–D7 are in design.md §7.
-  - The skill-pass subagent was dispatched because the W1 reviewer didn't invoke the VD, DS or AX skills.
-  - Next: triage the skill pass, then the W1 fix wave in `task/prototype-v3-review-w1`.
+- **Step:** W1 review + skill pass triaged (0 Critical, 1 Major, 18 Minor; D1–D9 in design.md §7). Spec for the fix wave written in `v3/DESIGN.md` §5.8.
+  - Next: worktree `task/prototype-v3-review-w1` from develop, haiku implementor, verifier, gate, merge; then W2.
 - **Context manifest:**
   - `design.md` (this folder)
   - `findings/INDEX.md`

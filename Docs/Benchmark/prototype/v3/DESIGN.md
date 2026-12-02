@@ -460,6 +460,27 @@ Hypothesis: `init()` calls `setTheme(currentTheme())` unconditionally, which wri
 
 If the check passes on v3.0, the hypothesis is wrong and 5d reports the actual cause before changing code. Fix: apply the attribute without writing; write only in the toggle handler. The button keeps the fixed visible label "Modo escuro" with `aria-pressed` reflecting the state (a state toggle does not rename itself). <!-- impl decision: fixed label + aria-pressed chosen over a label that flips between Modo escuro and Modo claro -->
 
+### 5.8 Deep-review W1 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W1, `cross-cutting/prototype-v3-deep-review/findings/W1-visual-identity.md`). This section is the source of the prototype's non-colour tokens (decision D7). Decisions D1–D9 stay open for Helder; the `?acento=` and `?fonte=` switches stay in place.
+
+| W1 ID | Rule |
+|-------|------|
+| W1-01 | The footer logo follows the theme: in dark mode (`data-theme="dark"`) it uses the `logo-light` asset, as the header does. |
+| W1-05 | No literal type or motion values in component rules. `.card-title` uses `--fs-h5` with line height 1.4 (no hard-coded 20/24 px). The `.error-msg::before` icon is at least 16 px. Every `transition` uses `var(--dur-fast)` or `var(--dur-base)` with `var(--ease)`; no literal `150ms ease`. |
+| W1-06 | `.chip` (non-interactive label) uses a `--surface` fill with `--ink-2` text; the unused `.chip-accent` rule is removed. The selected-chip rule in 5.3 is unchanged. |
+| W1-07 | `.btn-outline`, `.btn-text` and `.chip-btn` get a pressed (`:active`) 10 % state layer, as in 5.3. Disabled switch and disabled input (`.input:disabled`) use 38 % opacity (not 0.5) and `cursor: not-allowed`. |
+| W1-08 | A `@media (forced-colors: active)` block keeps focus rings, borders of buttons/inputs/chips and the selected state visible (system colours, e.g. `Highlight`, `ButtonText`). |
+| W1-09 | Section sub-headings inside a page body use the sans H5/H6 tokens (`--fs-h5` / `--fs-h6`, `--font-body`, weight 600), never the heading font at an off-scale size (e.g. /colaborar h2 24 px, h3 16 px in the heading font). |
+| W1-14 | Footer contact links have a hit area of at least `--target` (48 px) high. |
+| W1-15 | `.copy-btn` is `--target` × `--target` (48 × 48 px); the icon stays 24 px. |
+| W1-16 | New token `--lh-caption: 1.43`; every caption/overline line height uses it (no literal `1.43`). |
+| W1-17 | New z-index tokens: `--z-header`, `--z-drawer`, `--z-scrim`, `--z-dialog`, `--z-toast`, `--z-fab` (ascending order matching today's stacking); no literal z-index outside the token block. Icon sizes `--icon-sm` 16 px, `--icon-md` 24 px. |
+| W1-18 | Prose (paragraph text, page intros, edital descriptions) has `max-width: 70ch`; full-width rows (tables, edital list rows) keep the layout width but their text block is capped at 70ch. |
+| W1-19 (D8) | Token naming mapping, no rename: colour roles follow M3 (`--primary`, `--on-primary`, `--*-container`); scale tokens use short prefixes (`--s1…9` spacing, `--r-*` radius, `--fs-*` size, `--lh-*` line height, `--z-*`, `--icon-*`); motion uses `--dur-*` / `--ease`. |
+
+Gate: the existing harnesses plus the contrast re-run (unchanged colour tokens) and `t1_footer` / `foot_m` for the footer targets.
+
 ## 6. Layout direction
 
 The identity is fixed by the manual; this section only decides arrangement and hierarchy.
