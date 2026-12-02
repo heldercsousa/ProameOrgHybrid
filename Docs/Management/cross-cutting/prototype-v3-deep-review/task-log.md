@@ -1,12 +1,33 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W7 fix wave merged into develop (66bb525). Next: W8 accessibility review (sonnet, AX). Carry over: the persistent toast (WCAG 2.2.1), the W3-04 toast-replacement warning, and the W5 bulk-insert/autofill note.
+- **Step:** W8 fix wave merged into develop (2c860ce). Next: W9 specs and process review (sonnet, HO + MudBlazor MCP). Carry over: the action-toast persistence relies on callers passing 0 (verifier warning); the W8 review used no screen reader (announcement findings are DOM-based); `acs.py` selector updated for W8; the W7-04 vs W7-02 dialog-title ambiguity.
 - **Context manifest:**
   - `design.md` (this folder)
   - `findings/INDEX.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.9–§5.13
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.9–§5.14
 - **Updated:** 2026-12-02
+
+## Task: W8 fix wave (implementor haiku, worktree `task/prototype-v3-review-w8`) — Done
+### Changed files
+- `Docs/Benchmark/prototype/v3/app.js`, `forms.js`, `pages-public.js`, `pages-admin-projects.js`, `styles.css`: W8-01, 03–09 (toast persistence and close, error summary as a labelled group with focus, radiogroup aria-required/aria-invalid, `street-address` autocomplete, S04 h2), per DESIGN §5.14
+- `index.html`: `#toast` live region no longer `hidden` (W8-02)
+
+### Commits
+- 9bd7e86: implementor; W8-01..09
+- 9737522: ITF; W8-02 `hidden` removed, a verifier mismatch
+- 2c860ce: merge into develop
+
+### Verification evidence
+- Gate on merged develop (:8777): rules_test 186/186 · t3a 27 · t3b 30 · t4a 20 · t4a_fix 19 · t4b 111 · t5 16 · acs4 11/11 · t1_footer ALL PASS · acs 31/31 · matrix overflow 0, console errors 0, axe 44 pages serious/critical 0.
+- W8 probe (`S/review/w8/probe.py`): 15/15, including axe any-impact 0 on `#/`, `#/projetos`, `#/projeto/p-danca`, `#/colaborar`.
+- **Harness update:** `acs.py` error selector adds `#form-summary`; W8 removed `role=alert` from the summary by spec, so only the harness was out of date.
+
+### Verifier (haiku)
+- **Verdict:** FAIL, with 1 mismatch (W8-02, fixed in 9737522). Warning carried to W9: action toasts stay open only because current callers pass `ms = 0`.
+
+## Task: W8 triage (orchestrator)
+- 0 Critical, 2 Major, 7 Minor. Fix wave: W8-01..09 (DESIGN §5.14). No Helder decisions, no conflict with the manual.
 
 ## Task: W7 fix wave (implementor haiku, worktree `task/prototype-v3-review-w7`) — Done
 ### Changed files
@@ -257,3 +278,5 @@ ITF: W2-04 — Docs/Benchmark/prototype/v3/admin-shell.js — root cause: rail l
 ITF: W2-05 — Docs/Benchmark/prototype/v3/app.js — root cause: syncTitle gives admin routes no area cue — expected 2 line(s).
 ITF: W2-01b — Docs/Benchmark/prototype/v3/styles.css — root cause: the 100vh rail starts below the 64 px app bar, so 964b4fc's padding left Novidades under the Protótipo button (probe: link bottom 768, button top 736) — expected 1 line(s).
 ITF: W4-03/04 — Docs/Benchmark/prototype/v3/app.js — root cause: the footer base bar omits "Protótipo com dados fictícios" (DESIGN §2.4), and the Instagram/YouTube `_blank` links lack the sr-only "(abre em nova aba)" — expected 3 line(s).
+
+ITF: W8-02 — Docs/Benchmark/prototype/v3/index.html — root cause: #toast live region carries the hidden attribute, so the first announcement can be lost — expected 1 line(s).
