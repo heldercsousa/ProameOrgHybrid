@@ -10,5 +10,6 @@ One row per wave file. Review subagents read this index before they start, so th
 | W4 Parity | `W4-parity.md` | 0 | 1 | 5 | D12, D13 | spec: W4-01, 02, 05, 06 (DESIGN §2.4, §4); fixed: W4-03, 04 merged b889eae |
 | W5 Forms | `W5-forms.md` | 0 | 2 | 5 | — | spec: DESIGN §5.11; fixed: W5-01..07 merged bb30485; bulk-insert note deferred to W8 |
 | W6 Layout and critique | `W6-layout-critique.md` | 0 | 0 | 12 | D14, D15, D16 | spec: DESIGN §5.12; fixed: W6-04..08, 10, 11, 12 (rail) merged 4f55701; W6-01, 02 → D14; W6-03 → D16; W6-09 and W6-12 underline not reproduced |
+| W7 Copy (pt-BR) | `W7-copy.md` | 0 | 3 | 11 | D17–D20 | spec: DESIGN §5.13; fix wave: W7-01, 02, 04, 05, 07–13; W7-03 → D17; W7-06 → D18; W7-14 → D19; W7-12 rule → D20 |
 
 Baseline screenshot set: `S/review/shots/<route>_<width>_<mode>.png` and `S/review/shots/accent/<route>_<width>_<accent>.png`, where S is the session scratchpad.

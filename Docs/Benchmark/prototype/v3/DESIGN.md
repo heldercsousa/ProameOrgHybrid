@@ -539,6 +539,24 @@ Closed with no action: W3-03 (the F4 return route works for in-app navigation; t
 | W6-11 | S06: `.alert-info` takes the form's full width; at medium width the name field stacks above the profile radios. |
 | W6-12 | Admin shell: the rail spans the full page height; no stray underline in admin tables; the first block aligns with the h1 to the pixel. |
 
+### 5.13 Deep-review W7 copy rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W7, `cross-cutting/prototype-v3-deep-review/findings/W7-copy.md`). W7-03 (consent checkbox wording), W7-06 ("oferta" vs "colaboração") and W7-14 (CSV warning) are open as D17–D19 and are not changed here. W7-12 aligns the help text with the enforced rule; D20 can change the rule instead.
+
+| W7 ID | Rule (exact pt-BR strings) |
+|-------|------|
+| W7-01 | Signup hint: "Depois de enviar, a equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informar." Success: "Recebemos a sua inscrição em {projeto}. A equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informou." |
+| W7-02 | "Publicar nova versão" of the term opens a confirmation dialog: title "Publicar a versão {N} do termo?"; body "As próximas inscrições passam a aceitar este texto. As inscrições antigas continuam ligadas à versão em que foram aceitas."; buttons "Publicar versão" (primary) / "Voltar à edição". The toast and audit entry happen only after "Publicar versão". |
+| W7-04 | One name for the term: "Termo de uso dos dados pessoais" (dialog title, admin section title); page help "leia o termo de uso dos dados pessoais"; audit "Termo de uso dos dados publicado: versão {N}". |
+| W7-05 | Field label "CadÚnico"; help "Número do NIS no Cadastro Único do governo. Se não souber, procure o CRAS (Centro de Referência de Assistência Social) do seu bairro."; builder field-type label "Número NIS (CadÚnico)". |
+| W7-07 | `errorSummary` takes a heading. Signup: "Não conseguimos enviar sua inscrição. Confira os campos marcados e tente de novo." Collaboration form: "Não conseguimos enviar sua colaboração. Confira os campos marcados e tente de novo." Admin forms: "Não foi possível salvar. Confira os campos marcados e tente de novo." |
+| W7-08 | Login code: empty "Digite o código de 6 números."; wrong format "O código tem 6 números. Confira o aplicativo e digite de novo." |
+| W7-09 | Project not found: below the h1, "O endereço não existe ou o projeto saiu do ar. Veja os projetos que estão abertos." and the CTA "Ver projetos". |
+| W7-10 | Closed signup: "Inscrições encerradas. Este projeto não recebe mais inscrições. Veja outros projetos com inscrições abertas." with the link "Ver projetos". |
+| W7-11 | S04 intro: "Cursos, esportes e outras atividades do PROAME. Veja as datas e faça a sua inscrição." |
+| W7-12 | Administradores help: "Mantenha pelo menos um Root ativo. Root: administrador com acesso total, inclusive a Configurações." |
+| W7-13 | "Restaurar dados de exemplo?" dialog: cancel button "Manter meus dados" instead of "Cancelar". Form sheets (e.g. "Conceder acesso") keep "Cancelar". |
+
 ## 6. Layout direction
 
 The identity is fixed by the manual; this section only decides arrangement and hierarchy.

@@ -1,13 +1,18 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W6 fix wave merged (4f55701, fast-forward); D16 added. Next: W7 copy review (sonnet, CP).
+- **Step:** W7 triage done (DESIGN §5.13, D17–D20). Next: W7 fix wave (implementor haiku, worktree `task/prototype-v3-review-w7`).
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`, `findings/W6-layout-critique.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.12, §6
-  - `Docs/Benchmark/prototype/v3/styles.css`
+  - `findings/INDEX.md`, `findings/W7-copy.md`
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.13
+  - `Docs/Benchmark/prototype/v3/pages-public.js`, `pages-admin*.js`, `data.js`, `forms.js`, `app.js`, `field-rules.js`
 - **Updated:** 2026-12-02
+
+## Task: W7 triage (orchestrator)
+- 0 Critical, 3 Major, 11 Minor. Fix wave: W7-01, 02 (Major), 04, 05, 07–13 (exact strings in DESIGN §5.13).
+- Helder decisions: W7-03 consent wording → D17; W7-06 "oferta" vs "colaboração" → D18; W7-14 CSV warning → D19; W7-12 one vs two Roots → D20 (help aligned to the enforced rule meanwhile).
+- No conflict with the manual.
 
 ## Task: W6 fix wave (implementor haiku, worktree `task/prototype-v3-review-w6`)
 ### Changed files
