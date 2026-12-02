@@ -285,7 +285,7 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    U().toast('Arquivo baixado: ' + CSV_NAME + '. Ele tem dados pessoais completos. Guarde com cuidado e não compartilhe.');
+    U().toast('Arquivo baixado: ' + CSV_NAME + '. Ele tem dados pessoais completos. Guarde com cuidado e não compartilhe. Aviso: as regras de uso deste arquivo estão pendentes de revisão jurídica.');
   }
 
   /* ---------- S15 Ofertas ---------- */
