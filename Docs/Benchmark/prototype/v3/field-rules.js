@@ -186,13 +186,35 @@
     return o.year + '-' + o.month + '-' + o.day;
   }
 
-  /* pt-BR number input to a JS number: "R$ 1.234,56" -> 1234.56. "." is a thousands separator, "," the decimal point. */
-  function parseNumber(str) {
+  /* W5-01 (DESIGN §5.11): in decimal and money fields a lone "." followed by 1-2 digits at the end is the decimal point.
+     DOT_DECIMAL_LIVE is the same test while typing, where "12." is still open and reads as "12,". Integers never use it. */
+  var DOT_DECIMAL = /^[^,.]*\.\d{1,2}$/;
+  var DOT_DECIMAL_LIVE = /^[^,.]*\.\d{0,2}$/;
+  var MAX_ABS = 999999999999.99; /* W5-03: 999.999.999.999,99 */
+  var MAX_ABS_MSG = 'Use um valor de até 999.999.999.999,99.';
+
+  /* pt-BR number input to a JS number: "R$ 1.234,56" -> 1234.56. "." is a thousands separator, "," the decimal point.
+     decimalKind (decimal and money fields only) reads a lone "." followed by 1-2 digits as the decimal point (W5-01). */
+  function parseNumber(str, decimalKind) {
     if (typeof str === 'number') { return str; }
     if (typeof str !== 'string') { return NaN; }
-    var s = str.replace(/R\$/g, '').replace(/\s/g, '').replace(/\./g, '');
+    var s = str.replace(/R\$/g, '').replace(/\s/g, '');
+    s = decimalKind && DOT_DECIMAL.test(s) ? s.replace('.', ',') : s.replace(/\./g, '');
     if (!/\d/.test(s) || !/^-?\d*(,\d*)?$/.test(s)) { return NaN; }
     return Number(s.replace(',', '.'));
+  }
+
+  /* W5-02 (DESIGN §5.11): paste into a decimal or money field. Drops "R$", spaces and letters; the last "," or "." followed by
+     1-2 digits at the end is the decimal separator, every other separator is a thousands separator. Returns pt-BR text
+     ("1,234.56" and "1.234,56" both give "1234,56") or null when there is no digit to paste. */
+  function normalizePaste(text) {
+    var raw = text === undefined || text === null ? '' : String(text);
+    var neg = /^\s*-/.test(raw) ? '-' : '';
+    var s = raw.replace(/R\$/g, '').replace(/[^\d,.]/g, '');
+    if (!/\d/.test(s)) { return null; }
+    var m = s.match(/^(.*)[,.](\d{1,2})$/);
+    var intDigits = (m ? m[1] : s).replace(/[,.]/g, '');
+    return neg + intDigits + (m ? ',' + m[2] : '');
   }
 
   function groupInt(digits) { return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -210,6 +232,8 @@
      caretFromRight keeps the caret next to the same digits (digits to its right are counted, separators are not). */
   function formatLive(str, kind, decimals, allowNeg, caretFromRight) {
     var raw = str === undefined || str === null ? '' : String(str);
+    /* W5-01: same decimal-point rule as parseNumber, applied in place (one character, so the caret math holds). */
+    if (kind !== 'integer' && DOT_DECIMAL_LIVE.test(raw.replace(/R\$/g, '').replace(/\s/g, ''))) { raw = raw.replace('.', ','); }
     var neg = !!allowNeg && raw.charAt(0) === '-';
     var caret = Math.min(Math.max(typeof caretFromRight === 'number' ? caretFromRight : 0, 0), raw.length);
     var rightDigits = (raw.slice(raw.length - caret).match(/\d/g) || []).length;
@@ -244,6 +268,12 @@
     var s = String(n);
     var i = s.indexOf('.');
     return i < 0 ? 0 : s.length - i - 1;
+  }
+
+  /* True for money and decimal number fields (the kinds that accept a decimal point, W5-01/W5-02). */
+  function isDecimalKind(f) {
+    var n = normalizeField(f);
+    return baseOf(n.type) === 'money' || n.numberKind === 'decimal';
   }
 
   /* Decimal places allowed for a number field (§3.1): money always 2, integer 0, decimal = decimals. */
@@ -281,6 +311,7 @@
 
   function isRealDate(iso) {
     var p = iso.slice(0, 10).split('-').map(Number);
+    if (p[1] < 1 || p[1] > 12) { return false; } /* W5-06: month 13 would roll over into the next year */
     return new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDate() === p[2];
   }
 
@@ -317,16 +348,17 @@
   function checkValue(f, base, value) {
     if (isEmptyValue(value)) { return null; }
     if (base === 'number' || base === 'money') {
-      var n = typeof value === 'number' ? value : parseNumber(value);
+      var n = typeof value === 'number' ? value : parseNumber(value, isDecimalKind(f));
       var integerOnly = base === 'number' && f.numberKind !== 'decimal';
       if (!isFinite(n) || (integerOnly && !Number.isInteger(n))) { return MSG.number; }
+      if (Math.abs(n) > MAX_ABS) { return MAX_ABS_MSG; }
       var d = decimalsOf(f);
       if (decimalPlaces(n) > d) { return 'Use até ' + d + ' casas decimais.'; }
       return outOfRange(f, n, resolveLimit(f, 'min'), resolveLimit(f, 'max'));
     }
     if (base === 'text' || base === 'textarea') {
       var s = String(value);
-      if (f.minLength > 0 && s.length < f.minLength) { return 'Escreva pelo menos ' + f.minLength + ' caracteres.'; }
+      if (f.minLength > 0 && s.trim().length < f.minLength) { return 'Escreva pelo menos ' + f.minLength + ' caracteres.'; }
       if (typeof f.maxLength === 'number' && s.length > f.maxLength) { return 'Escreva até ' + f.maxLength + ' caracteres.'; }
       return null;
     }
@@ -452,9 +484,13 @@
     var lo = dateLike ? resolveLimit(f, 'min') : null;
     var hi = dateLike ? resolveLimit(f, 'max') : null;
 
+    // W5-04: a numeric min or max that is not a finite number. It gets C-19 alone; C-1..C-4, C-6 and C-18 skip that setting.
+    var minBad = numeric && minSet && !isFinite(Number(f.min));
+    var maxBad = numeric && maxSet && !isFinite(Number(f.max));
+
     // C-1: effective min > max (blank number min counts as 0; "Hoje" resolved now)
     if (numeric) {
-      if (maxSet && effectiveMin(f) > Number(f.max)) { add('C-1', 'block', 'min', isEmptyValue(f.min) ? C1_NEG_MIN : C1_MSG); }
+      if (!minBad && !maxBad && maxSet && effectiveMin(f) > Number(f.max)) { add('C-1', 'block', 'min', isEmptyValue(f.min) ? C1_NEG_MIN : C1_MSG); }
     } else if (textLike) {
       if (isWhole(f.minLength) && isWhole(f.maxLength) && f.minLength > f.maxLength) { add('C-1', 'block', 'minLength', C1_MSG); }
     } else if (dateLike && lo !== null && hi !== null && compareValues(lo, hi) > 0) {
@@ -462,20 +498,21 @@
     }
 
     // C-2: min = max (warning)
-    if (numeric && minSet && maxSet && Number(f.min) === Number(f.max)) { add('C-2', 'warn', 'max', 'Só um valor será aceito.'); }
-    if (dateLike && lo !== null && hi !== null && lo === hi) { add('C-2', 'warn', 'max', 'Só um valor será aceito.'); }
+    // C-2 is suppressed for a date range when C-17 fires for the same range (W5-07: one message per problem)
+    if (numeric && minSet && maxSet && !minBad && !maxBad && Number(f.min) === Number(f.max)) { add('C-2', 'warn', 'max', 'Só um valor será aceito.'); }
+    if (dateLike && lo !== null && hi !== null && lo === hi && !(iv && f.rule === 'lt')) { add('C-2', 'warn', 'max', 'Só um valor será aceito.'); }
 
     // C-3: integer kind with fractional limits
     if (base === 'number' && f.numberKind !== 'decimal') {
-      if (minSet && !Number.isInteger(Number(f.min))) { add('C-3', 'block', 'min', 'Use números inteiros no mínimo e no máximo.'); }
-      if (maxSet && !Number.isInteger(Number(f.max))) { add('C-3', 'block', 'max', 'Use números inteiros no mínimo e no máximo.'); }
+      if (minSet && !minBad && !Number.isInteger(Number(f.min))) { add('C-3', 'block', 'min', 'Use números inteiros no mínimo e no máximo.'); }
+      if (maxSet && !maxBad && !Number.isInteger(Number(f.max))) { add('C-3', 'block', 'max', 'Use números inteiros no mínimo e no máximo.'); }
     }
 
     // C-4: more decimals than the field allows (money 2, decimal kind = decimals)
     if (numeric && (base === 'money' || f.numberKind === 'decimal')) {
       var d = decimalsOf(f);
-      if (minSet && decimalPlaces(Number(f.min)) > d) { add('C-4', 'block', 'min', 'Use no máximo ' + d + ' casas decimais.'); }
-      if (maxSet && decimalPlaces(Number(f.max)) > d) { add('C-4', 'block', 'max', 'Use no máximo ' + d + ' casas decimais.'); }
+      if (minSet && !minBad && decimalPlaces(Number(f.min)) > d) { add('C-4', 'block', 'min', 'Use no máximo ' + d + ' casas decimais.'); }
+      if (maxSet && !maxBad && decimalPlaces(Number(f.max)) > d) { add('C-4', 'block', 'max', 'Use no máximo ' + d + ' casas decimais.'); }
     }
 
     // C-5: decimal places outside 1-4
@@ -484,7 +521,7 @@
     }
 
     // C-6: money cannot be negative
-    if (base === 'money' && minSet && Number(f.min) < 0) { add('C-6', 'block', 'min', 'Valor em reais não pode ser negativo.'); }
+    if (base === 'money' && minSet && !minBad && Number(f.min) < 0) { add('C-6', 'block', 'min', 'Valor em reais não pode ser negativo.'); }
 
     // C-7a / C-7b / C-8: text lengths
     if (textLike) {
@@ -495,7 +532,9 @@
       if (!isEmptyValue(f.minLength) && (!isWhole(f.minLength) || f.minLength < 0 || f.minLength > cap)) {
         add('C-7b', 'block', 'minLength', 'Informe um número inteiro entre 0 e ' + cap + '.');
       }
-      if (isWhole(f.minLength) && f.minLength > 0 && !f.required) {
+      /* W5-07: C-8 is suppressed when C-1 fires for the same length pair (minLength > maxLength). */
+      var lengthPairBad = isWhole(f.minLength) && isWhole(f.maxLength) && f.minLength > f.maxLength;
+      if (isWhole(f.minLength) && f.minLength > 0 && !f.required && !lengthPairBad) {
         add('C-8', 'warn', 'minLength', 'Vale quando a pessoa preencher.');
       }
     }
@@ -538,6 +577,14 @@
     if (iv && f.rule === 'lt' && lo !== null && hi !== null && lo === hi) {
       add('C-17', 'block', 'min', 'Com a regra "início antes do fim", os limites precisam permitir pelo menos dois valores.');
     }
+
+    // C-18: numeric min or max beyond 999.999.999.999,99 in absolute value (W5-03)
+    if (numeric && minSet && !minBad && Math.abs(Number(f.min)) > MAX_ABS) { add('C-18', 'block', 'min', MAX_ABS_MSG); }
+    if (numeric && maxSet && !maxBad && Math.abs(Number(f.max)) > MAX_ABS) { add('C-18', 'block', 'max', MAX_ABS_MSG); }
+
+    // C-19: numeric min or max that is not a finite number (W5-04). The id is an implementation choice (DESIGN §5.11 names only the message).
+    if (minBad) { add('C-19', 'block', 'min', MSG.number); }
+    if (maxBad) { add('C-19', 'block', 'max', MSG.number); }
     return out;
   }
 
@@ -552,6 +599,8 @@
   api._now = function () { return new Date(); };
   api.today = today;
   api.parseNumber = parseNumber;
+  api.normalizePaste = normalizePaste;
+  api.isDecimalKind = isDecimalKind;
   api.formatNumber = formatNumber;
   api.formatLive = formatLive;
   api.effectiveMin = effectiveMin;
