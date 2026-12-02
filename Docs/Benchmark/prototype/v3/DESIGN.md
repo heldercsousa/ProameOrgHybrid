@@ -557,6 +557,21 @@ Closed with no action: W3-03 (the F4 return route works for in-app navigation; t
 | W7-12 | Administradores help: "Mantenha pelo menos um Root ativo. Root: administrador com acesso total, inclusive a Configurações." |
 | W7-13 | "Restaurar dados de exemplo?" dialog: cancel button "Manter meus dados" instead of "Cancelar". Form sheets (e.g. "Conceder acesso") keep "Cancelar". |
 
+### 5.14 Deep-review W8 accessibility rules (2026-12-02)
+Source: `Docs/Management/cross-cutting/prototype-v3-deep-review/findings/W8-accessibility.md`.
+
+| ID | Rule |
+|---|---|
+| W8-01 | A toast with an action (e.g. "Desfazer") moves focus to that action button when it appears. Escape dismisses it and returns focus to the element that was focused before. The toast stays persistent until it is acted on or dismissed. |
+| W8-02 | `#toast` is always in the DOM as an `aria-live="polite"` region (never `hidden`). It is shown and hidden with a CSS class. To announce a message, clear the text first, then set the new text about 100 ms later, so a repeated or replacing message is announced again. |
+| W8-03 | Auto-hiding toasts and snackbars show for at least 5 s. The timer pauses while the pointer is over the toast or focus is inside it. A persistent or action toast has a close button labelled "Fechar". |
+| W8-04 | The error summary keeps receiving focus but has no `role=alert`. It is `role="group"` with `aria-labelledby` pointing to its heading, so it is announced once. |
+| W8-05 | A required radio group has `aria-required="true"`. When it fails validation it also gets `aria-invalid="true"`, which is removed once it is valid. |
+| W8-06 | The signup Endereço field has `autocomplete="street-address"`. The CadÚnico/NIS field has no autocomplete token. |
+| W8-07 | Project card titles on S04 Projetos are `h2` elements with the current card-title styling, so there is no skipped heading level after the `h1`. |
+| W8-08 | Each rules section in the project editor has a unique accessible name that includes its field label. |
+| W8-09 | Prototype-only: the page has `scroll-padding-bottom` equal to the Protótipo button height + 16 px, so focused elements scroll clear of it. The toast sits above the button. This is not needed in the product. |
+
 ## 6. Layout direction
 
 The identity is fixed by the manual; this section only decides arrangement and hierarchy.

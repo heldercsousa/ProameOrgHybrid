@@ -374,6 +374,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "findings", "findings", "{12
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W5-forms.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W5-forms.md
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W6-layout-critique.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W6-layout-critique.md
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W7-copy.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W7-copy.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W8-accessibility.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W8-accessibility.md
 	EndProjectSection
 EndProject
 Global
