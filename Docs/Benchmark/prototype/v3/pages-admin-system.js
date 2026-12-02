@@ -646,7 +646,7 @@
     var errors = [];
     if (!capOk) { errors.push({ id: 'cfg-cap', message: MSG_CAP }); }
     if (!filterOk) { errors.push({ id: 'cfg-filter', message: MSG_FILTER }); }
-    U().errorSummary(document.getElementById('cfg-summary'), errors);
+    U().errorSummary(document.getElementById('cfg-summary'), errors, 'Não foi possível salvar. Confira os campos marcados e tente de novo.');
     if (errors.length) { document.getElementById(errors[0].id).focus(); return; }
     var pass = val('cfg-smtp-pass');
     S.smtp = {

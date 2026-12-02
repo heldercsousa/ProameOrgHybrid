@@ -273,7 +273,7 @@
         errEl.hidden = !message;
         if (message) { errors.push({ id: r[1], message: message }); }
       });
-      U().errorSummary(document.getElementById('pages-summary'), errors);
+      U().errorSummary(document.getElementById('pages-summary'), errors, 'Não foi possível salvar. Confira os campos marcados e tente de novo.');
       if (errors.length) { return; }
       var v = function (k) { return valueOf('f-' + k); };
       A().savePages({
