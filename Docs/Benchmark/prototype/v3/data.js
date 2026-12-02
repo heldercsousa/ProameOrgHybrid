@@ -20,7 +20,7 @@
     baseField('nome', 'Nome', 'text', 'Nome completo.'),
     baseField('endereco', 'Endereço', 'text', 'Rua, número e bairro.'),
     baseField('telefone', 'Telefone', 'phone', 'Com DDD, por exemplo (61) 99999-9999.'),
-    baseField('cad_unico', 'Cad. Único', 'text', 'Número do Cadastro Único (governo). Se não souber, procure o CRAS.')
+    baseField('cad_unico', 'Cad. Único', 'nis', 'Número do Cadastro Único (governo). Se não souber, procure o CRAS.')
   ];
 
   global.PROAME_V3_SEED = {

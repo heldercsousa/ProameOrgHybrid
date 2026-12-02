@@ -11,13 +11,50 @@
   var MSG = {
     required: 'Preencha este campo.',
     choose: 'Escolha uma opção.',
-    phone: 'Informe o telefone com DDD, por exemplo (61) 99999-9999.',
+    phone: 'Telefone incompleto. Use (DDD) e o número.',
+    cep: 'CEP incompleto.',
+    nis: 'NIS incompleto: são 11 dígitos.',
     email: 'Informe um e-mail válido, como nome@exemplo.com.',
     number: 'Informe um número.',
     range: 'Informe o início e o fim.',
     rangeOrder: 'O fim deve ser depois do início.',
     consent: 'Marque para concordar com o uso dos seus dados.'
   };
+
+  /* Input masks (R2-L1..L4): the mask is fixed by the field type. Digits only; a longer paste keeps its last N digits
+     (so "+55 61 99999-9999" becomes "(61) 99999-9999"). Values are personal data: never logged. */
+  var MASK_DIGITS = { phone: 11, cep: 8, nis: 11 };
+  var INPUTMODE = { phone: 'tel', cep: 'numeric', nis: 'numeric', number: 'numeric', email: 'email' };
+
+  function maskDigits(kind, raw) {
+    var d = String(raw).replace(/\D/g, '');
+    var max = MASK_DIGITS[kind];
+    return d.length > max ? d.slice(-max) : d;
+  }
+
+  /* Progressive formatting while typing: phone (DD) XXXX-XXXX or (DD) XXXXX-XXXX; CEP 00000-000; NIS 000.00000.00-0. */
+  function formatMask(kind, d) {
+    if (kind === 'cep') { return d.slice(0, 5) + (d.length > 5 ? '-' + d.slice(5) : ''); }
+    if (kind === 'nis') {
+      return d.slice(0, 3) + (d.length > 3 ? '.' + d.slice(3, 8) : '') +
+        (d.length > 8 ? '.' + d.slice(8, 10) : '') + (d.length > 10 ? '-' + d.slice(10) : '');
+    }
+    if (d.length === 0) { return ''; }
+    if (d.length <= 2) { return '(' + d + (d.length === 2 ? ')' : ''); }
+    var rest = d.slice(2);
+    var cut = rest.length > 8 ? 5 : 4;
+    return '(' + d.slice(0, 2) + ') ' + rest.slice(0, cut) + (rest.length > cut ? '-' + rest.slice(cut) : '');
+  }
+
+  /* applyMask(input, kind: 'phone'|'cep'|'nis'): rewrites the input value in place. */
+  function applyMask(input, kind) {
+    input.value = formatMask(kind, maskDigits(kind, input.value));
+  }
+
+  document.addEventListener('input', function (ev) {
+    var kind = ev.target && ev.target.getAttribute ? ev.target.getAttribute('data-mask') : null;
+    if (kind) { applyMask(ev.target, kind); }
+  });
 
   /* Control id for a field; error-summary anchors point here. datetime-range links to its start input. */
   function controlId(f) { return f.type === 'datetime-range' ? 'f-' + f.key + '_ini' : 'f-' + f.key; }
@@ -68,10 +105,11 @@
     } else {
       var extra = '';
       if (f.key === 'nome') { extra = ' autocomplete="name"'; }
-      if (f.key === 'telefone') { extra = ' autocomplete="tel" inputmode="tel"'; }
-      if (f.key === 'cad_unico') { extra = ' inputmode="numeric"'; }
+      if (f.key === 'telefone') { extra = ' autocomplete="tel"'; }
       if (f.type === 'email') { extra = ' autocomplete="email"'; }
-      if (f.type === 'number') { extra = ' inputmode="numeric" min="0"'; }
+      if (INPUTMODE[f.type]) { extra += ' inputmode="' + INPUTMODE[f.type] + '"'; }
+      if (f.type === 'number') { extra += ' min="0"'; }
+      if (MASK_DIGITS[f.type]) { extra += ' data-mask="' + f.type + '"'; }
       ctl = '<input class="input" id="' + id + '" name="' + f.key + '" type="' + inputType(f.type) + '"' + extra +
         ' aria-describedby="' + describe + '"' + reqAttr + '>';
     }
@@ -119,7 +157,8 @@
     /* requiredMessage: optional per-field wording (R2-H3). */
     if (f.required && !v) { msg = f.type === 'select' || f.type === 'choice-cards' ? MSG.choose : (f.requiredMessage || MSG.required); }
     else if (v && f.type === 'phone' && !/^\d{10,11}$/.test(digits)) { msg = MSG.phone; }
-    else if (v && f.key === 'cad_unico' && !/^\d{9,11}$/.test(digits)) { msg = MSG.number; }
+    else if (v && f.type === 'cep' && digits.length !== 8) { msg = MSG.cep; }
+    else if (v && f.type === 'nis' && digits.length !== 11) { msg = MSG.nis; }
     else if (v && f.type === 'email' && !el.checkValidity()) { msg = MSG.email; }
     else if (v && f.type === 'number' && Number(v) <= 0) { msg = MSG.number; }
     setError(f, msg, el);
@@ -230,6 +269,7 @@
 
   window.ProameForms = {
     fieldHtml: fieldHtml,
+    applyMask: applyMask,
     validateAll: validateAll,
     answersFor: answersFor,
     consentBlock: consentBlock,

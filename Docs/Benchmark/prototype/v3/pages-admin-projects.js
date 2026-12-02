@@ -15,7 +15,7 @@
   /* The 10 field types (DESIGN 3.3 / 7.7) mapped to the fieldHtml types in forms.js. */
   var FIELD_TYPES = [
     ['text', 'Texto'], ['textarea', 'Texto longo'], ['number', 'Número'], ['date', 'Data'], ['time', 'Hora'],
-    ['email', 'E-mail'], ['phone', 'Telefone'], ['select', 'Seleção (lista)'], ['checkbox', 'Sim/não (caixa de seleção)'],
+    ['email', 'E-mail'], ['phone', 'Telefone'], ['cep', 'CEP'], ['nis', 'NIS (CadÚnico)'], ['select', 'Seleção (lista)'], ['checkbox', 'Sim/não (caixa de seleção)'],
     ['datetime-range', 'Intervalo de datas e horas']
   ];
   var ICON_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon-lock"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 1 0-8 0z"/></svg>';
