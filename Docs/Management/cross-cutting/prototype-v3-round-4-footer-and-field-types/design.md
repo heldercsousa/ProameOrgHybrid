@@ -38,6 +38,9 @@
   - `.contact-text` becomes `flex: 0 1 auto` (shrink-to-content).
   - The copy button moves *inside* the value line: `<span class="contact-value">link copyBtn</span>`, an inline-flex with `gap: var(--s1)` and `align-items: center`.
   - The button no longer reaches the column edge.
+
+  > **Spec updated 2026-12-02:** `.contact-value` uses `flex-wrap: nowrap` instead of `wrap`. With `wrap`, a long Endereço link takes a full line and the copy button drops below it, which fails AC-R4-1a; the link now wraps its own text and the button stays beside it.
+
 - **Copy button (MD3 standard icon button):**
   - No border; a 20 px glyph in a 40 × 40 px visual container; colour `--ink-2`.
   - Hover/focus state layer as today.
@@ -146,6 +149,8 @@ The admin type picker groups the types with `<optgroup>` and shows each type's f
 - **Limits:** `min` / `max` as in §3.2, applied **to each filled end**. Both ends must fall inside the limits. An empty optional end is not checked. With `rule = none` and time limits, both ends must still be inside the window, so a range crossing midnight is only possible without limits (the C-10-style informative note in the card says so).
 - **MudBlazor:** two pickers inside a `MudStack` under one fieldset legend. `MudDateRangePicker` is not used, because it cannot express per-end required.
 
+> **Spec updated 2026-12-02 (T4a admin type picker and interval card):** Choices not spelled out in §3 or §3.3. (a) The rule select's label is "Regra entre início e fim" (the help is the §3.3 sentence, linked with aria-describedby). (b) The interval card is a plain `div`, not a fieldset, so the legend carries no marker. (c) The type picker keeps the §3 `optgroup` order. A select keeps `options` only when its type owns them, so the save and validate steps read `options` for select only.
+
 ### 3.4 Text lengths
 - `minLength` and `maxLength` are whole numbers. `maxLength` becomes the `maxlength` attribute, with a live counter "N/max" under the field (`MudTextField Counter`).
 - `minLength` on an optional field means "if filled, at least N". The admin card says so: "Vale quando a pessoa preencher."
@@ -201,6 +206,18 @@ The admin's configuration is validated **live**, on each change, and **on save**
 - Switching to an interval sets `startRequired = endRequired = required`.
 - Switching from an interval sets `required = startRequired || endRequired`.
 - Settings the field does not own are never stored. Owned settings come from one table, `TYPE_SETTINGS`, and both the admin UI and the cleanup read it. One source of truth.
+
+> **Spec updated 2026-12-02:** Implementation choices in `field-rules.js` not spelled out above. (a) Fixed `min`/`max` carry from `date` to `datetime` as `YYYY-MM-DDT00:00` / `YYYY-MM-DDT23:59`; `today` carries unchanged. (b) `number` → `money` drops `min`/`max` (no carry pair listed in this section). (c) `normalizeField` fills the §3 defaults for missing `maxLength` (text 200, textarea 1000), `numberKind` (integer), `decimals` (2, decimal only), `rule` (lt) and `display` (auto); a missing `maxLength` is therefore not "no limit" for text fields. (d) `key` and `type` are kept alongside the common keys.
+
+> **Spec updated 2026-12-02 (T2b values and validation):** Wording and representation not spelled out above. (a) A blank number/money min counts as 0 in range messages too (the effective minimum of §3.1), so the message reads "Informe um valor entre 0 e 10." for max-only. (b) New format messages: "Informe uma data válida.", "Informe um horário válido.", "Informe uma data e hora válida.". (c) Datetime range messages say "Informe uma data e hora …"; time range messages say "Informe um horário …". (d) Text overflow past `maxLength` gives "Escreva até N caracteres.". (e) C-16 detection: a `min`/`max` stored as `""` means "Data fixa" with no value; an absent key means "Sem limite". (f) An empty required select says "Escolha uma opção." (existing forms.js wording).
+
+> **Spec updated 2026-12-02 (T2c config matrix and hints):** Choices not spelled out in §3.5 or §4. (a) Hint wording: a number shows "Entre/A partir de/Até"; a money hint is "Valor em reais, entre/a partir de/até …"; an interval prefixes its base wording with "Início e fim: "; money with no limit has no hint. (b) Setting keys reported per rule: C-2 `max`, C-9 `rule`, C-10 `startRequired`, C-12 `display`, C-13/C-14 `options`, C-15 `label`, C-16 `min`/`max`, C-17 `min`. (c) Select counts ignore blank options; "Outro" counts when `allowOther` is on and is compared with literal options case-insensitively after trim. (d) C-9 noun: "data", "hora", "data e hora" for the three interval kinds. (e) C-8 fires only for a positive `minLength` on an optional field. C-4 on an integer kind is covered by C-3 and is not repeated.
+
+> **Spec updated 2026-12-02 (T3a public forms):** Choices not spelled out in §2–§3.3. (a) `validateRange(f, {ini, fim})` returns `{msg, end: 'ini'|'fim'}` or null, and `validateValue` delegates to it. Cross-end and rule errors are attributed to `fim`. (b) One message per interval, shown under the field. `aria-invalid` goes on the failing end, and the error-summary link targets that end. (c) An interval answer is "início até fim", or the single filled end. (d) Date, time and datetime inputs take native `min`/`max` from `resolveLimit`. (e) Date-kind fields are validated only through `validateValue`, which normalizes the field, so a `requiredMessage` key on those kinds is no longer used (no seed or admin control sets it).
+
+> **Spec updated 2026-12-02 (T3b public number, text and error a11y):** Choices not spelled out in §3.1, §3.4, §3.5 or §4. (a) Answers carry `value` (pt-BR display, used by inbox/export) and `raw` (canonical: number, YYYY-MM-DD…, {ini,fim}). (b) The money `R$` prefix is a text caption in the existing `.input-row` (no new CSS). (c) The §3.4 counter is a `<p>` with id `c-<key>` and `aria-live="polite"`, updated after a 300 ms debounce; it is shown for text and texto longo only. (d) The counter is not added to `aria-describedby`; the error and hint are. (e) A checkbox marked required carries `aria-required="true"`. (f) Number and money validation calls `validateValue` with the parsed number, so the local `Number(v) <= 0` check and its message are removed.
+
+> **Spec updated 2026-12-02 (T4b admin builder rules):** Choices not spelled out in §3.1–§3.5 or §4. (a) Limit modes read "Sem limite", "Hoje", "Data fixa"; time limits use "Horário fixo" and have no Hoje. Value labels: "Data mínima/máxima", "Data e hora mínima/máxima", "Horário mínimo/máximo". (b) Money labels: "Mínimo (R$)", "Máximo (R$)". (c) A blank number or money limit removes the key (no limit). A blank length removes the key, so the §3.4 default applies. (d) Number kind is "Tipo" (Inteiro/Decimal); decimals are "Casas decimais" (1–4). A stored value outside 1–4 is listed as it is, so C-5 stays visible. (e) Blocking messages in the card and in the save summary come only from checkConfig (C-13 and C-15 use the §4 wording, replacing the earlier admin wording). (f) Warnings show as notes and never set aria-invalid. Checks refresh on every draft change and on first render.
 
 **Runtime validation order** (public form, per field): the first failing step gives the message.
 1. **Required:** for intervals, per end, "Informe o início." / "Informe o fim.". For checkbox: "Marque esta opção para continuar.".

@@ -129,68 +129,68 @@ Each task lists Files owned, Consumes, Produces, ACs and Review lane. Estimates 
 - **Files owned:** `forms.js` (`fieldHtml`, `validateField`, mask wiring, answer formatting).
 - **Consumes:** `parseNumber`, `formatNumber`, `formatLive`, `effectiveMin`, `validateValue`, `hint`. Delete the local number checks.
 - **ACs:** AC-R4-3b, 3c, 3f, 4c, 4e, 4f (public half). Review Focus 1 and 2.
-- [ ] Number and money inputs:
+- [x] Number and money inputs:
   - `type=text`, `inputmode` `numeric` or `decimal`, and an "R$" prefix for money;
   - live format through `formatLive`, with the caret restored from the right;
   - `-` is accepted only when `effectiveMin(f) < 0`;
   - the stored value is canonical;
   - answers display through `formatNumber`.
-- [ ] Text and texto longo: the `maxlength` attribute plus a live counter "N/max" (`aria-live=polite`, debounced). `minLength` goes through `validateValue`.
-- [ ] Every field:
+- [x] Text and texto longo: the `maxlength` attribute plus a live counter "N/max" (`aria-live=polite`, debounced). `minLength` goes through `validateValue`.
+- [x] Every field:
   - append `hint(f)` to its help;
   - on error, set `aria-invalid` and `aria-describedby`;
   - a failed submit moves focus to the error summary;
   - a required checkbox shows "Marque esta opção para continuar.".
-- [ ] Playwright scratch tests:
+- [x] Playwright scratch tests:
   - AC-R4-3b, 3c, 3f, 4c, 4e and 4f, the last checking `aria-required`, `aria-invalid`, describedby and `document.activeElement` = the summary;
   - Review Focus 1: paste "R$ 1.234,56" → shown "1.234,56", stored 1234.56;
-  - Review Focus 2: on "1.234", put the caret after "1" and press Delete → "234" with the caret before "2".
-- [ ] Commit `feat(prototype-v3): forms number masks, text lengths, hints, error a11y`.
+  - Review Focus 2: on "1.234", put the caret after "1" and press Backspace → "234" with the caret before "2".
+- [x] Commit `feat(prototype-v3): forms number masks, text lengths, hints, error a11y`.
 
 ### Task 4a: Admin builder — type picker and interval card (§3, §3.3), ~60 min
 - **Files owned:** `pages-admin-projects.js`: remove `FIELD_TYPES`/`TYPE_FORMAT` (16-19) in favour of `TYPES`; `builderItemHtml` ~200; new field ~429.
 - **Consumes:** `TYPES`, `switchType`, `normalizeField`. **ACs:** AC-R4-3a, AC-R4-4b, AC-R4-4d (UI).
-- [ ] The type `<select>` uses one `<optgroup>` per group, and each option reads `label — format`.
-- [ ] A type change calls `switchType` and re-renders the card.
-- [ ] Interval card, in order:
+- [x] The type `<select>` uses one `<optgroup>` per group, and each option reads `label — format`.
+- [x] A type change calls `switchType` and re-renders the card.
+- [x] Interval card, in order:
   1. a checkbox "Início obrigatório";
   2. a `rule` select with the §3.3 labels and the help "Fim depois do início é a mesma regra (<).";
   3. a checkbox "Fim obrigatório".
 
   These replace "Campo obrigatório". For `time-range`, add the informative note "Com limites de horário, um intervalo que passa da meia-noite (ex.: 22:00–06:00) não é aceito. Para isso, deixe os limites em branco e use Sem regra." (my wording of §3.3; ux-copy reviews it in T6).
-- [ ] Playwright scratch covers AC-R4-3a, 4b and 4d. Commit `feat(prototype-v3): admin type picker groups and interval card`.
+- [x] Playwright scratch covers AC-R4-3a, 4b and 4d. Commit `feat(prototype-v3): admin type picker groups and interval card`.
 
 ### Task 4b: Admin builder — Regras de preenchimento and live conflict checks (§2, §3, §4), ~90 min
 - **Files owned:** `pages-admin-projects.js`.
 - **Consumes:** `TYPE_SETTINGS`, `checkConfig`, `resolveLimit`, and the `forms.js` render for the preview. **ACs:** AC-R4-2 (admin), AC-R4-4a (UI), AC-R4-4f (admin half). Review Focus 4.
-- [ ] Add a "Regras de preenchimento" block. Show only the settings in `TYPE_SETTINGS[type]`:
+- [x] Add a "Regras de preenchimento" block. Show only the settings in `TYPE_SETTINGS[type]`:
   - **number:** Tipo (Inteiro / Decimal), Casas decimais (1–4, hidden for Inteiro), Mínimo, Máximo.
   - **money:** Mínimo, Máximo (R$).
   - **date, datetime and intervals:** limit mode (Sem limite / Hoje / Data fixa) plus a value. `time` and `time-range` have no Hoje.
   - **text:** Mínimo de caracteres, Máximo de caracteres.
   - **select:** Exibição (Automática (recomendado) / Botões de opção / Lista suspensa), with the help "Automática mostra botões até 6 opções e lista acima disso."
-- [ ] Run `checkConfig` on every input change **and on the card's first render**:
+- [x] Run `checkConfig` on every input change **and on the card's first render**:
   - show `block` results inline under their setting, with `aria-invalid` and describedby;
   - show `warn` results as a note;
   - block saving while any `block` remains;
   - the existing error summary lists each blocker, and its link focuses the setting.
-- [ ] The preview re-renders through `forms.js` on every change.
-- [ ] Playwright scratch tests:
+- [x] The preview re-renders through `forms.js` on every change.
+- [x] Playwright scratch tests:
   - AC-R4-2 (admin), 4a (one case per block/warn rule), 4f (admin);
   - Review Focus 4: put a field with min > max into localStorage, open the builder, and check that the C-1 error is visible before any input.
-- [ ] Commit `feat(prototype-v3): admin builder settings with live conflict checks`.
+- [x] Commit `feat(prototype-v3): admin builder settings with live conflict checks`.
 
 ### Task 5: Seeds, release entry, DESIGN.md (§5), ~45 min
 - **Files owned:** `data.js` (lines 222, 241, 244 and the release list), `DESIGN.md`.
 - **Consumes:** the T2a field shape. **ACs:** AC-R4-5.
-- [ ] Seeds per §5:
+- [x] Seeds per §5:
   - `periodo`: `startRequired`, `endRequired`, `rule: 'lt'`;
   - `data_nascimento`: `max: 'today'`;
   - `horario` becomes a `time-range` "Horário disponível": Início required, Fim optional, `lt`, 07:00–22:00;
   - new `pessoas_casa`: integer 1–20, required, with the LGPD purpose help from §5.
-- [ ] Add the release entry "Rodada 4", with pt-BR bullets.
-- [ ] DESIGN.md: add R4-1 and R4-2 sections plus a field-type and config-matrix summary, linking the spec rather than copying its tables. Mark AC-R3-8 as superseded by AC-R4-1.
-- [ ] Playwright scratch covers AC-R4-5, and each seed passes `checkConfig` with no `block` result.
+- [x] Add the release entry "Rodada 4", with pt-BR bullets.
+- [x] DESIGN.md: add R4-1 and R4-2 sections plus a field-type and config-matrix summary, linking the spec rather than copying its tables. Mark AC-R3-8 as superseded by AC-R4-1.
+- [x] Playwright scratch covers AC-R4-5, and each seed passes `checkConfig` with no `block` result.
 - [ ] Commit `docs(prototype-v3): round-4 seeds, release note, DESIGN.md`. Push the branch, then report the changed files and AC → test mapping.
 
 ### Task 6 (orchestrator): tool order, matrix, verifier, merge

@@ -12,15 +12,165 @@
   var MAX_PHOTO_BYTES = 1048576; /* 1 MB (DESIGN 7.7 photo help) */
   var MAX_PHOTOS = 6; /* photo-count cap (DESIGN F5; value is a prototype assumption) */
   var SKELETON_MS = 150;
-  /* The 12 field types (DESIGN 3.3 / 7.7) mapped to the fieldHtml types in forms.js. */
-  var FIELD_TYPES = [
-    ['text', 'Texto'], ['textarea', 'Texto longo'], ['number', 'Número'], ['date', 'Data'], ['time', 'Hora'],
-    ['email', 'E-mail'], ['phone', 'Telefone'], ['cep', 'CEP'], ['nis', 'NIS (CadÚnico)'], ['select', 'Seleção (lista)'], ['checkbox', 'Sim/não (caixa de seleção)'],
-    ['datetime-range', 'Intervalo de datas e horas']
-  ];
-  /* R3-6: the mask belongs to the type; its format is shown in the type picker (Telefone also takes +, R3-3). */
-  var TYPE_FORMAT = { phone: '(61) 99999-9999 ou +…', cep: '00000-000', nis: '000.00000.00-0' };
-  function typeOption(t) { return TYPE_FORMAT[t[0]] ? t[1] + ' — ' + TYPE_FORMAT[t[0]] : t[1]; }
+  function R() { return window.ProameFieldRules; }
+  /* R4 §3: the type picker reads field-rules.js TYPES, one optgroup per group, each option "label — format". */
+  function fieldTypeOptionsHtml(current) {
+    var groups = [];
+    R().TYPES.forEach(function (t) { if (groups.indexOf(t.group) < 0) { groups.push(t.group); } });
+    return groups.map(function (g) {
+      return '<optgroup label="' + esc(g) + '">' + R().TYPES.filter(function (t) { return t.group === g; }).map(function (t) {
+        return '<option value="' + t.key + '"' + (t.key === current ? ' selected' : '') + '>' +
+          esc(t.format ? t.label + ' — ' + t.format : t.label) + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
+  }
+  /* Interval types own the `rule` setting (field-rules TYPE_SETTINGS, R4 §3.3). */
+  function isIntervalType(type) { return (R().TYPE_SETTINGS[type] || []).indexOf('rule') >= 0; }
+
+  /* ---------- R4 §4 / T4b: "Regras de preenchimento" and live conflict checks ---------- */
+  var BASE_OF = { 'date-range': 'date', 'time-range': 'time', 'datetime-range': 'datetime' };
+  var LIMIT_INPUT = { date: 'date', time: 'time', datetime: 'datetime-local' };
+  var LIMIT_VALUE_LABEL = {
+    date: { min: 'Data mínima', max: 'Data máxima' },
+    time: { min: 'Horário mínimo', max: 'Horário máximo' },
+    datetime: { min: 'Data e hora mínima', max: 'Data e hora máxima' }
+  };
+  /* Element id prefix per setting; min/max ids depend on the limit mode and come from ctrlIdOf. */
+  var CTRL_PREFIX = {
+    label: 'fb-label-', numberKind: 'fb-nkind-', decimals: 'fb-dec-', minLength: 'fb-minlen-',
+    maxLength: 'fb-maxlen-', rule: 'fb-rule-', startRequired: 'fb-sreq-', endRequired: 'fb-ereq-',
+    display: 'fb-display-', options: 'fb-opts-'
+  };
+  function baseKind(type) { return BASE_OF[type] || type; }
+  function isNumericType(type) { var b = baseKind(type); return b === 'number' || b === 'money'; }
+  /* 'none' = absent key (Sem limite), 'today' = Hoje, 'fixed' = a stored value (may be '' = Data fixa with no value). */
+  function limitMode(f, side) {
+    var v = f[side];
+    if (v === undefined || v === null) { return 'none'; }
+    if (v === 'today' && baseKind(f.type) !== 'time') { return 'today'; }
+    return 'fixed';
+  }
+  function ctrlIdOf(f, setting) {
+    if (setting === 'min' || setting === 'max') {
+      if (isNumericType(f.type)) { return 'fb-' + setting + '-' + f.key; }
+      var mode = limitMode(f, setting);
+      return mode === 'fixed' ? 'fb-lval-' + setting + '-' + f.key : 'fb-lmode-' + setting + '-' + f.key;
+    }
+    return CTRL_PREFIX[setting] ? CTRL_PREFIX[setting] + f.key : null;
+  }
+  function slotHtml(k, setting) {
+    return '<div class="fb-slot" id="fb-slot-' + k + '-' + setting + '" data-setting="' + setting + '" aria-live="polite" hidden></div>';
+  }
+  function optionsHtml(pairs, cur) {
+    return pairs.map(function (p) { return '<option value="' + esc(p[0]) + '"' + (String(p[0]) === String(cur) ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; }).join('');
+  }
+  function numberFieldHtml(f, k, side, label) {
+    var v = f[side];
+    var has = typeof v === 'number' && isFinite(v);
+    return '<div class="field"><label for="fb-' + side + '-' + k + '">' + label + '</label>' +
+      '<input class="input" id="fb-' + side + '-' + k + '" type="number" step="any" data-fb="' + (side === 'min' ? 'numMin' : 'numMax') + '" data-key="' + k + '" value="' + (has ? v : '') + '">' +
+      slotHtml(k, side) + '</div>';
+  }
+  function lengthFieldHtml(f, k, side, label, value) {
+    return '<div class="field"><label for="fb-' + side + 'len-' + k + '">' + label + '</label>' +
+      '<input class="input" id="fb-' + side + 'len-' + k + '" type="number" step="1" data-fb="' + side + 'Length" data-key="' + k + '" value="' + (typeof value === 'number' ? value : '') + '">' +
+      slotHtml(k, side + 'Length') + '</div>';
+  }
+  /* One limit (min or max) for date, datetime and time kinds: mode select, then the value when fixed. */
+  function limitHtml(f, k, side) {
+    var base = baseKind(f.type);
+    var mode = limitMode(f, side);
+    var modes = base === 'time' ? [['none', 'Sem limite'], ['fixed', 'Horário fixo']] : [['none', 'Sem limite'], ['today', 'Hoje'], ['fixed', 'Data fixa']];
+    var sideName = side === 'min' ? 'Mínimo' : 'Máximo';
+    var value = mode === 'fixed' && typeof f[side] === 'string' && f[side] !== 'today' ? f[side] : '';
+    return '<div class="fb-limit">' +
+      '<div class="field"><label for="fb-lmode-' + side + '-' + k + '">' + sideName + '</label>' +
+      '<select class="input" id="fb-lmode-' + side + '-' + k + '" data-fb="limitMode" data-side="' + side + '" data-key="' + k + '">' +
+      optionsHtml(modes, mode) + '</select></div>' +
+      (mode === 'fixed'
+        ? '<div class="field"><label for="fb-lval-' + side + '-' + k + '">' + LIMIT_VALUE_LABEL[base][side] + '</label>' +
+          '<input class="input" id="fb-lval-' + side + '-' + k + '" type="' + LIMIT_INPUT[base] + '" data-fb="limitValue" data-side="' + side + '" data-key="' + k + '" value="' + esc(value) + '"></div>'
+        : '') +
+      slotHtml(k, side) + '</div>';
+  }
+  /* Regras de preenchimento (design §3): only the settings the type owns (TYPE_SETTINGS). */
+  function rulesHtml(f) {
+    var k = f.key;
+    var base = baseKind(f.type);
+    var owned = R().TYPE_SETTINGS[f.type] || [];
+    var body = '';
+    if (base === 'number') {
+      var dec = typeof f.decimals === 'number' ? f.decimals : 2;
+      var decs = [1, 2, 3, 4];
+      if (decs.indexOf(dec) < 0) { decs.push(dec); }
+      body = '<div class="fb-grid"><div class="field"><label for="fb-nkind-' + k + '">Tipo</label>' +
+        '<select class="input" id="fb-nkind-' + k + '" data-fb="numberKind" data-key="' + k + '">' +
+        optionsHtml([['integer', 'Inteiro'], ['decimal', 'Decimal']], f.numberKind === 'decimal' ? 'decimal' : 'integer') + '</select>' + slotHtml(k, 'numberKind') + '</div>' +
+        (f.numberKind === 'decimal'
+          ? '<div class="field"><label for="fb-dec-' + k + '">Casas decimais</label>' +
+            '<select class="input" id="fb-dec-' + k + '" data-fb="decimals" data-key="' + k + '">' +
+            optionsHtml(decs.map(function (d) { return [d, String(d)]; }), dec) + '</select>' + slotHtml(k, 'decimals') + '</div>'
+          : '') + '</div>' +
+        '<div class="fb-grid">' + numberFieldHtml(f, k, 'min', 'Mínimo') + numberFieldHtml(f, k, 'max', 'Máximo') + '</div>';
+    } else if (base === 'money') {
+      body = '<div class="fb-grid">' + numberFieldHtml(f, k, 'min', 'Mínimo (R$)') + numberFieldHtml(f, k, 'max', 'Máximo (R$)') + '</div>';
+    } else if (base === 'text' || base === 'textarea') {
+      var n = R().normalizeField(f);
+      body = '<div class="fb-grid">' + lengthFieldHtml(f, k, 'min', 'Mínimo de caracteres', f.minLength) +
+        lengthFieldHtml(f, k, 'max', 'Máximo de caracteres', n.maxLength) + '</div>';
+    } else if (base === 'select') {
+      body = '<div class="field"><label for="fb-display-' + k + '">Exibição</label>' +
+        '<select class="input" id="fb-display-' + k + '" data-fb="display" data-key="' + k + '" aria-describedby="fb-display-help-' + k + '">' +
+        optionsHtml([['auto', 'Automática (recomendado)'], ['radios', 'Botões de opção'], ['select', 'Lista suspensa']], f.display || 'auto') + '</select>' +
+        '<p class="help" id="fb-display-help-' + k + '">Automática mostra botões até 6 opções e lista acima disso.</p>' +
+        slotHtml(k, 'display') + '</div>';
+    } else if (owned.indexOf('min') >= 0) {
+      body = '<div class="fb-grid">' + limitHtml(f, k, 'min') + limitHtml(f, k, 'max') + '</div>';
+    } else {
+      return '';
+    }
+    return '<section class="fb-rules" aria-labelledby="fb-rules-h-' + k + '"><h3 class="fb-rules-title" id="fb-rules-h-' + k + '">Regras de preenchimento</h3>' + body + '</section>';
+  }
+  /* Writes one owned setting from a rules control. Blank number/length = key removed (no limit / default). */
+  function applyRuleValue(t) {
+    var f = fieldByKey(ed.draft, t.getAttribute('data-key'));
+    if (!f) { return false; }
+    var v = t.value;
+    var blank = String(v).trim() === '';
+    switch (t.getAttribute('data-fb')) {
+      case 'numMin': if (blank) { delete f.min; } else { f.min = Number(v); } return true;
+      case 'numMax': if (blank) { delete f.max; } else { f.max = Number(v); } return true;
+      case 'minLength': if (blank) { delete f.minLength; } else { f.minLength = Number(v); } return true;
+      case 'maxLength': if (blank) { delete f.maxLength; } else { f.maxLength = Number(v); } return true;
+      case 'decimals': f.decimals = Number(v); return true;
+      case 'display': f.display = v; return true;
+      case 'limitValue': f[t.getAttribute('data-side')] = v; return true;
+      default: return false;
+    }
+  }
+  /* Live checks (design §4): the card's messages and aria attributes follow checkConfig. Block = aria-invalid. */
+  function syncChecks(f) {
+    var card = document.querySelector('.fb-item[data-key="' + f.key + '"]');
+    if (!card) { return; }
+    var results = R().checkConfig(f);
+    card.querySelectorAll('.fb-slot').forEach(function (slot) {
+      var setting = slot.getAttribute('data-setting');
+      var hits = results.filter(function (r) { return r.setting === setting; });
+      slot.innerHTML = hits.map(function (r) {
+        return '<p class="' + (r.level === 'block' ? 'error-msg' : 'help') + '">' + esc(r.msg) + '</p>';
+      }).join('');
+      slot.hidden = hits.length === 0;
+      var ctrl = document.getElementById(ctrlIdOf(f, setting));
+      if (!ctrl) { return; }
+      if (hits.some(function (r) { return r.level === 'block'; })) { ctrl.setAttribute('aria-invalid', 'true'); }
+      else { ctrl.removeAttribute('aria-invalid'); }
+      var tokens = (ctrl.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (x) { return x && x !== slot.id; });
+      if (hits.length) { tokens.push(slot.id); }
+      if (tokens.length) { ctrl.setAttribute('aria-describedby', tokens.join(' ')); }
+      else { ctrl.removeAttribute('aria-describedby'); }
+    });
+  }
+  function syncAllChecks(d) { customFields(d).forEach(syncChecks); }
   var ICON_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon-lock"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 1 0-8 0z"/></svg>';
 
   function U() { return window.ProameUI; }
@@ -97,8 +247,8 @@
     return '<div class="admin-head"><h1>' + esc(title) + '</h1></div>';
   }
   function fieldTypeName(type) {
-    for (var i = 0; i < FIELD_TYPES.length; i++) { if (FIELD_TYPES[i][0] === type) { return FIELD_TYPES[i][1]; } }
-    return type;
+    var t = R().TYPES.filter(function (x) { return x.key === type; })[0];
+    return t ? t.label : type;
   }
   function cleanOptions(text) {
     return String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
@@ -198,28 +348,51 @@
       '<div class="check"><input type="checkbox" id="pj-pub" data-bind="published"' + (d.status === 'published' ? ' checked' : '') + '>' +
       '<label for="pj-pub">Publicar no site</label></div></section>';
   }
+  /* R4 §3.3 interval card, in order: "Início obrigatório", the rule select with its help, "Fim obrigatório". */
+  function intervalCardHtml(f, k) {
+    var rules = [['none', 'Sem regra'], ['lt', 'Início antes do fim (<)'], ['lte', 'Início antes ou igual ao fim (≤)'], ['eq', 'Início igual ao fim (=)']];
+    var cur = f.rule || 'lt';
+    var note = f.type === 'time-range'
+      ? '<p class="help">Com limites de horário, um intervalo que passa da meia-noite (ex.: 22:00–06:00) não é aceito. Para isso, deixe os limites em branco e use Sem regra.</p>'
+      : '';
+    return '<div class="fb-interval">' +
+      '<div class="check"><input type="checkbox" id="fb-sreq-' + k + '" data-fb="startRequired" data-key="' + k + '"' + (f.startRequired ? ' checked' : '') + '>' +
+      '<label for="fb-sreq-' + k + '">Início obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>' + slotHtml(k, 'startRequired') +
+      '<div class="field"><label for="fb-rule-' + k + '">Regra entre início e fim</label>' +
+      '<select class="input" id="fb-rule-' + k + '" data-fb="rule" data-key="' + k + '" aria-describedby="fb-rule-help-' + k + '">' +
+      rules.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === cur ? ' selected' : '') + '>' + esc(r[1]) + '</option>'; }).join('') +
+      '</select>' +
+      '<p class="help" id="fb-rule-help-' + k + '">' + esc('Fim depois do início é a mesma regra (<).') + '</p>' + slotHtml(k, 'rule') + '</div>' +
+      '<div class="check"><input type="checkbox" id="fb-ereq-' + k + '" data-fb="endRequired" data-key="' + k + '"' + (f.endRequired ? ' checked' : '') + '>' +
+      '<label for="fb-ereq-' + k + '">Fim obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>' + slotHtml(k, 'endRequired') +
+      note + '</div>';
+  }
   function builderItemHtml(f, n, total) {
     var k = f.key;
+    var reqHtml = isIntervalType(f.type)
+      ? intervalCardHtml(f, k)
+      : '<div class="check"><input type="checkbox" id="fb-req-' + k + '" data-fb="required" data-key="' + k + '"' + (f.required ? ' checked' : '') + '>' +
+        '<label for="fb-req-' + k + '">Campo obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>';
     /* R3-5.1: a select may offer Outro, which reveals a "Qual?" field in the form (forms.js). */
     var opts = f.type === 'select'
       ? '<div class="field"><label for="fb-opts-' + k + '">Opções (uma por linha)</label>' +
-        '<textarea class="input" id="fb-opts-' + k + '" rows="4" data-fb="options" data-key="' + k + '">' + esc((f.options || []).join('\n')) + '</textarea></div>' +
+        '<textarea class="input" id="fb-opts-' + k + '" rows="4" data-fb="options" data-key="' + k + '">' + esc((f.options || []).join('\n')) + '</textarea>' + slotHtml(k, 'options') + '</div>' +
         '<div class="check"><input type="checkbox" id="fb-other-' + k + '" data-fb="allowOther" data-key="' + k + '"' + (f.allowOther ? ' checked' : '') + '>' +
         '<label for="fb-other-' + k + '">Incluir opção Outro (com campo Qual?)<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>'
       : '';
     return '<li class="fb-item" data-key="' + k + '"><fieldset class="fb-body"><legend class="fb-legend">Campo ' + n + '</legend>' +
       '<div class="fb-grid">' +
       '<div class="field"><label for="fb-label-' + k + '">Rótulo do campo <span class="req" aria-hidden="true">*</span></label>' +
-      '<input class="input" id="fb-label-' + k + '" type="text" data-fb="label" data-key="' + k + '" value="' + esc(f.label) + '"></div>' +
+      '<input class="input" id="fb-label-' + k + '" type="text" data-fb="label" data-key="' + k + '" value="' + esc(f.label) + '">' + slotHtml(k, 'label') + '</div>' +
       '<div class="field"><label for="fb-type-' + k + '">Tipo de campo</label>' +
       '<select class="input" id="fb-type-' + k + '" data-fb="type" data-key="' + k + '">' +
-      FIELD_TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === f.type ? ' selected' : '') + '>' + esc(typeOption(t)) + '</option>'; }).join('') +
+      fieldTypeOptionsHtml(f.type) +
       '</select></div></div>' +
-      '<div class="check"><input type="checkbox" id="fb-req-' + k + '" data-fb="required" data-key="' + k + '"' + (f.required ? ' checked' : '') + '>' +
-      '<label for="fb-req-' + k + '">Campo obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>' +
+      reqHtml +
       '<div class="field"><label for="fb-help-' + k + '">Texto de ajuda (opcional)<span class="sr-only"> do campo ' + esc(f.label) + '</span></label>' +
       '<input class="input" id="fb-help-' + k + '" type="text" data-fb="help" data-key="' + k + '" value="' + esc(f.help) + '"></div>' +
       opts +
+      rulesHtml(f) +
       '<div class="fb-actions">' +
       '<button type="button" class="btn btn-outline" id="fb-up-' + k + '" data-act="up" data-key="' + k + '"' + (n === 1 ? ' disabled' : '') + '>Subir<span class="sr-only"> campo ' + esc(f.label) + '</span></button> ' +
       '<button type="button" class="btn btn-outline" id="fb-down-' + k + '" data-act="down" data-key="' + k + '"' + (n === total ? ' disabled' : '') + '>Descer<span class="sr-only"> campo ' + esc(f.label) + '</span></button> ' +
@@ -261,9 +434,11 @@
         '</section></aside>' +
       '</div></div>';
   }
+  /* Runs on every draft change and on the first render: the card's checks and the preview stay in step. */
   function renderPreview() {
     var host = document.getElementById('preview-body');
     if (!host || !ed) { return; }
+    syncAllChecks(ed.draft);
     host.innerHTML = ed.draft.fields.map(function (f) { return F().fieldHtml(f); }).join('') + F().consentBlock() +
       '<button type="button" class="btn btn-primary btn-block" tabindex="-1">Enviar inscrição</button>';
   }
@@ -298,11 +473,11 @@
         errs.push({ id: 'ph-alt-' + p.id, message: 'Foto ' + (i + 1) + ': Descreva a foto para quem usa leitor de tela.' });
       }
     });
+    /* Every blocking config rule (design §4, field-rules checkConfig) is a blocker; warnings do not stop the save. */
     customFields(d).forEach(function (f, i) {
-      if (!f.label.trim()) { errs.push({ id: 'fb-label-' + f.key, message: 'Campo ' + (i + 1) + ': Dê um nome ao campo.' }); }
-      if (f.type === 'select' && cleanOptions(f.options.join('\n')).length < 2) {
-        errs.push({ id: 'fb-opts-' + f.key, message: 'Campo ' + (i + 1) + ': Informe pelo menos 2 opções.' });
-      }
+      R().checkConfig(f).forEach(function (r) {
+        if (r.level === 'block') { errs.push({ id: ctrlIdOf(f, r.setting), message: 'Campo ' + (i + 1) + ': ' + r.msg }); }
+      });
     });
     return errs;
   }
@@ -333,7 +508,10 @@
     var summary = document.getElementById('form-summary');
     d.title = d.title.trim();
     d.description = d.description.trim();
-    customFields(d).forEach(function (f) { f.label = f.label.trim(); f.options = cleanOptions(f.options.join('\n')); });
+    customFields(d).forEach(function (f) {
+      f.label = f.label.trim();
+      if (f.type === 'select') { f.options = cleanOptions((f.options || []).join('\n')); }
+    });
     var errs = validate(d);
     if (errs.length) { U().errorSummary(summary, errs); return; }
     U().errorSummary(summary, []);
@@ -564,6 +742,7 @@
     form.addEventListener('submit', save);
     form.addEventListener('input', function (ev) {
       var t = ev.target;
+      if (t.getAttribute('data-fb') && applyRuleValue(t)) { renderPreview(); return; }
       if (t.hasAttribute('data-bind')) {
         var bind = t.getAttribute('data-bind');
         if (bind === 'published') { ed.draft.status = t.checked ? 'published' : 'draft'; }
@@ -589,10 +768,38 @@
     form.addEventListener('change', function (ev) {
       var t = ev.target;
       if (t.id === 'pj-photo') { onPhotoPicked(t); return; }
+      if (t.getAttribute('data-fb') === 'limitMode') {
+        var fm = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        var side = t.getAttribute('data-side');
+        if (fm) {
+          if (t.value === 'none') { delete fm[side]; }
+          else if (t.value === 'today') { fm[side] = 'today'; }
+          else { fm[side] = typeof fm[side] === 'string' && fm[side] !== 'today' ? fm[side] : ''; }
+        }
+        renderBuilder(['fb-lmode-' + side + '-' + t.getAttribute('data-key')]);
+        renderPreview();
+        return;
+      }
+      if (t.getAttribute('data-fb') === 'numberKind') {
+        var fn = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (fn) { fn.numberKind = t.value; }
+        renderBuilder(['fb-nkind-' + t.getAttribute('data-key')]);
+        renderPreview();
+        return;
+      }
+      if (t.getAttribute('data-fb') && applyRuleValue(t)) { renderPreview(); return; }
       if (t.getAttribute('data-fb') === 'type') {
         var f = fieldByKey(ed.draft, t.getAttribute('data-key'));
-        if (f) { f.type = t.value; }
+        if (f) { ed.draft.fields[ed.draft.fields.indexOf(f)] = R().switchType(f, t.value); }
         renderBuilder(['fb-type-' + t.getAttribute('data-key')]);
+        renderPreview();
+      } else if (t.getAttribute('data-fb') === 'startRequired' || t.getAttribute('data-fb') === 'endRequired') {
+        var fi = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (fi) { fi[t.getAttribute('data-fb')] = t.checked; fi.required = R().isRequired(fi); }
+        renderPreview();
+      } else if (t.getAttribute('data-fb') === 'rule') {
+        var fr = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (fr) { fr.rule = t.value; }
         renderPreview();
       } else if (t.getAttribute('data-fb') === 'required') {
         var f4 = fieldByKey(ed.draft, t.getAttribute('data-key'));

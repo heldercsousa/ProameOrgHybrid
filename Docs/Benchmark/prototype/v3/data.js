@@ -12,6 +12,12 @@
     return f;
   }
 
+  /* R4-5 seeds: type settings (startRequired, endRequired, rule, min, max, numberKind) are set on the field after creation. */
+  function withSettings(f, settings) {
+    Object.keys(settings).forEach(function (k) { f[k] = settings[k]; });
+    return f;
+  }
+
   function answer(key, label, value) {
     return { key: key, label: label, value: value };
   }
@@ -91,6 +97,12 @@
     ],
 
     releases: [
+      { version: '0.8.0', date: '2026-12-02', items: [
+        'Rodapé: contatos com ícone, botão de copiar ao lado do valor e endereço que abre o mapa em nova aba.',
+        'Escolha única: a exibição pode ser automática, em botões ou em lista suspensa; o construtor avisa quando há muitas opções em botões.',
+        'Tipos de campo: número inteiro ou decimal, valor em reais (R$), datas e horas com limites, intervalos de datas, de horas e de data e hora, com máscaras no padrão brasileiro.',
+        'Construtor de formulários: "Regras de preenchimento" por tipo de campo, com verificações ao vivo, avisos e bloqueio ao salvar.'
+      ] },
       { version: '0.7.0', date: '2026-12-02', items: [
         'Campo Qual? para Outro, telefone internacional, contato exigido configurável, rodapé em três colunas e serviços em duas colunas.'
       ] },
@@ -219,7 +231,7 @@
         fields: BASE_FIELDS.concat([
           field('escolaridade', 'Escolaridade', 'select', true, '', ['Fundamental incompleto', 'Fundamental completo', 'Médio incompleto', 'Médio completo', 'Superior']),
           field('possui_celular', 'Possui smartphone ou computador em casa?', 'checkbox', false, 'Marque se possuir.', []),
-          field('periodo', 'Período disponível', 'datetime-range', true, 'Informe o intervalo de datas e horários em que você pode participar.', []),
+          withSettings(field('periodo', 'Período disponível', 'datetime-range', true, 'Informe o intervalo de datas e horários em que você pode participar.', []), { startRequired: true, endRequired: true, rule: 'lt' }),
           field('observacoes', 'Alguma observação?', 'textarea', false, '', [])
         ])
       },
@@ -238,10 +250,12 @@
           { id: 'ph-2a', color: '#8a5100', caption: 'Ensaio de dança esportiva' }
         ],
         fields: BASE_FIELDS.concat([
-          field('data_nascimento', 'Data de nascimento', 'date', true, '', []),
+          withSettings(field('data_nascimento', 'Data de nascimento', 'date', true, '', []), { max: 'today' }),
           field('responsavel', 'Nome do responsável (menores de 18 anos)', 'text', false, '', []),
           field('tamanho', 'Tamanho da camiseta', 'select', true, '', ['P', 'M', 'G', 'GG']),
-          field('horario', 'Horário preferido', 'time', false, '', []),
+          withSettings(field('horario', 'Horário disponível', 'time-range', true, '', []), { startRequired: true, endRequired: false, rule: 'lt', min: '07:00', max: '22:00' }),
+          /* R4-5 / AC-R4-5: household size, integer 1-20; LGPD purpose help is a draft pending Helder approval (design §5). */
+          withSettings(field('pessoas_casa', 'Quantas pessoas moram na casa?', 'number', true, 'Usada só pelo PROAME para organizar o atendimento à família. Inclua você na conta.', []), { numberKind: 'integer', min: 1, max: 20 }),
           /* R3-1 / AC-R3-1b: admin-built select with 7 options, so it renders as a dropdown. */
           field('escolaridade', 'Escolaridade', 'select', false, '', [
             'Sem escolaridade', 'Ensino fundamental incompleto', 'Ensino fundamental completo',
@@ -326,7 +340,7 @@
           answer('data_nascimento', 'Data de nascimento', '10/05/2012'),
           answer('responsavel', 'Nome do responsável (menores de 18 anos)', 'Ana Exemplo'),
           answer('tamanho', 'Tamanho da camiseta', 'M'),
-          answer('horario', 'Horário preferido', '08:00')
+          answer('horario', 'Horário disponível', '08:00 – 12:00')
         ]
       }
     ],

@@ -15,9 +15,6 @@
     cep: 'CEP incompleto.',
     nis: 'NIS incompleto: são 11 dígitos.',
     email: 'Informe um e-mail válido, como nome@exemplo.com.',
-    number: 'Informe um número.',
-    range: 'Informe o início e o fim.',
-    rangeOrder: 'O fim deve ser depois do início.',
     consent: 'Marque para concordar com o uso dos seus dados.',
     other: 'Informe qual.',
     phoneIntl: 'Telefone internacional incompleto. Use + código do país e o número.'
@@ -40,7 +37,11 @@
      (so "+55 61 99999-9999" becomes "(61) 99999-9999"). Values are personal data: never logged.
      R3-3: a phone value that starts with "+" is international: no BR mask, "+" plus up to 15 digits. */
   var MASK_DIGITS = { phone: 11, cep: 8, nis: 11 };
-  var INPUTMODE = { phone: 'tel', cep: 'numeric', nis: 'numeric', number: 'numeric', email: 'email' };
+  var INPUTMODE = { phone: 'tel', cep: 'numeric', nis: 'numeric', email: 'email' };
+  /* §3.1: number and money are text inputs formatted live by field-rules.formatLive. */
+  var NUMERIC = { number: true, money: true };
+  var COUNTER_DEBOUNCE_MS = 300;
+  var counterTimer = null;
 
   function isIntlPhone(raw) { return String(raw).trim().charAt(0) === '+'; }
 
@@ -81,16 +82,72 @@
     input.value = formatMask(kind, maskDigits(kind, input.value));
   }
 
+  /* §3.1 live number format. The caret keeps its place by counting the digits to its right (field-rules.formatLive). */
+  function applyNumber(input) {
+    var R = window.ProameFieldRules;
+    var pos = input.selectionStart === null ? input.value.length : input.selectionStart;
+    var out = R.formatLive(input.value, input.getAttribute('data-num'), Number(input.getAttribute('data-dec')),
+      input.hasAttribute('data-neg'), input.value.length - pos);
+    input.value = out.text;
+    var caret = out.text.length - out.caretFromRight;
+    input.setSelectionRange(caret, caret);
+  }
+
+  /* §3.4 live "N/max" counter, debounced; aria-live=polite is on the counter element. */
+  function updateCounter(input) {
+    var el = document.getElementById(input.getAttribute('data-counter'));
+    if (!el) { return; }
+    clearTimeout(counterTimer);
+    counterTimer = setTimeout(function () { el.textContent = input.value.length + '/' + input.maxLength; }, COUNTER_DEBOUNCE_MS);
+  }
+
   document.addEventListener('input', function (ev) {
-    var kind = ev.target && ev.target.getAttribute ? ev.target.getAttribute('data-mask') : null;
-    if (kind) { applyMask(ev.target, kind); }
+    var t = ev.target;
+    if (!t || !t.getAttribute) { return; }
+    var kind = t.getAttribute('data-mask');
+    if (kind) { applyMask(t, kind); }
+    if (t.hasAttribute('data-num')) { applyNumber(t); }
+    if (t.hasAttribute('data-counter')) { updateCounter(t); }
   });
 
-  /* Control id for a field; error-summary anchors point here. datetime-range links to its start input. */
-  function controlId(f) { return f.type === 'datetime-range' ? 'f-' + f.key + '_ini' : 'f-' + f.key; }
+  /* §3.1 paste into an integer: a pasted decimal ("1.234,56") is truncated, not read as digits (100x error).
+     Text without a comma and text that does not parse fall through to the native paste. */
+  document.addEventListener('paste', function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute || t.getAttribute('data-num') !== 'integer') { return; }
+    var text = ev.clipboardData ? ev.clipboardData.getData('text') : '';
+    if (text.indexOf(',') === -1) { return; }
+    var n = window.ProameFieldRules.parseNumber(text);
+    if (isNaN(n)) { return; }
+    ev.preventDefault();
+    t.setRangeText((n < 0 ? '-' : '') + String(Math.trunc(Math.abs(n))), t.selectionStart, t.selectionEnd, 'end');
+    applyNumber(t);
+  });
+
+  /* Interval types (§3.3): two ends, each its own input. Kinds that carry native limits (§3.2). */
+  var INTERVAL_BASE = { 'date-range': 'date', 'time-range': 'time', 'datetime-range': 'datetime' };
+  var END_INPUT = { date: 'date', time: 'time', datetime: 'datetime-local' };
+  var LIMITED = { date: true, time: true, datetime: true };
+  function isInterval(f) { return Object.prototype.hasOwnProperty.call(INTERVAL_BASE, f.type); }
+
+  /* Control id for the error-summary link. An interval links to the end that is marked invalid (§3.3). */
+  function controlId(f, form) {
+    if (isInterval(f)) {
+      return 'f-' + f.key + (form.elements[f.key + '_fim'].getAttribute('aria-invalid') === 'true' ? '_fim' : '_ini');
+    }
+    return 'f-' + f.key;
+  }
 
   function inputType(t) {
-    return { phone: 'tel', email: 'email', number: 'number', date: 'date', time: 'time', text: 'text' }[t] || 'text';
+    return { phone: 'tel', email: 'email', number: 'number', date: 'date', time: 'time', datetime: 'datetime-local', text: 'text' }[t] || 'text';
+  }
+
+  /* Native min/max attributes from field-rules (§3.2): "Hoje" is already resolved there. */
+  function limitAttrs(f) {
+    var R = window.ProameFieldRules;
+    var lo = R.resolveLimit(f, 'min');
+    var hi = R.resolveLimit(f, 'max');
+    return (lo !== null ? ' min="' + esc(lo) + '"' : '') + (hi !== null ? ' max="' + esc(hi) + '"' : '');
   }
 
   /* Options as { value, text }; a bare string is a label without description. allowOther appends the Outro option. */
@@ -120,7 +177,8 @@
     var id = 'f-' + f.key;
     var opts = normalizeOptions(f);
     var describe = (f.help ? 'h-' + f.key + ' ' : '') + 'e-' + f.key;
-    if (opts.length > 6) {
+    /* §2 Exibição: "Lista suspensa" forces a dropdown, "Botões de opção" forces radios, "Automática" (default) uses R3-1. */
+    if (f.display === 'select' || (f.display !== 'radios' && opts.length > 6)) {
       return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + helpHtml +
         '<select class="input" id="' + id + '" name="' + f.key + '" data-choice="' + f.key + '" aria-describedby="sh-' + f.key + ' ' + describe + '"' + reqAttr + '>' +
         '<option value="">Escolha uma opção</option>' +
@@ -155,7 +213,10 @@
   /* Field renderer for the types: text, phone, email, number, date, time, select, choice-cards, textarea, checkbox, datetime-range. */
   function fieldHtml(f) {
     var id = 'f-' + f.key;
-    var help = f.type === 'phone' ? PHONE_HELP : (f.help || '');
+    var R = window.ProameFieldRules;
+    var norm = R.normalizeField(f);
+    /* §3.5: the generated hint is appended after the admin's help text. */
+    var help = [f.type === 'phone' ? PHONE_HELP : (f.help || ''), R.hint(f)].filter(Boolean).join(' ');
     var helpId = help ? 'h-' + f.key : '';
     var describe = (helpId ? helpId + ' ' : '') + 'e-' + f.key;
     var req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="caption">(opcional)</span>';
@@ -168,36 +229,60 @@
     var reqAttr = f.required || req.indexOf('class="req"') >= 0 ? ' aria-required="true"' : '';
 
     if (f.type === 'checkbox') {
-      return '<div class="field"><div class="check"><input type="checkbox" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '">' +
+      return '<div class="field"><div class="check"><input type="checkbox" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '"' + reqAttr + '>' +
         '<label for="' + id + '">' + esc(f.label) + '</label></div>' + helpHtml + err + '</div>';
     }
-    if (f.type === 'datetime-range') {
-      return '<fieldset class="field fieldset"><legend class="field-label">' + esc(f.label) + req + '</legend>' + helpHtml +
-        '<div class="datetime-pair">' +
-        '<div><label for="' + id + '_ini">Início</label><input class="input" type="datetime-local" id="' + id + '_ini" name="' + f.key + '_ini" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
-        '<div><label for="' + id + '_fim">Fim</label><input class="input" type="datetime-local" id="' + id + '_fim" name="' + f.key + '_fim" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
-        '</div>' + err + '</fieldset>';
+    if (isInterval(f)) {
+      /* §3.3: the legend has no marker; each end carries its own marker and aria-required (§4 per-end required). */
+      var n = window.ProameFieldRules.normalizeField(f);
+      var endHtml = function (end) {
+        var endRequired = end === 'ini' ? n.startRequired : n.endRequired;
+        var name = f.key + '_' + end;
+        var marker = endRequired
+          ? ' <span class="req" aria-hidden="true">*</span><span class="sr-only">obrigatório</span>'
+          : ' <span class="caption">(opcional)</span>';
+        return '<div><label for="f-' + name + '">' + (end === 'ini' ? 'Início' : 'Fim') + marker + '</label>' +
+          '<input class="input" type="' + END_INPUT[INTERVAL_BASE[f.type]] + '" id="f-' + name + '" name="' + name + '" aria-describedby="' + describe + '"' +
+          limitAttrs(f) + (endRequired ? ' aria-required="true"' : '') + '></div>';
+      };
+      return '<fieldset class="field fieldset"><legend class="field-label">' + esc(f.label) + '</legend>' + helpHtml +
+        '<div class="datetime-pair">' + endHtml('ini') + endHtml('fim') + '</div>' + err + '</fieldset>';
     }
     if (f.type === 'select' || f.type === 'choice-cards') { return choiceHtml(f, req, helpHtml, err, reqAttr); }
     var ctl;
-    if (f.type === 'textarea') {
-      ctl = '<textarea class="input" id="' + id + '" name="' + f.key + '" rows="4"' + (f.maxLength ? ' maxlength="' + f.maxLength + '"' : '') + ' aria-describedby="' + describe + '"' + reqAttr + '></textarea>';
+    var counter = '';
+    /* §3.4: "N/max" counter under text and texto longo; the counter element carries aria-live=polite. */
+    var counterAttr = ' data-counter="c-' + f.key + '"';
+    var counterHtml = '<p class="caption" id="c-' + f.key + '" aria-live="polite">0/' + norm.maxLength + '</p>';
+    if (NUMERIC[f.type]) {
+      /* §3.1: text input, formatted live; money carries the R$ prefix; "-" only when the effective minimum is < 0. */
+      var numKind = f.type === 'number' && norm.numberKind === 'decimal' ? 'decimal' : (f.type === 'money' ? 'decimal' : 'integer');
+      var dec = f.type === 'money' ? 2 : (numKind === 'decimal' ? norm.decimals : 0);
+      var allowNeg = f.type === 'number' && R.effectiveMin(norm) < 0;
+      ctl = '<input class="input" id="' + id + '" name="' + f.key + '" type="text" inputmode="' + (numKind === 'integer' ? 'numeric' : 'decimal') +
+        '" data-num="' + numKind + '" data-dec="' + dec + '"' + (allowNeg ? ' data-neg="1"' : '') +
+        ' aria-describedby="' + describe + '"' + reqAttr + '>';
+      if (f.type === 'money') { ctl = '<div class="input-row"><span class="caption" aria-hidden="true">R$</span>' + ctl + '</div>'; }
+    } else if (f.type === 'textarea') {
+      ctl = '<textarea class="input" id="' + id + '" name="' + f.key + '" rows="4" maxlength="' + norm.maxLength + '"' + counterAttr + ' aria-describedby="' + describe + '"' + reqAttr + '></textarea>';
+      counter = counterHtml;
     } else {
       var extra = '';
       if (f.key === 'nome') { extra = ' autocomplete="name"'; }
       if (f.key === 'telefone') { extra = ' autocomplete="tel"'; }
       if (f.type === 'email') { extra = ' autocomplete="email"'; }
       if (INPUTMODE[f.type]) { extra += ' inputmode="' + INPUTMODE[f.type] + '"'; }
-      if (f.type === 'number') { extra += ' min="0"'; }
       if (MASK_DIGITS[f.type]) { extra += ' data-mask="' + f.type + '"'; }
+      if (LIMITED[f.type]) { extra += limitAttrs(f); }
+      if (f.type === 'text') { extra += ' maxlength="' + norm.maxLength + '"' + counterAttr; counter = counterHtml; }
       ctl = '<input class="input" id="' + id + '" name="' + f.key + '" type="' + inputType(f.type) + '"' + extra +
         ' aria-describedby="' + describe + '"' + reqAttr + '>';
     }
-    return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + ctl + helpHtml + err + '</div>';
+    return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + ctl + counter + helpHtml + err + '</div>';
   }
 
   function readValue(f, form) {
-    if (f.type === 'datetime-range') {
+    if (isInterval(f)) {
       return { ini: form.elements[f.key + '_ini'].value, fim: form.elements[f.key + '_fim'].value };
     }
     var el = form.elements[f.key];
@@ -220,27 +305,45 @@
     }
   }
 
+  /* Per-end error (§3.3): the message sits under the field and aria-invalid goes on the end that failed. */
+  function setIntervalError(f, form, range) {
+    ['ini', 'fim'].forEach(function (end) { form.elements[f.key + '_' + end].removeAttribute('aria-invalid'); });
+    setError(f, range ? range.msg : '', form.elements[f.key + '_' + (range ? range.end : 'ini')]);
+  }
+
+  /* Date, time and datetime values are checked by field-rules (required, format, limits), never locally. */
+  var DATE_KINDS = { date: true, time: true, datetime: true };
+
   /* Returns the message for one field ('' when valid) and updates its inline error. */
   function validateField(f, form) {
-    if (f.type === 'checkbox') { return ''; }
     var v = readValue(f, form);
-    var msg = '';
-    if (f.type === 'datetime-range') {
-      if (!v.ini || !v.fim) { msg = MSG.range; }
-      else if (v.fim <= v.ini) { msg = MSG.rangeOrder; }
-      setError(f, msg, form.elements[f.key + '_ini']);
-      return msg;
+    var R = window.ProameFieldRules;
+    if (isInterval(f)) {
+      var range = R.validateRange(f, v);
+      setIntervalError(f, form, range);
+      return range ? range.msg : '';
     }
+    if (DATE_KINDS[f.type]) {
+      var dateMsg = R.validateValue(f, v) || '';
+      setError(f, dateMsg, controlOf(f, form));
+      return dateMsg;
+    }
+    var msg = '';
     var el = controlOf(f, form);
     var digits = String(v).replace(/\D/g, '');
     /* requiredMessage: optional per-field wording (R2-H3). */
-    if (f.required && !v) { msg = f.type === 'select' || f.type === 'choice-cards' ? MSG.choose : (f.requiredMessage || MSG.required); }
+    if (f.type === 'checkbox') { msg = R.validateValue(f, v) || ''; }
+    else if (f.required && !v) { msg = f.type === 'select' || f.type === 'choice-cards' ? MSG.choose : (f.requiredMessage || MSG.required); }
+    /* §4 runtime order: an empty optional field skips the checks below. */
+    else if (!v) { msg = ''; }
+    /* Steps 2-4 for number, money, text and texto longo come from field-rules (one comparator per kind). */
+    else if (NUMERIC[f.type]) { msg = R.validateValue(f, R.parseNumber(v)) || ''; }
+    else if (f.type === 'text' || f.type === 'textarea') { msg = R.validateValue(f, v) || ''; }
     else if (v && f.type === 'phone' && isIntlPhone(v) && (digits.length < 8 || digits.length > 15)) { msg = MSG.phoneIntl; }
     else if (v && f.type === 'phone' && !isIntlPhone(v) && !/^\d{10,11}$/.test(digits)) { msg = MSG.phone; }
     else if (v && f.type === 'cep' && digits.length !== 8) { msg = MSG.cep; }
     else if (v && f.type === 'nis' && digits.length !== 11) { msg = MSG.nis; }
     else if (v && f.type === 'email' && !el.checkValidity()) { msg = MSG.email; }
-    else if (v && f.type === 'number' && Number(v) <= 0) { msg = MSG.number; }
     setError(f, msg, el);
     return msg;
   }
@@ -300,7 +403,7 @@
     fields.forEach(function (f) {
       var msg = validateField(f, form);
       if (contact[f.key] && !readValue(f, form)) { msg = contact[f.key]; setError(f, msg, controlOf(f, form)); }
-      if (msg) { errors.push({ id: controlId(f), message: f.label + ': ' + msg }); }
+      if (msg) { errors.push({ id: controlId(f, form), message: f.label + ': ' + msg }); }
       var other = validateOther(f, form);
       if (other) { errors.push({ id: 'f-' + f.key + '_outro', message: 'Qual?: ' + other }); }
     });
@@ -309,18 +412,39 @@
     return errors;
   }
 
-  /* Answers stored with a submission: [{ key, label, value }]. */
+  /* Interval answer (§3.3): "início até fim" when both ends are filled, otherwise the filled end alone. */
+  function intervalAnswer(type, v) {
+    var fmt = type === 'date-range' ? U().fmtDate : type === 'datetime-range' ? U().fmtDT : function (x) { return x; };
+    if (v.ini && v.fim) { return fmt(v.ini) + ' até ' + fmt(v.fim); }
+    return v.ini ? fmt(v.ini) : (v.fim ? fmt(v.fim) : '');
+  }
+
+  /* Number and money answer in pt-BR through formatNumber (§3.1); decimals as the field's own setting. */
+  function numberAnswer(f, v) {
+    var R = window.ProameFieldRules;
+    var n = R.normalizeField(f);
+    var money = f.type === 'money';
+    var dec = money ? 2 : (n.numberKind === 'decimal' ? n.decimals : 0);
+    return R.formatNumber(R.parseNumber(v), dec, { money: money });
+  }
+
+  /* Answers stored with a submission: [{ key, label, value, raw }]. `value` is the pt-BR display text (inbox, export);
+     `raw` is canonical: number, YYYY-MM-DD / HH:MM / YYYY-MM-DDTHH:MM, boolean for checkbox, {ini, fim} for intervals. */
   function answersFor(fields, form) {
+    var R = window.ProameFieldRules;
     var out = [];
     fields.forEach(function (f) {
       var v = readValue(f, form);
       var val;
-      if (f.type === 'datetime-range') { val = U().fmtDT(v.ini) + ' até ' + U().fmtDT(v.fim); }
+      var raw = v;
+      if (isInterval(f)) { val = intervalAnswer(f.type, v); }
       else if (f.type === 'checkbox') { val = v ? 'Sim' : 'Não'; }
+      else if (NUMERIC[f.type]) { val = v === '' ? '' : numberAnswer(f, v); raw = v === '' ? '' : R.parseNumber(v); }
       else { val = v; }
-      out.push({ key: f.key, label: f.label, value: val });
+      out.push({ key: f.key, label: f.label, value: val, raw: raw });
       if (isChoice(f) && String(v) === OTHER) {
-        out.push({ key: f.key + '_outro', label: 'Qual?', value: form.elements[f.key + '_outro'].value.trim() });
+        var other = form.elements[f.key + '_outro'].value.trim();
+        out.push({ key: f.key + '_outro', label: 'Qual?', value: other, raw: other });
       }
     });
     return out;

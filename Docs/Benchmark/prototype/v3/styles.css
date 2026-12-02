@@ -461,7 +461,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 @media (min-width: 600px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
 /* R3-8: Marca · Contato · Navegue, top-aligned. 600-959 px: Marca spans both columns, Contato | Navegue below it. */
 @media (min-width: 600px) { .footer-brand { grid-column: 1 / -1; } }
-@media (min-width: 960px) { .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .footer-brand { grid-column: auto; } }
+@media (min-width: 960px) { .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s7); } .footer-brand { grid-column: auto; } }
 .footer-grid { align-items: start; }
 .footer-block { display: grid; gap: var(--s2); align-content: start; }
 .footer-block h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin: 0 0 var(--s1); }
@@ -472,11 +472,19 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .contact-list li.contact-row { display: flex; align-items: flex-start; gap: var(--s3); min-height: var(--target); }
 @media (min-width: 600px) { .footer-meta { justify-content: space-between; align-items: baseline; } }
 .contact-ico { flex: 0 0 24px; width: 24px; height: 24px; fill: currentColor; color: var(--ink-2); }
-.contact-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+/* R4-1: each row is one tight unit (label, then value + copy button); the button hugs its value. */
+.contact-text { flex: 0 1 auto; min-width: 0; display: grid; gap: 0; overflow-wrap: anywhere; }
 .contact-label { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--ink-2); }
+/* nowrap (spec said wrap): a long Endereço would push the copy button to a line of its own; the link wraps its text instead (AC-R4-1a). */
+.contact-value { display: inline-flex; align-items: flex-start; gap: var(--s1); flex-wrap: nowrap; }
+.footer-block .contact-list { gap: var(--s4); }
+.footer-grid .contact-value a { min-height: 24px; min-width: auto; }
+.ext-ico { width: 16px; height: 16px; fill: currentColor; vertical-align: -2px; }
 .contact-list a { color: var(--primary); }
-.copy-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); min-width: var(--target); padding: 0; border: 1px solid var(--outline); border-radius: var(--r-button); background: transparent; color: var(--ink); cursor: pointer; }
-.copy-btn svg { width: 24px; height: 24px; fill: currentColor; }
+.copy-btn { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; margin-block: -8px 0; padding: 0; border: 0; border-radius: var(--r-button); background: transparent; color: var(--ink-2); cursor: pointer; }
+/* 48 x 48 hit area (MD3 touch target) centred on the 40 x 40 visual */
+.copy-btn::before { content: ""; position: absolute; top: 50%; left: 50%; width: var(--target); height: var(--target); transform: translate(-50%, -50%); }
+.copy-btn svg { width: 20px; height: 20px; fill: currentColor; }
 .copy-btn .copy-check { display: none; }
 .copy-btn.is-copied .copy-check { display: block; color: var(--success); }
 .copy-btn.is-copied .copy-icon { display: none; }
