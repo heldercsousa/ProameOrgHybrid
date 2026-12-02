@@ -164,3 +164,15 @@ Spec: `DESIGN.md` section 10 and the round-2 spec in `Docs/Management/cross-cutt
 - [ ] Merge round 2 to develop and main (orchestrator, after R2-N1).
 
 Open item for Helder: the floating "Protótipo" pill can overlap content while scrolling (R2-B3 placement kept as specified: bottom-left, 16 px from the edges). Decide whether it should hide on scroll, move to the header, or stay.
+
+## Round 3 — Helder review 1–10 (2026-12-01)
+
+Spec: `Docs/Management/cross-cutting/prototype-v3-round-3-helder-review-1-10/design.md`; plan: `plan.md` in the same folder. One commit per plan task.
+
+- [x] Task 1 form engine (`forms.js`): R3-1 choice renderer and Outro "Qual?" field, R3-3 international phone, R3-4 contact rule (`proame-v3-contact-rule`).
+- [x] Task 2 seed (`data.js`): E-mail base field, consent wording, Dança "Idade" removed, Escolaridade (7 options), release 0.7.0.
+- [x] Task 3 public (`pages-public.js`): S06 order and optional "Quer contar mais?", hero "Quero colaborar" as `btn-accent`. The "Fale com a gente" hints already link to `#contato`.
+- [x] Task 4 admin (`pages-admin-projects.js`, `pages-admin-system.js`): Outro checkbox for select fields, format in the type picker, "12 types" comment, Configurações › Formulários contact radio group.
+- [x] Task 5 shell and styles (`app.js`, `styles.css`): three-column footer with WhatsApp first, copy buttons named and titled, bottom row, grid breakpoints at 600/960, two-column services from 960, Protótipo accent help line, duplicate footer rule removed.
+- [x] Task 6 docs: `DESIGN.md` § 4.4 S06 row corrected and § 11 round-3 decisions added; this section.
+- [ ] Browser verification (AC-R3-1a…10, Playwright matrix, axe): owner is the main agent (plan Task 7).
