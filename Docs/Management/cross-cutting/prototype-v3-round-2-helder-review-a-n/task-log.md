@@ -1,7 +1,7 @@
 # Task log — Prototype v3 round 2
 
 ### Checkpoint
-- Step: batches 1–2 (Tasks 0–6) done on branch (..bcd3913); batch 3 (Tasks 7–9) dispatched; next: reviews (10), docs+verifier (11).
+- Step: batches 1–3 (Tasks 0–9) done on branch (..0d76e3e); Task 10 review passes dispatched; next: Task 11 docs + matrix, verifier, merge.
 - Context manifest: design.md · plan.md · Docs/Benchmark/prototype/v3/DESIGN.md
 - Updated: 2026-12-01
 
@@ -24,3 +24,12 @@
 - G1 PASS (h1 left 16 px @390, 64 px @1280 on 6 pages; baseline 405.56 px FAIL). F1–F6 PASS. H1–H5 PASS. Review Focus 3, 4 PASS. 390/1280 light+dark: 0 console errors, 0 overflow.
 ### Builder decisions (recorded in design.md § Builder decisions)
 - Situação from dates only · Tipo chips list only types with published projects · blank threshold stored as 0, missing = 7 · threshold must be integer ≥ 0 ("Informe um número inteiro, a partir de 0.") · Configurações section "Projetos públicos" · the 4 explanatory cards removed (H1) · new copy `collab.otherText` → ux-copy in Task 10.
+
+## Batch 3 — Tasks 7–9 (To Review)
+### Changed files
+- v3/forms.js · v3/pages-admin-projects.js · v3/pages-public.js · v3/pages-admin-inbox.js · v3/pages-admin-system.js (admin Editais lives here) · v3/app.js (emptyWanted/emptyState) · v3/data.js · v3/styles.css
+### Evidence
+- L1–L4, M1–M4, I1–I4 PASS in 390/1280 × light/dark (T7 72/72, T8 76/76, T9 108/108 scripted checks); 0 console errors, 0 overflow.
+### Builder decisions
+- Paste keeps the last N digits (phone 11, CEP 8, NIS 11); NIS now exactly 11 digits (was 9–11). Home strip heading "Projetos" → "O que temos" (R2-I3). Editais empty-state action focuses the upload field. Commit trailer named Haiku 5.5 (subagent model) — accepted, history not rewritten.
+- To check in Task 10: empty-state copy containing the literal "PROAME" (R2-N3 — must come from `S.org`).
