@@ -249,7 +249,7 @@
     ['address', 'f-address', 'Informe o endereço.', function (v) { return v ? '' : 'Informe o endereço.'; }],
     ['phone', 'f-phone', 'Informe o telefone.', function (v) { return v ? '' : 'Informe o telefone.'; }],
     ['whatsapp', 'f-whatsapp', 'Use só números, com DDI e DDD (exemplo: 5561999999999).', function (v) { return /^\d{12,13}$/.test(v) ? '' : 'Use só números, com DDI e DDD (exemplo: 5561999999999).'; }],
-    ['email', 'f-email', 'Informe um e-mail válido, por exemplo contato@proame.org.', function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Informe um e-mail válido, por exemplo contato@proame.org.'; }],
+    ['email', 'f-email', 'Informe um e-mail válido, como nome@exemplo.com.', function (v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Informe um e-mail válido, como nome@exemplo.com.'; }],
     ['instagram', 'f-instagram', 'Use o usuário, com letras, números, ponto ou sublinhado.', function (v) { return /^@?[\w.]{1,30}$/.test(v) || v === '' ? '' : 'Use o usuário, com letras, números, ponto ou sublinhado.'; }],
     ['youtube', 'f-youtube', 'Use só o nome do canal, sem espaços.', function (v) { return /^@?[\w-]{1,50}$/.test(v) || v === '' ? '' : 'Use só o nome do canal, sem espaços.'; }]
   ];

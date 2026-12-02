@@ -55,7 +55,7 @@ Public (8 routes):
 | S03 | O que realizamos | `#/servicos` | `services[]` (admin-editable) |
 | S04 | O que temos | `#/projetos` | published projects; filter chips Tipo / Data / Foto; live count |
 | S05 | Projeto + inscrição | `#/projeto/:id` | facts, gallery, signup form built from the project's fields |
-| S06 | Como posso colaborar | `#/colaborar` | `helpOffers[]` cards + offer form |
+| S06 | Como posso colaborar | `#/colaborar` | offer form with choice cards incl. Outro (round 2: `helpOffers[]` cards removed, R2-H1) |
 | S07 | Transparência | `#/transparencia` | published editais, download |
 | S08 | Página não encontrada | any unknown route | 404 |
 
@@ -167,7 +167,7 @@ Notation: Trigger -> steps -> end states. Every flow has a keyboard path (Tab or
 
 ### F2. Collaborator offer (S06)
 
-1. Visitor reads the 4 offer cards (Financeiramente, Cesta básica, Mão de obra / Serviço, Formação). Each card has "Quero oferecer isto", which preselects the matching "Como você quer colaborar?" option and moves focus to the form.
+1. *(Superseded by round 2, R2-H1–H3.)* No offer cards outside the form. "Como você quer colaborar?" is a radio group of choice cards (Financeiramente, Cesta básica, Mão de obra / Serviço, Formação, Outro); choosing Outro makes the description field (`collab.otherText`) required.
 2. Fields (as v2 `COLLAB_FIELDS`): Nome, Perfil (Empresa, Professor, Monitor, Segurança, Outro), Colaboração, Telefone, E-mail (optional), Observação (optional), consent (same term dialog and version).
 3. Submit / error summary / success follow F1. Success title "Obrigado por querer colaborar".
 
@@ -482,7 +482,7 @@ The identity is fixed by the manual; this section only decides arrangement and h
 - S02, S03: a reading column of 65ch with a services list; S03 cards link to S04 filtered by type when one exists.
 - S04: filter row of chips (Tipo, Data, Foto) above the count and card grid; chips wrap; count is a polite live region.
 - S05: two columns >= 960 (text + gallery | form), single column below with the form first on compact (the action is the reason for the visit).
-- S06: 4 offer cards (2x2) then the form in a 65ch column.
+- S06: *(round 2, R2-H4)* no offer cards; the form spans the container on 1280 px, single column on 390 px.
 - S07: a list of editais, each a row with title, date, size and the download button; a plain-language intro.
 - Forms: single column, label above input, help text under the label, error under the field, 24 px between fields, submit left-aligned.
 - Admin tables reflow into blocks under 600 px with `DataLabel`-style labels. Row actions use a text button, not an icon-only button.
@@ -586,7 +586,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Signup closed | Inscrições fechadas. Acompanhe os próximos projetos na página inicial. |
 | Offer success | Obrigado por querer colaborar. Recebemos a sua oferta. A equipe do PROAME entra em contato em breve. |
 | Offer fields | Seu nome / Como você se descreve? / Como você quer colaborar? / Telefone / E-mail (opcional) / Quer contar mais? (opcional) |
-| Offer card button | Quero oferecer isto |
+| Offer card button | *(removed in round 2, R2-H1)* |
 | Page help "?" | Ajuda sobre esta página |
 
 ### 7.4 Projetos (S04) and Transparência (S07)
@@ -753,3 +753,25 @@ Verification of v3.0 (kept for the record): Playwright at 390/768/1280, light an
 | 15 | Source Sans 3 preload | 5.5, 5a1. |
 | 16 | MudContainer | MCP 9.5.0: not found, wrapper div decided; `MudBreakpointProvider` limitation, 6.3. |
 | 17 | Testability | 200% zoom criterion (F10), non-Root demo login (F4), offer `consentVersion` (S06 row), masked CadÚnico reveal logged (F6, F11). |
+
+## 10. Round 2 direction (Helder review a–n, 2026-12-01)
+
+Scope: only the new elements of round 2. The identity above does not change: warm, plain, one accent per screen, flat cards with a 1 px `--line` border, shadows only on menus and dialogs, lime only as a fill with dark ink, colours only from `styles.css` tokens. Each element names its app-target MudBlazor component.
+
+**10.1 Theme menu (R2-A1…A5).** An icon button on the green appbar (`--appbar` / `--appbar-ink`, 48×48) shows the sun, moon or half-circle glyph for the stored choice. Its accessible name states the choice ("Tema: Automático"). The menu is a small `--surface` panel with `--shadow-overlay`, three radio rows (`--r-button`), and the selected row marked by a check and a `--nav-current` background. The icon is a glyph, never a word, so the appbar stays uncluttered. Tokens: `--appbar`, `--appbar-ink`, `--surface`, `--ink`, `--line`, `--nav-current`, `--shadow-overlay`, `--focus-on-appbar`. App target: `MudMenu` with `MudIconButton` activator and `MudMenuItem` rows (`MudRadioGroup` inside the menu body for the checked state).
+
+**10.2 Protótipo button and panel (R2-B1…B3).** A small floating pill at the bottom-left corner, 16 px from the edges, labelled "Protótipo" in `--surface` with a 1 px `--outline` border and `--ink` text. It reads as a tool, not as app chrome. It opens a native `<dialog class="sheet">` (same card treatment as the other dialogs, `--r-dialog`, `--shadow-overlay`). The panel groups its options in `opt-group` fieldsets with a short caption, and the fictitious-data notice sits at the bottom in `--ink-2`. The page reserves bottom padding so the button never covers the last footer line. Tokens: `--surface`, `--outline`, `--ink`, `--ink-2`, `--scrim`, `--shadow-overlay`. App target: not shipped (prototype-only). The equivalent in the app is a `MudDialog` opened from the admin Configurações page, so the panel is a prototype stand-in.
+
+**10.3 Contact rows (R2-C1, C2, D1).** Each row is a flex line: a decorative leading icon in `--ink-2` (`aria-hidden`), the label in `--ink` with the value in `--primary` (text-safe links), and a trailing 48×48 copy button aligned to the right edge. The copy button uses an outlined `--line` border with no fill, and swaps its icon for a check in `--success` for 2 s after copying. Feedback goes to the single polite snackbar in `--ink` / `--bg`. Instagram and YouTube keep their icon and link but no copy button. Tokens: `--ink`, `--ink-2`, `--primary`, `--success`, `--outline`, `--ink` / `--bg` for the snackbar. App target: `MudList` with `MudListItem` rows, `MudIcon` leading, `MudIconButton` trailing, `MudSnackbar` for feedback.
+
+**10.4 Choice cards (R2-H1…H5).** The collaboration choice is a radio group of cards in a grid (two columns from 600 px, one below). Each card is a flat `--surface` panel with a 1 px `--line` border and `--r-card`. The selected card gets a 2 px `--primary` border and a `--primary-container` tint. The accent is never used on the card, so the page keeps one accent group. Keyboard: arrows move between cards, and the focus ring is `--focus`. The "Outro" card has the same treatment. Tokens: `--surface`, `--line`, `--primary`, `--primary-container`, `--on-primary-container`, `--focus`. App target: `MudRadioGroup` with `MudRadio` rows styled as cards, or `MudPaper` cards wrapping `MudRadio`.
+
+**10.5 Empty states (R2-I1…I4).** A flat `--surface` card with `--r-card`, a one-line heading in `--ink`, a short explanation in `--ink-2`, and a single next-step control: a primary button when the next step is an action, or a text link in `--primary` otherwise. The filtered "nothing found" variant adds a "Limpar filtros" outline button. No illustration: the existing offer icon is the only glyph, in `--ink-2`. Tokens: `--surface`, `--line`, `--ink`, `--ink-2`, `--primary`, `--outline`. App target: `MudPaper` card with `MudText`, plus `MudButton`, or a `MudAlert` for the admin lists.
+
+**10.6 Snackbar.** A single `role=status` live region, 3 s, in the same style as the existing toast (`--ink` fill, `--bg` ink, `--r-button`). It reuses `#toast` rather than adding a second region. App target: `MudSnackbar`.
+
+**10.7 Raw hex exceptions (R2-N3).** Colours come from `styles.css` tokens only. Two raw hex values are the only allowed exceptions outside `styles.css`, both for the browser chrome: `<meta name="theme-color">` = `#166E00` (light) and `#1E201C` (dark), set in the pre-paint script of `index.html` and in `app.js`. Seed data in `data.js` keeps its own placeholder colours (project category and photo caption swatches, e.g. `#386663`, `#8a5100`); they are content, not UI styling, and no other hex literal may appear in `*.js` or `*.html`. <!-- impl decision: seed swatches in data.js treated as content, not styling; Helder to confirm (R2-N3 wording covers only theme-color) -->
+
+**Static head exceptions for the org name (R2-N3).** The organisation name is seeded in `data.js` (`S.org`) and must not be typed in page or component code. The only literal occurrences allowed are static `<head>` strings that the browser shows before scripts run: `index.html` `<title>` and `<meta name="description">`, and the `<title>` of `admin.html` and `projeto.html` (redirect pages). Check with a grep over `v3/*.js` and `v3/*.html`: only these hits may remain outside `data.js`.
+
+**Accessibility and motion.** No new motion beyond the existing `--dur-fast` transitions, and `prefers-reduced-motion` already turns them off. Focus rings use `--focus` (`--focus-on-appbar` on the appbar). Every new control is at least 48×48 except the in-row icon glyphs, which are decorative.

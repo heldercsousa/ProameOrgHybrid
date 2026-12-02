@@ -9,23 +9,53 @@
   function F() { return window.ProameForms; }
   function esc(v) { return U().esc(v); }
 
-  /* S06 collaboration fields (v2 COLLAB_FIELDS, copy from DESIGN 7.3). */
+  /* S06 collaboration fields (v2 COLLAB_FIELDS, copy from DESIGN 7.3; R2-H choice cards and Outro). */
+  var OTHER = 'Outro';
+  /* Card text = helpOffers text with the same title; "Outro" uses collab.otherText. */
+  function contributionCards() {
+    return S.collab.contributions.map(function (name) {
+      var offer = S.helpOffers.filter(function (o) { return o.title === name; })[0];
+      return { value: name, text: offer ? offer.text : S.collab.otherText };
+    });
+  }
   var COLLAB_FIELDS = [
     { key: 'nome', label: 'Seu nome', type: 'text', required: true, help: '', options: [] },
     { key: 'perfil', label: 'Como você se descreve?', type: 'select', required: true, help: '', options: S.collab.profiles },
-    { key: 'colaboracao', label: 'Como você quer colaborar?', type: 'select', required: true, help: '', options: S.collab.contributions },
+    { key: 'colaboracao', label: 'Como você quer colaborar?', type: 'choice-cards', required: true, help: '', options: contributionCards() },
     { key: 'telefone', label: 'Telefone', type: 'phone', required: true, help: 'Com DDD, por exemplo (61) 99999-9999.', options: [] },
     { key: 'email', label: 'E-mail', type: 'email', required: false, help: '', options: [] },
-    { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, help: '', options: [] }
+    { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, requiredMessage: 'Conte como você quer colaborar.', help: '', options: [] }
   ];
+  /* R2-H3: with Outro the text is required and labelled "Descreva como você quer colaborar"; otherwise optional "Quer contar mais?". */
+  function applyOtherRules(outro) {
+    var obs = COLLAB_FIELDS.filter(function (f) { return f.key === 'observacao'; })[0];
+    obs.required = outro;
+    obs.label = outro ? 'Descreva como você quer colaborar' : 'Quer contar mais?';
+    return obs;
+  }
+  /* Switching away from Outro keeps the typed text, clears the error (Review Focus 4). */
+  function syncOther(form) {
+    var outro = form.elements.colaboracao.value === OTHER;
+    var obs = applyOtherRules(outro);
+    var ta = form.elements.observacao;
+    form.querySelector('label[for="f-observacao"]').innerHTML = esc(obs.label) +
+      (obs.required ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="caption">(opcional)</span>');
+    ta.setAttribute('aria-required', String(outro));
+    if (outro) { ta.setAttribute('maxlength', '500'); } else { ta.removeAttribute('maxlength'); }
+    if (!outro) {
+      var err = document.getElementById('e-observacao');
+      err.textContent = ''; err.hidden = true; ta.removeAttribute('aria-invalid');
+    }
+  }
 
-  /* S04 filter state (v2 parity): type, date window, photo. Kept while the visitor stays in the prototype. */
-  var filters = { type: 'all', date: 'all', cover: 'all' };
+  /* S04 filter state: type and situation (R2-F1, R2-F2). Kept while the visitor stays in the prototype. */
+  var filters = { type: 'all', situation: 'all' };
   var FILTER_GROUPS = [
-    { group: 'type', label: 'Tipo' },
-    { group: 'date', label: 'Data' },
-    { group: 'cover', label: 'Foto' }
+    { group: 'type', label: 'Tipo', allLabel: 'Todos os tipos' },
+    { group: 'situation', label: 'Situação', allLabel: 'Todas as situações' }
   ];
+  var SITUATION_ORDER = ['open', 'running', 'closed'];
+  var SITUATION_LABEL = { open: 'Inscrições abertas', running: 'Em andamento', closed: 'Encerrados' };
 
   var MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=';
 
@@ -38,17 +68,18 @@
   }
   function byStartDesc(a, b) { return a.startsAt < b.startsAt ? 1 : -1; }
   function plural(n) { return n === 1 ? '1 projeto encontrado' : n + ' projetos encontrados'; }
-  function daysFromToday(iso) {
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    var d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
-    return Math.round((d - today) / 86400000);
-  }
   function answerValue(answers, key) {
     var a = answers.filter(function (x) { return x.key === key; })[0];
     return a ? a.value : '';
   }
   function mapsLink(address) { return MAPS_URL + encodeURIComponent(address); }
+  /* R2-I1..I3: "Simular listas vazias" (flag proame-v3-empty) hides the listings so their empty states can be reviewed. */
+  function listedProjects() { return U().emptyWanted() ? [] : U().published(); }
+  function listedServices() { return U().emptyWanted() ? [] : activeServices(); }
+  function instagramLink() {
+    return '<a href="https://www.instagram.com/' + esc(S.contact.instagram.replace(/^@/, '')) + '">Siga o ' + esc(S.org.name) + ' no Instagram</a>';
+  }
+  function colaborarLink() { return '<a href="index.html#/colaborar">Veja como colaborar</a>'; }
 
   /* Project card (home and S04). `badge` marks the newest project on the home page. */
   function projectCard(p, badge) {
@@ -70,7 +101,8 @@
   /* ---------- S01 Início ---------- */
   function renderHome(main) {
     var h = S.pages.home;
-    var pubs = U().published().slice().sort(byStartDesc);
+    var pubs = listedProjects().slice().sort(byStartDesc);
+    var services = listedServices();
     main.innerHTML =
       '<section class="wrap hero" aria-labelledby="hero-title">' +
         '<div>' +
@@ -78,7 +110,7 @@
           '<p class="lead">' + esc(h.heroText) + '</p>' +
           '<div class="hero-cta">' +
             '<a class="btn btn-primary" href="index.html#/projetos">Ver projetos</a>' +
-            '<a class="btn btn-accent" href="index.html#/colaborar">Quero colaborar</a>' +
+            '<a class="btn btn-outline" href="index.html#/colaborar">Quero colaborar</a>' +
           '</div>' +
         '</div>' +
         '<section class="card" aria-labelledby="mission-title">' +
@@ -90,14 +122,16 @@
       '<section class="wrap section" aria-labelledby="services-title">' +
         '<div class="section-head"><h2 id="services-title">O que realizamos</h2>' +
         '<a href="index.html#/servicos">Ver todos os serviços</a></div>' +
-        '<div class="grid-cards four">' + activeServices().slice(0, 4).map(serviceCard).join('') + '</div>' +
+        (services.length
+          ? '<div class="grid-cards four">' + services.slice(0, 4).map(serviceCard).join('') + '</div>'
+          : U().emptyState('Ainda não há serviços publicados.', colaborarLink())) +
       '</section>' +
       '<section class="wrap section" aria-labelledby="projects-title">' +
-        '<div class="section-head"><h2 id="projects-title">Projetos</h2>' +
-        '<a href="index.html#/projetos">Todos os projetos</a></div>' +
+        '<div class="section-head"><h2 id="projects-title">O que temos</h2>' +
+        (pubs.length ? '<a href="index.html#/projetos">Todos os projetos</a>' : '') + '</div>' +
         (pubs.length
           ? '<div class="grid-cards three">' + pubs.slice(0, 3).map(function (p, i) { return projectCard(p, i === 0); }).join('') + '</div>'
-          : '<p>Em breve novos projetos.</p>') +
+          : U().emptyState('Ainda não há projetos publicados. Acompanhe o ' + S.org.name + ' para saber quando abrem as próximas turmas.', instagramLink())) +
       '</section>' +
       '<section class="band" aria-labelledby="collab-title"><div class="wrap">' +
         '<h2 id="collab-title">Como posso colaborar?</h2>' +
@@ -109,13 +143,13 @@
   /* ---------- S02 Quem somos ---------- */
   function renderQuemSomos(main) {
     var c = S.contact;
-    main.innerHTML = '<section class="wrap section col-read">' +
+    main.innerHTML = '<section class="wrap section">' +
       '<h1>Quem somos</h1>' +
-      '<div class="mt-4">' + paragraphs(S.pages.quemSomos.body) + '</div>' +
+      '<div class="mt-4 col-read">' + paragraphs(S.pages.quemSomos.body) + '</div>' +
       '<dl class="facts mt-5"><div><dt>Endereço</dt><dd>' + esc(c.address) + '</dd></div></dl>' +
       '<p class="mt-4"><a href="' + esc(mapsLink(c.address)) + '" target="_blank" rel="noopener">Como chegar' +
         '<span class="sr-only"> (abre em nova aba)</span></a></p>' +
-      '<p class="mt-3">Fale com a gente pelos contatos no rodapé. <a href="#contato" data-contato>Ir para os contatos</a></p>' +
+      '<p class="mt-3 col-read">Fale com a gente pelos contatos no rodapé. <a href="#contato" data-contato>Ir para os contatos</a></p>' +
       '</section>';
   }
 
@@ -135,10 +169,12 @@
   }
   function renderServicos(main) {
     var intro = S.pages.servicos ? S.pages.servicos.intro : '';
-    main.innerHTML = '<section class="wrap section col-read">' +
+    main.innerHTML = '<section class="wrap section">' +
       '<h1>O que realizamos</h1>' +
-      (intro ? '<div class="mt-3">' + paragraphs(intro) + '</div>' : '') +
-      '<ul class="service-list mt-5">' + activeServices().map(serviceItem).join('') + '</ul>' +
+      (intro ? '<div class="mt-3 col-read">' + paragraphs(intro) + '</div>' : '') +
+      (listedServices().length
+        ? '<ul class="service-list mt-5">' + listedServices().map(serviceItem).join('') + '</ul>'
+        : '<div class="mt-5">' + U().emptyState('Ainda não há serviços publicados.', colaborarLink()) + '</div>') +
       '</section>';
   }
   /* Sets the S04 type filter before the hash change renders it. */
@@ -148,28 +184,67 @@
   });
 
   /* ---------- S04 O que temos (filters, live count, empty state) ---------- */
-  function filteredProjects() {
-    return U().published().filter(function (p) {
-      if (filters.type !== 'all' && p.typeId !== filters.type) { return false; }
-      var days = daysFromToday(p.startsAt);
-      if (filters.date === '30' && (days < 0 || days > 30)) { return false; }
-      if (filters.date === 'later' && days <= 30) { return false; }
-      if (filters.cover === 'with' && !p.photos.length) { return false; }
-      if (filters.cover === 'without' && p.photos.length) { return false; }
-      return true;
+  /* R2-F2: situation from the project dates, on the local calendar day (ISO day strings compare as text). */
+  function isoDay(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function projectSituation(p, today) {
+    var day = isoDay(today);
+    var start = String(p.startsAt).slice(0, 10);
+    var end = String(p.endsAt || p.startsAt).slice(0, 10);
+    if (day < start) { return 'open'; }
+    if (day <= end) { return 'running'; }
+    return 'closed';
+  }
+  /* R2-F6: open signups, then running, then closed; by start date ascending within each. Returns a new array. */
+  function sortProjects(list) {
+    var today = new Date();
+    return list.slice().sort(function (a, b) {
+      var rank = SITUATION_ORDER.indexOf(projectSituation(a, today)) - SITUATION_ORDER.indexOf(projectSituation(b, today));
+      if (rank !== 0) { return rank; }
+      return a.startsAt < b.startsAt ? -1 : (a.startsAt > b.startsAt ? 1 : 0);
     });
   }
-
-  function filterOptions(group) {
-    if (group === 'type') { return [['all', 'Todos os tipos']].concat(S.projectTypes.map(function (t) { return [t.id, t.name]; })); }
-    if (group === 'date') { return [['all', 'Todas as datas'], ['30', 'Próximos 30 dias'], ['later', 'Depois de 30 dias']]; }
-    return [['all', 'Com ou sem foto'], ['with', 'Com foto'], ['without', 'Sem foto']];
+  /* R2-F5: threshold from Configurações; missing = 7 (seed default). 0, blank or not a number = always show the filters (Review Focus 3). */
+  function filterThreshold() {
+    var raw = S.settings.filterThreshold;
+    if (raw === undefined || raw === null) { return 7; }
+    var n = Math.floor(Number(raw));
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  /* Values present among the published projects (R2-F2): only these become chips. */
+  function presentValues(published, group) {
+    if (group === 'type') {
+      return S.projectTypes.filter(function (t) {
+        return published.some(function (p) { return p.typeId === t.id; });
+      }).map(function (t) { return [t.id, t.name]; });
+    }
+    var today = new Date();
+    var seen = published.map(function (p) { return projectSituation(p, today); });
+    return SITUATION_ORDER.filter(function (s) { return seen.indexOf(s) !== -1; })
+      .map(function (s) { return [s, SITUATION_LABEL[s]]; });
+  }
+  /* R2-F3 and R2-F4: no bar below the threshold; a group needs at least 2 distinct values. */
+  function visibleGroups(published) {
+    var thr = filterThreshold();
+    if (thr > 0 && published.length < thr) { return []; }
+    return FILTER_GROUPS.filter(function (g) { return presentValues(published, g.group).length >= 2; });
   }
 
-  function chipGroupHtml(g) {
+  function filteredProjects() {
+    var today = new Date();
+    return sortProjects(listedProjects().filter(function (p) {
+      if (filters.type !== 'all' && p.typeId !== filters.type) { return false; }
+      if (filters.situation !== 'all' && projectSituation(p, today) !== filters.situation) { return false; }
+      return true;
+    }));
+  }
+
+  function chipGroupHtml(g, published) {
+    var options = [['all', g.allLabel]].concat(presentValues(published, g.group));
     return '<div class="filter-group" role="group" aria-labelledby="flt-' + g.group + '">' +
       '<p class="filter-label" id="flt-' + g.group + '">' + esc(g.label) + '</p><div class="chips">' +
-      filterOptions(g.group).map(function (o) {
+      options.map(function (o) {
         return '<button type="button" class="chip-btn" data-filter="' + g.group + '" data-value="' + esc(o[0]) +
           '" aria-pressed="' + (filters[g.group] === o[0]) + '">' + esc(o[1]) + '</button>';
       }).join('') + '</div></div>';
@@ -182,8 +257,10 @@
     var host = document.getElementById('project-list');
     host.innerHTML = list.length
       ? '<div class="grid-cards three">' + list.map(function (p) { return projectCard(p, false); }).join('') + '</div>'
-      : '<div class="empty-note card"><p>Nenhum projeto com esses filtros. Limpe os filtros para ver todos.</p>' +
-        '<p class="mt-3"><button type="button" class="btn btn-outline" data-clear-filters>Limpar filtros</button></p></div>';
+      : listedProjects().length
+        ? U().emptyState('Nada encontrado com esses filtros. Limpe os filtros para ver todos os projetos.',
+          '<button type="button" class="btn btn-outline" data-clear-filters>Limpar filtros</button>')
+        : U().emptyState('Ainda não há projetos publicados.', instagramLink());
     document.querySelectorAll('[data-filter]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(filters[b.getAttribute('data-filter')] === b.getAttribute('data-value')));
     });
@@ -192,16 +269,25 @@
   }
 
   function clearFilters() {
-    filters = { type: 'all', date: 'all', cover: 'all' };
+    filters = { type: 'all', situation: 'all' };
     refreshProjects();
-    document.querySelector('[data-filter="type"]').focus();
+    var first = document.querySelector('[data-filter]');
+    if (first) { first.focus(); }
   }
 
   function renderProjetos(main) {
+    var published = listedProjects();
+    var groups = visibleGroups(published);
+    /* A hidden group or a value no longer present resets to "all", so the list never filters on something the visitor cannot see. */
+    FILTER_GROUPS.forEach(function (g) {
+      var shown = groups.some(function (x) { return x.group === g.group; });
+      var valid = presentValues(published, g.group).some(function (o) { return o[0] === filters[g.group]; });
+      if (!shown || !valid) { filters[g.group] = 'all'; }
+    });
     main.innerHTML = '<section class="wrap section">' +
       '<h1 id="page-title">O que temos</h1>' +
       '<p class="mt-3">Projetos agendados com inscrições para beneficiários.</p>' +
-      '<div class="filter-block">' + FILTER_GROUPS.map(chipGroupHtml).join('') + '</div>' +
+      (groups.length ? '<div class="filter-block">' + groups.map(function (g) { return chipGroupHtml(g, published); }).join('') + '</div>' : '') +
       '<p class="count" id="project-count" role="status" aria-live="polite"></p>' +
       '<div id="project-list"></div>' +
       '</section>';
@@ -226,7 +312,7 @@
         F().consentBlock() +
         F().turnstileBlock() +
         '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-        '<span><strong>Informação:</strong> depois de enviar, a equipe do PROAME entra em contato pelo telefone informado.</span></p>' +
+        '<span>Depois de enviar, a equipe do ' + S.org.name + ' entra em contato pelo telefone informado.</span></p>' +
         '<button type="submit" class="btn btn-primary btn-block">Enviar inscrição</button>' +
       '</form>' +
       '</section>';
@@ -247,7 +333,7 @@
     U().writeJSON(U().KEYS.signups, list);
     var area = document.getElementById('form-area');
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Inscrição enviada</h2>' +
-      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do PROAME entra em contato pelo telefone informado.</p>' +
+      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do ' + S.org.name + ' entra em contato pelo telefone informado.</p>' +
       '<p class="done-links mt-4"><a href="index.html#/projetos">Ver outros projetos</a>' +
       '<a href="index.html#/">Voltar ao início</a></p></div>';
     document.getElementById('done').focus();
@@ -304,43 +390,40 @@
     U().writeJSON(U().KEYS.offers, list);
     var area = document.getElementById('form-area');
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Obrigado por querer colaborar</h2>' +
-      '<p>Recebemos a sua oferta. A equipe do PROAME entra em contato em breve.</p>' +
+      '<p>Recebemos a sua oferta. A equipe do ' + S.org.name + ' entra em contato em breve.</p>' +
       '<p class="done-links mt-4"><a href="index.html#/">Voltar ao início</a></p></div>';
     document.getElementById('done').focus();
   }
 
   function renderColaborar(main) {
-    var cards = S.helpOffers.map(function (o, i) {
-      return '<article class="card offer-card"><span class="offer-icon" aria-hidden="true"></span>' +
-        '<h2 class="card-title">' + esc(o.title) + '</h2><p>' + esc(o.text) + '</p>' +
-        '<p class="mt-4"><button type="button" class="btn btn-outline" data-offer="' + i + '">Quero oferecer isto</button></p></article>';
-    }).join('');
+    applyOtherRules(false);
+    var fh = {};
+    COLLAB_FIELDS.forEach(function (f) { fh[f.key] = F().fieldHtml(f); });
     main.innerHTML = '<section class="wrap section">' +
       '<div class="section-head"><h1>Como posso colaborar</h1>' + F().helpButton('/colaborar') + '</div>' +
       '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe entrará em contato.</p>' +
-      '<div class="grid-cards two offer-grid mt-5">' + cards + '</div>' +
-      '<section class="form-card col-read mt-6" id="form-area" aria-labelledby="offer-title">' +
+      '<section class="form-card mt-6" id="form-area" aria-labelledby="offer-title">' +
         '<h2 id="offer-title">Sua oferta</h2>' +
         '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
         '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
         '<form id="offer" novalidate>' +
-          COLLAB_FIELDS.map(function (f) { return F().fieldHtml(f); }).join('') +
+          '<div class="field-pair">' + fh.nome + fh.perfil + '</div>' +
+          fh.colaboracao +
+          '<div class="field-pair">' + fh.telefone + fh.email + '</div>' +
+          fh.observacao +
           F().consentBlock() +
           F().turnstileBlock() +
           '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-          '<span><strong>Informação:</strong> depois de enviar, a equipe do PROAME entra em contato em breve.</span></p>' +
+          '<span>Depois de enviar, a equipe do ' + S.org.name + ' entra em contato em breve.</span></p>' +
           '<button type="submit" class="btn btn-primary btn-block">Enviar oferta</button>' +
         '</form>' +
       '</section>' +
       '</section>';
-    main.querySelectorAll('[data-offer]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var i = Number(b.getAttribute('data-offer'));
-        document.getElementById('f-colaboracao').value = S.collab.contributions[i];
-        document.getElementById('f-nome').focus();
-      });
+    var form = document.getElementById('offer');
+    form.addEventListener('change', function (ev) {
+      if (ev.target.name === 'colaboracao') { syncOther(form); }
     });
-    F().bindSubmit(document.getElementById('offer'), COLLAB_FIELDS, finishOffer);
+    F().bindSubmit(form, COLLAB_FIELDS, finishOffer);
   }
 
   /* ---------- S07 Transparência ---------- */
@@ -365,14 +448,14 @@
   }
 
   function renderTransparencia(main) {
-    var list = S.editais.filter(function (e) { return e.status === 'published'; })
+    var list = (U().emptyWanted() ? [] : S.editais.filter(function (e) { return e.status === 'published'; }))
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    main.innerHTML = '<section class="wrap section col-read">' +
+    main.innerHTML = '<section class="wrap section">' +
       '<h1>Transparência</h1>' +
-      '<p class="mt-3">Aqui ficam os editais do PROAME. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
+      '<p class="mt-3 col-read">Aqui ficam os editais do ' + S.org.name + '. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
       (list.length
         ? '<ul class="ruled mt-5">' + list.map(editalRow).join('') + '</ul>'
-        : '<p class="mt-5 empty-note">Nenhum edital publicado no momento. Volte em breve.</p>') +
+        : '<div class="mt-5">' + U().emptyState('Nenhum edital publicado no momento. Volte em breve.', '<a href="index.html#/projetos">Veja os projetos</a>') + '</div>') +
       '</section>';
   }
 
@@ -401,7 +484,7 @@
       U().toast('Download iniciado.');
       return;
     }
-    var text = 'PROAME - Edital ' + e.number + '\n' + e.title + '\n\n' +
+    var text = S.org.name + ' - Edital ' + e.number + '\n' + e.title + '\n\n' +
       'Arquivo de demonstração (protótipo). O PDF oficial será disponibilizado na versão final.\n';
     saveBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'edital-' + e.number.replace(/\W+/g, '-') + '-exemplo.txt');
     U().toast('Download iniciado. No protótipo o arquivo é de exemplo.');

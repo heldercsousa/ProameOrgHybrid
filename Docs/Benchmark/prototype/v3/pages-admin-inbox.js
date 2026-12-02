@@ -130,16 +130,17 @@
     var host = document.getElementById('ins-list');
     var count = document.getElementById('ins-count');
     if (!host || !count) { return; }
-    var all = A().signupsAll().length;
+    var all = U().emptyWanted() ? 0 : A().signupsAll().length;
     var rows = filteredSignups();
     count.textContent = rows.length + (rows.length === 1 ? ' inscrição' : ' inscrições');
     if (!all) {
-      host.innerHTML = '<p class="empty">Nenhuma inscrição ainda. Quando alguém se inscrever, a inscrição aparece aqui.</p>';
+      host.innerHTML = U().emptyState('Nenhuma inscrição ainda. Quando alguém se inscrever, a inscrição aparece aqui.',
+        '<a href="index.html#/admin/projetos">Ver projetos</a>');
       return;
     }
     if (!rows.length) {
-      host.innerHTML = '<div class="empty"><p>Nenhuma inscrição encontrada. Tente limpar os filtros.</p>' +
-        '<p class="mt-4"><button type="button" class="btn btn-outline" data-clear="1">Limpar filtros</button></p></div>';
+      host.innerHTML = U().emptyState('Nenhuma inscrição encontrada. Tente limpar os filtros.',
+        '<button type="button" class="btn btn-outline" data-clear="1">Limpar filtros</button>');
       return;
     }
     host.innerHTML = '<table class="dense reflow"><caption class="sr-only">Inscrições recebidas</caption>' +
@@ -261,10 +262,11 @@
     main.innerHTML = '<div class="wrap admin-page">' + pageHead('Ofertas') +
       '<div class="table-wrap mt-4" id="offers-list"></div></div>';
     L().loadList('offers-list', function () {
-      return A().offersAll().slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
+      return U().emptyWanted() ? [] : A().offersAll().slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
     }, function (rows) {
       if (!rows.length) {
-        return '<p class="empty">Nenhuma oferta recebida ainda. Quando alguém preencher “Como posso colaborar”, ela aparece aqui.</p>';
+        return U().emptyState('Nenhuma oferta recebida ainda. Quando alguém preencher “Como posso colaborar”, ela aparece aqui.',
+          '<a href="index.html#/colaborar">Ver como colaborar</a>');
       }
       return '<table class="dense reflow"><caption class="sr-only">Ofertas de colaboração recebidas</caption>' +
         '<thead><tr><th scope="col">Nome</th><th scope="col">Perfil</th><th scope="col">Colaboração</th>' +
@@ -273,7 +275,8 @@
         rows.map(function (o) {
           return '<tr><td class="name" data-label="Nome">' + esc(o.name) + '</td>' +
             '<td data-label="Perfil">' + esc(o.profile) + '</td>' +
-            '<td data-label="Colaboração">' + esc(o.contribution) + '</td>' +
+            '<td data-label="Colaboração">' + esc(o.contribution) +
+              (o.contribution === 'Outro' && o.observation ? '<br><span class="caption">' + esc(o.observation) + '</span>' : '') + '</td>' +
             '<td class="col-opt num" data-label="Telefone">' + esc(o.phone) + '</td>' +
             '<td class="col-opt" data-label="E-mail">' + esc(o.email || '—') + '</td>' +
             '<td data-label="Status">' + esc(o.status) + '</td>' +

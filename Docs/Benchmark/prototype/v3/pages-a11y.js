@@ -127,7 +127,7 @@
   function expected(text) { return '<p class="sim-expected"><strong>Resultado esperado:</strong> ' + esc(text) + '</p>'; }
 
   function render(main) {
-    document.title = 'PROAME – Testar acessibilidade (v3)';
+    document.title = window.PROAME_V3_SEED.org.name + ' – Testar acessibilidade (v3)';
     var cvdOptions = CVD.map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + '</option>'; }).join('');
     main.innerHTML = '<div class="wrap section sim-page">' +
       '<h1>Testar acessibilidade</h1>' +

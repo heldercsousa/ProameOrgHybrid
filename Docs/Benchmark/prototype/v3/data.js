@@ -20,7 +20,7 @@
     baseField('nome', 'Nome', 'text', 'Nome completo.'),
     baseField('endereco', 'Endereço', 'text', 'Rua, número e bairro.'),
     baseField('telefone', 'Telefone', 'phone', 'Com DDD, por exemplo (61) 99999-9999.'),
-    baseField('cad_unico', 'Cad. Único', 'text', 'Número do Cadastro Único (governo). Se não souber, procure o CRAS.')
+    baseField('cad_unico', 'Cad. Único', 'nis', 'Número do Cadastro Único (governo). Se não souber, procure o CRAS.')
   ];
 
   global.PROAME_V3_SEED = {
@@ -50,7 +50,9 @@
     ],
     collab: {
       profiles: ['Empresa', 'Professor', 'Monitor', 'Segurança', 'Outro'],
-      contributions: ['Financeiramente', 'Cesta básica', 'Mão de obra / Serviço', 'Formação']
+      contributions: ['Financeiramente', 'Cesta básica', 'Mão de obra / Serviço', 'Formação', 'Outro'],
+      /* Card text for "Outro" (R2-H); the other cards reuse helpOffers text. */
+      otherText: 'Outra forma de ajudar que não está listada. Descreva no campo abaixo.'
     },
     consentVersion: 2,
     termHistory: [
@@ -61,8 +63,8 @@
     termBody: 'O PROAME usa os seus dados só para organizar o projeto e falar com você. (1) Quais dados: nome, endereço, telefone, número do CadÚnico e as respostas do formulário. (2) Para quê: confirmar a sua vaga, avisar sobre datas e entrar em contato, inclusive por WhatsApp. (3) Quem vê: apenas pessoas autorizadas da equipe do PROAME. Não vendemos nem repassamos os seus dados. (4) Por quanto tempo: enquanto o projeto durar e pelo prazo que a lei pedir. (5) Seus direitos: você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento, pelo e-mail contato@proame.org.',
     termNote: 'Texto de exemplo do protótipo. O texto jurídico final será revisado pelo PROAME.',
 
-    /* Configurações (S18): edital cap in MB, allowed 1 to 50 (DESIGN F9). Saved values are applied by pages-admin-system.js. */
-    settings: { editalCapMb: 2 },
+    /* Configurações (S18): edital cap in MB, allowed 1 to 50 (DESIGN F9); filterThreshold = projects needed before the O que temos filters show (R2-F5, 0 = always). Saved values are applied by pages-admin-system.js. */
+    settings: { editalCapMb: 2, filterThreshold: 7 },
     admins: [
       { id: 'adm-1', name: 'Ana Ribeiro', role: 'Root', active: true, twoFactor: true, lastAccess: '2026-11-27T11:40:00.000Z', rootUntil: '' },
       { id: 'adm-2', name: 'Pedro Lima', role: 'Admin', active: true, twoFactor: true, lastAccess: '2026-11-25T14:05:00.000Z', rootUntil: '' },
@@ -81,9 +83,23 @@
     ],
 
     releases: [
+      { version: '0.6.0', date: '2026-12-01', items: [
+        'Tema: botão no cabeçalho abre o menu Automático (segue o aparelho), Claro ou Escuro; a escolha fica salva no aparelho.',
+        'Painel "Protótipo" (canto inferior esquerdo) reúne as opções de protótipo; o rodapé mostra só o conteúdo final.',
+        'Contatos: ícone à esquerda em cada linha e botão para copiar telefone, WhatsApp, e-mail e endereço.',
+        'O que temos: filtro de Situação (inscrições abertas, em andamento, encerrados) no lugar de Data; filtros aparecem a partir de N projetos, configurável em Configurações.',
+        'Margens: títulos de Quem somos, O que realizamos e Transparência alinhados às demais páginas.',
+        'Como posso colaborar: a escolha do tipo de colaboração é feita em cartões dentro do formulário, com a opção Outro.',
+        'Máscaras de telefone, CEP e NIS (CadÚnico); novos tipos CEP e NIS no construtor de formulários.',
+        'Editor de projetos: copiar campos de outro projeto, com substituição confirmada.',
+        'Estados vazios nas listas públicas e no admin, com ação para limpar filtros.',
+        'Leitor de tela: anúncios repetidos removidos e ícones decorativos ocultos.',
+        'Dados da organização ficam apenas em data.js; o restante da interface os lê de lá.',
+        'Editor de projetos: as datas de início e fim cabem no cartão em qualquer largura.'
+      ] },
       { version: '0.5.0', date: '2026-11-28', items: [
         'Paletas de cores derivadas do logo: A (marca original), B (logo, padrão) e C (logo vibrante), em tema claro e escuro.',
-        'Seletor de paleta no rodapé, com estado salvo no navegador.'
+        'Seletor de paleta no rodapé, com estado salvo no navegador. (Superado na 0.6.0: o seletor saiu do rodapé para o painel Protótipo; o tema claro/escuro agora é o menu do cabeçalho.)'
       ] },
       { version: '0.4.0', date: '2026-11-28', items: [
         'Revisão com ferramentas de design (crítica, acessibilidade e texto): contraste e alvos de toque de 44 px no rodapé.',
@@ -139,6 +155,7 @@
     org: {
       name: 'PROAME',
       fullName: 'Projeto Amor e Esperança',
+      city: 'Gama (DF)',
       domain: 'proame.org',
       logoBase: '../assets/logo/logo-full',
       logoLightBase: '../assets/logo/logo-light',

@@ -132,5 +132,23 @@ Options: `CloseOnEscapeKey = true`, `FullWidth = true`, `MaxWidth = MaxWidth.Sma
 
 - S22 accessibility test page and its simulators.
 - X17 phone-frame preview and its footer checkbox.
-- Prototype options: accent switcher A/B/C, heading-font option B, the option panel in the footer.
+- Prototype options: accent switcher A/B/C, heading-font option B, the "Protótipo" floating button and its panel (round 2, section 9).
 - Demo data and "Restaurar dados de exemplo", localStorage/sessionStorage persistence, the fake login and recovery codes, the captcha placeholder, native `<dialog>` stand-ins, the skeleton delay, and the fixed photo cap of 6.
+
+## 9. Round 2 (Helder review a-n, 2026-12-01)
+
+What changed, where (all in `v3/`):
+- Theme: icon button in the header with a Automatico / Claro / Escuro menu (`app.js`, `styles.css`); choice stored only when picked (`localStorage`). Admin header uses the same control.
+- Prototype options moved from the footer to a floating "Protótipo" button and dialog (`app.js`); footer shows only final content and "Versão" from `releases[0]`.
+- Contact rows: leading decorative icon, copy icon button (48 px) with polite snackbar (`app.js`).
+- O que temos: Foto filter removed, Data replaced by Situação; filter bar threshold N is an admin setting (`pages-public.js`, `pages-admin-system.js`).
+- Page margins: shared container edges; 65 ch measure only on running text (`styles.css`).
+- Como posso colaborar: choice cards (radio group) including Outro; Outro switches the text label and makes it required (`pages-public.js`, `forms.js`).
+- Empty states for every listing and admin list, with "Limpar filtros" where filtered (`pages-public.js`, `pages-admin*.js`).
+- Screen-reader clean-up: duplicate names removed, decorative glyphs hidden (`app.js`, `pages-a11y.js`).
+- Input masks: phone, CEP, NIS (CadUnico) with `inputmode`; CEP and NIS field types in the builder (`forms.js`, `pages-admin-projects.js`).
+- Copy form fields from another project (dialog, replace needs confirmation) (`pages-admin-projects.js`).
+- Admin project editor: datetime pair wraps inside narrow cards (`styles.css`).
+- Organisation data (name, contacts, address) read from `S.org` / `S.contact` in `data.js` only; see DESIGN.md 10.7 for the two allowed raw hex groups.
+
+Open item for Helder: the "Protótipo" pill overlaps content while scrolling. R2-B3 placement is kept as specified (bottom-left, 16 px from the edges); decide whether to hide it on scroll or move it.
