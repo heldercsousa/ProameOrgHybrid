@@ -508,6 +508,20 @@ Closed with no action: W2-03 (the footer "Ver novidades" goes through the F4 gat
 
 Closed with no action: W3-03 (the F4 return route works for in-app navigation; the probe reloaded the page, which clears the in-memory gate, an accepted prototype limit). W3-02 (S15 has no status or detail view) goes to Helder as D11.
 
+### 5.11 Deep-review W5 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W5, `cross-cutting/prototype-v3-deep-review/findings/W5-forms.md`). These rules extend the round-4 spec §3–§4 (`cross-cutting/prototype-v3-round-4-footer-and-field-types/design.md`) without changing its existing codes.
+
+| W5 ID | Rule |
+|-------|------|
+| W5-01 | Decimal and money fields: when the text has no "," and exactly one "." followed by 1 or 2 digits at the end (e.g. "12.50", "3.5"), the "." is the decimal point, so "12.50" is 12,50. Any other "." is a thousands separator (pt-BR). Integer fields keep treating "." as a thousands separator. |
+| W5-02 | Pasting into a number or money field normalises the text before the live format: "R$", spaces and letters are dropped, and the last "," or "." followed by 1–2 digits (decimal/money only) is the decimal separator; every other separator is a thousands separator. "1,234.56" and "1.234,56" both become 1.234,56. Nothing is dropped silently. |
+| W5-03 | Magnitude cap: no number setting (min, max) or value may exceed 999.999.999.999,99 in absolute value. A setting beyond it is a new Bloqueia rule **C-18** "Use um valor de até 999.999.999.999,99."; a typed value beyond it is rejected with the same text. |
+| W5-04 | checkConfig: a min or max that is not a finite number (text, NaN, Infinity) gives the Bloqueia message "Informe um número válido." on that setting, instead of C-1…C-4. |
+| W5-05 | Text min length is compared against the trimmed value; a value that is only whitespace counts as empty for "Obrigatório". |
+| W5-06 | Date validation rejects a month outside 1–12 (and a day outside the month, as today). |
+| W5-07 | One message per problem: when a Bloqueia rule fires, the Aviso it implies is not shown (C-17 suppresses C-2 for the same date-range; C-1 suppresses C-8 for the same text length pair). |
+
 ## 6. Layout direction
 
 The identity is fixed by the manual; this section only decides arrangement and hierarchy.

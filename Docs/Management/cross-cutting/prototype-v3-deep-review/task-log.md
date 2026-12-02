@@ -1,13 +1,18 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W4 closed (fix wave merged b889eae). Next: W5 Forms and field-type logic review (IX + harnesses, sonnet), output `findings/W5-forms.md`.
+- **Step:** W5 triaged; DESIGN §5.11 written. Next: W5 fix wave (implementor haiku, worktree `task/prototype-v3-review-w5`), then gate + `S/review/w5/adversarial.py`, verifier, merge.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`
-  - `Docs/Benchmark/prototype/v3/field-rules.js`, `forms.js`, `pages-admin-projects.js`
-  - `../prototype-v3-round-4-footer-and-field-types/design.md`
+  - `findings/INDEX.md`, `findings/W5-forms.md`
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.11
+  - `Docs/Benchmark/prototype/v3/field-rules.js`, `forms.js`
 - **Updated:** 2026-12-02
+
+## Task: W5 triage (orchestrator)
+- All 7 findings (2 Major, 4 Minor, 1 Polish) go to one fix wave; none conflicts with the brand manual and none needs Helder.
+- Spec first: DESIGN §5.11 adds the rules ("." as decimal point, paste normalisation, magnitude cap C-18, finite-number guard, trimmed min length, month 1–12, one message per problem).
+- The fix spans `field-rules.js` and `forms.js` (over 5 lines), so it goes to a haiku implementor, not ITF.
 
 ## Task: W4 fix wave (orchestrator, ITF lane, worktree `task/prototype-v3-review-w4`)
 ### Changed files
