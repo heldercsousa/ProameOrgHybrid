@@ -12,12 +12,15 @@
   var MAX_PHOTO_BYTES = 1048576; /* 1 MB (DESIGN 7.7 photo help) */
   var MAX_PHOTOS = 6; /* photo-count cap (DESIGN F5; value is a prototype assumption) */
   var SKELETON_MS = 150;
-  /* The 10 field types (DESIGN 3.3 / 7.7) mapped to the fieldHtml types in forms.js. */
+  /* The 12 field types (DESIGN 3.3 / 7.7) mapped to the fieldHtml types in forms.js. */
   var FIELD_TYPES = [
     ['text', 'Texto'], ['textarea', 'Texto longo'], ['number', 'Número'], ['date', 'Data'], ['time', 'Hora'],
     ['email', 'E-mail'], ['phone', 'Telefone'], ['cep', 'CEP'], ['nis', 'NIS (CadÚnico)'], ['select', 'Seleção (lista)'], ['checkbox', 'Sim/não (caixa de seleção)'],
     ['datetime-range', 'Intervalo de datas e horas']
   ];
+  /* R3-6: the mask belongs to the type; its format is shown in the type picker (Telefone also takes +, R3-3). */
+  var TYPE_FORMAT = { phone: '(61) 99999-9999 ou +…', cep: '00000-000', nis: '000.00000.00-0' };
+  function typeOption(t) { return TYPE_FORMAT[t[0]] ? t[1] + ' — ' + TYPE_FORMAT[t[0]] : t[1]; }
   var ICON_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon-lock"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 1 0-8 0z"/></svg>';
 
   function U() { return window.ProameUI; }
@@ -197,9 +200,12 @@
   }
   function builderItemHtml(f, n, total) {
     var k = f.key;
+    /* R3-5.1: a select may offer Outro, which reveals a "Qual?" field in the form (forms.js). */
     var opts = f.type === 'select'
       ? '<div class="field"><label for="fb-opts-' + k + '">Opções (uma por linha)</label>' +
-        '<textarea class="input" id="fb-opts-' + k + '" rows="4" data-fb="options" data-key="' + k + '">' + esc((f.options || []).join('\n')) + '</textarea></div>'
+        '<textarea class="input" id="fb-opts-' + k + '" rows="4" data-fb="options" data-key="' + k + '">' + esc((f.options || []).join('\n')) + '</textarea></div>' +
+        '<div class="check"><input type="checkbox" id="fb-other-' + k + '" data-fb="allowOther" data-key="' + k + '"' + (f.allowOther ? ' checked' : '') + '>' +
+        '<label for="fb-other-' + k + '">Incluir opção Outro (com campo Qual?)<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>'
       : '';
     return '<li class="fb-item" data-key="' + k + '"><fieldset class="fb-body"><legend class="fb-legend">Campo ' + n + '</legend>' +
       '<div class="fb-grid">' +
@@ -207,7 +213,7 @@
       '<input class="input" id="fb-label-' + k + '" type="text" data-fb="label" data-key="' + k + '" value="' + esc(f.label) + '"></div>' +
       '<div class="field"><label for="fb-type-' + k + '">Tipo de campo</label>' +
       '<select class="input" id="fb-type-' + k + '" data-fb="type" data-key="' + k + '">' +
-      FIELD_TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === f.type ? ' selected' : '') + '>' + esc(t[1]) + '</option>'; }).join('') +
+      FIELD_TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === f.type ? ' selected' : '') + '>' + esc(typeOption(t)) + '</option>'; }).join('') +
       '</select></div></div>' +
       '<div class="check"><input type="checkbox" id="fb-req-' + k + '" data-fb="required" data-key="' + k + '"' + (f.required ? ' checked' : '') + '>' +
       '<label for="fb-req-' + k + '">Campo obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>' +
@@ -591,6 +597,10 @@
       } else if (t.getAttribute('data-fb') === 'required') {
         var f4 = fieldByKey(ed.draft, t.getAttribute('data-key'));
         if (f4) { f4.required = t.checked; }
+        renderPreview();
+      } else if (t.getAttribute('data-fb') === 'allowOther') {
+        var f5 = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (f5) { f5.allowOther = t.checked; }
         renderPreview();
       } else if (t.getAttribute('data-bind') && t.type !== 'text') {
         var bind = t.getAttribute('data-bind');
