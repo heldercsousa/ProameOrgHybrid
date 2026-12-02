@@ -383,7 +383,7 @@
       '<div class="section-head"><h1>Como posso colaborar</h1>' + F().helpButton('/colaborar') + '</div>' +
       '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe responde pelo telefone ou e-mail que você informar.</p>' +
       '<section class="form-card mt-6" id="form-area" aria-labelledby="offer-title">' +
-        '<h2 id="offer-title">Sua oferta</h2>' +
+        '<h2 id="offer-title" class="sub-heading">Sua oferta</h2>' +
         '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
         '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
         '<form id="offer" novalidate>' +
