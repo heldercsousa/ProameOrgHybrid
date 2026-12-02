@@ -339,6 +339,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-2-helder
 		Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\task-log.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-3-helder-review-1-10", "prototype-v3-round-3-helder-review-1-10", "{FCFBC4E3-AC04-5A57-9B0A-8760FA3B4E26}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\README.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\README.md
+		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\design.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\design.md
+		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\plan.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\plan.md
+		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -529,5 +537,6 @@ Global
 		{BF2B0C10-49FB-5D1C-919C-2503D09B2385} = {8891D2FA-B98F-5348-9BA6-513712A9139D}
 		{D0D390DB-AD6E-598A-A8E1-5EB980D28D29} = {BF2B0C10-49FB-5D1C-919C-2503D09B2385}
 		{9E5F45A3-09B9-5C2D-9B3C-4A6DE687FE6E} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{FCFBC4E3-AC04-5A57-9B0A-8760FA3B4E26} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 	EndGlobalSection
 EndGlobal
