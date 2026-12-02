@@ -18,13 +18,39 @@
     number: 'Informe um número.',
     range: 'Informe o início e o fim.',
     rangeOrder: 'O fim deve ser depois do início.',
-    consent: 'Marque para concordar com o uso dos seus dados.'
+    consent: 'Marque para concordar com o uso dos seus dados.',
+    other: 'Informe qual.',
+    phoneIntl: 'Telefone internacional incompleto. Use + código do país e o número.'
+  };
+
+  /* R3-3: one help line for every Telefone field. */
+  var PHONE_HELP = 'Com DDD. Do exterior? Comece com +.';
+  /* Single-choice lists (R3-1): the Outro option reveals a "Qual?" field. */
+  var OTHER = 'Outro';
+  var OTHER_MAX = 120;
+  /* R3-4: org-wide contact rule, stored by the admin in Configurações under this localStorage key. */
+  var CONTACT_KEY = 'proame-v3-contact-rule';
+  var CONTACT_MSG = {
+    either: 'Informe um telefone ou um e-mail para podermos responder.',
+    phone: 'Informe um telefone para podermos responder.',
+    email: 'Informe um e-mail para podermos responder.'
   };
 
   /* Input masks (R2-L1..L4): the mask is fixed by the field type. Digits only; a longer paste keeps its last N digits
-     (so "+55 61 99999-9999" becomes "(61) 99999-9999"). Values are personal data: never logged. */
+     (so "+55 61 99999-9999" becomes "(61) 99999-9999"). Values are personal data: never logged.
+     R3-3: a phone value that starts with "+" is international: no BR mask, "+" plus up to 15 digits. */
   var MASK_DIGITS = { phone: 11, cep: 8, nis: 11 };
   var INPUTMODE = { phone: 'tel', cep: 'numeric', nis: 'numeric', number: 'numeric', email: 'email' };
+
+  function isIntlPhone(raw) { return String(raw).trim().charAt(0) === '+'; }
+
+  /* R3-4 setting, read on every validation so a change in Configurações applies to the next submit.
+     Prototype storage only: a missing or unreadable value falls back to the default "either". */
+  function contactRule() {
+    var v = null;
+    try { v = window.localStorage.getItem(CONTACT_KEY); } catch (e) { v = null; }
+    return v === 'phone' || v === 'email' || v === 'none' ? v : 'either';
+  }
 
   function maskDigits(kind, raw) {
     var d = String(raw).replace(/\D/g, '');
@@ -48,6 +74,10 @@
 
   /* applyMask(input, kind: 'phone'|'cep'|'nis'): rewrites the input value in place. */
   function applyMask(input, kind) {
+    if (kind === 'phone' && isIntlPhone(input.value)) {
+      input.value = '+' + String(input.value).replace(/\D/g, '').slice(0, 15);
+      return;
+    }
     input.value = formatMask(kind, maskDigits(kind, input.value));
   }
 
@@ -63,10 +93,69 @@
     return { phone: 'tel', email: 'email', number: 'number', date: 'date', time: 'time', text: 'text' }[t] || 'text';
   }
 
-  /* Field renderer for the 10 types: text, phone, email, number, date, time, select, textarea, checkbox, datetime-range. */
+  /* Options as { value, text }; a bare string is a label without description. allowOther appends the Outro option. */
+  function normalizeOptions(f) {
+    var opts = (f.options || []).map(function (o) {
+      return typeof o === 'string' ? { value: o, text: '' } : { value: o.value, text: o.text || '' };
+    });
+    var hasOther = opts.some(function (o) { return o.value === OTHER; });
+    if (f.allowOther && !hasOther) { opts.push({ value: OTHER, text: '' }); }
+    return opts;
+  }
+
+  function slug(v) { return String(v).replace(/\W+/g, '-').toLowerCase(); }
+
+  /* "Qual?" field of the Outro pattern (R3-1): hidden until Outro is chosen; it sits right after the Outro option. */
+  function otherFieldHtml(f) {
+    return '<div class="field other-field" id="o-' + f.key + '" hidden>' +
+      '<label for="f-' + f.key + '_outro" id="ql-' + f.key + '">Qual? <span class="req" aria-hidden="true">*</span></label>' +
+      '<input class="input" type="text" id="f-' + f.key + '_outro" name="' + f.key + '_outro" maxlength="' + OTHER_MAX +
+      '" aria-describedby="e-' + f.key + '_outro">' +
+      '<p class="error-msg" id="e-' + f.key + '_outro" hidden></p></div>';
+  }
+
+  /* R3-1 table: ≤ 6 options → radio group (radio cards when options have descriptions); > 6 → dropdown whose
+     selected description is helper text. The count is computed at render time, so an admin list that grows switches. */
+  function choiceHtml(f, req, helpHtml, err, reqAttr) {
+    var id = 'f-' + f.key;
+    var opts = normalizeOptions(f);
+    var describe = (f.help ? 'h-' + f.key + ' ' : '') + 'e-' + f.key;
+    if (opts.length > 6) {
+      return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + helpHtml +
+        '<select class="input" id="' + id + '" name="' + f.key + '" data-choice="' + f.key + '" aria-describedby="sh-' + f.key + ' ' + describe + '"' + reqAttr + '>' +
+        '<option value="">Escolha uma opção</option>' +
+        opts.map(function (o) { return '<option value="' + esc(o.value) + '" data-text="' + esc(o.text) + '">' + esc(o.value) + '</option>'; }).join('') +
+        '</select><p class="help" id="sh-' + f.key + '" hidden></p>' + (hasOtherOption(opts) ? otherFieldHtml(f) : '') + err + '</div>';
+    }
+    var cards = opts.some(function (o) { return o.text; });
+    var items = opts.map(function (o) {
+      var cid = id + '-' + slug(o.value);
+      var isOther = o.value === OTHER;
+      var describedBy = (cards ? cid : '') + (isOther ? (cards ? ' ' : '') + 'ql-' + f.key : '');
+      var input = '<input type="radio" name="' + f.key + '" value="' + esc(o.value) + '" data-choice="' + f.key + '"' + reqAttr +
+        (describedBy ? ' aria-describedby="' + describedBy + '"' : '');
+      if (cards) {
+        /* Radio card (DESIGN 10.4): the whole card is the label; arrow keys move between radios natively. */
+        var card = '<label class="choice-card">' + input + ' aria-label="' + esc(o.value) + '">' +
+          '<span class="choice-body"><span class="choice-title" aria-hidden="true">' + esc(o.value) + '</span>' +
+          '<span class="choice-text" id="' + cid + '">' + esc(o.text) + '</span></span></label>';
+        return isOther ? '<div class="choice-item">' + card + otherFieldHtml(f) + '</div>' : card;
+      }
+      var row = '<label class="radio-row">' + input + '><span>' + esc(o.value) + '</span></label>';
+      return isOther ? '<div class="radio-item">' + row + otherFieldHtml(f) + '</div>' : row;
+    }).join('');
+    var container = cards ? 'choice-grid' : 'radio-group';
+    return '<div class="field"><p class="field-label" id="lbl-' + f.key + '">' + esc(f.label) + req + '</p>' + helpHtml +
+      '<div class="' + container + '" role="radiogroup" aria-labelledby="lbl-' + f.key + '" aria-describedby="' + describe + '">' +
+      items + '</div>' + err + '</div>';
+  }
+
+  function hasOtherOption(opts) { return opts.some(function (o) { return o.value === OTHER; }); }
+
+  /* Field renderer for the types: text, phone, email, number, date, time, select, choice-cards, textarea, checkbox, datetime-range. */
   function fieldHtml(f) {
     var id = 'f-' + f.key;
-    var help = f.help || '';
+    var help = f.type === 'phone' ? PHONE_HELP : (f.help || '');
     var helpId = help ? 'h-' + f.key : '';
     var describe = (helpId ? helpId + ' ' : '') + 'e-' + f.key;
     var req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="caption">(opcional)</span>';
@@ -85,23 +174,9 @@
         '<div><label for="' + id + '_fim">Fim</label><input class="input" type="datetime-local" id="' + id + '_fim" name="' + f.key + '_fim" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
         '</div>' + err + '</fieldset>';
     }
-    if (f.type === 'choice-cards') {
-      /* Radio group of cards (DESIGN 10.4): the whole card is the label; arrow keys move between radios natively. options: [{ value, text }]. */
-      return '<div class="field"><p class="field-label" id="lbl-' + f.key + '">' + esc(f.label) + req + '</p>' + helpHtml +
-        '<div class="choice-grid" role="radiogroup" aria-labelledby="lbl-' + f.key + '" aria-describedby="' + describe + '">' +
-        f.options.map(function (o) {
-          var cid = id + '-' + o.value.replace(/\W+/g, '-').toLowerCase();
-          return '<label class="choice-card"><input type="radio" name="' + f.key + '" value="' + esc(o.value) + '" aria-label="' + esc(o.value) + '" aria-describedby="' + cid + '"' + reqAttr + '>' +
-            '<span class="choice-body"><span class="choice-title" aria-hidden="true">' + esc(o.value) + '</span>' +
-            '<span class="choice-text" id="' + cid + '">' + esc(o.text) + '</span></span></label>';
-        }).join('') + '</div>' + err + '</div>';
-    }
+    if (f.type === 'select' || f.type === 'choice-cards') { return choiceHtml(f, req, helpHtml, err, reqAttr); }
     var ctl;
-    if (f.type === 'select') {
-      ctl = '<select class="input" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '"' + reqAttr + '>' +
-        '<option value="">Escolha uma opção</option>' +
-        f.options.map(function (o) { return '<option value="' + esc(o) + '">' + esc(o) + '</option>'; }).join('') + '</select>';
-    } else if (f.type === 'textarea') {
+    if (f.type === 'textarea') {
       ctl = '<textarea class="input" id="' + id + '" name="' + f.key + '" rows="4" aria-describedby="' + describe + '"' + reqAttr + '></textarea>';
     } else {
       var extra = '';
@@ -152,12 +227,12 @@
       setError(f, msg, form.elements[f.key + '_ini']);
       return msg;
     }
-    /* A radio group has no single element: its error anchors on the first radio. */
-    var el = f.type === 'choice-cards' ? form.querySelector('input[name="' + f.key + '"]') : form.elements[f.key];
+    var el = controlOf(f, form);
     var digits = String(v).replace(/\D/g, '');
     /* requiredMessage: optional per-field wording (R2-H3). */
     if (f.required && !v) { msg = f.type === 'select' || f.type === 'choice-cards' ? MSG.choose : (f.requiredMessage || MSG.required); }
-    else if (v && f.type === 'phone' && !/^\d{10,11}$/.test(digits)) { msg = MSG.phone; }
+    else if (v && f.type === 'phone' && isIntlPhone(v) && (digits.length < 8 || digits.length > 15)) { msg = MSG.phoneIntl; }
+    else if (v && f.type === 'phone' && !isIntlPhone(v) && !/^\d{10,11}$/.test(digits)) { msg = MSG.phone; }
     else if (v && f.type === 'cep' && digits.length !== 8) { msg = MSG.cep; }
     else if (v && f.type === 'nis' && digits.length !== 11) { msg = MSG.nis; }
     else if (v && f.type === 'email' && !el.checkValidity()) { msg = MSG.email; }
@@ -177,12 +252,53 @@
     return msg;
   }
 
+  /* A radio group has no single element: its error anchors on the first radio. */
+  function controlOf(f, form) {
+    return form.querySelector('input[name="' + f.key + '"]') || form.elements[f.key];
+  }
+
+  function isChoice(f) { return f.type === 'select' || f.type === 'choice-cards'; }
+
+  /* Outro pattern: the "Qual?" field is required only while Outro is chosen; hidden fields never block submit. */
+  function validateOther(f, form) {
+    if (!isChoice(f)) { return ''; }
+    var input = document.getElementById('f-' + f.key + '_outro');
+    if (!input) { return ''; }
+    var chosen = String(readValue(f, form)) === OTHER;
+    var msg = chosen && !input.value.trim() ? MSG.other : '';
+    setError({ key: f.key + '_outro' }, msg, input);
+    return msg;
+  }
+
+  /* R3-4: the org-wide contact rule. Returns { telefone: msg, email: msg } for the empty contact fields that the
+     rule requires. "either" needs both fields on the form; with only one of them it reduces to that field. */
+  function contactErrors(fields, form) {
+    var out = {};
+    var keys = fields.map(function (f) { return f.key; });
+    var hasPhone = keys.indexOf('telefone') >= 0;
+    var hasEmail = keys.indexOf('email') >= 0;
+    var rule = contactRule();
+    if (rule === 'either') { rule = hasPhone && hasEmail ? 'either' : hasPhone ? 'phone' : hasEmail ? 'email' : 'none'; }
+    if (rule === 'none') { return out; }
+    var phone = hasPhone && form.elements.telefone ? form.elements.telefone.value.trim() : '';
+    var email = hasEmail && form.elements.email ? form.elements.email.value.trim() : '';
+    var missing = rule === 'either' ? !phone && !email : rule === 'phone' ? !phone : !email;
+    if (!missing) { return out; }
+    if (hasPhone && rule !== 'email') { out.telefone = CONTACT_MSG[rule]; }
+    if (hasEmail && rule !== 'phone') { out.email = CONTACT_MSG[rule]; }
+    return out;
+  }
+
   /* Validates all fields in order, then consent. Returns [{ id, message }] for the error summary ("{Rótulo}: {mensagem}"). */
   function validateAll(fields, form) {
     var errors = [];
+    var contact = contactErrors(fields, form);
     fields.forEach(function (f) {
       var msg = validateField(f, form);
+      if (contact[f.key] && !readValue(f, form)) { msg = contact[f.key]; setError(f, msg, controlOf(f, form)); }
       if (msg) { errors.push({ id: controlId(f), message: f.label + ': ' + msg }); }
+      var other = validateOther(f, form);
+      if (other) { errors.push({ id: 'f-' + f.key + '_outro', message: 'Qual?: ' + other }); }
     });
     var cmsg = validateConsent(form);
     if (cmsg) { errors.push({ id: 'f-consent', message: 'Consentimento: ' + cmsg }); }
@@ -191,15 +307,42 @@
 
   /* Answers stored with a submission: [{ key, label, value }]. */
   function answersFor(fields, form) {
-    return fields.map(function (f) {
+    var out = [];
+    fields.forEach(function (f) {
       var v = readValue(f, form);
       var val;
       if (f.type === 'datetime-range') { val = U().fmtDT(v.ini) + ' até ' + U().fmtDT(v.fim); }
       else if (f.type === 'checkbox') { val = v ? 'Sim' : 'Não'; }
       else { val = v; }
-      return { key: f.key, label: f.label, value: val };
+      out.push({ key: f.key, label: f.label, value: val });
+      if (isChoice(f) && String(v) === OTHER) {
+        out.push({ key: f.key + '_outro', label: 'Qual?', value: form.elements[f.key + '_outro'].value.trim() });
+      }
     });
+    return out;
   }
+
+  /* Outro pattern: choosing Outro shows its "Qual?" field, switching away hides it, clears its error and drops
+     its required state. Focus does not move; the field comes next in DOM order. */
+  document.addEventListener('change', function (ev) {
+    var t = ev.target;
+    var key = t && t.getAttribute ? t.getAttribute('data-choice') : null;
+    if (!key) { return; }
+    var isOther = t.value === OTHER;
+    var wrap = document.getElementById('o-' + key);
+    var input = document.getElementById('f-' + key + '_outro');
+    if (wrap && input) {
+      wrap.hidden = !isOther;
+      if (isOther) { input.setAttribute('aria-required', 'true'); }
+      else { input.removeAttribute('aria-required'); setError({ key: key + '_outro' }, '', input); }
+    }
+    /* Dropdown helper text: the selected option's description (R3-1, > 6 options). */
+    if (t.tagName === 'SELECT') {
+      var help = document.getElementById('sh-' + key);
+      var text = t.selectedIndex > 0 ? t.options[t.selectedIndex].getAttribute('data-text') || '' : '';
+      if (help) { help.textContent = text; help.hidden = !text; }
+    }
+  });
 
   /* Consent (F1 step 3): label is the stored consentText; the term link opens the term dialog (X18). */
   function consentBlock() {
@@ -277,6 +420,9 @@
     turnstileBlock: turnstileBlock,
     helpButton: helpButton,
     bindSubmit: bindSubmit,
+    contactRule: contactRule,
+    CONTACT_KEY: CONTACT_KEY,
+    OTHER: OTHER,
     openTermDialog: openTermDialog,
     openPageHelp: openPageHelp
   };
