@@ -513,7 +513,7 @@
       if (f.type === 'select') { f.options = cleanOptions((f.options || []).join('\n')); }
     });
     var errs = validate(d);
-    if (errs.length) { U().errorSummary(summary, errs); return; }
+    if (errs.length) { U().errorSummary(summary, errs, 'Não foi possível salvar. Confira os campos marcados e tente de novo.'); return; }
     U().errorSummary(summary, []);
     var after = snapshot(d);
     var before = ed.before;

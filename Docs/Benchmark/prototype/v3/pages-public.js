@@ -267,7 +267,7 @@
     });
     main.innerHTML = '<section class="wrap section">' +
       '<h1 id="page-title">O que temos</h1>' +
-      '<p class="mt-3">Projetos agendados com inscrições para beneficiários.</p>' +
+      '<p class="mt-3">Cursos, esportes e outras atividades do PROAME. Veja as datas e faça a sua inscrição.</p>' +
       (groups.length ? '<div class="filter-block">' + groups.map(function (g) { return chipGroupHtml(g, published); }).join('') + '</div>' : '') +
       '<p class="count" id="project-count" role="status" aria-live="polite"></p>' +
       '<div id="project-list"></div>' +
@@ -293,7 +293,7 @@
         F().consentBlock() +
         F().turnstileBlock() +
         '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-        '<span>Depois de enviar, a equipe do ' + S.org.name + ' entra em contato pelo telefone informado.</span></p>' +
+        '<span>Depois de enviar, a equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informar.</span></p>' +
         '<button type="submit" class="btn btn-primary btn-block">Enviar inscrição</button>' +
       '</form>' +
       '</section>';
@@ -302,7 +302,7 @@
   function closedBlock() {
     return '<section class="form-card" aria-labelledby="signup-title"><h2 id="signup-title">Inscrição</h2>' +
       '<div class="info-msg" role="note"><span aria-hidden="true">i</span>' +
-      '<p><strong>Inscrições fechadas.</strong> Acompanhe os próximos projetos na página inicial.</p></div></section>';
+      '<p><strong>Inscrições encerradas.</strong> Este projeto não recebe mais inscrições. <a href="index.html#/projetos">Ver projetos</a> com inscrições abertas.</p></div></section>';
   }
 
   function finishSignup(p, answers) {
@@ -314,7 +314,7 @@
     U().writeJSON(U().KEYS.signups, list);
     var area = document.getElementById('form-area');
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Inscrição enviada</h2>' +
-      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do ' + S.org.name + ' entra em contato pelo telefone informado.</p>' +
+      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informou.</p>' +
       '<p class="done-links mt-4"><a href="index.html#/projetos">Ver outros projetos</a>' +
       '<a href="index.html#/">Voltar ao início</a></p></div>';
     document.getElementById('done').focus();
@@ -323,7 +323,7 @@
   function renderProjeto(main, params) {
     var p = U().projectById(params.id);
     if (!p || p.status !== 'published') {
-      main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1><p class="mt-3"><a href="index.html#/projetos">Ver projetos</a></p></div>';
+      main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1><p class="mt-3">O endereço não existe ou o projeto saiu do ar. Veja os projetos que estão abertos.</p><p class="mt-3"><a href="index.html#/projetos">Ver projetos</a></p></div>';
       return;
     }
     var facts = '<dl class="facts">' +
@@ -347,7 +347,7 @@
         '<div class="sticky">' + (p.signupOpen ? signupBlock(p) : closedBlock()) + '</div>' +
       '</div></div>';
     if (p.signupOpen) {
-      F().bindSubmit(document.getElementById('signup'), p.fields, function (answers) { finishSignup(p, answers); });
+      F().bindSubmit(document.getElementById('signup'), p.fields, function (answers) { finishSignup(p, answers); }, 'Não conseguimos enviar sua inscrição. Confira os campos marcados e tente de novo.');
     }
   }
 
@@ -404,7 +404,7 @@
       '</section>';
     /* The "Qual?" field of Outro is handled by forms.js (change listener and validateAll). */
     var form = document.getElementById('offer');
-    F().bindSubmit(form, COLLAB_FIELDS, finishOffer);
+    F().bindSubmit(form, COLLAB_FIELDS, finishOffer, 'Não conseguimos enviar sua colaboração. Confira os campos marcados e tente de novo.');
   }
 
   /* ---------- S07 Transparência ---------- */

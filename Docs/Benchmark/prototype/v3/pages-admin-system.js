@@ -216,7 +216,7 @@
       setFieldError(id, msgs[id]);
       if (msgs[id]) { errors.push({ id: id, message: msgs[id] }); }
     });
-    U().errorSummary(document.getElementById('ed-summary'), errors);
+    U().errorSummary(document.getElementById('ed-summary'), errors, 'Não foi possível salvar. Confira os campos marcados e tente de novo.');
     if (errors.length) { return; }
     var status = SITUACAO_CODE[situacao] || 'draft';
     var record = {
@@ -566,7 +566,7 @@
         '<textarea class="input" id="cfg-term" rows="6" aria-describedby="h-cfg-term e-cfg-term">' + esc(S.termBody) + '</textarea>' +
         '<p class="error-msg" id="e-cfg-term" hidden></p></div>' +
         '<div class="sys-inline"><button type="button" class="btn btn-outline" id="cfg-term-publish">Publicar nova versão</button></div>';
-    return '<section class="sys-section" aria-labelledby="term-title"><h2 id="term-title">Termo de uso dos dados (LGPD)</h2>' +
+    return '<section class="sys-section" aria-labelledby="term-title"><h2 id="term-title">Termo de uso dos dados pessoais</h2>' +
       body + '<ul class="ruled mt-4" aria-label="Histórico de versões">' + history + '</ul></section>';
   }
   /* R3-4 setting: a missing or unreadable value means the default "either". */
@@ -672,14 +672,25 @@
     var body = area ? area.value.trim() : '';
     setFieldError('cfg-term', body ? '' : 'Escreva o texto do termo antes de publicar.');
     if (!body) { area.focus(); return; }
-    var next = Math.max.apply(null, [S.consentVersion].concat(S.termHistory.map(function (v) { return v.version; }))) + 1;
-    S.termHistory = S.termHistory.concat([{ version: next, date: todayIso(), note: 'Texto do termo atualizado.' }]);
-    S.consentVersion = next;
-    S.termBody = body;
-    if (!saveConfig()) { U().toast(MSG_NO_STORAGE); return; }
-    A().audit('Termo LGPD publicado: versão ' + next);
-    U().toast('Nova versão do termo publicada.');
-    renderConfiguracoes(mainRef);
+    var next = nextTermVersion();
+    U().confirmDialog({
+      title: 'Publicar a versão ' + next + ' do termo?',
+      body: 'As próximas inscrições passam a aceitar este texto. As inscrições antigas continuam ligadas à versão em que foram aceitas.',
+      ok: 'Publicar versão', cancel: 'Voltar à edição'
+    }).then(function (accepted) {
+      if (!accepted) { return; }
+      var version = nextTermVersion();
+      S.termHistory = S.termHistory.concat([{ version: version, date: todayIso(), note: 'Texto do termo atualizado.' }]);
+      S.consentVersion = version;
+      S.termBody = body;
+      if (!saveConfig()) { U().toast(MSG_NO_STORAGE); return; }
+      A().audit('Termo de uso dos dados publicado: versão ' + version);
+      U().toast('Nova versão do termo publicada.');
+      renderConfiguracoes(mainRef);
+    });
+  }
+  function nextTermVersion() {
+    return Math.max.apply(null, [S.consentVersion].concat(S.termHistory.map(function (v) { return v.version; }))) + 1;
   }
 
   /* ---------- registration (router table names) ---------- */

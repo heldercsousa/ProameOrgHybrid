@@ -103,10 +103,10 @@
   }
   /* Error summary (X20): heading "Confira os campos marcados", one anchor per invalid field.
      errors: [{ id: control id, message }]. Empty list hides it. Anchor clicks are handled in onDocClick. */
-  function errorSummary(host, errors) {
+  function errorSummary(host, errors, heading) {
     if (!errors.length) { host.hidden = true; host.innerHTML = ''; return; }
     host.classList.add('summary-error');
-    host.innerHTML = '<strong>Confira os campos marcados</strong><ul>' + errors.map(function (e) {
+    host.innerHTML = '<strong>' + esc(heading || 'Confira os campos marcados') + '</strong><ul>' + errors.map(function (e) {
       return '<li><a href="#' + esc(e.id) + '">' + esc(e.message) + '</a></li>';
     }).join('') + '</ul>';
     host.hidden = false;

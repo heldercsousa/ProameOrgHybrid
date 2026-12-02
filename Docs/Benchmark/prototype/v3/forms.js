@@ -535,12 +535,12 @@
 
   /* Submit flow shared by S05 and S06 (F1 steps 5-6): invalid -> error summary gets focus; valid -> onValid(answers).
      The summary element is #form-summary inside the same screen. */
-  function bindSubmit(form, fields, onValid) {
+  function bindSubmit(form, fields, onValid, heading) {
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var summary = document.getElementById('form-summary');
       var errors = validateAll(fields, form);
-      if (errors.length) { U().errorSummary(summary, errors); return; }
+      if (errors.length) { U().errorSummary(summary, errors, heading); return; }
       U().errorSummary(summary, []);
       onValid(answersFor(fields, form));
     });
