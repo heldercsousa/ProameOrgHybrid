@@ -163,8 +163,6 @@
   };
   var ICON_BURGER = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"/></svg>';
 
-  function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
-
   /* Groups as lists; the same markup serves the rail (>= 960) and the drawer (< 960). */
   function groupsHtml() {
     return GROUPS.map(function (g) {
@@ -184,7 +182,7 @@
       '<ul class="admin-drawer-foot"><li class="drawer-sep"><a href="index.html#/">Ver site</a></li>' +
       '<li><button type="button" class="drawer-logout" data-admin-logout>Sair</button></li></ul></nav>';
   }
-  /* Top bar: logo, "?" help (only when signed in), "Ver site", "Sair", theme toggle. Burger only when signed in (drawer). */
+  /* Top bar: logo, "?" help (only when signed in), "Ver site", "Sair", theme menu (app.js themeControlHtml, R2-A5). Burger only when signed in (drawer). */
   function barHtml(loggedIn) {
     return '<header class="appbar admin-appbar"><div class="wrap appbar-inner">' +
       (loggedIn ? '<button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="drawer">' + ICON_BURGER + '<span class="sr-only">Abrir menu</span></button>' : '') +
@@ -193,7 +191,7 @@
         (loggedIn ? '<button type="button" class="help-btn admin-help" aria-haspopup="dialog" data-page-help="/admin" aria-label="Ajuda sobre esta página">?</button>' : '') +
         '<a class="admin-bar-link" href="index.html#/">Ver site</a>' +
         (loggedIn ? '<button type="button" class="admin-bar-link" data-admin-logout>Sair</button>' : '') +
-        '<button type="button" class="theme-toggle" aria-pressed="' + isDark() + '">Modo escuro</button>' +
+        window.ProameUI.themeControlHtml() +
       '</div></div></header>';
   }
   /* Marks the current admin route: aria-current on rail and drawer rows, and the help key for the "?" button. */

@@ -117,13 +117,71 @@
     document.documentElement.setAttribute('data-theme', t);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) { meta.setAttribute('content', t === 'dark' ? '#1E201C' : '#166E00'); }
-    var b = $('.theme-toggle');
-    if (b) { b.setAttribute('aria-pressed', String(t === 'dark')); }
   }
-  /* user toggle only: the one place that writes the theme key */
-  function setTheme(t) {
-    applyTheme(t);
-    try { localStorage.setItem(KEY_THEME, t); } catch (e) { /* ignore */ }
+  /* Theme menu (R2-A1..A5): stored choice auto|light|dark; absent = auto. Storage is written only on a pick, never on load. */
+  var THEME_MODES = [
+    { id: 'auto', short: 'Automático', item: 'Automático (segue o aparelho)', icon: 'auto' },
+    { id: 'light', short: 'Claro', item: 'Claro', icon: 'light' },
+    { id: 'dark', short: 'Escuro', item: 'Escuro', icon: 'dark' }
+  ];
+  var OS_DARK = window.matchMedia('(prefers-color-scheme: dark)');
+  function storedMode() {
+    var s = null;
+    try { s = localStorage.getItem(KEY_THEME); } catch (e) { s = null; }
+    return s === 'light' || s === 'dark' ? s : 'auto';
+  }
+  function effectiveTheme(mode) { return mode === 'auto' ? (OS_DARK.matches ? 'dark' : 'light') : mode; }
+  function modeOf(id) { return THEME_MODES.filter(function (m) { return m.id === id; })[0]; }
+  function themeIconSvg(kind) {
+    var body = {
+      auto: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z"/>',
+      light: '<circle cx="12" cy="12" r="4"/><path d="M11 2h2v3h-2zM11 19h2v3h-2zM2 11h3v2H2zM19 11h3v2h-3zM4.9 5.5l1.4-1.4 2.1 2.1-1.4 1.4zM15.6 16.6l1.4-1.4 2.1 2.1-1.4 1.4zM4.9 18.5l2.1-2.1 1.4 1.4-2.1 2.1zM15.6 7.4l2.1-2.1 1.4 1.4-2.1 2.1z"/>',
+      dark: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'
+    }[kind];
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + body + '</svg>';
+  }
+  /* markup for the header and admin top bar; the stored choice sets the name and the checked item */
+  function themeControlHtml() {
+    var mode = modeOf(storedMode());
+    return '<div class="theme-menu">' +
+      '<button type="button" class="theme-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu-list" aria-label="Tema: ' + mode.short + '">' + themeIconSvg(mode.icon) + '</button>' +
+      '<ul class="theme-menu-list" id="theme-menu-list" role="menu" aria-label="Tema" hidden>' +
+      THEME_MODES.map(function (m) {
+        return '<li role="none"><button type="button" role="menuitemradio" tabindex="-1" aria-checked="' + (m.id === mode.id) + '" data-theme-mode="' + m.id + '">' +
+          '<span class="theme-check" aria-hidden="true"></span>' + esc(m.item) + '</button></li>';
+      }).join('') + '</ul></div>';
+  }
+  function themeBtn() { return document.querySelector('.theme-btn'); }
+  function setThemeMenu(open, returnFocus) {
+    var list = document.getElementById('theme-menu-list');
+    if (!list || list.hidden === !open) { return; }
+    list.hidden = !open;
+    themeBtn().setAttribute('aria-expanded', String(open));
+    if (open) { var c = list.querySelector('[aria-checked="true"]'); if (c) { c.focus(); } }
+    else if (returnFocus) { themeBtn().focus(); }
+  }
+  /* user pick: the one place that writes the theme key */
+  function chooseTheme(id) {
+    try { localStorage.setItem(KEY_THEME, id); } catch (e) { /* ignore */ }
+    applyTheme(effectiveTheme(id));
+    var m = modeOf(id);
+    themeBtn().setAttribute('aria-label', 'Tema: ' + m.short);
+    document.querySelectorAll('[data-theme-mode]').forEach(function (el) {
+      el.setAttribute('aria-checked', String(el.getAttribute('data-theme-mode') === id));
+    });
+  }
+  /* Arrow keys move between the three items; Escape closes and returns focus to the button; Tab closes. */
+  function onThemeKey(ev) {
+    var list = document.getElementById('theme-menu-list');
+    if (!list || list.hidden) { return; }
+    var items = Array.prototype.slice.call(list.querySelectorAll('[role="menuitemradio"]'));
+    var i = items.indexOf(document.activeElement);
+    if (ev.key === 'Escape') { ev.preventDefault(); setThemeMenu(false, true); }
+    else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      ev.preventDefault();
+      items[(i + (ev.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+    }
+    else if (ev.key === 'Tab') { setThemeMenu(false, false); }
   }
   /* accent and heading font: URL preview (?acento= / ?fonte=) > saved > default; the pre-paint script applies the same rule */
   function optionValue(param, key, allowed, dflt) {
@@ -226,12 +284,11 @@
     });
   }
   function header() {
-    var dark = currentTheme() === 'dark';
     return '<header class="appbar"><div class="wrap appbar-inner">' +
       '<a class="brand" href="index.html"><img src="../assets/logo/logo-light@2x.png" alt="PROAME.org"></a>' +
       '<button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="drawer">' + ICON_BURGER + '<span class="sr-only">Abrir menu</span></button>' +
       '<nav class="nav-inline" aria-label="Principal">' + navLinks() + '</nav>' +
-      '<button type="button" class="theme-toggle" aria-pressed="' + dark + '">Modo escuro</button>' +
+      themeControlHtml() +
       '</div></header>';
   }
   /* adaptive drawer (X03): role=dialog, shown below 960 px through the burger; footer and admin rows last */
@@ -337,7 +394,11 @@
   function onChromeClick(ev) {
     var t = ev.target;
     // delegated: the header is rebuilt when the chrome mode changes (public / admin)
-    if (t.closest('.theme-toggle')) { setTheme(currentTheme() === 'dark' ? 'light' : 'dark'); return; }
+    var themeTrigger = t.closest('.theme-btn');
+    if (themeTrigger) { setThemeMenu(document.getElementById('theme-menu-list').hidden, false); return; }
+    var themeItem = t.closest('[data-theme-mode]');
+    if (themeItem) { chooseTheme(themeItem.getAttribute('data-theme-mode')); setThemeMenu(false, true); return; }
+    if (!t.closest('.theme-menu')) { setThemeMenu(false, false); }
     if (t.closest('#burger')) { openDrawer(); return; }
     if (t.closest('[data-drawer-close]')) { closeDrawer(true); return; }
     var contato = t.closest('[data-contato]');
@@ -436,6 +497,9 @@
     document.addEventListener('click', onOptionChoice);
     document.addEventListener('change', onOptionChoice);
     document.addEventListener('keydown', onDrawerKey);
+    document.addEventListener('keydown', onThemeKey);
+    // Automático follows the OS live; an explicit Claro or Escuro choice never changes (R2-A3, Review Focus 1)
+    OS_DARK.addEventListener('change', function () { if (storedMode() === 'auto') { applyTheme(effectiveTheme('auto')); } });
     initFrame();
     window.addEventListener('hashchange', function () { closeDrawer(false); });
     // leaving the burger range (960 px and up) closes an open drawer
@@ -447,7 +511,7 @@
       toast: toast, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,
       esc: esc, fmtDate: fmtDate, fmtDT: fmtDT, readJSON: readJSON, writeJSON: writeJSON,
       projectById: projectById, published: published, typeName: typeName, setCurrent: setCurrent,
-      KEYS: { signups: KEY_SIGNUPS, offers: KEY_OFFERS }, S: S
+      KEYS: { signups: KEY_SIGNUPS, offers: KEY_OFFERS }, S: S, themeControlHtml: themeControlHtml
     };
     /* WCAG 2.4.2: the document title follows the route (first h1; the home hero heading is long, so Início). */
     function syncTitle(main, name) {
