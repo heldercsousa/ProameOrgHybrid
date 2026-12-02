@@ -105,6 +105,7 @@ These sources settle the calls below:
   - "Nenhum": no contact error.
 - The setting is org-wide, not per project. A per-project version would add a setting each project editor must understand, for a need no-one has stated.
 - The international-phone question is settled by R3-3, so it needs no setting.
+- *Implementation note (2026-12-02, verification):* field labels follow the rule — under the default, **"Telefone (ou e-mail)"** and **"E-mail (ou telefone)"**; under "Somente telefone"/"Somente e-mail", **"*"** on the required field and **"(opcional)"** on the other; under "Nenhum", both **"(opcional)"**. Contact promises in the S06 lead, info box and success text refer to "o telefone ou e-mail que você informar" (lead and info box: **"… responde pelo telefone ou e-mail que você informar."**); success text: **"A equipe do {org} responde em breve pelo contato que você informou."**, or, when no contact was given, **"Como você não deixou telefone nem e-mail, fale com a gente pelos contatos no rodapé."** The project base Telefone is not required by itself (like E-mail), so project signup follows this same rule. Also recorded: the R3-1 ≤ 6 / > 6 threshold counts Outro as an option, because it is one more choice the person scans; "Quer contar mais?" keeps maxlength 500 at all times so free text stays bounded.
 
 ## 5. Project signup forms
 
