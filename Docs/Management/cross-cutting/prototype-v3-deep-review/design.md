@@ -110,5 +110,6 @@ Running list. Each entry shows its ID, the question, the options, the reviewer's
 | D8 | Token names mix three naming schemes | document the mapping in DESIGN.md §5 · rename them | **Document**; renaming them is churn with no user gain | W1-19 |
 | D9 (conflict, no action) | VD recommends a 1.333 type scale and an OKLCH primitive ramp | — | The manual v1.1 scale, hex values and M3 roles win (§5) | W1-20, W1-21 |
 | D10 | S22 "Testar acessibilidade" is reachable only from the Protótipo panel | keep it in the panel · add a footer link | **Keep in the panel**: S22 is a prototype-only tool for the stakeholder, and the panel is where prototype tools live (low impact) | W2-06 |
+| D11 | S15 Ofertas is read-only: no status change and no detail view, unlike S14 Inscrições | keep read-only · add status + detail like S14 | **Add status + detail like S14**: CLAUDE.md says the admin reviews offers, and the S14 pattern already exists (medium impact; the prototype stays read-only until decided) | W3-02 |
 
 The prototype keeps the `?acento=` and `?fonte=` switches until Helder decides D1 and D2.

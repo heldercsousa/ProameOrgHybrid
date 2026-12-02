@@ -493,6 +493,19 @@ Gate: the existing harnesses plus the contrast re-run (unchanged colour tokens) 
 
 Closed with no action: W2-03 (the footer "Ver novidades" goes through the F4 gate and S09 returns to S21 after login) and W2-07 (skip link present, `index.html:54`).
 
+### 5.10 Deep-review W3 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W3, `cross-cutting/prototype-v3-deep-review/findings/W3-flows-interaction.md`).
+
+| W3 ID | Rule |
+|-------|------|
+| W3-01 | F2: when "Outro" is chosen in Perfil or Colaboração, the "Qual?" text is saved with the offer (`profileOther`, `contributionOther`) and S15 shows it next to the choice as "Outro: <texto>". No answer the visitor typed is dropped. |
+| W3-04 | F5: "Remover foto" announces "Foto removida." in the toast (`#toast`, polite). The photo is restorable until "Salvar" with a "Desfazer" action in the toast. |
+| W3-05 | F6: the S14 detail dialog moves focus to its heading (`tabindex="-1"`) on open, not to the first status radio; Tab then reaches the radios. Focus still returns to "Ver" on close. |
+| W3-06 | F3: "Baixar edital" is an `<a href download>` (a link with the file name), not a `<button>`; the "Download iniciado" toast stays. |
+
+Closed with no action: W3-03 (the F4 return route works for in-app navigation; the probe reloaded the page, which clears the in-memory gate, an accepted prototype limit). W3-02 (S15 has no status or detail view) goes to Helder as D11.
+
 ## 6. Layout direction
 
 The identity is fixed by the manual; this section only decides arrangement and hierarchy.

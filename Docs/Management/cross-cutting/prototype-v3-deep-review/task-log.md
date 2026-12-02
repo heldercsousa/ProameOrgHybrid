@@ -1,12 +1,17 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W2 fix wave merged (567cef8). Next: W3 flows and interaction review (IX + Nielsen), one sonnet subagent, output `findings/W3-flows.md`; brief requires a full read of every listed reference, with one "read:" line per file.
+- **Step:** W3 review done (`findings/W3-flows-interaction.md`), triaged, DESIGN §5.10 written. Next: W3 fix wave (W3-01, 04, 05, 06) in worktree `task/prototype-v3-review-w3`, then W4 parity.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`, `findings/W1-visual-identity.md`, `findings/W2-ia-navigation.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§3 F1–F11, §5.8, §5.9)
+  - `findings/INDEX.md`, `findings/W2-ia-navigation.md`, `findings/W3-flows-interaction.md`
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§3 F1–F11, §5.10)
 - **Updated:** 2026-12-02
+
+## Task: W3 triage (orchestrator)
+- W3-03 is closed as a probe artefact. The harness `go()` reloads the page, which clears the in-memory gate. Setting `location.hash` in-app returns to `#/admin/editais` correctly.
+- W3-02 (S15 Ofertas is read-only) goes to Helder as D11. DESIGN does not specify a status or detail view for it.
+- W3-01, 04, 05 and 06 are specified in DESIGN §5.10 and go to the fix wave.
 
 ## Task: W2 fix wave (orchestrator, ITF lane, worktree `task/prototype-v3-review-w2`)
 ### Changed files
