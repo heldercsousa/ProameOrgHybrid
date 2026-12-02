@@ -39,7 +39,7 @@
   global.PROAME_V3_SEED = {
     session: false,
 
-    consentText: 'Li e concordo com o uso dos meus dados pessoais, como nome, endereço, telefone e e-mail, pelo PROAME para fins de inscrição e contato, conforme a Lei Geral de Proteção de Dados (LGPD).',
+    consentText: 'Concordo que o PROAME use meus dados (nome, endereço, telefone, e-mail e número do CadÚnico) só para organizar a minha inscrição e falar comigo. Posso pedir a remoção a qualquer momento.',
 
     pages: {
       home: {
@@ -67,11 +67,12 @@
       /* Card text for "Outro" (R2-H); the other cards reuse helpOffers text. */
       otherText: 'Outra forma de ajudar que não está listada. Descreva no campo abaixo.'
     },
-    consentVersion: 3,
+    consentVersion: 4,
     termHistory: [
       { version: 1, date: '2026-10-02', note: 'Versão inicial do termo.' },
       { version: 2, date: '2026-11-20', note: 'Inclusão da finalidade de contato por WhatsApp.' },
-      { version: 3, date: '2026-12-02', note: 'Inclusão do e-mail como contato opcional.' }
+      { version: 3, date: '2026-12-02', note: 'Inclusão do e-mail como contato opcional.' },
+      { version: 4, date: '2026-12-02', note: 'Texto do consentimento em linguagem simples, com CadÚnico e pedido de remoção.' }
     ],
     /* Term dialog body (DESIGN 7.3). Plain-language prototype text; the final legal text is reviewed by PROAME. */
     termBody: 'O PROAME usa os seus dados só para organizar o projeto e falar com você. (1) Quais dados: nome, endereço, telefone, número do CadÚnico e as respostas do formulário. (2) Para quê: confirmar a sua vaga, avisar sobre datas e entrar em contato, inclusive por WhatsApp. (3) Quem vê: apenas pessoas autorizadas da equipe do PROAME. Não vendemos nem repassamos os seus dados. (4) Por quanto tempo: enquanto o projeto durar e pelo prazo que a lei pedir. (5) Seus direitos: você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento, pelo e-mail contato@proame.org.',
@@ -203,6 +204,86 @@
       { id: 'sv-6', title: 'Atendimento odontológico', description: 'Atendimento odontológico para a comunidade atendida pelo PROAME.', active: true, sort: 6 },
       { id: 'sv-7', title: 'Atendimento psicológico', description: 'Acolhimento e apoio psicológico para beneficiários.', active: true, sort: 7 },
       { id: 'sv-8', title: 'Alimentos prontos', description: 'Distribuição de refeições e alimentos prontos.', active: true, sort: 8 }
+    ],
+
+    /* D13: in-memory demo projects, added by the Protótipo panel toggle "Mostrar mais projetos de exemplo" (app.js). Never seeded into storage. */
+    demoExtraProjects: [
+      {
+        id: 'demo-4',
+        typeId: 'curso',
+        title: 'Oficina de artesanato em reciclagem',
+        description: 'Oficina prática de artesanato com materiais reaproveitados, em turmas pequenas.',
+        location: 'Sede do PROAME, EQ. 21/24, Setor Oeste, Gama (DF)',
+        startsAt: '2027-02-08T09:00',
+        endsAt: '2027-03-26T11:00',
+        capacity: 20,
+        signupOpen: true,
+        status: 'published',
+        photos: [{ id: 'ph-d4a', color: '#386663', caption: 'Peças feitas em oficina' }],
+        fields: BASE_FIELDS.concat([
+          field('experiencia_artesanato', 'Já trabalhou com artesanato?', 'checkbox', false, '', [])
+        ])
+      },
+      {
+        id: 'demo-5',
+        typeId: 'esporte',
+        title: 'Torneio de vôlei comunitário',
+        description: 'Torneio aberto para jovens e adultos da comunidade, com jogos semanais.',
+        location: 'Quadra coberta, Setor Oeste, Gama (DF)',
+        startsAt: '2026-11-20T08:00',
+        endsAt: '2027-01-30T18:00',
+        capacity: 48,
+        signupOpen: false,
+        status: 'published',
+        photos: [{ id: 'ph-d5a', color: '#8a5100', caption: 'Partida do torneio' }],
+        fields: BASE_FIELDS.concat([
+          field('equipe', 'Nome da equipe (se houver)', 'text', false, '', [])
+        ])
+      },
+      {
+        id: 'demo-6',
+        typeId: 'curso',
+        title: 'Curso de primeiros socorros',
+        description: 'Noções básicas de primeiros socorros para famílias e voluntários.',
+        location: 'Sede do PROAME, EQ. 21/24, Setor Oeste, Gama (DF)',
+        startsAt: '2026-09-07T09:00',
+        endsAt: '2026-10-30T12:00',
+        capacity: 15,
+        signupOpen: false,
+        status: 'published',
+        photos: [],
+        fields: BASE_FIELDS.slice()
+      },
+      {
+        id: 'demo-7',
+        typeId: 'esporte',
+        title: 'Aulas de natação para crianças',
+        description: 'Aulas de natação para crianças a partir de 7 anos, com acompanhamento de monitores.',
+        location: 'Clube comunitário, Gama (DF)',
+        startsAt: '2027-03-01T08:00',
+        endsAt: '2027-05-28T10:00',
+        capacity: 30,
+        signupOpen: true,
+        status: 'published',
+        photos: [{ id: 'ph-d7a', color: '#386663', caption: 'Turma de natação' }],
+        fields: BASE_FIELDS.concat([
+          withSettings(field('data_nascimento', 'Data de nascimento', 'date', true, '', []), { max: 'today' })
+        ])
+      },
+      {
+        id: 'demo-8',
+        typeId: 'curso',
+        title: 'Roda de leitura e contação de histórias',
+        description: 'Encontros semanais de leitura e contação de histórias para crianças e famílias.',
+        location: 'Biblioteca comunitária, Gama (DF)',
+        startsAt: '2026-11-02T14:00',
+        endsAt: '2026-12-18T16:00',
+        capacity: 25,
+        signupOpen: true,
+        status: 'published',
+        photos: [],
+        fields: BASE_FIELDS.slice()
+      }
     ],
 
     projectTypes: [
@@ -366,7 +447,7 @@
         phone: '(61) 90000-4444',
         email: '',
         observation: 'Tenho disponibilidade às terças e quintas à noite.',
-        status: 'Em contato',
+        status: 'Confirmada',
         createdAt: '2026-11-18T09:05:00.000Z',
         consent: true
       }

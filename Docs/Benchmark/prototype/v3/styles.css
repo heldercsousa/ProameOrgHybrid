@@ -232,7 +232,7 @@ a:hover { text-decoration-thickness: 2px; }
 .appbar-inner { display: flex; align-items: center; gap: var(--s2) var(--s3); padding: var(--s2) var(--s4); min-height: var(--target); }
 @media (min-width: 600px) { .appbar-inner { padding: var(--s2) var(--s5); } }
 .brand { display: inline-flex; align-items: center; min-height: var(--target); margin-right: auto; }
-.brand img { height: 40px; width: auto; display: block; }
+.brand img { height: 45px; width: auto; display: block; }
 
 /* burger (X03): below 960 px; inline nav (X02) at 960 px and up */
 .burger {
@@ -440,6 +440,10 @@ table.dense td.num { font-variant-numeric: tabular-nums; }
 .count-line { font-size: var(--fs-caption); color: var(--ink-2); margin-bottom: var(--s3); }
 
 @media (max-width: 599px) {
+  html { font-size: 106.25%; }
+}
+
+@media (max-width: 599px) {
   table.dense thead { display: none; }
   table.dense, table.dense tbody, table.dense tr, table.dense td { display: block; width: 100%; }
   table.dense tr { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: var(--s1) var(--s3); align-items: center; }
@@ -495,7 +499,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .footer-block { display: grid; gap: var(--s2); align-content: start; }
 .footer-block h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin: 0 0 var(--s1); }
 .footer-block ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
-.footer-logo { width: 107px; height: auto; }
+.footer-logo { width: 120px; height: auto; }
 /* W1-01: footer logo follows the theme; dark mode uses the light-mark asset, as the header does */
 .footer-logo-light { display: none; }
 html[data-theme="dark"] .footer-logo-full { display: none; }
@@ -652,6 +656,8 @@ body.is-admin main { flex: 1 1 auto; min-width: 0; }
 
 .admin-page { padding-top: var(--s5); padding-bottom: var(--s7); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
 .admin-page > .admin-head { padding: 0; }
+.admin-page h1 { font-size: var(--fs-h3); line-height: var(--lh-h3); }
+.admin-page .card { padding: var(--s4); }
 .two-col { display: grid; gap: var(--s4); grid-template-columns: 1fr; }
 @media (min-width: 900px) { .two-col { grid-template-columns: 1fr 1fr; } }
 .tiles { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); grid-template-columns: 1fr 1fr; }

@@ -8,6 +8,8 @@
   var S = window.PROAME_V3_SEED;
   /* Same key admin-shell.js reads for saved signup statuses (ProameAdmin.signupsAll applies it). */
   var KEY_STATUS = 'proame-v3-status';
+  /* Offer statuses (D11) are saved under their own key; S15 reads them in offersWithStatus(). */
+  var KEY_OFFER_STATUS = 'proame-v3-offer-status';
   var STATUSES = ['Nova', 'Confirmada', 'Lista de espera', 'Recusada'];
   var STATUS_CLASS = { 'Nova': 'status-nova', 'Confirmada': 'status-confirmada', 'Lista de espera': 'status-espera', 'Recusada': 'status-recusada' };
   var STATUS_ICON = { 'Nova': '●', 'Confirmada': '✓', 'Lista de espera': '◷', 'Recusada': '✕' };
@@ -42,7 +44,8 @@
     return d.length >= 3 ? '***.***.' + d.slice(-3) : '***.***.***';
   }
   function statusChip(st) {
-    return '<span class="status-chip ' + STATUS_CLASS[st] + '"><span aria-hidden="true">' + STATUS_ICON[st] + '</span>' + esc(st) + '</span>';
+    /* Seed offers may carry a status outside STATUSES (e.g. "Em contato"): plain chip, no icon class, no "undefined". */
+    return '<span class="status-chip ' + (STATUS_CLASS[st] || '') + '"><span aria-hidden="true">' + (STATUS_ICON[st] || '●') + '</span>' + esc(st) + '</span>';
   }
   function projectTitle(id) {
     var p = S.projects.filter(function (x) { return x.id === id; })[0];
@@ -161,69 +164,96 @@
       }).join('') + '</tbody></table>';
   }
 
-  /* Detail dialog (F6 step 2): answers, consent version, status save; CadÚnico masked until revealed in this dialog. */
-  function openDetail(id, opener) {
-    var s = A().signupsAll().filter(function (x) { return x.id === id; })[0];
-    if (!s) { return; }
+  /* Saved status overrides for one record kind (signup or offer), keyed by record id. */
+  function readOverrides(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function statusOptions(current) {
+    return STATUSES.map(function (st) {
+      return '<option' + (st === current ? ' selected' : '') + '>' + esc(st) + '</option>';
+    }).join('');
+  }
+
+  /* Shared detail dialog for S14 signups and S15 offers: heading, caption, body, status select, Fechar and Salvar status.
+     cfg.onClick(ev, dlg) returns true when it handled the click (kind-specific actions such as the CadÚnico reveal). */
+  function openStatusDialog(cfg) {
     var dlg = document.createElement('dialog');
     dlg.className = 'sheet';
-    dlg.setAttribute('aria-labelledby', 'ins-d-title');
-    var kv = s.answers.map(function (a) {
-      var v = a.key === 'cad_unico'
-        ? '<span id="cad-value">' + esc(maskCad(a.value)) + '</span> <button type="button" class="btn btn-text" data-reveal="1" aria-describedby="cad-value">Mostrar CadÚnico completo</button>'
-        : esc(a.value);
-      return '<div><dt>' + esc(a.label) + '</dt><dd>' + v + '</dd></div>';
-    }).join('');
-    dlg.innerHTML = '<form method="dialog" class="sheet-form" id="ins-detail-form">' +
+    dlg.setAttribute('aria-labelledby', cfg.titleId);
+    dlg.innerHTML = '<form method="dialog" class="sheet-form">' +
       '<div class="sheet-body">' +
-        '<h2 id="ins-d-title" tabindex="-1">Inscrição de ' + esc(answerOf(s, 'nome')) + '</h2>' +
-        '<p class="caption">' + esc(projectTitle(s.projectId)) + ' · Recebida em ' + esc(stampOf(s.createdAt)) + '</p>' +
-        '<p>Termo aceito: versão ' + esc(s.consentVersion) + '</p>' +
-        '<dl class="kv">' + kv + '</dl>' +
-        '<div class="field"><label for="ins-d-status">Status</label>' +
-        '<select class="input" id="ins-d-status">' + STATUSES.map(function (st) {
-          return '<option' + (st === s.status ? ' selected' : '') + '>' + esc(st) + '</option>';
-        }).join('') + '</select></div>' +
+        '<h2 id="' + cfg.titleId + '" tabindex="-1">' + esc(cfg.title) + '</h2>' +
+        '<p class="caption">' + esc(cfg.caption) + '</p>' +
+        cfg.bodyHtml +
+        '<div class="field"><label for="' + cfg.statusId + '">Status</label>' +
+        '<select class="input" id="' + cfg.statusId + '">' + statusOptions(cfg.status) + '</select></div>' +
       '</div>' +
       '<div class="sheet-actions"><button type="button" class="btn btn-outline" data-close="1">Fechar</button>' +
       '<button type="button" class="btn btn-primary" data-save="1">Salvar status</button></div>' +
       '</form>';
     document.body.appendChild(dlg);
     dlg.addEventListener('click', function (ev) {
-      var t = ev.target;
-      if (t.closest('[data-reveal]')) {
-        /* LGPD: each reveal is logged; the entry names the signup id and project, never the beneficiary. */
-        var cad = dlg.querySelector('#cad-value');
-        cad.textContent = String(answerOf(s, 'cad_unico'));
-        t.closest('[data-reveal]').remove();
-        A().audit('CadÚnico revelado: inscrição ' + s.id + ' (' + projectTitle(s.projectId) + ')');
-        return;
-      }
-      if (t.closest('[data-close]')) { dlg.close(); return; }
-      if (t.closest('[data-save]')) { saveStatus(s, dlg.querySelector('#ins-d-status').value, dlg); }
+      if (cfg.onClick && cfg.onClick(ev, dlg)) { return; }
+      if (ev.target.closest('[data-close]')) { dlg.close(); return; }
+      if (ev.target.closest('[data-save]')) { cfg.onSave(dlg.querySelector('#' + cfg.statusId).value, dlg); }
     });
     dlg.addEventListener('close', function () {
       dlg.remove();
       /* Masking is per dialog: the element is removed, so the next open starts masked again. */
-      var back = document.querySelector('[data-open="' + id + '"]') || opener;
+      var back = document.querySelector(cfg.backSelector) || cfg.opener;
       if (back && back.focus) { back.focus(); }
     });
     dlg.showModal();
     /* W3-05 (DESIGN 5.10): focus lands on the heading; Tab then reaches the status field. */
-    dlg.querySelector('#ins-d-title').focus();
+    dlg.querySelector('#' + cfg.titleId).focus();
   }
 
-  function saveStatus(s, status, dlg) {
-    if (status !== s.status) {
-      var overrides = JSON.parse(localStorage.getItem(KEY_STATUS) || '{}') || {};
-      overrides[s.id] = status;
-      try { localStorage.setItem(KEY_STATUS, JSON.stringify(overrides)); } catch (e) { /* storage unavailable: prototype keeps running */ }
-      A().audit('Status da inscrição alterado: ' + s.id + ' para ' + status);
+  /* Detail dialog (F6 step 2): answers, consent version, status save; CadÚnico masked until revealed in this dialog. */
+  function openDetail(id, opener) {
+    var s = A().signupsAll().filter(function (x) { return x.id === id; })[0];
+    if (!s) { return; }
+    var kv = s.answers.map(function (a) {
+      var v = a.key === 'cad_unico'
+        ? '<span id="cad-value">' + esc(maskCad(a.value)) + '</span> <button type="button" class="btn btn-text" data-reveal="1" aria-describedby="cad-value">Mostrar CadÚnico completo</button>'
+        : esc(a.value);
+      return '<div><dt>' + esc(a.label) + '</dt><dd>' + v + '</dd></div>';
+    }).join('');
+    openStatusDialog({
+      titleId: 'ins-d-title',
+      statusId: 'ins-d-status',
+      status: s.status,
+      title: 'Inscrição de ' + answerOf(s, 'nome'),
+      caption: projectTitle(s.projectId) + ' · Recebida em ' + stampOf(s.createdAt),
+      bodyHtml: '<p>Termo aceito: versão ' + esc(s.consentVersion) + '</p><dl class="kv">' + kv + '</dl>',
+      backSelector: '[data-open="' + id + '"]',
+      opener: opener,
+      onClick: function (ev, dlg) {
+        var reveal = ev.target.closest('[data-reveal]');
+        if (!reveal) { return false; }
+        /* LGPD: each reveal is logged; the entry names the signup id and project, never the beneficiary. */
+        dlg.querySelector('#cad-value').textContent = String(answerOf(s, 'cad_unico'));
+        reveal.remove();
+        A().audit('CadÚnico revelado: inscrição ' + s.id + ' (' + projectTitle(s.projectId) + ')');
+        return true;
+      },
+      onSave: function (status, dlg) { saveStatus(SIGNUP_KIND, s, status, dlg, renderList); }
+    });
+  }
+
+  /* Saves one status (signup or offer): override under the kind's key, audit entry, refresh the list, toast. */
+  function saveStatus(kind, rec, status, dlg, refresh) {
+    if (status !== rec.status) {
+      var overrides = readOverrides(kind.key);
+      overrides[rec.id] = status;
+      try { localStorage.setItem(kind.key, JSON.stringify(overrides)); } catch (e) { /* storage unavailable: prototype keeps running */ }
+      A().audit(kind.audit + rec.id + ' para ' + status);
     }
     dlg.close();
-    renderList();
+    refresh();
     U().toast('Status atualizado.');
   }
+  var SIGNUP_KIND = { key: KEY_STATUS, audit: 'Status da inscrição alterado: ' };
+  var OFFER_KIND = { key: KEY_OFFER_STATUS, audit: 'Status da oferta alterado: ' };
 
   /* CSV (F6 step 3): ';' separator, UTF-8 with BOM, full CadÚnico, version column, one column per answer key, current filters. */
   function csvCell(v) {
@@ -255,37 +285,91 @@
     a.click();
     a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    U().toast('Arquivo gerado: ' + CSV_NAME);
+    U().toast('Arquivo baixado: ' + CSV_NAME + '. Ele tem dados pessoais completos. Guarde com cuidado e não compartilhe.');
   }
 
   /* ---------- S15 Ofertas ---------- */
+  /* Offers with the status saved in this browser applied (same rule as ProameAdmin.signupsAll). */
+  function offersWithStatus() {
+    var overrides = readOverrides(KEY_OFFER_STATUS);
+    return A().offersAll().map(function (o) {
+      var copy = Object.assign({}, o);
+      copy.status = overrides[o.id] || o.status;
+      return copy;
+    });
+  }
+  function offersSorted() {
+    return offersWithStatus().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
+  }
+  function outroText(choice, other) {
+    return choice === 'Outro' && other ? 'Outro: ' + other : choice;
+  }
+  /* Empty state or table (one row per offer, status chip and a Ver button that opens the detail dialog). */
+  function offersTableHtml(rows) {
+    if (!rows.length) {
+      return U().emptyState('Nenhuma oferta recebida ainda. Quando alguém preencher “Como posso colaborar”, ela aparece aqui.',
+        '<a href="index.html#/colaborar">Ver como colaborar</a>');
+    }
+    return '<table class="dense reflow"><caption class="sr-only">Ofertas de colaboração recebidas</caption>' +
+      '<thead><tr><th scope="col">Nome</th><th scope="col">Perfil</th><th scope="col">Colaboração</th>' +
+      '<th scope="col" class="col-opt">Telefone</th><th scope="col" class="col-opt">E-mail</th>' +
+      '<th scope="col">Status</th><th scope="col" class="col-opt">Recebida em</th>' +
+      '<th scope="col"><span class="sr-only">Ações</span></th></tr></thead><tbody>' +
+      rows.map(function (o) {
+        return '<tr><td class="name" data-label="Nome">' + esc(o.name) + '</td>' +
+          '<td data-label="Perfil">' + esc(outroText(o.profile, o.profileOther)) + '</td>' +
+          '<td data-label="Colaboração">' + esc(outroText(o.contribution, o.contributionOther)) +
+            (o.contribution === 'Outro' && o.observation ? '<br><span class="caption">' + esc(o.observation) + '</span>' : '') + '</td>' +
+          '<td class="col-opt num" data-label="Telefone">' + esc(o.phone) + '</td>' +
+          '<td class="col-opt" data-label="E-mail">' + esc(o.email || '—') + '</td>' +
+          '<td data-label="Status">' + statusChip(o.status) + '</td>' +
+          '<td class="col-opt num" data-label="Recebida em">' + esc(stampOf(o.createdAt)) + '</td>' +
+          '<td class="act"><button type="button" class="row-btn" data-open-offer="' + esc(o.id) + '">Ver<span class="sr-only"> oferta de ' + esc(o.name) + '</span></button></td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+  function renderOffersList() {
+    var host = document.getElementById('offers-list');
+    if (host) { host.innerHTML = offersTableHtml(U().emptyWanted() ? [] : offersSorted()); }
+  }
+
+  /* Detail dialog for one offer (D11, like S14): answers, consent version, status save. */
+  function openOfferDetail(id, opener) {
+    var o = offersWithStatus().filter(function (x) { return x.id === id; })[0];
+    if (!o) { return; }
+    var rows = [
+      ['Perfil', outroText(o.profile, o.profileOther)],
+      ['Colaboração', outroText(o.contribution, o.contributionOther)],
+      ['Telefone', o.phone],
+      ['E-mail', o.email || '—'],
+      ['Observação', o.observation || '—']
+    ];
+    var kv = rows.map(function (r) {
+      return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+    }).join('');
+    openStatusDialog({
+      titleId: 'of-d-title',
+      statusId: 'of-d-status',
+      status: o.status,
+      title: 'Oferta de ' + o.name,
+      caption: 'Recebida em ' + stampOf(o.createdAt),
+      bodyHtml: '<p>Termo aceito: versão ' + esc(o.consentVersion) + '</p><dl class="kv">' + kv + '</dl>',
+      backSelector: '[data-open-offer="' + id + '"]',
+      opener: opener,
+      onSave: function (status, dlg) { saveStatus(OFFER_KIND, o, status, dlg, renderOffersList); }
+    });
+  }
+
   function renderOfertas(main) {
     main.innerHTML = '<div class="wrap admin-page">' + pageHead('Ofertas') +
       '<div class="table-wrap mt-4" id="offers-list"></div></div>';
+    main.firstElementChild.addEventListener('click', function (ev) {
+      var open = ev.target.closest('[data-open-offer]');
+      if (open) { openOfferDetail(open.getAttribute('data-open-offer'), open); }
+    });
     L().loadList('offers-list', function () {
-      return U().emptyWanted() ? [] : A().offersAll().slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; });
+      return U().emptyWanted() ? [] : offersSorted();
     }, function (rows) {
-      if (!rows.length) {
-        return U().emptyState('Nenhuma oferta recebida ainda. Quando alguém preencher “Como posso colaborar”, ela aparece aqui.',
-          '<a href="index.html#/colaborar">Ver como colaborar</a>');
-      }
-      return '<table class="dense reflow"><caption class="sr-only">Ofertas de colaboração recebidas</caption>' +
-        '<thead><tr><th scope="col">Nome</th><th scope="col">Perfil</th><th scope="col">Colaboração</th>' +
-        '<th scope="col" class="col-opt">Telefone</th><th scope="col" class="col-opt">E-mail</th>' +
-        '<th scope="col">Status</th><th scope="col" class="col-opt">Recebida em</th></tr></thead><tbody>' +
-        rows.map(function (o) {
-          var outroText = function (choice, other) {
-            return choice === 'Outro' && other ? 'Outro: ' + esc(other) : esc(choice);
-          };
-          return '<tr><td class="name" data-label="Nome">' + esc(o.name) + '</td>' +
-            '<td data-label="Perfil">' + outroText(o.profile, o.profileOther) + '</td>' +
-            '<td data-label="Colaboração">' + outroText(o.contribution, o.contributionOther) +
-              (o.contribution === 'Outro' && o.observation ? '<br><span class="caption">' + esc(o.observation) + '</span>' : '') + '</td>' +
-            '<td class="col-opt num" data-label="Telefone">' + esc(o.phone) + '</td>' +
-            '<td class="col-opt" data-label="E-mail">' + esc(o.email || '—') + '</td>' +
-            '<td data-label="Status">' + esc(o.status) + '</td>' +
-            '<td class="col-opt num" data-label="Recebida em">' + esc(stampOf(o.createdAt)) + '</td></tr>';
-        }).join('') + '</tbody></table>';
+      return offersTableHtml(rows);
     });
   }
 
