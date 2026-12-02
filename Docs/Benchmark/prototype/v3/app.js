@@ -100,7 +100,7 @@
     clearTimeout(toastState.render);
     toastState.msg = msg;
     toastState.action = action || null;
-    toastState.ms = ms > 0 ? ms : 0;
+    toastState.ms = action ? 0 : (ms > 0 ? ms : 0);
     toastState.left = toastState.ms;
     t.classList.add('is-shown');
     t.textContent = '';
