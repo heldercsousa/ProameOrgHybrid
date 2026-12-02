@@ -433,14 +433,14 @@
           contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
           contactRow(CONTACT_ICON.mail, 'E-mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>', copyButton(c.email, 'E-mail', 'Copiar e-mail')) +
           contactRow(CONTACT_ICON.place, 'Endereço', '<a href="' + mapUrl + '" target="_blank" rel="noopener">' + esc(c.address) + ' <svg class="ext-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg><span class="sr-only">(abre o mapa em nova aba)</span></a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
-          contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '</a>', '') +
-          contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '</a>', '') +
+          contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '<span class="sr-only"> (abre em nova aba)</span></a>', '') +
+          contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '<span class="sr-only"> (abre em nova aba)</span></a>', '') +
         '</ul>' +
       '</section>' +
       '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav +
         '<li><a href="index.html#/admin">Área do administrador</a></li></ul></nav>' +
       '</div>' +
-      '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span>' +
+      '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span><span>Protótipo com dados fictícios</span>' +
         '<span>Versão ' + esc(S.releases[0].version) + ' · <a href="index.html#/admin/novidades">Ver novidades</a></span></div>' +
       '</footer>';
   }
