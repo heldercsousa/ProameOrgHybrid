@@ -1,13 +1,36 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W5 triaged; DESIGN §5.11 written. Next: W5 fix wave (implementor haiku, worktree `task/prototype-v3-review-w5`), then gate + `S/review/w5/adversarial.py`, verifier, merge.
+- **Step:** W5 closed (merged bb30485). Next: W6 layout and visual critique review (FD, CR; sonnet subagent), using the baseline screenshot set.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`, `findings/W5-forms.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.11
-  - `Docs/Benchmark/prototype/v3/field-rules.js`, `forms.js`
+  - `findings/INDEX.md`
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5, §6
+  - `Docs/Benchmark/prototype/v3/styles.css`
 - **Updated:** 2026-12-02
+
+## Task: W5 fix wave (implementor haiku, worktree `task/prototype-v3-review-w5`)
+### Changed files
+- `Docs/Benchmark/prototype/v3/field-rules.js`: `parseNumber` treats a single "." with 1–2 trailing digits as the decimal point in decimal/money (W5-01); the C-18 magnitude cap (W5-03); the C-19 non-finite min/max guard (W5-04); trimmed minLength (W5-05); month 1–12 in `isRealDate` (W5-06); C-17 suppresses C-2 and C-1 suppresses C-8 (W5-07) (b73bd8c)
+- `Docs/Benchmark/prototype/v3/forms.js`: `normalizePaste` and a paste handler for decimal/money (W5-02); whitespace-only text counts as empty (W5-05) (b73bd8c)
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| rules_test | 186/186 (141 original cases unchanged; 45 new W5 cases) |
+| t3a / t3b | 27/27 · 30/30 |
+| t4a / t4a_fix / t4b / t5 | 20/20 · 19/19 · 111/111 · 16/16 |
+| acs4 / acs / t1_footer | 11/11 · 31/31 · ALL PASS |
+| matrix.py | 132 combos: overflow 0, errors 0, axe serious/critical 0 |
+| Paste | "1,234.56" and "1.234,56" both normalise to "1234,56" |
+
+Verifier: **PASS**, with no blockers and no warnings. Merge bb30485 (no-ff).
+
+**Deviations and notes**
+- The non-finite guard uses the new code C-19. DESIGN §5.11 W5-04 now names it.
+- Live typing: "12." shows "12,", and typed "1.234" reads as 1,23. This follows W5-01.
+- A bulk insert or autofill of "1,234.56" without a paste event still reads as 1,23. This is outside §5.11 and is deferred as a Minor note to W8.
+- The formatLive lines of `S/review/w5/adversarial.py` are not valid evidence, because the harness calls formatLive with the wrong signature. This is a process note for W9.
 
 ## Task: W5 triage (orchestrator)
 - All 7 findings (2 Major, 4 Minor, 1 Polish) go to one fix wave; none conflicts with the brand manual and none needs Helder.
