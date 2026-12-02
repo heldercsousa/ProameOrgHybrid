@@ -368,6 +368,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "findings", "findings", "{12
 	ProjectSection(SolutionItems) = preProject
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\INDEX.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\INDEX.md
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W1-visual-identity.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W1-visual-identity.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W2-ia-navigation.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W2-ia-navigation.md
 	EndProjectSection
 EndProject
 Global

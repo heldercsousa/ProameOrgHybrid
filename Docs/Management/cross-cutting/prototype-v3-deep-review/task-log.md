@@ -1,16 +1,21 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W1 fix wave merged into develop (a14fdec). Verifier FAIL on W1-05 was fixed by ITF fb2f5bf and re-checked.
-  - Next: W2 IA and navigation review (sonnet), then triage, fix wave, gate, merge.
+- **Step:** W2 review done and triaged (W2-ia-navigation.md, DESIGN §2.4 + §5.9, D10). Next: W2 fix wave as three ITFs in worktree `task/prototype-v3-review-w2` (styles.css W2-01, admin-shell.js W2-04, app.js W2-05), then gate, verifier, merge; then W3.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§2)
-  - `Docs/Benchmark/prototype/v3/router.js`
-  - `Docs/Benchmark/prototype/v3/admin-shell.js`
-  - `Docs/Benchmark/prototype/v3/app.js` (nav, footer)
+  - `findings/INDEX.md`, `findings/W2-ia-navigation.md`
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§2.4, §5.9)
+  - `Docs/Benchmark/prototype/v3/styles.css` (rail, FAB)
+  - `Docs/Benchmark/prototype/v3/admin-shell.js` (rail items)
+  - `Docs/Benchmark/prototype/v3/app.js` (syncTitle)
 - **Updated:** 2026-12-02
+
+## Task: W2 triage (orchestrator)
+Checked in source:
+- W2-07 is a false positive: `index.html:54`, `styles.css:202-203`.
+- W2-04: the S18 page already gates editing (`pages-admin-system.js:623`), so only the label changes.
+- W2-03: the F4 gate stores `returnTo` (`app.js:533`) and S09 returns to it (`pages-admin.js:110`), so this is closed.
 
 ## Task: W1 fix wave (implementor haiku, worktree `task/prototype-v3-review-w1`)
 ### Changed files
@@ -83,3 +88,4 @@ Merge 53859f9 (no-ff). The task-log conflict was resolved in favour of the branc
 - `python .claude/scripts/sln_nest.py --dry-run` raises "Docs entry set changed". The cause is not new: HEAD fails the same way (145 → 146). `misplaced()` lists 19 `Docs\Benchmark\prototype\v3\*` entries, and re-placing them would create a duplicate. This review's new files are registered correctly by the hook.
 - The exception-registry row for sonnet review subagents was added on 2026-12-02.
 - The W1 reviewer skipped the locked skills because `ux:*` was not in its skill list. Fix: from now on, briefs give the on-disk `SKILL.md` path (design.md §2) and require one line per skill saying it was "invoked/read".
+- The W2 reviewer said it skimmed `references/examples.md` and parts of the other IA references. From W3 on, briefs require a full read of each listed reference file, plus one "read:" line per file in the findings.

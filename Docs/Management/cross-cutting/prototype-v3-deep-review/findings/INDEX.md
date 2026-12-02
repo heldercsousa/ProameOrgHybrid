@@ -5,5 +5,6 @@ One row per wave file. Review subagents read this index before they start, so th
 | Wave | File | Critical | Major | Minor | Decisions/conflicts | Status |
 |---|---|---|---|---|---|---|
 | W1 Visual identity | `W1-visual-identity.md` | 0 | 1 | 18 | D1–D9 | fixed: W1-01, 05–09, 14–18 merged a14fdec; D1–D9 open for Helder |
+| W2 IA and navigation | `W2-ia-navigation.md` | 0 | 1 | 7 | D10 | triaged: W2-01, 04, 05 to fix wave (DESIGN §5.9); W2-02 spec updated (§2.4); W2-03, 07 closed (no action); W2-08 accepted |
 
 Baseline screenshot set: `S/review/shots/<route>_<width>_<mode>.png` and `S/review/shots/accent/<route>_<width>_<accent>.png`, where S is the session scratchpad.

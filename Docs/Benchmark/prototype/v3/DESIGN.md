@@ -63,7 +63,7 @@ Prototype-only (1 route, not part of the final app, not counted in the 21):
 
 | # | Screen | Route | Source |
 |---|--------|-------|--------|
-| S22 | Testar acessibilidade | `#/acessibilidade` | guided test script and simulators for the stakeholder (section 2.5); linked from the footer zone "Opções do protótipo" |
+| S22 | Testar acessibilidade | `#/acessibilidade` | guided test script and simulators for the stakeholder (section 2.5); linked from the Protótipo panel (section 10.2) |
 
 Admin (13 routes, session gate; unauthenticated visits go to S09 with a message):
 
@@ -116,13 +116,12 @@ Skip link: first focusable element, text "Ir para o conteúdo", visible on focus
 
 ### 2.4 Footer content model
 
-`<footer id="contato" tabindex="-1">`, three zones. Mobile order is contact first (the v3.0 complaint was usability), then navigation, then prototype options.
+`<footer id="contato" tabindex="-1">`, two zones plus the base bar. Mobile order is contact first (the v3.0 complaint was usability), then navigation. The prototype options (accent, heading font, empty lists, phone frame, links v1/v2 and S22) live in the Protótipo panel (section 10.2), not in the footer. <!-- spec updated 2026-12-02, deep review W2-02: spec follows the round-2 move to the panel -->
 
 | Zone | Content | Notes |
 |------|---------|-------|
 | Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; telefone, WhatsApp, e-mail, each a real link plus a copy button; Instagram, YouTube links | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; social links `target="_blank" rel="noopener"` with sr-only " (abre em nova aba)"; copy button gives a toast and an `aria-live` message |
 | Navegue | the 6 public items, Transparência (also an item), "Área do administrador" | |
-| Opções do protótipo | Acento A/B/C (radio group), Fonte dos títulos A/B (radio group), "Ver em moldura de celular" (checkbox, v1 parity, desktop only), links "Protótipo v1" and "Protótipo v2", link "Testar acessibilidade" (S22) | all options persist; see section 5.6 |
 | Base bar | "© 2026 PROAME", "Protótipo com dados fictícios", "Versão 0.5.0" linking to S21 | the release number comes from `releases[0]` |
 
 Data source: `org` and `contact` in `data.js` (address, phone, whatsapp, email, instagram, youtube); editable from S11 (admin autonomy). The `wa.me` and `tel:` targets are derived from the digits, never typed twice. Instagram `@proame.rede` -> `https://www.instagram.com/proame.rede`; YouTube `ProameCast` -> `https://www.youtube.com/@ProameCast`. <!-- impl decision: social URL shapes derived from the handles in data.js; S11 "Testar" verifies them -->
@@ -481,6 +480,19 @@ If the check passes on v3.0, the hypothesis is wrong and 5d reports the actual c
 
 Gate: the existing harnesses plus the contrast re-run (unchanged colour tokens) and `t1_footer` / `foot_m` for the footer targets.
 
+### 5.9 Deep-review W2 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W2, `cross-cutting/prototype-v3-deep-review/findings/W2-ia-navigation.md`).
+
+| W2 ID | Rule |
+|-------|------|
+| W2-01 | The admin rail never sits under the Protótipo button: `.rail-inner` reserves bottom padding of at least the button height plus 2 × `--s4`, so the last rail link (Novidades) scrolls clear of it at 1280 × 800. |
+| W2-04 | The rail item reads "Configurações", the same as the S18 `h1`. Non-Root admins keep the link and see the read-only view (S18 already gates editing with `isRootSession()`). |
+| W2-05 | Admin document titles carry an area cue: `PROAME – <h1> · Administração (v3)` for every `admin-*` route. Public titles are unchanged. |
+| W2-08 | Accepted: mid-scroll the Protótipo button may cover content at 360/390/768; the body bottom padding (10.2) keeps the last line clear. The button is prototype-only. |
+
+Closed with no action: W2-03 (the footer "Ver novidades" goes through the F4 gate and S09 returns to S21 after login) and W2-07 (skip link present, `index.html:54`).
+
 ## 6. Layout direction
 
 The identity is fixed by the manual; this section only decides arrangement and hierarchy.
@@ -576,7 +588,6 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Map link | Ver no mapa |
 | Nav heading | Navegue |
 | Admin link | Área do administrador |
-| Options heading | Opções do protótipo |
 | Accent group | Cor de destaque: Opção A (roxo), Opção B (azul-violeta), Opção C (âmbar) |
 | Heading font group | Fonte dos títulos: Opção A (Fraunces), Opção B (Source Serif 4) |
 | Frame option | Ver em moldura de celular |
