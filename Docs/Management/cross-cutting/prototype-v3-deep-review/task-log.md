@@ -1,13 +1,19 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W5 closed (merged bb30485). Next: W6 layout and visual critique review (FD, CR; sonnet subagent), using the baseline screenshot set.
+- **Step:** W6 triaged (DESIGN §5.12; D14, D15 added). Next: W6 fix wave (haiku implementor, worktree `task/prototype-v3-review-w6`) for W6-03..12.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5, §6
+  - `findings/INDEX.md`, `findings/W6-layout-critique.md`
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.12, §6
   - `Docs/Benchmark/prototype/v3/styles.css`
 - **Updated:** 2026-12-02
+
+## Task: W6 triage (orchestrator)
+- 12 Minor findings, 0 Critical/Major. W6-01 and W6-02 (admin density, code vs DESIGN §6.1) go to Helder as D14; W6-03..12 go to one fix wave.
+- W6-05 and W6-07 apply the reviewer's "unify" option (DESIGN §5.12); D15 lets Helder revert to per-page rhythm.
+- Not reproduced: G1 h1 misalignment and the "+8 px footer copy row" (all rows 68 px; covered by W6-09).
+- Process note for W9: the W6 reviewer read the manual and styles.css only partially.
 
 ## Task: W5 fix wave (implementor haiku, worktree `task/prototype-v3-review-w5`)
 ### Changed files

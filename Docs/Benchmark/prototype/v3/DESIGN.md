@@ -522,6 +522,23 @@ Closed with no action: W3-03 (the F4 return route works for in-app navigation; t
 | W5-06 | Date validation rejects a month outside 1–12 (and a day outside the month, as today). |
 | W5-07 | One message per problem: when a Bloqueia rule fires, the Aviso it implies is not shown (C-17 suppresses C-2 for the same date-range; C-1 suppresses C-8 for the same text length pair). |
 
+### 5.12 Deep-review W6 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W6, `cross-cutting/prototype-v3-deep-review/findings/W6-layout-critique.md`). Admin density (W6-01, W6-02) is open as decision W6-D1 and is not changed here. W6-05 and W6-07 apply the reviewer's "unify" option; decision W6-D2 can revert them.
+
+| W6 ID | Rule |
+|-------|------|
+| W6-03 | Admin Configurações: the first content block shares the h1's left edge (no extra inset) at every width. |
+| W6-04 | Admin grids use `minmax(0,1fr)` columns; values such as e-mail addresses wrap only at natural break points (`overflow-wrap:anywhere` as a last resort only). |
+| W6-05 | Public sibling pages (S02, S03, S04, S06, S07): the gap from the h1 to the first block is `--s4` (16) at every width. |
+| W6-06 | Home hero h1 uses `text-wrap:balance` (no orphaned word); the subtitle sits `--s3` below the h1. |
+| W6-07 | Hero top and bottom padding are equal at every width (`--s7` on compact/medium, `--s8` from 960 px). |
+| W6-08 | The footer-meta divider spans the `.wrap` content width, aligned to the content edges at every width. |
+| W6-09 | Footer contact rows: every row (Endereço included) has the same label-to-value offset; row height follows the 48 px target plus one line, no taller than the nav rows need. |
+| W6-10 | The FAB clearance under the footer is painted in the footer surface colour (no cream stripe); no gap between the last home band and the footer. |
+| W6-11 | S06: `.alert-info` takes the form's full width; at medium width the name field stacks above the profile radios. |
+| W6-12 | Admin shell: the rail spans the full page height; no stray underline in admin tables; the first block aligns with the h1 to the pixel. |
+
 ## 6. Layout direction
 
 The identity is fixed by the manual; this section only decides arrangement and hierarchy.
