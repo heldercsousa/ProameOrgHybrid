@@ -185,7 +185,7 @@ h4 { font-size: var(--fs-h4); line-height: var(--lh-h4); }
 h5 { font-family: var(--font-body); font-weight: 600; font-size: var(--fs-h5); line-height: var(--lh-h5); margin: 0; }
 h6 { font-family: var(--font-body); font-weight: 600; font-size: var(--fs-h6); line-height: var(--lh-h6); margin: 0; }
 p { margin: 0; max-width: 70ch; }
-.lead { font-size: var(--fs-subtitle1); line-height: var(--lh-subtitle1); max-width: 70ch; }
+.lead { font-size: var(--fs-subtitle1); line-height: var(--lh-subtitle1); max-width: 60ch; }
 .caption { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--ink-2); }
 
 a { color: var(--primary); text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -518,7 +518,7 @@ html[data-theme="dark"] .footer-logo-light { display: block; }
 @media (min-width: 960px) { .toast { left: var(--s4); right: auto; margin: 0; } }
 
 /* ---------- 5b public screens and forms (tokens only) ---------- */
-.col-read { max-width: 70ch; }
+.col-read { max-width: 65ch; }
 .mt-6 { margin-top: var(--s6); }
 .help-btn {
   display: inline-grid; place-items: center; flex: 0 0 auto;
