@@ -150,3 +150,17 @@ Coverage (explicit): all 21 screens plus S22 (prototype-only) and the 404 and al
 ## After 5d (not part of this build)
 
 Steps 6-8 of the plan: `design:design-critique` on screenshots, `design:accessibility-review`, `design:design-handoff` producing `v3/HANDOFF.md` (tokens as MudTheme property names, component states, breakpoints). `ProameTheme.cs` stays a separate governed theme task.
+
+## 5f. Round 2 - Helder review a-n (2026-12-01)
+
+Spec: `DESIGN.md` section 10 and the round-2 spec in `Docs/Management/cross-cutting/prototype-v3-round-2-helder-review-a-n/design.md`. Plan Task 11 (conformance and docs).
+
+- [x] Task 10 leftovers: admin project editor datetime pair fits the card padding at 390/768/1280 (styles.css `.datetime-pair`, commit `fix(prototype-v3): datetime pair fits card padding`).
+- [x] Task 10 leftovers: footer contact leading icons visible after networkidle + 500 ms, light and dark (computed fill/colour checked; no change needed).
+- [x] R2-N2: release 0.6.0 (2026-12-01) added to `data.js` `releases`; footer reads `releases[0]`; 0.5.0 palette note marked superseded (history kept).
+- [x] R2-N3: grep over `v3/*.js` and `v3/*.html` run; org data only in `data.js`; theme-color hex and static head exceptions documented in DESIGN.md 10.7.
+- [ ] R2-N1: `verifier` PASS with 0 blocking findings (orchestrator).
+- [x] Full QA matrix 390/768/1280 x light/dark: 0 horizontal overflow, 0 console errors (132 combos: 22 routes x 3 widths x 2 schemes); axe-core 4.10.2 at 1280 light and dark: 0 serious/critical (44 page-scheme runs).
+- [ ] Merge round 2 to develop and main (orchestrator, after R2-N1).
+
+Open item for Helder: the floating "Protótipo" pill can overlap content while scrolling (R2-B3 placement kept as specified: bottom-left, 16 px from the edges). Decide whether it should hide on scroll, move to the header, or stay.

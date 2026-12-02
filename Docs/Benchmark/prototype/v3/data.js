@@ -83,9 +83,23 @@
     ],
 
     releases: [
+      { version: '0.6.0', date: '2026-12-01', items: [
+        'Tema: botão no cabeçalho abre o menu Automático (segue o aparelho), Claro ou Escuro; a escolha fica salva no aparelho.',
+        'Painel "Protótipo" (canto inferior esquerdo) reúne as opções de protótipo; o rodapé mostra só o conteúdo final.',
+        'Contatos: ícone à esquerda em cada linha e botão para copiar telefone, WhatsApp, e-mail e endereço.',
+        'O que temos: filtro de Situação (inscrições abertas, em andamento, encerrados) no lugar de Data; filtros aparecem a partir de N projetos, configurável em Configurações.',
+        'Margens: títulos de Quem somos, O que realizamos e Transparência alinhados às demais páginas.',
+        'Como posso colaborar: a escolha do tipo de colaboração é feita em cartões dentro do formulário, com a opção Outro.',
+        'Máscaras de telefone, CEP e NIS (CadÚnico); novos tipos CEP e NIS no construtor de formulários.',
+        'Editor de projetos: copiar campos de outro projeto, com substituição confirmada.',
+        'Estados vazios nas listas públicas e no admin, com ação para limpar filtros.',
+        'Leitor de tela: anúncios repetidos removidos e ícones decorativos ocultos.',
+        'Dados da organização ficam apenas em data.js; o restante da interface os lê de lá.',
+        'Editor de projetos: as datas de início e fim cabem no cartão em qualquer largura.'
+      ] },
       { version: '0.5.0', date: '2026-11-28', items: [
         'Paletas de cores derivadas do logo: A (marca original), B (logo, padrão) e C (logo vibrante), em tema claro e escuro.',
-        'Seletor de paleta no rodapé, com estado salvo no navegador.'
+        'Seletor de paleta no rodapé, com estado salvo no navegador. (Superado na 0.6.0: o seletor saiu do rodapé para o painel Protótipo; o tema claro/escuro agora é o menu do cabeçalho.)'
       ] },
       { version: '0.4.0', date: '2026-11-28', items: [
         'Revisão com ferramentas de design (crítica, acessibilidade e texto): contraste e alvos de toque de 44 px no rodapé.',

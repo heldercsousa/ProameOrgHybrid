@@ -770,4 +770,8 @@ Scope: only the new elements of round 2. The identity above does not change: war
 
 **10.6 Snackbar.** A single `role=status` live region, 3 s, in the same style as the existing toast (`--ink` fill, `--bg` ink, `--r-button`). It reuses `#toast` rather than adding a second region. App target: `MudSnackbar`.
 
+**10.7 Raw hex exceptions (R2-N3).** Colours come from `styles.css` tokens only. Two raw hex values are the only allowed exceptions outside `styles.css`, both for the browser chrome: `<meta name="theme-color">` = `#166E00` (light) and `#1E201C` (dark), set in the pre-paint script of `index.html` and in `app.js`. Seed data in `data.js` keeps its own placeholder colours (project category and photo caption swatches, e.g. `#386663`, `#8a5100`); they are content, not UI styling, and no other hex literal may appear in `*.js` or `*.html`. <!-- impl decision: seed swatches in data.js treated as content, not styling; Helder to confirm (R2-N3 wording covers only theme-color) -->
+
+**Static head exceptions for the org name (R2-N3).** The organisation name is seeded in `data.js` (`S.org`) and must not be typed in page or component code. The only literal occurrences allowed are static `<head>` strings that the browser shows before scripts run: `index.html` `<title>` and `<meta name="description">`, and the `<title>` of `admin.html` and `projeto.html` (redirect pages). Check with a grep over `v3/*.js` and `v3/*.html`: only these hits may remain outside `data.js`.
+
 **Accessibility and motion.** No new motion beyond the existing `--dur-fast` transitions, and `prefers-reduced-motion` already turns them off. Focus rings use `--focus` (`--focus-on-appbar` on the appbar). Every new control is at least 48×48 except the in-row icon glyphs, which are decorative.
