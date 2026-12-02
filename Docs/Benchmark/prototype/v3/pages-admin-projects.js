@@ -12,15 +12,20 @@
   var MAX_PHOTO_BYTES = 1048576; /* 1 MB (DESIGN 7.7 photo help) */
   var MAX_PHOTOS = 6; /* photo-count cap (DESIGN F5; value is a prototype assumption) */
   var SKELETON_MS = 150;
-  /* The 12 field types (DESIGN 3.3 / 7.7) mapped to the fieldHtml types in forms.js. */
-  var FIELD_TYPES = [
-    ['text', 'Texto'], ['textarea', 'Texto longo'], ['number', 'Número'], ['date', 'Data'], ['time', 'Hora'],
-    ['email', 'E-mail'], ['phone', 'Telefone'], ['cep', 'CEP'], ['nis', 'NIS (CadÚnico)'], ['select', 'Seleção (lista)'], ['checkbox', 'Sim/não (caixa de seleção)'],
-    ['datetime-range', 'Intervalo de datas e horas']
-  ];
-  /* R3-6: the mask belongs to the type; its format is shown in the type picker (Telefone also takes +, R3-3). */
-  var TYPE_FORMAT = { phone: '(61) 99999-9999 ou +…', cep: '00000-000', nis: '000.00000.00-0' };
-  function typeOption(t) { return TYPE_FORMAT[t[0]] ? t[1] + ' — ' + TYPE_FORMAT[t[0]] : t[1]; }
+  function R() { return window.ProameFieldRules; }
+  /* R4 §3: the type picker reads field-rules.js TYPES, one optgroup per group, each option "label — format". */
+  function fieldTypeOptionsHtml(current) {
+    var groups = [];
+    R().TYPES.forEach(function (t) { if (groups.indexOf(t.group) < 0) { groups.push(t.group); } });
+    return groups.map(function (g) {
+      return '<optgroup label="' + esc(g) + '">' + R().TYPES.filter(function (t) { return t.group === g; }).map(function (t) {
+        return '<option value="' + t.key + '"' + (t.key === current ? ' selected' : '') + '>' +
+          esc(t.format ? t.label + ' — ' + t.format : t.label) + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('');
+  }
+  /* Interval types own the `rule` setting (field-rules TYPE_SETTINGS, R4 §3.3). */
+  function isIntervalType(type) { return (R().TYPE_SETTINGS[type] || []).indexOf('rule') >= 0; }
   var ICON_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" class="icon-lock"><path d="M6 10V8a6 6 0 1 1 12 0v2h1v12H5V10zm2 0h8V8a4 4 0 1 0-8 0z"/></svg>';
 
   function U() { return window.ProameUI; }
@@ -97,8 +102,8 @@
     return '<div class="admin-head"><h1>' + esc(title) + '</h1></div>';
   }
   function fieldTypeName(type) {
-    for (var i = 0; i < FIELD_TYPES.length; i++) { if (FIELD_TYPES[i][0] === type) { return FIELD_TYPES[i][1]; } }
-    return type;
+    var t = R().TYPES.filter(function (x) { return x.key === type; })[0];
+    return t ? t.label : type;
   }
   function cleanOptions(text) {
     return String(text || '').split(/\r?\n/).map(function (s) { return s.trim(); }).filter(function (s) { return s !== ''; });
@@ -198,8 +203,31 @@
       '<div class="check"><input type="checkbox" id="pj-pub" data-bind="published"' + (d.status === 'published' ? ' checked' : '') + '>' +
       '<label for="pj-pub">Publicar no site</label></div></section>';
   }
+  /* R4 §3.3 interval card, in order: "Início obrigatório", the rule select with its help, "Fim obrigatório". */
+  function intervalCardHtml(f, k) {
+    var rules = [['none', 'Sem regra'], ['lt', 'Início antes do fim (<)'], ['lte', 'Início antes ou igual ao fim (≤)'], ['eq', 'Início igual ao fim (=)']];
+    var cur = f.rule || 'lt';
+    var note = f.type === 'time-range'
+      ? '<p class="help">Com limites de horário, um intervalo que passa da meia-noite (ex.: 22:00–06:00) não é aceito. Para isso, deixe os limites em branco e use Sem regra.</p>'
+      : '';
+    return '<div class="fb-interval">' +
+      '<div class="check"><input type="checkbox" id="fb-sreq-' + k + '" data-fb="startRequired" data-key="' + k + '"' + (f.startRequired ? ' checked' : '') + '>' +
+      '<label for="fb-sreq-' + k + '">Início obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>' +
+      '<div class="field"><label for="fb-rule-' + k + '">Regra entre início e fim</label>' +
+      '<select class="input" id="fb-rule-' + k + '" data-fb="rule" data-key="' + k + '" aria-describedby="fb-rule-help-' + k + '">' +
+      rules.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === cur ? ' selected' : '') + '>' + esc(r[1]) + '</option>'; }).join('') +
+      '</select>' +
+      '<p class="help" id="fb-rule-help-' + k + '">' + esc('Fim depois do início é a mesma regra (<).') + '</p></div>' +
+      '<div class="check"><input type="checkbox" id="fb-ereq-' + k + '" data-fb="endRequired" data-key="' + k + '"' + (f.endRequired ? ' checked' : '') + '>' +
+      '<label for="fb-ereq-' + k + '">Fim obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>' +
+      note + '</div>';
+  }
   function builderItemHtml(f, n, total) {
     var k = f.key;
+    var reqHtml = isIntervalType(f.type)
+      ? intervalCardHtml(f, k)
+      : '<div class="check"><input type="checkbox" id="fb-req-' + k + '" data-fb="required" data-key="' + k + '"' + (f.required ? ' checked' : '') + '>' +
+        '<label for="fb-req-' + k + '">Campo obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>';
     /* R3-5.1: a select may offer Outro, which reveals a "Qual?" field in the form (forms.js). */
     var opts = f.type === 'select'
       ? '<div class="field"><label for="fb-opts-' + k + '">Opções (uma por linha)</label>' +
@@ -213,10 +241,9 @@
       '<input class="input" id="fb-label-' + k + '" type="text" data-fb="label" data-key="' + k + '" value="' + esc(f.label) + '"></div>' +
       '<div class="field"><label for="fb-type-' + k + '">Tipo de campo</label>' +
       '<select class="input" id="fb-type-' + k + '" data-fb="type" data-key="' + k + '">' +
-      FIELD_TYPES.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === f.type ? ' selected' : '') + '>' + esc(typeOption(t)) + '</option>'; }).join('') +
+      fieldTypeOptionsHtml(f.type) +
       '</select></div></div>' +
-      '<div class="check"><input type="checkbox" id="fb-req-' + k + '" data-fb="required" data-key="' + k + '"' + (f.required ? ' checked' : '') + '>' +
-      '<label for="fb-req-' + k + '">Campo obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>' +
+      reqHtml +
       '<div class="field"><label for="fb-help-' + k + '">Texto de ajuda (opcional)<span class="sr-only"> do campo ' + esc(f.label) + '</span></label>' +
       '<input class="input" id="fb-help-' + k + '" type="text" data-fb="help" data-key="' + k + '" value="' + esc(f.help) + '"></div>' +
       opts +
@@ -300,7 +327,7 @@
     });
     customFields(d).forEach(function (f, i) {
       if (!f.label.trim()) { errs.push({ id: 'fb-label-' + f.key, message: 'Campo ' + (i + 1) + ': Dê um nome ao campo.' }); }
-      if (f.type === 'select' && cleanOptions(f.options.join('\n')).length < 2) {
+      if (f.type === 'select' && cleanOptions((f.options || []).join('\n')).length < 2) {
         errs.push({ id: 'fb-opts-' + f.key, message: 'Campo ' + (i + 1) + ': Informe pelo menos 2 opções.' });
       }
     });
@@ -333,7 +360,10 @@
     var summary = document.getElementById('form-summary');
     d.title = d.title.trim();
     d.description = d.description.trim();
-    customFields(d).forEach(function (f) { f.label = f.label.trim(); f.options = cleanOptions(f.options.join('\n')); });
+    customFields(d).forEach(function (f) {
+      f.label = f.label.trim();
+      if (f.type === 'select') { f.options = cleanOptions((f.options || []).join('\n')); }
+    });
     var errs = validate(d);
     if (errs.length) { U().errorSummary(summary, errs); return; }
     U().errorSummary(summary, []);
@@ -591,8 +621,16 @@
       if (t.id === 'pj-photo') { onPhotoPicked(t); return; }
       if (t.getAttribute('data-fb') === 'type') {
         var f = fieldByKey(ed.draft, t.getAttribute('data-key'));
-        if (f) { f.type = t.value; }
+        if (f) { ed.draft.fields[ed.draft.fields.indexOf(f)] = R().switchType(f, t.value); }
         renderBuilder(['fb-type-' + t.getAttribute('data-key')]);
+        renderPreview();
+      } else if (t.getAttribute('data-fb') === 'startRequired' || t.getAttribute('data-fb') === 'endRequired') {
+        var fi = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (fi) { fi[t.getAttribute('data-fb')] = t.checked; fi.required = R().isRequired(fi); }
+        renderPreview();
+      } else if (t.getAttribute('data-fb') === 'rule') {
+        var fr = fieldByKey(ed.draft, t.getAttribute('data-key'));
+        if (fr) { fr.rule = t.value; }
         renderPreview();
       } else if (t.getAttribute('data-fb') === 'required') {
         var f4 = fieldByKey(ed.draft, t.getAttribute('data-key'));

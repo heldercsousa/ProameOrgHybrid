@@ -149,6 +149,8 @@ The admin type picker groups the types with `<optgroup>` and shows each type's f
 - **Limits:** `min` / `max` as in §3.2, applied **to each filled end**. Both ends must fall inside the limits. An empty optional end is not checked. With `rule = none` and time limits, both ends must still be inside the window, so a range crossing midnight is only possible without limits (the C-10-style informative note in the card says so).
 - **MudBlazor:** two pickers inside a `MudStack` under one fieldset legend. `MudDateRangePicker` is not used, because it cannot express per-end required.
 
+> **Spec updated 2026-12-02 (T4a admin type picker and interval card):** Choices not spelled out in §3 or §3.3. (a) The rule select's label is "Regra entre início e fim" (the help is the §3.3 sentence, linked with aria-describedby). (b) The interval card is a plain `div`, not a fieldset, so the legend carries no marker. (c) The type picker keeps the §3 `optgroup` order. A select keeps `options` only when its type owns them, so the save and validate steps read `options` for select only.
+
 ### 3.4 Text lengths
 - `minLength` and `maxLength` are whole numbers. `maxLength` becomes the `maxlength` attribute, with a live counter "N/max" under the field (`MudTextField Counter`).
 - `minLength` on an optional field means "if filled, at least N". The admin card says so: "Vale quando a pessoa preencher."

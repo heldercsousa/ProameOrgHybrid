@@ -44,3 +44,35 @@ Files written and re-read: forms.js (listener, fieldHtml, validateField, answers
 - Spec note in design.md (T3b): number and money answers store the formatNumber display string, as interval answers already do.
 - Review Focus 2 says "press Delete" after "1"; that removes the ".", not the digit. The scratch test uses Backspace (deletes the digit before the separator).
 - Open (not changed): on an integer field, pasting "1.234,56" gives "123.456" because "," is dropped, not truncated. Needs a Helder decision.
+
+---
+## Task: Round 4 T4a — admin type picker and interval card (+ T3b fixups A1/A2)
+**Plan:** Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/plan.md (Task 4a)
+**Status:** To Review
+**Started:** 2026-12-02
+**Completed:** 2026-12-02
+
+### Changed files:
+- `Docs/Benchmark/prototype/v3/forms.js` (fixups A1 paste, A2 raw; commit dab54f9)
+- `Docs/Benchmark/prototype/v3/pages-admin-projects.js`
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/design.md` (T3b note (a) replaced; T4a dated note)
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/plan.md` (Review Focus 2 Backspace; Task 4a boxes ticked)
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/task-log.md`
+
+### Build notes
+Build: n/a (prototype, no .NET change) | Scratch: t4a_fix.py 19/19, t4a_admin.py 20/20, t3a_forms.py 27/27, t3b_forms.py 30/30, rules_test.py 141/141 | 0 console errors
+Files written and re-read: forms.js (paste listener, answersFor), pages-admin-projects.js (picker, intervalCardHtml, builderItemHtml, change handler, save/validate options guard), design.md notes, plan.md ticks
+
+### AC matrix (T4a)
+| AC | Implementation | Test |
+|---|---|---|
+| AC-R4-3a | fieldTypeOptionsHtml from TYPES (4 optgroups, label — format) | t4a_admin: 4 groups in order, 16 options, Data/Hora/Telefone text |
+| AC-R4-4b | change handler data-fb=type -> R().switchType | t4a_admin: number min/max dropped; required text -> interval gives both ends; date max=today kept |
+| AC-R4-4d | switchType (same as 4b) | t4a_admin: textarea 3000 -> Texto curto 500; time min/max kept on Intervalo de horas |
+| Plan 4a card | intervalCardHtml (startRequired, rule, endRequired, help, time-range note) | t4a_admin card checks |
+
+### Spec notes / deviations
+- Spec note in design.md (T4a): rule label "Regra entre início e fim" is my wording (not in spec); card is a div, not a fieldset.
+- AC-R4-4d decimal(2) min 0,5 -> integer blocking by C-3 is not in 4a (the config check UI is Task 4b); not tested here.
+- Save and validate read `options` only for select, because switchType drops options for other types (was a crash on save after a type switch).
+- Review fixup A1 resolves the "open" paste issue noted under T3b.

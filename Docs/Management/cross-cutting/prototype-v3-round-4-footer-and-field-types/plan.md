@@ -150,15 +150,15 @@ Each task lists Files owned, Consumes, Produces, ACs and Review lane. Estimates 
 ### Task 4a: Admin builder — type picker and interval card (§3, §3.3), ~60 min
 - **Files owned:** `pages-admin-projects.js`: remove `FIELD_TYPES`/`TYPE_FORMAT` (16-19) in favour of `TYPES`; `builderItemHtml` ~200; new field ~429.
 - **Consumes:** `TYPES`, `switchType`, `normalizeField`. **ACs:** AC-R4-3a, AC-R4-4b, AC-R4-4d (UI).
-- [ ] The type `<select>` uses one `<optgroup>` per group, and each option reads `label — format`.
-- [ ] A type change calls `switchType` and re-renders the card.
-- [ ] Interval card, in order:
+- [x] The type `<select>` uses one `<optgroup>` per group, and each option reads `label — format`.
+- [x] A type change calls `switchType` and re-renders the card.
+- [x] Interval card, in order:
   1. a checkbox "Início obrigatório";
   2. a `rule` select with the §3.3 labels and the help "Fim depois do início é a mesma regra (<).";
   3. a checkbox "Fim obrigatório".
 
   These replace "Campo obrigatório". For `time-range`, add the informative note "Com limites de horário, um intervalo que passa da meia-noite (ex.: 22:00–06:00) não é aceito. Para isso, deixe os limites em branco e use Sem regra." (my wording of §3.3; ux-copy reviews it in T6).
-- [ ] Playwright scratch covers AC-R4-3a, 4b and 4d. Commit `feat(prototype-v3): admin type picker groups and interval card`.
+- [x] Playwright scratch covers AC-R4-3a, 4b and 4d. Commit `feat(prototype-v3): admin type picker groups and interval card`.
 
 ### Task 4b: Admin builder — Regras de preenchimento and live conflict checks (§2, §3, §4), ~90 min
 - **Files owned:** `pages-admin-projects.js`.
