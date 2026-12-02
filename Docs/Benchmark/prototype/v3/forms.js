@@ -48,6 +48,16 @@
         '<div><label for="' + id + '_fim">Fim</label><input class="input" type="datetime-local" id="' + id + '_fim" name="' + f.key + '_fim" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
         '</div>' + err + '</fieldset>';
     }
+    if (f.type === 'choice-cards') {
+      /* Radio group of cards (DESIGN 10.4): the whole card is the label; arrow keys move between radios natively. options: [{ value, text }]. */
+      return '<div class="field"><p class="field-label" id="lbl-' + f.key + '">' + esc(f.label) + req + '</p>' + helpHtml +
+        '<div class="choice-grid" role="radiogroup" aria-labelledby="lbl-' + f.key + '" aria-describedby="' + describe + '">' +
+        f.options.map(function (o) {
+          return '<label class="choice-card"><input type="radio" name="' + f.key + '" value="' + esc(o.value) + '"' + reqAttr + '>' +
+            '<span class="choice-body"><span class="choice-title">' + esc(o.value) + '</span>' +
+            '<span class="choice-text">' + esc(o.text) + '</span></span></label>';
+        }).join('') + '</div>' + err + '</div>';
+    }
     var ctl;
     if (f.type === 'select') {
       ctl = '<select class="input" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '"' + reqAttr + '>' +
@@ -103,9 +113,11 @@
       setError(f, msg, form.elements[f.key + '_ini']);
       return msg;
     }
-    var el = form.elements[f.key];
+    /* A radio group has no single element: its error anchors on the first radio. */
+    var el = f.type === 'choice-cards' ? form.querySelector('input[name="' + f.key + '"]') : form.elements[f.key];
     var digits = String(v).replace(/\D/g, '');
-    if (f.required && !v) { msg = f.type === 'select' ? MSG.choose : MSG.required; }
+    /* requiredMessage: optional per-field wording (R2-H3). */
+    if (f.required && !v) { msg = f.type === 'select' || f.type === 'choice-cards' ? MSG.choose : (f.requiredMessage || MSG.required); }
     else if (v && f.type === 'phone' && !/^\d{10,11}$/.test(digits)) { msg = MSG.phone; }
     else if (v && f.key === 'cad_unico' && !/^\d{9,11}$/.test(digits)) { msg = MSG.number; }
     else if (v && f.type === 'email' && !el.checkValidity()) { msg = MSG.email; }

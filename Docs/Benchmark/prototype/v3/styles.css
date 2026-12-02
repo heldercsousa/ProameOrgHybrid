@@ -498,6 +498,22 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .filter-block { display: grid; gap: var(--s4); margin-top: var(--s5); }
 .filter-group { display: grid; gap: var(--s2); }
 .filter-block + .count { margin-top: var(--s4); }
+
+/* R2-H choice cards (DESIGN 10.4): radio group of cards, two columns from 600 px. */
+.choice-grid { display: grid; gap: var(--s3); }
+@media (min-width: 600px) { .choice-grid { grid-template-columns: 1fr 1fr; } }
+.choice-card { display: flex; align-items: flex-start; gap: var(--s3); cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s4); }
+.choice-card input { width: 24px; height: 24px; margin: 0; flex: 0 0 24px; accent-color: var(--primary); }
+.choice-body { display: grid; gap: var(--s1); }
+.choice-title { font-weight: 600; color: var(--ink); }
+.choice-text { color: var(--ink-2); }
+.choice-card:has(input:checked) { border: 2px solid var(--primary); padding: calc(var(--s4) - 1px); background: var(--primary-container); }
+.choice-card:has(input:checked) .choice-title, .choice-card:has(input:checked) .choice-text { color: var(--on-primary-container); }
+.choice-card:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Short fields side by side on wide screens (R2-H4). */
+.field-pair { display: grid; gap: var(--s4); }
+@media (min-width: 600px) { .field-pair { grid-template-columns: 1fr 1fr; } }
 .filter-label { font-weight: 600; color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .chip-btn {
@@ -517,10 +533,6 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .edital-row > div { display: grid; gap: var(--s1); }
 .edital-title { font-size: var(--fs-subtitle1); line-height: var(--lh-subtitle1); }
 .service-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
-.offer-grid { align-items: stretch; }
-.offer-card { display: grid; gap: var(--s2); align-content: start; }
-.offer-icon { position: relative; width: 48px; height: 48px; border-radius: 50%; background: var(--tertiary-container); }
-.offer-icon::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--tertiary); }
 .alert-info {
   display: flex; gap: var(--s3); align-items: flex-start; margin: var(--s4) 0;
   padding: var(--s3) var(--s4); border-radius: var(--r-button); background: var(--info-container); color: var(--on-info-container);

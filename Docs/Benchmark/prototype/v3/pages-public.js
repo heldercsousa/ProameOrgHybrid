@@ -9,15 +9,44 @@
   function F() { return window.ProameForms; }
   function esc(v) { return U().esc(v); }
 
-  /* S06 collaboration fields (v2 COLLAB_FIELDS, copy from DESIGN 7.3). */
+  /* S06 collaboration fields (v2 COLLAB_FIELDS, copy from DESIGN 7.3; R2-H choice cards and Outro). */
+  var OTHER = 'Outro';
+  /* Card text = helpOffers text with the same title; "Outro" uses collab.otherText. */
+  function contributionCards() {
+    return S.collab.contributions.map(function (name) {
+      var offer = S.helpOffers.filter(function (o) { return o.title === name; })[0];
+      return { value: name, text: offer ? offer.text : S.collab.otherText };
+    });
+  }
   var COLLAB_FIELDS = [
     { key: 'nome', label: 'Seu nome', type: 'text', required: true, help: '', options: [] },
     { key: 'perfil', label: 'Como você se descreve?', type: 'select', required: true, help: '', options: S.collab.profiles },
-    { key: 'colaboracao', label: 'Como você quer colaborar?', type: 'select', required: true, help: '', options: S.collab.contributions },
+    { key: 'colaboracao', label: 'Como você quer colaborar?', type: 'choice-cards', required: true, help: '', options: contributionCards() },
     { key: 'telefone', label: 'Telefone', type: 'phone', required: true, help: 'Com DDD, por exemplo (61) 99999-9999.', options: [] },
     { key: 'email', label: 'E-mail', type: 'email', required: false, help: '', options: [] },
-    { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, help: '', options: [] }
+    { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, requiredMessage: 'Conte como você quer colaborar.', help: '', options: [] }
   ];
+  /* R2-H3: with Outro the text is required and labelled "Descreva como você quer colaborar"; otherwise optional "Quer contar mais?". */
+  function applyOtherRules(outro) {
+    var obs = COLLAB_FIELDS.filter(function (f) { return f.key === 'observacao'; })[0];
+    obs.required = outro;
+    obs.label = outro ? 'Descreva como você quer colaborar' : 'Quer contar mais?';
+    return obs;
+  }
+  /* Switching away from Outro keeps the typed text, clears the error (Review Focus 4). */
+  function syncOther(form) {
+    var outro = form.elements.colaboracao.value === OTHER;
+    var obs = applyOtherRules(outro);
+    var ta = form.elements.observacao;
+    form.querySelector('label[for="f-observacao"]').innerHTML = esc(obs.label) +
+      (obs.required ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="caption">(opcional)</span>');
+    ta.setAttribute('aria-required', String(outro));
+    if (outro) { ta.setAttribute('maxlength', '500'); } else { ta.removeAttribute('maxlength'); }
+    if (!outro) {
+      var err = document.getElementById('e-observacao');
+      err.textContent = ''; err.hidden = true; ta.removeAttribute('aria-invalid');
+    }
+  }
 
   /* S04 filter state: type and situation (R2-F1, R2-F2). Kept while the visitor stays in the prototype. */
   var filters = { type: 'all', situation: 'all' };
@@ -353,21 +382,21 @@
   }
 
   function renderColaborar(main) {
-    var cards = S.helpOffers.map(function (o, i) {
-      return '<article class="card offer-card"><span class="offer-icon" aria-hidden="true"></span>' +
-        '<h2 class="card-title">' + esc(o.title) + '</h2><p>' + esc(o.text) + '</p>' +
-        '<p class="mt-4"><button type="button" class="btn btn-outline" data-offer="' + i + '">Quero oferecer isto</button></p></article>';
-    }).join('');
+    applyOtherRules(false);
+    var fh = {};
+    COLLAB_FIELDS.forEach(function (f) { fh[f.key] = F().fieldHtml(f); });
     main.innerHTML = '<section class="wrap section">' +
       '<div class="section-head"><h1>Como posso colaborar</h1>' + F().helpButton('/colaborar') + '</div>' +
       '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe entrará em contato.</p>' +
-      '<div class="grid-cards two offer-grid mt-5">' + cards + '</div>' +
-      '<section class="form-card col-read mt-6" id="form-area" aria-labelledby="offer-title">' +
+      '<section class="form-card mt-6" id="form-area" aria-labelledby="offer-title">' +
         '<h2 id="offer-title">Sua oferta</h2>' +
         '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
         '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
         '<form id="offer" novalidate>' +
-          COLLAB_FIELDS.map(function (f) { return F().fieldHtml(f); }).join('') +
+          '<div class="field-pair">' + fh.nome + fh.perfil + '</div>' +
+          fh.colaboracao +
+          '<div class="field-pair">' + fh.telefone + fh.email + '</div>' +
+          fh.observacao +
           F().consentBlock() +
           F().turnstileBlock() +
           '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
@@ -376,14 +405,11 @@
         '</form>' +
       '</section>' +
       '</section>';
-    main.querySelectorAll('[data-offer]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var i = Number(b.getAttribute('data-offer'));
-        document.getElementById('f-colaboracao').value = S.collab.contributions[i];
-        document.getElementById('f-nome').focus();
-      });
+    var form = document.getElementById('offer');
+    form.addEventListener('change', function (ev) {
+      if (ev.target.name === 'colaboracao') { syncOther(form); }
     });
-    F().bindSubmit(document.getElementById('offer'), COLLAB_FIELDS, finishOffer);
+    F().bindSubmit(form, COLLAB_FIELDS, finishOffer);
   }
 
   /* ---------- S07 Transparência ---------- */

@@ -273,7 +273,8 @@
         rows.map(function (o) {
           return '<tr><td class="name" data-label="Nome">' + esc(o.name) + '</td>' +
             '<td data-label="Perfil">' + esc(o.profile) + '</td>' +
-            '<td data-label="Colaboração">' + esc(o.contribution) + '</td>' +
+            '<td data-label="Colaboração">' + esc(o.contribution) +
+              (o.contribution === 'Outro' && o.observation ? '<br><span class="caption">' + esc(o.observation) + '</span>' : '') + '</td>' +
             '<td class="col-opt num" data-label="Telefone">' + esc(o.phone) + '</td>' +
             '<td class="col-opt" data-label="E-mail">' + esc(o.email || '—') + '</td>' +
             '<td data-label="Status">' + esc(o.status) + '</td>' +

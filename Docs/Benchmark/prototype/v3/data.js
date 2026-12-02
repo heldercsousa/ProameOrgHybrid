@@ -50,7 +50,9 @@
     ],
     collab: {
       profiles: ['Empresa', 'Professor', 'Monitor', 'Segurança', 'Outro'],
-      contributions: ['Financeiramente', 'Cesta básica', 'Mão de obra / Serviço', 'Formação']
+      contributions: ['Financeiramente', 'Cesta básica', 'Mão de obra / Serviço', 'Formação', 'Outro'],
+      /* Card text for "Outro" (R2-H); the other cards reuse helpOffers text. */
+      otherText: 'Outra forma de ajudar que não está listada. Descreva no campo abaixo.'
     },
     consentVersion: 2,
     termHistory: [
