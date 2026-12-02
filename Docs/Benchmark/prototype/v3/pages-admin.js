@@ -103,8 +103,8 @@
     first.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var code = inputValue('l-code').trim();
-      if (!code) { showError('l-code-error', 'Digite o código.'); return; }
-      if (!login.recovery && !/^\d{6}$/.test(code)) { showError('l-code-error', 'Código incorreto. Confira o aplicativo e tente de novo.'); return; }
+      if (!code) { showError('l-code-error', 'Digite o código de 6 números.'); return; }
+      if (!login.recovery && !/^\d{6}$/.test(code)) { showError('l-code-error', 'O código tem 6 números. Confira o aplicativo e digite de novo.'); return; }
       A().signIn(login.account);
       A().audit(login.recovery ? 'Login com código de recuperação' : 'Login com verificação em duas etapas');
       location.hash = login.returnTo || '#/admin';
@@ -171,7 +171,7 @@
       U().confirmDialog({
         title: 'Restaurar dados de exemplo?',
         body: 'Isso apaga o que você mudou neste navegador e volta aos dados de exemplo.',
-        ok: 'Restaurar dados', cancel: 'Cancelar', danger: true
+        ok: 'Restaurar dados', cancel: 'Manter meus dados', danger: true
       }).then(function (accepted) {
         if (!accepted) { return; }
         A().restoreSample();
@@ -273,7 +273,7 @@
         errEl.hidden = !message;
         if (message) { errors.push({ id: r[1], message: message }); }
       });
-      U().errorSummary(document.getElementById('pages-summary'), errors);
+      U().errorSummary(document.getElementById('pages-summary'), errors, 'Não foi possível salvar. Confira os campos marcados e tente de novo.');
       if (errors.length) { return; }
       var v = function (k) { return valueOf('f-' + k); };
       A().savePages({

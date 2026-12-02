@@ -11,7 +11,7 @@
     { key: 'email', label: 'E-mail', group: 'Texto', format: 'nome@exemplo.com' },
     { key: 'phone', label: 'Telefone', group: 'Texto', format: '(61) 99999-9999 ou +…' },
     { key: 'cep', label: 'CEP', group: 'Texto', format: '00000-000' },
-    { key: 'nis', label: 'NIS (CadÚnico)', group: 'Texto', format: '000.00000.00-0' },
+    { key: 'nis', label: 'Número NIS (CadÚnico)', group: 'Texto', format: '000.00000.00-0' },
     { key: 'number', label: 'Número', group: 'Números', format: '1.234 ou 1.234,5' },
     { key: 'money', label: 'Valor em reais', group: 'Números', format: 'R$ 1.234,56' },
     { key: 'date', label: 'Data', group: 'Datas e horas', format: 'dd/mm/aaaa' },
