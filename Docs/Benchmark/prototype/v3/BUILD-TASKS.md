@@ -58,7 +58,7 @@ Checklist:
 - [x] S04 O que temos: filter chips Tipo / Data / Foto (neutral, selected uses accent), live polite count, empty state and clear-filters.
 - [x] S05 Projeto + inscrição: 4 locked base fields + custom fields of all 10 types incl. datetime range, consent with term dialog showing version, Turnstile placeholder, error summary focused on submit with anchor links, "Inscrições fechadas" state, success box, signup stored with `consentText` and `consentVersion`.
 - [x] X18, X19, X20, X21 (page help "?" on S05 and S06), X24.
-- [x] S06 Como posso colaborar: 4 offer cards with "Quero oferecer isto" preselect and focus, full form (Nome, Perfil, Colaboração, Telefone, E-mail, Observação, consent), success state.
+- [x] S06 Como posso colaborar: 4 offer cards with "Quero oferecer isto" preselect and focus, full form (Nome, Perfil, Colaboração, Telefone, E-mail, Observação, consent), success state. *(Offer cards superseded in round 2, R2-H1: removed; Outro choice added.)*
 - [x] S07 Transparência: plain-language intro, editais list (número, title, "Publicado em ... · Prazo: ..."), download with file info in the accessible name, empty state.
 - [x] Keyboard-only walk through signup and offer passes (Tab order, Enter on summary link focuses field). Evidence: task-log Keyboard table (S05, S06); 2026-12-01 Playwright check: Enter on the first error-summary link moves focus to `#f-nome` on S05 and S06.
 
