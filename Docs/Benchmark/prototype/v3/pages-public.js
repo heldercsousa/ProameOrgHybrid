@@ -26,7 +26,7 @@
     { key: 'telefone', label: 'Telefone', type: 'phone', required: false, help: '', options: [] },
     { key: 'email', label: 'E-mail', type: 'email', required: false, help: '', options: [] },
     /* R3-1: "Quer contar mais?" is always optional and never relabelled. */
-    { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, help: '', options: [] }
+    { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, help: '', options: [], maxLength: 500 }
   ];
 
   /* S04 filter state: type and situation (R2-F1, R2-F2). Kept while the visitor stays in the prototype. */

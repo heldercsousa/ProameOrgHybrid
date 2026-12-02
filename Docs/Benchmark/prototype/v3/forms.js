@@ -159,9 +159,13 @@
     var helpId = help ? 'h-' + f.key : '';
     var describe = (helpId ? helpId + ' ' : '') + 'e-' + f.key;
     var req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="caption">(opcional)</span>';
+    /* R3-4 label marker: Telefone/E-mail show what the contact rule asks for, never a misleading "(opcional)". */
+    var cr = f.key === 'telefone' || f.key === 'email' ? contactRule() : '';
+    if (cr === 'either') { req = ' <span class="caption">' + (f.key === 'telefone' ? '(ou e-mail)' : '(ou telefone)') + '</span>'; }
+    else if ((cr === 'phone' && f.key === 'telefone') || (cr === 'email' && f.key === 'email')) { req = ' <span class="req" aria-hidden="true">*</span>'; }
     var helpHtml = help ? '<p class="help" id="' + helpId + '">' + esc(help) + '</p>' : '';
     var err = '<p class="error-msg" id="e-' + f.key + '" hidden></p>';
-    var reqAttr = f.required ? ' aria-required="true"' : '';
+    var reqAttr = f.required || req.indexOf('class="req"') >= 0 ? ' aria-required="true"' : '';
 
     if (f.type === 'checkbox') {
       return '<div class="field"><div class="check"><input type="checkbox" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '">' +
@@ -177,7 +181,7 @@
     if (f.type === 'select' || f.type === 'choice-cards') { return choiceHtml(f, req, helpHtml, err, reqAttr); }
     var ctl;
     if (f.type === 'textarea') {
-      ctl = '<textarea class="input" id="' + id + '" name="' + f.key + '" rows="4" aria-describedby="' + describe + '"' + reqAttr + '></textarea>';
+      ctl = '<textarea class="input" id="' + id + '" name="' + f.key + '" rows="4"' + (f.maxLength ? ' maxlength="' + f.maxLength + '"' : '') + ' aria-describedby="' + describe + '"' + reqAttr + '></textarea>';
     } else {
       var extra = '';
       if (f.key === 'nome') { extra = ' autocomplete="name"'; }
@@ -334,7 +338,12 @@
     if (wrap && input) {
       wrap.hidden = !isOther;
       if (isOther) { input.setAttribute('aria-required', 'true'); }
-      else { input.removeAttribute('aria-required'); setError({ key: key + '_outro' }, '', input); }
+      else {
+        input.removeAttribute('aria-required'); setError({ key: key + '_outro' }, '', input);
+        /* Drop the summary entry that points at the now-hidden field; hide the summary when it was the last. */
+        var link = document.querySelector('#form-summary a[href="#f-' + key + '_outro"]');
+        if (link) { var ul = link.closest('ul'); link.parentNode.remove(); if (ul && !ul.children.length) { U().errorSummary(document.getElementById('form-summary'), []); } }
+      }
     }
     /* Dropdown helper text: the selected option's description (R3-1, > 6 options). */
     if (t.tagName === 'SELECT') {

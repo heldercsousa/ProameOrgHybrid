@@ -59,10 +59,11 @@
       /* Card text for "Outro" (R2-H); the other cards reuse helpOffers text. */
       otherText: 'Outra forma de ajudar que não está listada. Descreva no campo abaixo.'
     },
-    consentVersion: 2,
+    consentVersion: 3,
     termHistory: [
       { version: 1, date: '2026-10-02', note: 'Versão inicial do termo.' },
-      { version: 2, date: '2026-11-20', note: 'Inclusão da finalidade de contato por WhatsApp.' }
+      { version: 2, date: '2026-11-20', note: 'Inclusão da finalidade de contato por WhatsApp.' },
+      { version: 3, date: '2026-12-02', note: 'Inclusão do e-mail como contato opcional.' }
     ],
     /* Term dialog body (DESIGN 7.3). Plain-language prototype text; the final legal text is reviewed by PROAME. */
     termBody: 'O PROAME usa os seus dados só para organizar o projeto e falar com você. (1) Quais dados: nome, endereço, telefone, número do CadÚnico e as respostas do formulário. (2) Para quê: confirmar a sua vaga, avisar sobre datas e entrar em contato, inclusive por WhatsApp. (3) Quem vê: apenas pessoas autorizadas da equipe do PROAME. Não vendemos nem repassamos os seus dados. (4) Por quanto tempo: enquanto o projeto durar e pelo prazo que a lei pedir. (5) Seus direitos: você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento, pelo e-mail contato@proame.org.',
