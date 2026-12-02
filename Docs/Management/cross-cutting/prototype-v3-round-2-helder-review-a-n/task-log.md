@@ -1,7 +1,7 @@
 # Task log — Prototype v3 round 2
 
 ### Checkpoint
-- Step: batches 1–3 (Tasks 0–9) done on branch (..0d76e3e); Task 10 review passes dispatched; next: Task 11 docs + matrix, verifier, merge.
+- Step: Tasks 0–10 done on branch (..66271cb); next: Task 11 (release 0.6.0, docs, full matrix), verifier, merge.
 - Context manifest: design.md · plan.md · Docs/Benchmark/prototype/v3/DESIGN.md
 - Updated: 2026-12-01
 
@@ -33,3 +33,15 @@
 ### Builder decisions
 - Paste keeps the last N digits (phone 11, CEP 8, NIS 11); NIS now exactly 11 digits (was 9–11). Home strip heading "Projetos" → "O que temos" (R2-I3). Editais empty-state action focuses the upload field. Commit trailer named Haiku 5.5 (subagent model) — accepted, history not rewritten.
 - To check in Task 10: empty-state copy containing the literal "PROAME" (R2-N3 — must come from `S.org`).
+
+## Task 10 — Review passes (To Review)
+### Changed files
+- v3/app.js · v3/admin-shell.js · v3/forms.js · v3/pages-public.js · v3/pages-admin.js · v3/pages-admin-projects.js · v3/pages-a11y.js · v3/data.js (`org.city`) · v3/styles.css — commit 66271cb
+### Evidence
+- R2-J1/J3 removals: brand link name duplicated by img alt (img now aria-hidden) · footer "Contato" region duplicating its h2 → plain div · separate "(abre em nova aba)" text nodes on Instagram/YouTube (kept only in the map link name) · "Informação:" prefix on 2 info alerts · choice-card radios: name = title, description via aria-describedby · builder Subir/Descer, checkbox and help labels now name the field. Residual (accepted): "Projetos" breadcrumb + rail link share a name; per-row "Início/Fim"/"Descrição da foto" repeat.
+- axe-core 4.10.2, 11 pages × light/dark: 0 serious/critical; 1 moderate (heading-order on O que temos).
+- ux-copy: no wording changed; admin e-mail example → "como nome@exemplo.com." (design message list).
+- design-critique 390/1280: High — hero "Quero colaborar" second accent → btn-outline. Medium — count line spacing; odd last choice card spans two columns. Open → Task 11: editor datetime "Fim" touches card edge @1280; footer contact icons to confirm visually. Open → Helder: Protótipo pill overlaps content while scrolling (R2-B3 places it literally).
+- Contrast from tokens: ink-2/surface 8.06:1 · ink-2/bg 8.95:1 · primary/bg 6.14:1 · white/tertiary 6.43:1 · outline/surface 3.85:1.
+- R2-N3: org name, city, e-mail, phone only in data.js across page/component code. Exceptions (static head markup): index.html title + meta description; admin.html/projeto.html redirect titles. theme-color: `#166E00` (light) and `#1E201C` (dark) — the only raw hex outside styles.css tokens.
+- Sweep 390/1280 × light/dark, 11 pages: 0 overflow, 0 console errors.
