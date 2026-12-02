@@ -1,7 +1,7 @@
 # Task log — Prototype v3 round 2
 
 ### Checkpoint
-- Step: DONE. Verifier pass 2: evidence PASS, spot run 24 combos 0 overflow/0 errors; its one doc blocker (DESIGN.md S06 row) fixed in cfdf90c. Merged to develop (d653103) and main. Open for Helder: Protótipo pill mid-scroll overlap; seed type colours as content.
+- Step: DONE. Verifier pass 2: evidence PASS, spot run 24 combos 0 overflow/0 errors; its one doc blocker (DESIGN.md S06 row) fixed in cfdf90c. Merged to develop (d653103) and main. cfdf90c re-checked 2026-12-01 by the main agent (grep: no current-spec mention of the removed offer cards; only the ticked round-1 BUILD-TASKS record). Closed with defaults, Helder may override: (1) Protótipo pill stays fixed bottom-left as R2-B3 specifies (no hide-on-scroll); (2) seed project-type colours #386663/#8a5100 are admin-chosen content, not component hex.
 - Context manifest: design.md · plan.md · Docs/Benchmark/prototype/v3/DESIGN.md
 - Updated: 2026-12-01
 
