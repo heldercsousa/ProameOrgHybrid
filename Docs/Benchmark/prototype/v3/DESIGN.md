@@ -167,7 +167,7 @@ Notation: Trigger -> steps -> end states. Every flow has a keyboard path (Tab or
 
 ### F2. Collaborator offer (S06)
 
-1. Visitor reads the 4 offer cards (Financeiramente, Cesta básica, Mão de obra / Serviço, Formação). Each card has "Quero oferecer isto", which preselects the matching "Como você quer colaborar?" option and moves focus to the form.
+1. *(Superseded by round 2, R2-H1–H3.)* No offer cards outside the form. "Como você quer colaborar?" is a radio group of choice cards (Financeiramente, Cesta básica, Mão de obra / Serviço, Formação, Outro); choosing Outro makes the description field (`collab.otherText`) required.
 2. Fields (as v2 `COLLAB_FIELDS`): Nome, Perfil (Empresa, Professor, Monitor, Segurança, Outro), Colaboração, Telefone, E-mail (optional), Observação (optional), consent (same term dialog and version).
 3. Submit / error summary / success follow F1. Success title "Obrigado por querer colaborar".
 
@@ -482,7 +482,7 @@ The identity is fixed by the manual; this section only decides arrangement and h
 - S02, S03: a reading column of 65ch with a services list; S03 cards link to S04 filtered by type when one exists.
 - S04: filter row of chips (Tipo, Data, Foto) above the count and card grid; chips wrap; count is a polite live region.
 - S05: two columns >= 960 (text + gallery | form), single column below with the form first on compact (the action is the reason for the visit).
-- S06: 4 offer cards (2x2) then the form in a 65ch column.
+- S06: *(round 2, R2-H4)* no offer cards; the form spans the container on 1280 px, single column on 390 px.
 - S07: a list of editais, each a row with title, date, size and the download button; a plain-language intro.
 - Forms: single column, label above input, help text under the label, error under the field, 24 px between fields, submit left-aligned.
 - Admin tables reflow into blocks under 600 px with `DataLabel`-style labels. Row actions use a text button, not an icon-only button.
@@ -586,7 +586,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Signup closed | Inscrições fechadas. Acompanhe os próximos projetos na página inicial. |
 | Offer success | Obrigado por querer colaborar. Recebemos a sua oferta. A equipe do PROAME entra em contato em breve. |
 | Offer fields | Seu nome / Como você se descreve? / Como você quer colaborar? / Telefone / E-mail (opcional) / Quer contar mais? (opcional) |
-| Offer card button | Quero oferecer isto |
+| Offer card button | *(removed in round 2, R2-H1)* |
 | Page help "?" | Ajuda sobre esta página |
 
 ### 7.4 Projetos (S04) and Transparência (S07)
