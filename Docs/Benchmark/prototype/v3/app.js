@@ -420,7 +420,8 @@
     var nav = NAV_PUBLIC.map(function (l) { return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>'; }).join('');
     return '<footer class="site-footer" id="contato" tabindex="-1" aria-label="Rodapé"><div class="wrap footer-grid">' +
       '<div class="footer-block footer-brand">' +
-        '<img class="footer-logo" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
+        '<img class="footer-logo footer-logo-full" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
+        '<img class="footer-logo footer-logo-light" src="' + S.org.logoLightBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
         '<p class="caption">' + esc(S.org.fullName) + ', ' + esc(S.org.city) + '</p>' +
       '</div>' +
       '<section class="footer-block footer-contact" aria-labelledby="contato-titulo">' +
