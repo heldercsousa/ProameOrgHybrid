@@ -205,6 +205,8 @@ The admin's configuration is validated **live**, on each change, and **on save**
 - Switching from an interval sets `required = startRequired || endRequired`.
 - Settings the field does not own are never stored. Owned settings come from one table, `TYPE_SETTINGS`, and both the admin UI and the cleanup read it. One source of truth.
 
+> **Spec updated 2026-12-02:** Implementation choices in `field-rules.js` not spelled out above. (a) Fixed `min`/`max` carry from `date` to `datetime` as `YYYY-MM-DDT00:00` / `YYYY-MM-DDT23:59`; `today` carries unchanged. (b) `number` → `money` drops `min`/`max` (no carry pair listed in this section). (c) `normalizeField` fills the §3 defaults for missing `maxLength` (text 200, textarea 1000), `numberKind` (integer), `decimals` (2, decimal only), `rule` (lt) and `display` (auto); a missing `maxLength` is therefore not "no limit" for text fields. (d) `key` and `type` are kept alongside the common keys.
+
 **Runtime validation order** (public form, per field): the first failing step gives the message.
 1. **Required:** for intervals, per end, "Informe o início." / "Informe o fim.". For checkbox: "Marque esta opção para continuar.".
 2. **Format/parse:** existing masks; for numbers, "Informe um número válido.".
