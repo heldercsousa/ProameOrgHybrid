@@ -13,6 +13,7 @@ If a constitutional constraint cannot be followed in a specific case, document i
 | Date | Constraint violated | Reason for exception | Code location | Expires |
 |------|---------------------|----------------------|---------------|---------|
 | 2026-11-25 | `CLAUDE.md § Amending These Rules` — amendments are committed with the `amend:` prefix | `amend:` commits require an `Item: <backlog-id>` trailer (process_checks), but the PROAME backlog has no items yet (no `Docs/Management/` feature exists). The stack-adoption amendment is therefore committed as `chore:` with the full amend body (rationale, old rule, new rule, effective date). | Commit `chore(governance): adopt MAUI Blazor Hybrid + MudBlazor + PostgreSQL stack` | When the first backlog item is registered — later amendments use `amend:` + `Item:`. |
+| 2026-12-02 | `CLAUDE.md § Roles`: "subagents default to `model: haiku`" | The prototype v3 deep review needs judgment-heavy, report-only review subagents (identity, IA, interaction, critique, copy, a11y, process). These are dispatched on **sonnet** for review quality. Fix subagents stay on haiku. Approved in the plan by Helder on 2026-12-02. | `cross-cutting/prototype-v3-deep-review/` waves W1–W9 (review subagents only) | When the deep review closes (backlog item `prototype-v3-deep-review` ✅). |
 
 ---
 
