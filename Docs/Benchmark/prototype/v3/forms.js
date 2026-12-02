@@ -213,7 +213,7 @@
     }).join('');
     var container = cards ? 'choice-grid' : 'radio-group';
     return '<div class="field"><p class="field-label" id="lbl-' + f.key + '">' + esc(f.label) + req + '</p>' + helpHtml +
-      '<div class="' + container + '" role="radiogroup" aria-labelledby="lbl-' + f.key + '" aria-describedby="' + describe + '">' +
+      '<div class="' + container + '" role="radiogroup" aria-labelledby="lbl-' + f.key + '" aria-describedby="' + describe + '"' + reqAttr + '>' +
       items + '</div>' + err + '</div>';
   }
 
@@ -280,6 +280,7 @@
       if (f.key === 'nome') { extra = ' autocomplete="name"'; }
       if (f.key === 'telefone') { extra = ' autocomplete="tel"'; }
       if (f.type === 'email') { extra = ' autocomplete="email"'; }
+      if (f.key === 'endereco') { extra = ' autocomplete="street-address"'; } /* W8-06: CadÚnico/NIS keeps no token */
       if (INPUTMODE[f.type]) { extra += ' inputmode="' + INPUTMODE[f.type] + '"'; }
       if (MASK_DIGITS[f.type]) { extra += ' data-mask="' + f.type + '"'; }
       if (LIMITED[f.type]) { extra += limitAttrs(f); }
@@ -303,14 +304,16 @@
   /* Inline error: icon + word "Erro:" + message, and aria-invalid on the control (never colour alone). */
   function setError(f, msg, control) {
     var el = document.getElementById('e-' + f.key);
+    /* W8-05: a radio control stands for its group, so aria-invalid goes on the radiogroup. */
+    var target = control.type === 'radio' ? (control.closest('[role="radiogroup"]') || control) : control;
     if (msg) {
       el.innerHTML = '<span>Erro:</span> ' + esc(msg);
       el.hidden = false;
-      control.setAttribute('aria-invalid', 'true');
+      target.setAttribute('aria-invalid', 'true');
     } else {
       el.textContent = '';
       el.hidden = true;
-      control.removeAttribute('aria-invalid');
+      target.removeAttribute('aria-invalid');
     }
   }
 

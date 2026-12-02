@@ -62,11 +62,13 @@
   }
   function colaborarLink() { return '<a href="index.html#/colaborar">Veja como colaborar</a>'; }
 
-  /* Project card (home and S04). `badge` marks the newest project on the home page. */
-  function projectCard(p, badge) {
+  /* Project card (home and S04). `badge` marks the newest project on the home page. `level` is the title heading
+     (W8-07: S04 has no h2 above its cards, so it passes 2; the home cards sit under the h2 "O que temos"). */
+  function projectCard(p, badge, level) {
+    var h = level === 2 ? 'h2' : 'h3';
     return '<article class="card project-card">' +
       '<div class="meta"><span class="chip">' + esc(U().typeName(p)) + '</span>' + (badge ? '<span class="badge-lime">Novo</span>' : '') + '</div>' +
-      '<h3 class="card-title">' + esc(p.title) + '</h3>' +
+      '<' + h + ' class="card-title">' + esc(p.title) + '</' + h + '>' +
       '<p class="caption">' + esc(U().fmtDate(p.startsAt)) + ' a ' + esc(U().fmtDate(p.endsAt)) + '</p>' +
       '<p class="caption">' + esc(p.location) + '</p>' +
       '<p>' + esc(String(p.description).split('\n')[0]) + '</p>' +
@@ -237,7 +239,7 @@
     document.getElementById('project-count').textContent = plural(list.length);
     var host = document.getElementById('project-list');
     host.innerHTML = list.length
-      ? '<div class="grid-cards three">' + list.map(function (p) { return projectCard(p, false); }).join('') + '</div>'
+      ? '<div class="grid-cards three">' + list.map(function (p) { return projectCard(p, false, 2); }).join('') + '</div>'
       : listedProjects().length
         ? U().emptyState('Nada encontrado com esses filtros. Limpe os filtros para ver todos os projetos.',
           '<button type="button" class="btn btn-outline" data-clear-filters>Limpar filtros</button>')
@@ -287,7 +289,7 @@
     return '<section class="form-card" id="form-area" aria-labelledby="signup-title">' +
       '<div class="section-head"><h2 id="signup-title">Inscrição</h2>' + F().helpButton('/projeto') + '</div>' +
       '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
-      '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
+      '<div id="form-summary" class="summary-error" tabindex="-1" hidden></div>' +
       '<form id="signup" novalidate>' +
         p.fields.map(function (f) { return F().fieldHtml(f); }).join('') +
         F().consentBlock() +
@@ -388,7 +390,7 @@
       '<section class="form-card mt-6" id="form-area" aria-labelledby="offer-title">' +
         '<h2 id="offer-title" class="sub-heading">Sua oferta</h2>' +
         '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
-        '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
+        '<div id="form-summary" class="summary-error" tabindex="-1" hidden></div>' +
         '<form id="offer" novalidate>' +
           '<div class="field-pair">' + fh.nome + fh.perfil + '</div>' +
           fh.colaboracao +

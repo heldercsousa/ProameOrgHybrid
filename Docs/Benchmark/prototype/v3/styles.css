@@ -153,7 +153,8 @@ html[data-font="b"] { --font-head: 'Source Serif 4', Georgia, serif; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* W8-09 (prototype): focused elements scroll clear of the Protótipo button (48 px + 16 px). */
+html { -webkit-text-size-adjust: 100%; scroll-padding-bottom: calc(var(--target) + var(--s4)); }
 
 body {
   margin: 0;
@@ -462,10 +463,12 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .kv dt { color: var(--ink-2); font-size: var(--fs-caption); line-height: var(--lh-caption); }
 .kv dd { margin: 0; }
 
-.toast { position: fixed; left: var(--s4); right: var(--s4); bottom: var(--s4); max-width: 480px; margin: 0 auto; background: var(--ink); color: var(--bg); padding: var(--s3) var(--s4); border-radius: var(--r-button); box-shadow: var(--shadow-overlay); z-index: var(--z-toast); }
+/* W8-02: #toast stays in the DOM (live region); visibility is a class. W8-09 (prototype): sits above the Protótipo button (16 + 48 + 8 px). */
+.toast { position: fixed; left: var(--s4); right: var(--s4); bottom: calc(var(--s4) + var(--target) + var(--s2)); max-width: 480px; margin: 0 auto; background: var(--ink); color: var(--bg); padding: var(--s3) var(--s4); border-radius: var(--r-button); box-shadow: var(--shadow-overlay); z-index: var(--z-toast); opacity: 0; transform: translateY(var(--s2)); pointer-events: none; transition: opacity var(--dur-base), transform var(--dur-base); }
+.toast.is-shown { opacity: 1; transform: none; pointer-events: auto; }
 .toast[hidden] { display: none; }
 /* W3-04: "Desfazer" action inside the toast; inherits the toast ink/bg pair so contrast matches the message. */
-.toast .toast-action { display: block; margin-top: var(--s2); min-height: var(--target); padding: 0 var(--s2); background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.toast .toast-action, .toast .toast-close { display: block; margin-top: var(--s2); min-height: var(--target); padding: 0 var(--s2); background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
 [hidden] { display: none !important; }
 

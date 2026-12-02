@@ -129,7 +129,8 @@
     } else {
       return '';
     }
-    return '<section class="fb-rules" aria-labelledby="fb-rules-h-' + k + '"><h3 class="fb-rules-title" id="fb-rules-h-' + k + '">Regras de preenchimento</h3>' + body + '</section>';
+    /* W8-08: the region name carries the field label, so each rules section has a unique accessible name. */
+    return '<section class="fb-rules" aria-label="Regras de preenchimento: ' + esc(f.label) + '"><h3 class="fb-rules-title" id="fb-rules-h-' + k + '">Regras de preenchimento</h3>' + body + '</section>';
   }
   /* Writes one owned setting from a rules control. Blank number/length = key removed (no limit / default). */
   function applyRuleValue(t) {
@@ -421,7 +422,7 @@
       '<nav class="breadcrumb" aria-label="Você está aqui"><ol><li><a href="index.html#/admin/projetos">Projetos</a></li>' +
       '<li aria-current="page">' + (ed.isNew ? 'Novo projeto' : 'Editar projeto') + '</li></ol></nav>' +
       pageHead(ed.isNew ? 'Novo projeto' : 'Editar projeto') +
-      '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
+      '<div id="form-summary" class="summary-error" tabindex="-1" hidden></div>' +
       '<div class="project-layout">' +
         '<form id="project-form" class="admin-form-col" novalidate>' +
           dataSection(d) + photosSection(d) + statusSection(d) + builderHtml(d) +
@@ -741,32 +742,20 @@
     var removed = ed.draft.photos.splice(idx, 1)[0];
     ed.removed.push({ photo: removed, idx: idx });
     renderPhotos();
-    notifyWithUndo('Foto removida.', function () { undoPhotoRemoval(draft); }, 0);
-    document.getElementById('pj-photo').focus();
+    /* W8-01: the toast takes focus on its "Desfazer" action; focus is not moved back to #pj-photo here. */
+    U().toast('Foto removida.', 0, { label: 'Desfazer', onClick: function () { undoPhotoRemoval(draft); } });
   }
   /* Restores the last removal of the draft captured at removal time; a stale draft only hides the toast. */
   function undoPhotoRemoval(draft) {
-    var t = document.getElementById('toast');
-    if (!ed || ed.draft !== draft || ed.removed.length === 0) { t.hidden = true; return; }
+    if (!ed || ed.draft !== draft || ed.removed.length === 0) { U().hideToast(false); return; }
     var last = ed.removed.pop();
     draft.photos.splice(Math.min(last.idx, draft.photos.length), 0, last.photo);
     renderPhotos();
     if (ed.removed.length > 0) {
-      notifyWithUndo('Foto restaurada.', function () { undoPhotoRemoval(draft); }, 0);
+      U().toast('Foto restaurada.', 0, { label: 'Desfazer', onClick: function () { undoPhotoRemoval(draft); } });
     } else {
       U().toast('Foto restaurada.');
     }
-  }
-  /* Toast with one action: the shared helper only sets text, so the action button is appended after it. */
-  function notifyWithUndo(msg, onUndo, ms) {
-    var t = document.getElementById('toast');
-    U().toast(msg, ms);
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'toast-action';
-    btn.textContent = 'Desfazer';
-    btn.addEventListener('click', function () { t.hidden = true; onUndo(); });
-    t.appendChild(btn);
   }
 
   /* One delegated handler per form: inputs update the draft and the preview; structural actions re-render the builder. */

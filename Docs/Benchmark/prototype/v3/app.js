@@ -40,17 +40,104 @@
     return t ? t.name : '';
   }
   /* ---------- shared UI helpers (X20, X22, X23): reused by 5b and 5c ---------- */
-  /* Toast (X22) and snackbar (R2-C2): one role=status live region (#toast), never takes focus. toast 5 s, snackbar 3 s. */
-  function notify(msg, ms) {
-    var t = document.getElementById('toast');
-    t.textContent = msg;
-    t.hidden = false;
-    clearTimeout(notify.timer);
-    /* ms 0 keeps the toast until it is replaced or hidden (W3-04 undo). */
-    if (ms > 0) { notify.timer = setTimeout(function () { t.hidden = true; }, ms); }
+  /* Toast (X22) and snackbar (R2-C2): one role=status live region (#toast), kept in the DOM (W8-02).
+     Shown and hidden with the is-shown class. Text is cleared, then set TOAST_TEXT_DELAY ms later so a repeated
+     message is announced again. Auto-hide runs 5 s and pauses on hover or focus (W8-03). ms 0 keeps the toast until
+     it is acted on or closed. action {label, onClick} adds one button that takes focus (W8-01). Escape, "Fechar"
+     and the action return focus to the element focused before the toast appeared. */
+  var TOAST_TEXT_DELAY = 100;
+  var TOAST_MS = 5000;
+  var toastState = { msg: '', action: null, ms: 0, left: 0, since: null, timer: null, render: null, opener: null, hover: false };
+  function toastEl() { return document.getElementById('toast'); }
+  function toastStopTimer() {
+    if (toastState.since === null) { return; }
+    clearTimeout(toastState.timer);
+    toastState.left -= Date.now() - toastState.since;
+    toastState.since = null;
   }
-  function toast(msg, ms) { notify(msg, ms === undefined ? 5000 : ms); }
-  function snackbar(msg) { notify(msg, 3000); }
+  function toastCanRun() {
+    var t = toastEl();
+    return !toastState.hover && !t.contains(document.activeElement);
+  }
+  function toastRunTimer() {
+    if (!toastState.ms || toastState.since !== null || !toastCanRun()) { return; }
+    toastState.since = Date.now();
+    toastState.timer = setTimeout(function () { hideToast(false); }, toastState.left);
+  }
+  function renderToast() {
+    var t = toastEl();
+    t.textContent = '';
+    var text = document.createElement('span');
+    text.textContent = toastState.msg;
+    t.appendChild(text);
+    if (toastState.action) {
+      var act = document.createElement('button');
+      act.type = 'button';
+      act.className = 'toast-action';
+      act.textContent = toastState.action.label;
+      act.addEventListener('click', function () {
+        var onClick = toastState.action.onClick;
+        hideToast(true);
+        onClick();
+      });
+      t.appendChild(act);
+      act.focus();
+    }
+    if (toastState.ms === 0 || toastState.action) {
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'toast-close';
+      close.textContent = 'Fechar';
+      close.addEventListener('click', function () { hideToast(true); });
+      t.appendChild(close);
+    }
+  }
+  function notify(msg, ms, action) {
+    var t = toastEl();
+    if (!t.contains(document.activeElement)) { toastState.opener = document.activeElement; }
+    toastStopTimer();
+    clearTimeout(toastState.timer);
+    clearTimeout(toastState.render);
+    toastState.msg = msg;
+    toastState.action = action || null;
+    toastState.ms = ms > 0 ? ms : 0;
+    toastState.left = toastState.ms;
+    t.classList.add('is-shown');
+    t.textContent = '';
+    toastState.render = setTimeout(renderToast, TOAST_TEXT_DELAY);
+    toastRunTimer();
+  }
+  /* Hides the toast; restore returns focus to the opener (Escape, "Fechar", action). Focus inside the toast is restored too. */
+  function hideToast(restore) {
+    var t = toastEl();
+    var hadFocus = t.contains(document.activeElement);
+    var back = toastState.opener;
+    clearTimeout(toastState.timer);
+    clearTimeout(toastState.render);
+    toastState.msg = '';
+    toastState.action = null;
+    toastState.ms = 0;
+    toastState.left = 0;
+    toastState.since = null;
+    toastState.opener = null;
+    toastState.hover = false;
+    t.classList.remove('is-shown');
+    t.textContent = '';
+    if ((restore || hadFocus) && back && back.focus && document.body.contains(back)) { back.focus(); }
+  }
+  function bindToast() {
+    var t = toastEl();
+    t.removeAttribute('hidden');
+    t.addEventListener('mouseenter', function () { toastState.hover = true; toastStopTimer(); });
+    t.addEventListener('mouseleave', function () { toastState.hover = false; toastRunTimer(); });
+    t.addEventListener('focusin', toastStopTimer);
+    t.addEventListener('focusout', function (ev) {
+      if (!ev.relatedTarget || !t.contains(ev.relatedTarget)) { toastRunTimer(); }
+    });
+    t.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { hideToast(true); } });
+  }
+  function toast(msg, ms, action) { notify(msg, ms === undefined ? TOAST_MS : ms, action); }
+  function snackbar(msg) { notify(msg, TOAST_MS); }
   /* Copies text: Clipboard API first, textarea fallback (file:// and older browsers). */
   function copyText(text, done, fail) {
     function fallback() {
@@ -106,7 +193,11 @@
   function errorSummary(host, errors, heading) {
     if (!errors.length) { host.hidden = true; host.innerHTML = ''; return; }
     host.classList.add('summary-error');
-    host.innerHTML = '<strong>' + esc(heading || 'Confira os campos marcados') + '</strong><ul>' + errors.map(function (e) {
+    /* W8-04: a group named by its heading, not role=alert, so the summary is announced once while focus is on it. */
+    var titleId = (host.id || 'error-summary') + '-title';
+    host.setAttribute('role', 'group');
+    host.setAttribute('aria-labelledby', titleId);
+    host.innerHTML = '<strong id="' + esc(titleId) + '">' + esc(heading || 'Confira os campos marcados') + '</strong><ul>' + errors.map(function (e) {
       return '<li><a href="#' + esc(e.id) + '">' + esc(e.message) + '</a></li>';
     }).join('') + '</ul>';
     host.hidden = false;
@@ -595,6 +686,7 @@
     // Automático follows the OS live; an explicit Claro or Escuro choice never changes (R2-A3, Review Focus 1)
     OS_DARK.addEventListener('change', function () { if (storedMode() === 'auto') { applyTheme(effectiveTheme('auto')); } });
     initFrame();
+    bindToast();
     window.addEventListener('hashchange', function () { closeDrawer(false); closeProto(); });
     initProto();
     // leaving the burger range (960 px and up) closes an open drawer
@@ -603,7 +695,7 @@
     applyTheme(currentTheme());
     // shared helpers for 5b and 5c screens and for QA
     window.ProameUI = {
-      toast: toast, snackbar: snackbar, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,
+      toast: toast, snackbar: snackbar, hideToast: hideToast, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,
       emptyWanted: emptyWanted, emptyState: emptyState,
       esc: esc, fmtDate: fmtDate, fmtDT: fmtDT, readJSON: readJSON, writeJSON: writeJSON,
       projectById: projectById, published: published, typeName: typeName, setCurrent: setCurrent,
