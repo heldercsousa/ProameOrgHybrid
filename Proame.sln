@@ -331,6 +331,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-11-28-identity-review"
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\changes\2026-11-28-identity-review\README.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\changes\2026-11-28-identity-review\README.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-2-helder-review-a-n", "prototype-v3-round-2-helder-review-a-n", "{9E5F45A3-09B9-5C2D-9B3C-4A6DE687FE6E}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\README.md = Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\README.md
+		Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\design.md = Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\design.md
+		Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\plan.md = Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\plan.md
+		Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-2-helder-review-a-n\task-log.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -520,5 +528,6 @@ Global
 		{46365433-0537-522A-A4F0-AF21C65AD0C0} = {ECFC2D4C-0849-5128-AE24-D07FB00148A6}
 		{BF2B0C10-49FB-5D1C-919C-2503D09B2385} = {8891D2FA-B98F-5348-9BA6-513712A9139D}
 		{D0D390DB-AD6E-598A-A8E1-5EB980D28D29} = {BF2B0C10-49FB-5D1C-919C-2503D09B2385}
+		{9E5F45A3-09B9-5C2D-9B3C-4A6DE687FE6E} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 	EndGlobalSection
 EndGlobal
