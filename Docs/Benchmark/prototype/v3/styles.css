@@ -455,6 +455,8 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
 .toast { position: fixed; left: var(--s4); right: var(--s4); bottom: var(--s4); max-width: 480px; margin: 0 auto; background: var(--ink); color: var(--bg); padding: var(--s3) var(--s4); border-radius: var(--r-button); box-shadow: var(--shadow-overlay); z-index: var(--z-toast); }
 .toast[hidden] { display: none; }
+/* W3-04: "Desfazer" action inside the toast; inherits the toast ink/bg pair so contrast matches the message. */
+.toast .toast-action { display: block; margin-top: var(--s2); min-height: var(--target); padding: 0 var(--s2); background: none; border: 0; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
 
 [hidden] { display: none !important; }
 

@@ -731,10 +731,29 @@
     var alt = document.getElementById('ph-alt-' + added.id);
     if (alt) { alt.focus(); }
   }
+  /* W3-04 (DESIGN 5.10): "Remover foto" announces "Foto removida." with a "Desfazer" action in the toast. */
   function removePhoto(id) {
-    ed.draft.photos = ed.draft.photos.filter(function (p) { return p.id !== id; });
+    var idx = ed.draft.photos.findIndex(function (p) { return p.id === id; });
+    if (idx < 0) { return; }
+    var removed = ed.draft.photos.splice(idx, 1)[0];
     renderPhotos();
+    notifyWithUndo('Foto removida.', function () {
+      ed.draft.photos.splice(Math.min(idx, ed.draft.photos.length), 0, removed);
+      renderPhotos();
+      U().toast('Foto restaurada.');
+    });
     document.getElementById('pj-photo').focus();
+  }
+  /* Toast with one action: the shared helper only sets text, so the action button is appended after it. */
+  function notifyWithUndo(msg, onUndo) {
+    var t = document.getElementById('toast');
+    U().toast(msg);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action';
+    btn.textContent = 'Desfazer';
+    btn.addEventListener('click', function () { t.hidden = true; onUndo(); });
+    t.appendChild(btn);
   }
 
   /* One delegated handler per form: inputs update the draft and the preview; structural actions re-render the builder. */
