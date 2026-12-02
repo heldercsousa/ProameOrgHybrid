@@ -111,3 +111,7 @@ f threshold setting, h "Outro" collaboration type, l CEP/NIS field types and mas
 
 ## Left to the builder
 Exact icons (Material Symbols set already used in v3), snackbar duration (2–4 s), choice-card grid breakpoints, the empty-state illustration (none, or the existing offer icon).
+
+## Builder decisions (in-place note, unshipped — 2026-12-01)
+- F: Situação is derived from the project dates only. Tipo chips list only types that have published projects. A blank threshold is stored as 0 (always show); a missing setting means 7. Validation: integer ≥ 0, else "Informe um número inteiro, a partir de 0.". The setting lives in a new Configurações section "Projetos públicos".
+- H: the four explanatory cards and their "Quero oferecer isto" buttons are removed; the Outro card text is `collab.otherText` in data.js (ux-copy review in Task 10).
