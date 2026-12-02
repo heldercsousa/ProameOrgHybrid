@@ -16,14 +16,16 @@
     return { key: key, label: label, value: value };
   }
 
-  /* R3-5.1: E-mail is an optional base field; the R3-4 contact rule decides whether phone or e-mail is required. */
+  /* R3-5.1: Telefone and E-mail are not required by themselves; the R3-4 contact rule decides which one is. */
+  var phoneBaseField = field('telefone', 'Telefone', 'phone', false, 'Com DDD, por exemplo (61) 99999-9999.', []);
+  phoneBaseField.locked = true;
   var emailBaseField = field('email', 'E-mail', 'email', false, '', []);
   emailBaseField.locked = true;
 
   var BASE_FIELDS = [
     baseField('nome', 'Nome', 'text', 'Nome completo.'),
     baseField('endereco', 'Endereço', 'text', 'Rua, número e bairro.'),
-    baseField('telefone', 'Telefone', 'phone', 'Com DDD, por exemplo (61) 99999-9999.'),
+    phoneBaseField,
     emailBaseField,
     baseField('cad_unico', 'Cad. Único', 'nis', 'Número do Cadastro Único (governo). Se não souber, procure o CRAS.')
   ];
