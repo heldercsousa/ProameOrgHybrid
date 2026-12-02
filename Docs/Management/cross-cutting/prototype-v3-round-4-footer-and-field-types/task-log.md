@@ -1,7 +1,7 @@
 # Task log: prototype v3 round 4 (footer contact + field-type settings)
 
 ### Checkpoint
-- **Step:** spec and plan reviewed, findings fixed (plan split into T1, T2a–c, T3a–b, T4a–b, T5). Next: commit the docs on develop, create the worktree `task/prototype-v3-round4`, dispatch the implementor for T1–T5.
+- **Step:** worktree `.claude/worktrees/r4` (branch `task/prototype-v3-round4`, pushed). Done: T1 5b9b5e4, T2a f7d5c67, T2b 5d7bef0, T2c 063562e, T3a de163af (rules harness 141/141, T3a Playwright 27/27). Next: T3b (brief 4) → T4a → T4b → T5 → T6 tool order/verifier/merge.
 - **Context manifest:**
   - `design.md` + `plan.md` (this folder)
   - `Docs/Benchmark/prototype/v3/app.js` (contactRow ~322, contact rows ~420-436)
