@@ -1,15 +1,30 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W2 review done and triaged (W2-ia-navigation.md, DESIGN §2.4 + §5.9, D10). Next: W2 fix wave as three ITFs in worktree `task/prototype-v3-review-w2` (styles.css W2-01, admin-shell.js W2-04, app.js W2-05), then gate, verifier, merge; then W3.
+- **Step:** W2 fix wave merged (567cef8). Next: W3 flows and interaction review (IX + Nielsen), one sonnet subagent, output `findings/W3-flows.md`; brief requires a full read of every listed reference, with one "read:" line per file.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`, `findings/W2-ia-navigation.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§2.4, §5.9)
-  - `Docs/Benchmark/prototype/v3/styles.css` (rail, FAB)
-  - `Docs/Benchmark/prototype/v3/admin-shell.js` (rail items)
-  - `Docs/Benchmark/prototype/v3/app.js` (syncTitle)
+  - `findings/INDEX.md`, `findings/W1-visual-identity.md`, `findings/W2-ia-navigation.md`
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§3 F1–F11, §5.8, §5.9)
 - **Updated:** 2026-12-02
+
+## Task: W2 fix wave (orchestrator, ITF lane, worktree `task/prototype-v3-review-w2`)
+### Changed files
+- `Docs/Benchmark/prototype/v3/styles.css`: `.rail-inner` bottom padding (W2-01 964b4fc, corrected by W2-01b 88f49df)
+- `Docs/Benchmark/prototype/v3/admin-shell.js`: rail label "Configurações" (W2-04 e524556)
+- `Docs/Benchmark/prototype/v3/app.js`: syncTitle adds " · Administração" on admin routes (W2-05 a23f5d6)
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| rules_test / t3a / t3b | 141/141 · 27/27 · 30/30 |
+| t4a / t4a_fix / t4b / t5 | 20/20 · 19/19 · 111/111 · 16/16 |
+| acs4 / acs / t1_footer | 11/11 · 31/31 · ALL PASS |
+| matrix.py | 132 combos: overflow 0, errors 0, axe serious/critical 0 |
+| Rail probe | 1280×800 and 960×800, window scroll 0/144: Novidades bottom 704/560 vs Protótipo top 736, no overlap. The first fix (964b4fc) still overlapped by 32 px because the 100vh rail starts below the 64 px app bar, hence W2-01b. |
+| Title / label | "PROAME – Inscrições · Administração (v3)"; rail shows "Configurações" |
+
+Verifier: **PASS**. Its open item was file scope; `git diff --name-only` shows only the 3 v3 files. It also flagged the commit trailer, which is wrong: that is the session's required attribution. Merge 567cef8 (no-ff).
 
 ## Task: W2 triage (orchestrator)
 Checked in source:
