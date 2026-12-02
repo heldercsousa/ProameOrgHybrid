@@ -392,6 +392,60 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-deep-review-deci
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\changes\2026-12-02-deep-review-decisions\README.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\changes\2026-12-02-deep-review-decisions\README.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "legal-data-protection-compliance-lgpd", "legal-data-protection-compliance-lgpd", "{2C6F077F-44B9-5C8C-8AEB-84B6E5D458DD}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\README.md = Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "changes", "changes", "{63937C9C-07A5-5CFC-970F-00531F62E671}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-mandatory-before-production-launch-lawyer-review-of-consent-and-legal-texts", "2026-12-02-mandatory-before-production-launch-lawyer-review-of-consent-and-legal-texts", "{EDF21B66-61F5-5E70-8FB9-4E92BF832231}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\changes\2026-12-02-mandatory-before-production-launch-lawyer-review-of-consent-and-legal-texts\README.md = Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\changes\2026-12-02-mandatory-before-production-launch-lawyer-review-of-consent-and-legal-texts\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-privacy-policy-page-and-link", "2026-12-02-privacy-policy-page-and-link", "{DC91B358-D5FC-531E-AE00-3D994F2AFC17}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\changes\2026-12-02-privacy-policy-page-and-link\README.md = Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\changes\2026-12-02-privacy-policy-page-and-link\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-er-model-unified-person-record-and-confidential-data-readers", "2026-12-02-er-model-unified-person-record-and-confidential-data-readers", "{F97338CC-1CE9-5187-AB4F-B1AA40EC17E4}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\changes\2026-12-02-er-model-unified-person-record-and-confidential-data-readers\README.md = Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\changes\2026-12-02-er-model-unified-person-record-and-confidential-data-readers\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-evaluate-postgresql-masking-of-sensitive-data", "2026-12-02-evaluate-postgresql-masking-of-sensitive-data", "{17B55248-4B40-5CBA-85B2-20F446C6E7DA}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\changes\2026-12-02-evaluate-postgresql-masking-of-sensitive-data\README.md = Docs\Management\BusinessFeatures\legal-data-protection-compliance-lgpd\changes\2026-12-02-evaluate-postgresql-masking-of-sensitive-data\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "security-management-patterns", "security-management-patterns", "{75C362A8-EA31-58FD-A8A3-8FBE3ED57F50}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\security-management-patterns\README.md = Docs\Management\cross-cutting\security-management-patterns\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "changes", "changes", "{48C92477-B5D8-5457-A844-F74A2578B5DF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-api-endpoint-security-patterns", "2026-12-02-api-endpoint-security-patterns", "{8E37AC93-6020-5AB1-977C-24C335D96D8B}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\security-management-patterns\changes\2026-12-02-api-endpoint-security-patterns\README.md = Docs\Management\cross-cutting\security-management-patterns\changes\2026-12-02-api-endpoint-security-patterns\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-front-end-and-back-end-security-integration", "2026-12-02-front-end-and-back-end-security-integration", "{E5E36C92-5F67-525D-8FEF-984EB00A88E3}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\security-management-patterns\changes\2026-12-02-front-end-and-back-end-security-integration\README.md = Docs\Management\cross-cutting\security-management-patterns\changes\2026-12-02-front-end-and-back-end-security-integration\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-admin-and-root-profiles-with-invite-and-activate-flow", "2026-12-02-admin-and-root-profiles-with-invite-and-activate-flow", "{664F835B-B334-51C8-8678-203E1C88682C}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\security-management-patterns\changes\2026-12-02-admin-and-root-profiles-with-invite-and-activate-flow\README.md = Docs\Management\cross-cutting\security-management-patterns\changes\2026-12-02-admin-and-root-profiles-with-invite-and-activate-flow\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-sensitive-data-masking-see-lgpd-item", "2026-12-02-sensitive-data-masking-see-lgpd-item", "{2969771F-F9A7-58EF-B587-D10956586356}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\security-management-patterns\changes\2026-12-02-sensitive-data-masking-see-lgpd-item\README.md = Docs\Management\cross-cutting\security-management-patterns\changes\2026-12-02-sensitive-data-masking-see-lgpd-item\README.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -589,5 +643,17 @@ Global
 		{90BA3466-C03C-5BA0-B839-EB40F11405DA} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{084803CC-DBD2-548A-AB6F-CCE1B56923B9} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 		{5974522F-F7BB-54FA-9714-7CC1EC6B7795} = {BF2B0C10-49FB-5D1C-919C-2503D09B2385}
+		{2C6F077F-44B9-5C8C-8AEB-84B6E5D458DD} = {9101AE0E-6FE9-5E94-93A5-0A8B46B48861}
+		{63937C9C-07A5-5CFC-970F-00531F62E671} = {2C6F077F-44B9-5C8C-8AEB-84B6E5D458DD}
+		{EDF21B66-61F5-5E70-8FB9-4E92BF832231} = {63937C9C-07A5-5CFC-970F-00531F62E671}
+		{DC91B358-D5FC-531E-AE00-3D994F2AFC17} = {63937C9C-07A5-5CFC-970F-00531F62E671}
+		{F97338CC-1CE9-5187-AB4F-B1AA40EC17E4} = {63937C9C-07A5-5CFC-970F-00531F62E671}
+		{17B55248-4B40-5CBA-85B2-20F446C6E7DA} = {63937C9C-07A5-5CFC-970F-00531F62E671}
+		{75C362A8-EA31-58FD-A8A3-8FBE3ED57F50} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{48C92477-B5D8-5457-A844-F74A2578B5DF} = {75C362A8-EA31-58FD-A8A3-8FBE3ED57F50}
+		{8E37AC93-6020-5AB1-977C-24C335D96D8B} = {48C92477-B5D8-5457-A844-F74A2578B5DF}
+		{E5E36C92-5F67-525D-8FEF-984EB00A88E3} = {48C92477-B5D8-5457-A844-F74A2578B5DF}
+		{664F835B-B334-51C8-8678-203E1C88682C} = {48C92477-B5D8-5457-A844-F74A2578B5DF}
+		{2969771F-F9A7-58EF-B587-D10956586356} = {48C92477-B5D8-5457-A844-F74A2578B5DF}
 	EndGlobalSection
 EndGlobal
