@@ -342,6 +342,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-deep-review", 
 		Docs\Management\cross-cutting\prototype-v3-deep-review\README.md = Docs\Management\cross-cutting\prototype-v3-deep-review\README.md
 		Docs\Management\cross-cutting\prototype-v3-deep-review\design.md = Docs\Management\cross-cutting\prototype-v3-deep-review\design.md
 		Docs\Management\cross-cutting\prototype-v3-deep-review\task-log.md = Docs\Management\cross-cutting\prototype-v3-deep-review\task-log.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\task-log-archive-2026-12.md = Docs\Management\cross-cutting\prototype-v3-deep-review\task-log-archive-2026-12.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "findings", "findings", "{12210651-E4E6-5DC3-A10D-685591FFEA3F}"

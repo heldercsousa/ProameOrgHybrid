@@ -948,7 +948,7 @@ Source: `Docs/Management/cross-cutting/prototype-v3-deep-review/design.md` §7. 
 | D8 | Token names keep their three schemes; the mapping is the §5.2 table (CSS name ↔ manual name ↔ MudTheme property) | §5.2 |
 | D9 | No change: manual scale, hex values and M3 roles stand | — |
 | D10 | S22 stays reachable from the Protótipo panel only | §2 |
-| D11 | S15 Ofertas gets a status (same set and control as S14) and a detail view like S14 | `pages-admin-inbox.js` |
+| D11 | S15 Ofertas gets a status (same set and control as S14) and a detail view like S14; seed offer status "Em contato" normalised to "Confirmada" | `pages-admin-inbox.js` |
 | D12 | "Dados fictícios" note stays in the base bar only | §2.4 |
 | D13 | `filterThreshold` stays 7; the Protótipo panel gets a toggle "Mostrar mais projetos de exemplo" that adds in-memory demo projects (not persisted) so the S04 filters appear; off by default | `app.js`, `data.js` |
 | D14 | Admin h1 at `--fs-h3`, admin card padding `--s4` (§6.1) | `styles.css` |
