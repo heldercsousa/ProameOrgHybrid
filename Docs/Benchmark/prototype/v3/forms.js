@@ -110,12 +110,21 @@
     if (t.hasAttribute('data-counter')) { updateCounter(t); }
   });
 
-  /* §3.1 paste into an integer: a pasted decimal ("1.234,56") is truncated, not read as digits (100x error).
-     Text without a comma and text that does not parse fall through to the native paste. */
+  /* §3.1 paste into a number field. Integer: a pasted decimal ("1.234,56") is truncated, not read as digits (100x error).
+     Text without a comma and text that does not parse fall through to the native paste.
+     W5-02: decimal and money paste is normalised first (R$, spaces and letters dropped; last "," or "." + 1-2 digits is the decimal). */
   document.addEventListener('paste', function (ev) {
     var t = ev.target;
-    if (!t || !t.getAttribute || t.getAttribute('data-num') !== 'integer') { return; }
+    if (!t || !t.getAttribute || !t.hasAttribute('data-num')) { return; }
     var text = ev.clipboardData ? ev.clipboardData.getData('text') : '';
+    if (t.getAttribute('data-num') !== 'integer') {
+      var norm = window.ProameFieldRules.normalizePaste(text);
+      if (norm === null) { return; }
+      ev.preventDefault();
+      t.setRangeText(norm, t.selectionStart, t.selectionEnd, 'end');
+      applyNumber(t);
+      return;
+    }
     if (text.indexOf(',') === -1) { return; }
     var n = window.ProameFieldRules.parseNumber(text);
     if (isNaN(n)) { return; }
@@ -337,7 +346,7 @@
     /* §4 runtime order: an empty optional field skips the checks below. */
     else if (!v) { msg = ''; }
     /* Steps 2-4 for number, money, text and texto longo come from field-rules (one comparator per kind). */
-    else if (NUMERIC[f.type]) { msg = R.validateValue(f, R.parseNumber(v)) || ''; }
+    else if (NUMERIC[f.type]) { msg = R.validateValue(f, R.parseNumber(v, R.isDecimalKind(f))) || ''; }
     else if (f.type === 'text' || f.type === 'textarea') { msg = R.validateValue(f, v) || ''; }
     else if (v && f.type === 'phone' && isIntlPhone(v) && (digits.length < 8 || digits.length > 15)) { msg = MSG.phoneIntl; }
     else if (v && f.type === 'phone' && !isIntlPhone(v) && !/^\d{10,11}$/.test(digits)) { msg = MSG.phone; }
@@ -425,7 +434,7 @@
     var n = R.normalizeField(f);
     var money = f.type === 'money';
     var dec = money ? 2 : (n.numberKind === 'decimal' ? n.decimals : 0);
-    return R.formatNumber(R.parseNumber(v), dec, { money: money });
+    return R.formatNumber(R.parseNumber(v, R.isDecimalKind(f)), dec, { money: money });
   }
 
   /* Answers stored with a submission: [{ key, label, value, raw }]. `value` is the pt-BR display text (inbox, export);
@@ -439,7 +448,7 @@
       var raw = v;
       if (isInterval(f)) { val = intervalAnswer(f.type, v); }
       else if (f.type === 'checkbox') { val = v ? 'Sim' : 'Não'; }
-      else if (NUMERIC[f.type]) { val = v === '' ? '' : numberAnswer(f, v); raw = v === '' ? '' : R.parseNumber(v); }
+      else if (NUMERIC[f.type]) { val = v === '' ? '' : numberAnswer(f, v); raw = v === '' ? '' : R.parseNumber(v, R.isDecimalKind(f)); }
       else { val = v; }
       out.push({ key: f.key, label: f.label, value: val, raw: raw });
       if (isChoice(f) && String(v) === OTHER) {
