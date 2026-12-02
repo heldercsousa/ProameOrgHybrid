@@ -38,6 +38,9 @@
   - `.contact-text` becomes `flex: 0 1 auto` (shrink-to-content).
   - The copy button moves *inside* the value line: `<span class="contact-value">link copyBtn</span>`, an inline-flex with `gap: var(--s1)` and `align-items: center`.
   - The button no longer reaches the column edge.
+
+  > **Spec updated 2026-12-02:** `.contact-value` uses `flex-wrap: nowrap` instead of `wrap`. With `wrap`, a long Endereço link takes a full line and the copy button drops below it, which fails AC-R4-1a; the link now wraps its own text and the button stays beside it.
+
 - **Copy button (MD3 standard icon button):**
   - No border; a 20 px glyph in a 40 × 40 px visual container; colour `--ink-2`.
   - Hover/focus state layer as today.
