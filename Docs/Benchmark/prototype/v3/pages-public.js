@@ -73,6 +73,13 @@
     return a ? a.value : '';
   }
   function mapsLink(address) { return MAPS_URL + encodeURIComponent(address); }
+  /* R2-I1..I3: "Simular listas vazias" (flag proame-v3-empty) hides the listings so their empty states can be reviewed. */
+  function listedProjects() { return U().emptyWanted() ? [] : U().published(); }
+  function listedServices() { return U().emptyWanted() ? [] : activeServices(); }
+  function instagramLink() {
+    return '<a href="https://www.instagram.com/' + esc(S.contact.instagram.replace(/^@/, '')) + '">Siga o PROAME no Instagram</a>';
+  }
+  function colaborarLink() { return '<a href="index.html#/colaborar">Veja como colaborar</a>'; }
 
   /* Project card (home and S04). `badge` marks the newest project on the home page. */
   function projectCard(p, badge) {
@@ -94,7 +101,8 @@
   /* ---------- S01 Início ---------- */
   function renderHome(main) {
     var h = S.pages.home;
-    var pubs = U().published().slice().sort(byStartDesc);
+    var pubs = listedProjects().slice().sort(byStartDesc);
+    var services = listedServices();
     main.innerHTML =
       '<section class="wrap hero" aria-labelledby="hero-title">' +
         '<div>' +
@@ -114,14 +122,16 @@
       '<section class="wrap section" aria-labelledby="services-title">' +
         '<div class="section-head"><h2 id="services-title">O que realizamos</h2>' +
         '<a href="index.html#/servicos">Ver todos os serviços</a></div>' +
-        '<div class="grid-cards four">' + activeServices().slice(0, 4).map(serviceCard).join('') + '</div>' +
+        (services.length
+          ? '<div class="grid-cards four">' + services.slice(0, 4).map(serviceCard).join('') + '</div>'
+          : U().emptyState('Ainda não há serviços publicados.', colaborarLink())) +
       '</section>' +
       '<section class="wrap section" aria-labelledby="projects-title">' +
-        '<div class="section-head"><h2 id="projects-title">Projetos</h2>' +
-        '<a href="index.html#/projetos">Todos os projetos</a></div>' +
+        '<div class="section-head"><h2 id="projects-title">O que temos</h2>' +
+        (pubs.length ? '<a href="index.html#/projetos">Todos os projetos</a>' : '') + '</div>' +
         (pubs.length
           ? '<div class="grid-cards three">' + pubs.slice(0, 3).map(function (p, i) { return projectCard(p, i === 0); }).join('') + '</div>'
-          : '<p>Em breve novos projetos.</p>') +
+          : U().emptyState('Ainda não há projetos publicados. Acompanhe o PROAME para saber quando abrem as próximas turmas.', instagramLink())) +
       '</section>' +
       '<section class="band" aria-labelledby="collab-title"><div class="wrap">' +
         '<h2 id="collab-title">Como posso colaborar?</h2>' +
@@ -162,7 +172,9 @@
     main.innerHTML = '<section class="wrap section">' +
       '<h1>O que realizamos</h1>' +
       (intro ? '<div class="mt-3 col-read">' + paragraphs(intro) + '</div>' : '') +
-      '<ul class="service-list mt-5">' + activeServices().map(serviceItem).join('') + '</ul>' +
+      (listedServices().length
+        ? '<ul class="service-list mt-5">' + listedServices().map(serviceItem).join('') + '</ul>'
+        : '<div class="mt-5">' + U().emptyState('Ainda não há serviços publicados.', colaborarLink()) + '</div>') +
       '</section>';
   }
   /* Sets the S04 type filter before the hash change renders it. */
@@ -221,7 +233,7 @@
 
   function filteredProjects() {
     var today = new Date();
-    return sortProjects(U().published().filter(function (p) {
+    return sortProjects(listedProjects().filter(function (p) {
       if (filters.type !== 'all' && p.typeId !== filters.type) { return false; }
       if (filters.situation !== 'all' && projectSituation(p, today) !== filters.situation) { return false; }
       return true;
@@ -245,8 +257,10 @@
     var host = document.getElementById('project-list');
     host.innerHTML = list.length
       ? '<div class="grid-cards three">' + list.map(function (p) { return projectCard(p, false); }).join('') + '</div>'
-      : '<div class="empty-note card"><p>Nenhum projeto com esses filtros. Limpe os filtros para ver todos.</p>' +
-        '<p class="mt-3"><button type="button" class="btn btn-outline" data-clear-filters>Limpar filtros</button></p></div>';
+      : listedProjects().length
+        ? U().emptyState('Nada encontrado com esses filtros. Limpe os filtros para ver todos os projetos.',
+          '<button type="button" class="btn btn-outline" data-clear-filters>Limpar filtros</button>')
+        : U().emptyState('Ainda não há projetos publicados.', instagramLink());
     document.querySelectorAll('[data-filter]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(filters[b.getAttribute('data-filter')] === b.getAttribute('data-value')));
     });
@@ -262,7 +276,7 @@
   }
 
   function renderProjetos(main) {
-    var published = U().published();
+    var published = listedProjects();
     var groups = visibleGroups(published);
     /* A hidden group or a value no longer present resets to "all", so the list never filters on something the visitor cannot see. */
     FILTER_GROUPS.forEach(function (g) {
@@ -434,14 +448,14 @@
   }
 
   function renderTransparencia(main) {
-    var list = S.editais.filter(function (e) { return e.status === 'published'; })
+    var list = (U().emptyWanted() ? [] : S.editais.filter(function (e) { return e.status === 'published'; }))
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
     main.innerHTML = '<section class="wrap section">' +
       '<h1>Transparência</h1>' +
       '<p class="mt-3 col-read">Aqui ficam os editais do PROAME. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
       (list.length
         ? '<ul class="ruled mt-5">' + list.map(editalRow).join('') + '</ul>'
-        : '<p class="mt-5 empty-note">Nenhum edital publicado no momento. Volte em breve.</p>') +
+        : '<div class="mt-5">' + U().emptyState('Nenhum edital publicado no momento. Volte em breve.', '<a href="index.html#/projetos">Veja os projetos</a>') + '</div>') +
       '</section>';
   }
 

@@ -116,11 +116,11 @@
       '<div class="admin-meta"><a class="btn btn-primary" href="index.html#/admin/projetos/novo">Novo projeto</a></div>' +
       '<div class="table-wrap" id="projects-list"></div></div>';
     loadList('projects-list', function () {
-      return { projects: S.projects.slice(), signups: A().signupsAll() };
+      return { projects: U().emptyWanted() ? [] : S.projects.slice(), signups: A().signupsAll() };
     }, function (data) {
       if (!data.projects.length) {
-        return '<div class="empty"><p>Nenhum projeto criado. Crie o primeiro para abrir inscrições.</p>' +
-          '<p class="mt-4"><a class="btn btn-primary" href="index.html#/admin/projetos/novo">Novo projeto</a></p></div>';
+        return U().emptyState('Nenhum projeto criado. Crie o primeiro para abrir inscrições.',
+          '<a class="btn btn-primary" href="index.html#/admin/projetos/novo">Novo projeto</a>');
       }
       return '<table class="dense reflow"><caption class="sr-only">Projetos cadastrados</caption>' +
         '<thead><tr><th scope="col">Título</th><th scope="col">Tipo</th><th scope="col">Período</th>' +

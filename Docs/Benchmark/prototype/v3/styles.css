@@ -525,6 +525,11 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .chip-btn[aria-pressed="true"] { background: var(--tertiary-container); color: var(--on-tertiary-container); border-color: var(--tertiary); }
 .empty-note { color: var(--ink-2); }
 .empty-note.card { display: grid; gap: var(--s2); }
+/* Empty states (DESIGN 10.5): flat card, one message in --ink, one next step (text link in --primary or an outline button). */
+.empty-state { display: grid; gap: var(--s3); justify-items: start; padding: var(--s5); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); color: var(--ink-2); }
+.empty-state .empty-msg { margin: 0; color: var(--ink); }
+.empty-state .empty-next { margin: 0; }
+.empty-state .empty-next a { color: var(--primary); }
 .ruled { list-style: none; margin: 0; padding: 0; }
 .edital-row {
   display: flex; flex-wrap: wrap; gap: var(--s4); align-items: center; justify-content: space-between;

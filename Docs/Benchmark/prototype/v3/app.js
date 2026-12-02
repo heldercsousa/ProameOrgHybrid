@@ -344,6 +344,11 @@
   function emptyWanted() {
     try { return localStorage.getItem(KEY_EMPTY) === '1'; } catch (e) { return false; }
   }
+  /* R2-I1..I4: one empty-state card for every listing (message + one next step, HTML). */
+  function emptyState(message, next) {
+    return '<div class="empty-state"><p class="empty-msg">' + esc(message) + '</p>' +
+      (next ? '<p class="empty-next">' + next + '</p>' : '') + '</div>';
+  }
   function protoPanelHtml() {
     return '<div class="sheet-body proto-body">' +
       '<h2 id="proto-title">Protótipo</h2>' +
@@ -594,6 +599,7 @@
     // shared helpers for 5b and 5c screens and for QA
     window.ProameUI = {
       toast: toast, snackbar: snackbar, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,
+      emptyWanted: emptyWanted, emptyState: emptyState,
       esc: esc, fmtDate: fmtDate, fmtDT: fmtDT, readJSON: readJSON, writeJSON: writeJSON,
       projectById: projectById, published: published, typeName: typeName, setCurrent: setCurrent,
       KEYS: { signups: KEY_SIGNUPS, offers: KEY_OFFERS }, S: S, themeControlHtml: themeControlHtml

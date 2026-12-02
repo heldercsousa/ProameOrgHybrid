@@ -260,7 +260,10 @@
       '<td class="act">' + actions + '</td></tr>';
   }
   function editaisTable() {
-    if (!S.editais.length) { return '<p class="empty">Nenhum edital enviado. Envie o primeiro PDF acima.</p>'; }
+    if (!S.editais.length || U().emptyWanted()) {
+      return U().emptyState('Nenhum edital enviado. Envie o primeiro PDF acima.',
+        '<button type="button" class="btn btn-primary" data-focus-upload>Enviar PDF</button>');
+    }
     return '<table class="dense reflow"><caption class="sr-only">Editais enviados</caption>' +
       '<thead><tr><th scope="col">Número</th><th scope="col">Título</th><th scope="col" class="col-opt">Publicado em</th>' +
       '<th scope="col" class="col-opt">Prazo</th><th scope="col">Situação</th><th scope="col">Arquivo</th>' +
@@ -347,6 +350,7 @@
       var t = ev.target;
       var arch = t.closest('[data-archive]');
       if (arch) { archiveEdital(arch.getAttribute('data-archive')); return; }
+      if (t.closest('[data-focus-upload]')) { document.getElementById('ed-arquivo').focus(); return; }
       var del = t.closest('[data-delete]');
       if (del) { deleteEdital(del.getAttribute('data-delete')); }
     });
