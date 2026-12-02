@@ -222,6 +222,7 @@
   }
   function builderHtml(d) {
     var custom = customFields(d);
+    var sources = copySources(d);
     return '<section class="card form-section" aria-labelledby="sec-builder"><h2 id="sec-builder">Campos do formulário de inscrição</h2>' +
       '<p class="caption">Nome, Endereço, Telefone e CadÚnico sempre aparecem e não podem ser removidos.</p>' +
       '<ul class="fb-list" id="fb-list" aria-label="Campos do formulário">' +
@@ -231,7 +232,10 @@
       }).join('') +
       custom.map(function (f, i) { return builderItemHtml(f, i + 1, custom.length); }).join('') +
       '</ul>' +
-      '<p class="mt-4"><button type="button" class="btn btn-outline" id="add-field">Adicionar campo</button></p></section>';
+      '<p class="mt-4"><button type="button" class="btn btn-outline" id="add-field">Adicionar campo</button> ' +
+      '<button type="button" class="btn btn-outline" id="copy-fields" aria-haspopup="dialog" aria-describedby="copy-help"' + (sources.length ? '' : ' disabled') +
+      '>Copiar campos de outro projeto</button></p>' +
+      '<p class="help" id="copy-help">' + (sources.length ? 'Traz os campos personalizados de outro projeto. Os campos fixos não mudam.' : 'Não há outro projeto para copiar. Crie outro projeto primeiro.') + '</p></section>';
   }
   function editorHtml(d) {
     return '<div class="wrap admin-page">' +
@@ -422,6 +426,97 @@
     renderPreview();
   }
 
+  /* Copy fields from another project (R2-M1..M4). Sources: every other project, same type first (R2-M2). */
+  function copySources(d) {
+    var others = S.projects.filter(function (p) { return p.id !== d.id; });
+    var same = others.filter(function (p) { return p.typeId && p.typeId === d.typeId; });
+    return same.concat(others.filter(function (p) { return same.indexOf(p) < 0; }));
+  }
+  function selectedSource(dlg, sources) {
+    var checked = dlg.querySelector('input[name="cp-src"]:checked');
+    var id = checked ? checked.value : sources[0].id;
+    return sources.filter(function (p) { return p.id === id; })[0] || sources[0];
+  }
+  /* Copies carry label, type, required, help, options and requiredMessage; every copy gets a fresh unique key (R2-M3). */
+  function copiesOf(src) {
+    var taken = ed.draft.fields.map(function (f) { return f.key; });
+    return customFields(src).map(function (f) {
+      var c = JSON.parse(JSON.stringify(f));
+      var key;
+      do { key = uniqueKey(); } while (taken.indexOf(key) >= 0);
+      taken.push(key);
+      c.key = key;
+      c.locked = false;
+      return c;
+    });
+  }
+  function copyPreview(dlg, src) {
+    var fields = customFields(src);
+    dlg.querySelector('#cp-preview').innerHTML = fields.map(function (f) {
+      return '<li>' + esc(f.label || 'sem nome') + ' <span class="fb-type">' + esc(fieldTypeName(f.type)) + '</span>' +
+        (f.required ? ' <span class="caption">Obrigatório</span>' : '') + '</li>';
+    }).join('');
+    dlg.querySelector('#cp-none').hidden = fields.length > 0;
+    dlg.querySelectorAll('[data-cp="append"], [data-cp="replace"]').forEach(function (b) { b.disabled = fields.length === 0; });
+  }
+  function finishCopy(dlg, src, copies, replace) {
+    var kept = replace ? ed.draft.fields.filter(function (f) { return f.locked; }) : ed.draft.fields;
+    ed.draft.fields = kept.concat(copies);
+    dlg.close();
+    renderBuilder(['copy-fields']);
+    renderPreview();
+    U().toast(copies.length + (copies.length === 1 ? ' campo copiado' : ' campos copiados') + ' de “' + src.title + '”.');
+  }
+  function openCopyFields(opener) {
+    var sources = copySources(ed.draft);
+    if (!sources.length) { return; }
+    var dlg = document.createElement('dialog');
+    dlg.className = 'sheet';
+    dlg.setAttribute('aria-labelledby', 'cp-title');
+    dlg.innerHTML = '<div class="sheet-body" id="cp-form">' +
+      '<h2 id="cp-title">Copiar campos de outro projeto</h2>' +
+      '<p class="caption">Rótulo, tipo, obrigatório, ajuda e opções são copiados. Nome, Endereço, Telefone, CadÚnico e o consentimento não mudam.</p>' +
+      '<fieldset class="field fieldset"><legend class="field-label">Projeto de origem</legend>' +
+      sources.map(function (p, i) {
+        var same = p.typeId && p.typeId === ed.draft.typeId ? ' <span class="chip">mesmo tipo</span>' : '';
+        return '<div class="check"><input type="radio" id="cp-src-' + i + '" name="cp-src" value="' + esc(p.id) + '"' + (i === 0 ? ' checked' : '') + '>' +
+          '<label for="cp-src-' + i + '">' + esc(p.title) + same + '</label></div>';
+      }).join('') + '</fieldset>' +
+      '<h3 id="cp-prev-title">Campos que serão copiados</h3>' +
+      '<ul id="cp-preview" aria-labelledby="cp-prev-title"></ul>' +
+      '<p class="caption" id="cp-none" hidden>Este projeto não tem campos próprios para copiar.</p>' +
+      '<div class="sheet-actions"><button type="button" class="btn btn-outline" data-cp="cancel">Cancelar</button>' +
+      '<button type="button" class="btn btn-outline" data-cp="replace">Substituir campos atuais</button>' +
+      '<button type="button" class="btn btn-primary" data-cp="append">Adicionar ao final</button></div></div>';
+    document.body.appendChild(dlg);
+    copyPreview(dlg, sources[0]);
+    dlg.addEventListener('close', function () {
+      dlg.remove();
+      if (opener && opener.focus) { opener.focus(); }
+    });
+    dlg.addEventListener('change', function (ev) {
+      if (ev.target.name === 'cp-src') { copyPreview(dlg, selectedSource(dlg, sources)); }
+    });
+    dlg.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-cp]');
+      if (!b || b.disabled) { return; }
+      var act = b.getAttribute('data-cp');
+      if (act === 'cancel') { dlg.close(); return; }
+      var src = selectedSource(dlg, sources);
+      var copies = copiesOf(src);
+      if (act === 'append') { finishCopy(dlg, src, copies, false); return; }
+      U().confirmDialog({
+        danger: true,
+        title: 'Substituir os campos atuais?',
+        body: 'Os campos personalizados deste formulário serão removidos e trocados por ' + copies.length + (copies.length === 1 ? ' campo' : ' campos') +
+          ' de “' + src.title + '”. Nome, Endereço, Telefone e CadÚnico não mudam.',
+        cancel: 'Manter campos',
+        ok: 'Substituir campos'
+      }).then(function (ok) { if (ok) { finishCopy(dlg, src, copies, true); } });
+    });
+    dlg.showModal();
+  }
+
   /* Photos (DESIGN F5 step 2): <= 1 MB, over-limit message, alt text, "Remover foto". */
   function onPhotoPicked(input) {
     var file = input.files && input.files[0];
@@ -519,6 +614,7 @@
       var rm = t.closest('[data-photo-remove]');
       if (rm) { removePhoto(rm.getAttribute('data-photo-remove')); return; }
       if (t.closest('#add-field')) { addField(); return; }
+      if (t.closest('#copy-fields')) { openCopyFields(t.closest('#copy-fields')); return; }
       if (t.closest('#new-type')) { openNewType(t.closest('#new-type')); }
     });
   }

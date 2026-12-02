@@ -346,8 +346,8 @@ textarea.input { min-height: 96px; resize: vertical; }
 .check { display: flex; gap: var(--s3); align-items: flex-start; min-height: var(--target); }
 .check input { width: 24px; height: 24px; margin: 0; flex: 0 0 24px; accent-color: var(--primary); }
 .check-group { display: flex; flex-wrap: wrap; gap: var(--s3); }
-.datetime-pair { display: grid; gap: var(--s3); grid-template-columns: 1fr; }
-@media (min-width: 600px) { .datetime-pair { grid-template-columns: 1fr 1fr; } }
+.datetime-pair { display: grid; gap: var(--s3); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 600px) { .datetime-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .summary-error { border: 2px solid var(--error); border-radius: var(--r-button); padding: var(--s3) var(--s4); color: var(--ink); background: var(--bg); margin-bottom: var(--s5); }
 .summary-error strong { color: var(--error); display: block; margin-bottom: var(--s1); }
 .consent { border-top: 1px solid var(--line); padding-top: var(--s4); margin-top: var(--s2); }
