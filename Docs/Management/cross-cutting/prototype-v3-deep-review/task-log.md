@@ -93,3 +93,4 @@ Merge 53859f9 (no-ff). The task-log conflict was resolved in favour of the branc
 ITF: W2-01 — Docs/Benchmark/prototype/v3/styles.css — root cause: `.rail-inner` has no bottom padding, so the fixed Protótipo button covers the Ajuda and Novidades rail links at 1280×800 — expected 1 line(s).
 ITF: W2-04 — Docs/Benchmark/prototype/v3/admin-shell.js — root cause: rail label "Configurações (Root)" differs from the S18 h1 and implies non-Root admins have no access — expected 1 line(s).
 ITF: W2-05 — Docs/Benchmark/prototype/v3/app.js — root cause: syncTitle gives admin routes no area cue — expected 2 line(s).
+ITF: W2-01b — Docs/Benchmark/prototype/v3/styles.css — root cause: the 100vh rail starts below the 64 px app bar, so 964b4fc's padding left Novidades under the Protótipo button (probe: link bottom 768, button top 736) — expected 1 line(s).

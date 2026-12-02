@@ -486,7 +486,7 @@ Gate: the existing harnesses plus the contrast re-run (unchanged colour tokens) 
 
 | W2 ID | Rule |
 |-------|------|
-| W2-01 | The admin rail never sits under the Protótipo button: `.rail-inner` reserves bottom padding of at least the button height plus 2 × `--s4`, so the last rail link (Novidades) scrolls clear of it at 1280 × 800. |
+| W2-01 | The admin rail never sits under the Protótipo button: `.rail-inner` reserves bottom padding of at least the button height plus 3 × `--s4` plus the app-bar height (`--target` + 2 × `--s2`), because the 100vh rail starts below the app bar; the last rail link (Novidades) then scrolls clear of the button at 1280 × 800 and 960 × 800 (W2-01b). |
 | W2-04 | The rail item reads "Configurações", the same as the S18 `h1`. Non-Root admins keep the link and see the read-only view (S18 already gates editing with `isRootSession()`). |
 | W2-05 | Admin document titles carry an area cue: `PROAME – <h1> · Administração (v3)` for every `admin-*` route. Public titles are unchanged. |
 | W2-08 | Accepted: mid-scroll the Protótipo button may cover content at 360/390/768; the body bottom padding (10.2) keeps the last line clear. The button is prototype-only. |
