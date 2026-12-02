@@ -1,8 +1,16 @@
 # PROAME prototype v3 - build handoff (MudBlazor)
 
-Source of truth: `DESIGN.md` (rules and pt-BR copy) and `styles.css` (token values). This file maps them to the MudBlazor 9.5.0 build in `Proame.UI`. Component and parameter names were checked with the MudBlazor MCP (v9.5.0). `MudTheme`, `PaletteLight`, `PaletteDark`, `Typography` and `LayoutProperties` are not in the MCP component catalogue, so those property names come from the MudBlazor API and must be confirmed by the first build.
+Source of truth: `DESIGN.md` (rules and pt-BR copy) and `styles.css` (token values). This file maps them to the MudBlazor 9.14.0 build (`Directory.Packages.props:13`) in `Proame.UI`. Component and parameter names were checked with the MudBlazor MCP (MCP served v9.5.0; every name below must be re-confirmed on 9.14.0 at first build, see DESIGN 6.3; D21). `MudTheme`, `PaletteLight`, `PaletteDark`, `Typography` and `LayoutProperties` are not in the MCP component catalogue, so those property names come from the MudBlazor API and must be confirmed by the first build.
 
 Fixed rules: UI text pt-BR; colours only from the theme (no hex in components); dialogs only `MudDialog` / `MudMessageBox`; brand `#3E9528` and lime are fills/decoration, never text on light surfaces.
+
+## 0. Deep-review rules (2026-12-02)
+
+- Read DESIGN §5.8–§5.14 before porting; they override older §6/§7 text.
+- Open decisions D1–D24 live in `Docs/Management/cross-cutting/prototype-v3-deep-review/design.md` §7. Do not port a pending item without Helder's answer. Findings per wave: `.../findings/W1`–`W9`.
+- Port-relevant rules: W2 nav (§5.9); W3 flows, incl. restorable photo removal with Desfazer (§5.10); W5 forms (§5.11); W6 layout, rail, density (§5.12); W7 pt-BR copy and the term name (§5.13); W8 (§5.14): toast live region always in the DOM, action toast always persistent with focus on the action and a Fechar button, auto-hide ≥ 5 s paused on hover/focus, error summary `role="group"`, radio `aria-required`/`aria-invalid`, `autocomplete="street-address"`, S04 card titles `h2`, unique rules-section names.
+- Prototype-only, do not port: W8-09 scroll-padding, the accent and heading switches, S22.
+- Verification harnesses (session scratchpad, not in the repo): Playwright probes, `acs.py`, `acs4.py`, `matrix.py`, axe-core 4.10.2. Real screen readers have not been run (§7, D23).
 
 ## 1. Tokens to MudTheme
 
@@ -64,14 +72,15 @@ States: D default, H hover, F focus, X disabled, E error, L loading, M empty.
 | Select | `MudSelect<T>` | `Label`, `Required`, `Error`, `HelperText` | D, F, E |
 | Date and time | `MudDatePicker` + `MudTimePicker` (or `MudTextField` with `InputType.DateTimeLocal`) | `Label`, `Required` | D, F, E |
 | Checkbox, consent | `MudCheckBox<bool>` | `Required`, `Label`/`ChildContent` with term link | D, F, E, X |
+| Single choice (radio) | `MudRadioGroup<T>` + `MudRadio<T>` | No `Required`/`Error` parameters (MCP 9.5.0): the shared `FieldRenderer` wraps the group with `role="radiogroup"`, `aria-required`, `aria-invalid`, `aria-describedby` and renders the error text itself (W8-05, W9-03); re-check on 9.14.0 | D, F, E |
 | Switch | `MudSwitch<bool>` | `Label` | D, F, X |
 | File input (edital, photo) | `MudFileUpload<IBrowserFile>` | `Accept`, `OnFilesChanged`, size checked in handler | D, F, E (over cap), L |
-| Filters | `MudChipSet<T>` + `MudChip<T>` | `Color.Tertiary` when selected | D, H, F, selected |
+| Filters | `MudChipSet<T>` + `MudChip<T>` | `SelectedColor="Color.Tertiary"` when selected | D, H, F, selected |
 | Cards | `MudCard` / `MudPaper` | `Outlined`, 16 px radius class | D, H (link card), F |
 | Status badge | `MudChip` (read-only) | `Size.Small`; text always names the status | D |
 | Lists, tables | shared list base component over `MudTable<T>` (desktop) and card list (390) | `Loading`, `NoRecordsContent` | L (skeleton), M, E |
 | Pagination | `MudPagination` | `Count`, `SelectedChanged` | D, H, F, X |
-| Alerts, error summary | `MudAlert` | `Severity`, `role="alert"` | E |
+| Alerts, error summary | `MudAlert` (alerts); shared `ErrorSummary` (summary) | `Severity`; summary: `role="group"`, `aria-labelledby` = heading id (W8-04). `MudAlert` renders `role=alert` by default (confirm on 9.14.0), so the summary overrides it or does not use `MudAlert` | E |
 | Toast | `ISnackbar` | `Severity`, polite live region | D |
 | Skeleton | `MudSkeleton` | animation off for reduced motion | L |
 | Breadcrumbs | `MudBreadcrumbs` | `Items` | D, F |
@@ -93,7 +102,7 @@ No horizontal scroll at any width: tables scroll inside their wrapper (visually 
 ## 5. Forms and validation
 
 - Required fields: visible `*` plus `Required`; legend "Campos com * são obrigatórios".
-- Validate on submit: an error summary (`MudAlert`, `role="alert"`, focus moves to it) links each error to its field; each field also shows its own message and `aria-invalid`.
+- Validate on submit: an error summary (shared `ErrorSummary` component: `role="group"` + `aria-labelledby` to its heading, no `role=alert`, focus moves to it so it is announced once) links each error to its field; each field also shows its own message and `aria-invalid`.
 - Error copy is pt-BR from DESIGN section 7; each message says what is wrong and how to fix it.
 - Signup form is rendered from the project's admin-defined fields (label + type); field types are the builder's types in DESIGN.
 - LGPD consent checkbox is required, links to the term dialog, and records the term version.
@@ -126,7 +135,7 @@ Options: `CloseOnEscapeKey = true`, `FullWidth = true`, `MaxWidth = MaxWidth.Sma
 - Photos use the admin caption as alt text.
 - Reflow at 390 px and 200 % zoom without horizontal scroll; honour `prefers-reduced-motion` and `prefers-color-scheme` (a stored choice wins).
 - Tables have captions and `scope` on headers.
-- Not tested: real screen readers (NVDA, VoiceOver, TalkBack). Test focus return and labels in `MudDialog`, `MudSelect`, `MudDatePicker`, and live regions in `MudAlert` and `ISnackbar`.
+- Not tested: real screen readers (NVDA, VoiceOver, TalkBack). Pre-release gate (D23): NVDA + Firefox/Chrome, VoiceOver Safari/iOS, TalkBack on the MAUI build, for W8-01/02/04/05. Test focus return and labels in `MudDialog`, `MudSelect`, `MudDatePicker`, and live regions in `MudAlert` and `ISnackbar`.
 
 ## 8. Prototype-only (do not build)
 

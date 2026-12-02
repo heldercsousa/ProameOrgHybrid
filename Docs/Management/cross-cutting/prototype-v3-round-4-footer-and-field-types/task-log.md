@@ -1,7 +1,7 @@
 # Task log: prototype v3 round 4 (footer contact + field-type settings)
 
 ### Checkpoint
-- **Step:** round 4 closed. T1–T5 and 4 ITFs committed on `task/prototype-v3-round4` (HEAD c83b07f). Wave-0 regression run green (T6 entry below). Next: verifier → merge into develop → main → backlog ✅. Follow-up work continues in `cross-cutting/prototype-v3-deep-review/`.
+- **Step:** round 4 closed. T1–T5 and 4 ITFs committed on `task/prototype-v3-round4` (HEAD c83b07f). Wave-0 regression run green (T6 entry below). Closed: verifier PASS (recorded in the deep-review task-log, W0 entry), merged into develop and main, backlog ✅ (W9-11). Follow-up work continues in `cross-cutting/prototype-v3-deep-review/`.
 - **Context manifest:**
   - `design.md` + `plan.md` (this folder)
   - `Docs/Benchmark/prototype/v3/app.js`, `styles.css`, `forms.js`, `field-rules.js`, `pages-admin-projects.js`, `data.js`

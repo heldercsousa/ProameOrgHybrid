@@ -129,7 +129,8 @@
     } else {
       return '';
     }
-    return '<section class="fb-rules" aria-labelledby="fb-rules-h-' + k + '"><h3 class="fb-rules-title" id="fb-rules-h-' + k + '">Regras de preenchimento</h3>' + body + '</section>';
+    /* W8-08: the region name carries the field label, so each rules section has a unique accessible name. */
+    return '<section class="fb-rules" aria-label="Regras de preenchimento: ' + esc(f.label) + '"><h3 class="fb-rules-title" id="fb-rules-h-' + k + '">Regras de preenchimento</h3>' + body + '</section>';
   }
   /* Writes one owned setting from a rules control. Blank number/length = key removed (no limit / default). */
   function applyRuleValue(t) {
@@ -421,7 +422,7 @@
       '<nav class="breadcrumb" aria-label="Você está aqui"><ol><li><a href="index.html#/admin/projetos">Projetos</a></li>' +
       '<li aria-current="page">' + (ed.isNew ? 'Novo projeto' : 'Editar projeto') + '</li></ol></nav>' +
       pageHead(ed.isNew ? 'Novo projeto' : 'Editar projeto') +
-      '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
+      '<div id="form-summary" class="summary-error" tabindex="-1" hidden></div>' +
       '<div class="project-layout">' +
         '<form id="project-form" class="admin-form-col" novalidate>' +
           dataSection(d) + photosSection(d) + statusSection(d) + builderHtml(d) +
@@ -513,12 +514,13 @@
       if (f.type === 'select') { f.options = cleanOptions((f.options || []).join('\n')); }
     });
     var errs = validate(d);
-    if (errs.length) { U().errorSummary(summary, errs); return; }
+    if (errs.length) { U().errorSummary(summary, errs, 'Não foi possível salvar. Confira os campos marcados e tente de novo.'); return; }
     U().errorSummary(summary, []);
     var after = snapshot(d);
     var before = ed.before;
     var isNew = ed.isNew;
     persistProject(d);
+    ed.removed = [];
     auditSave(before, after, isNew);
     U().toast(isNew ? 'Projeto criado.' : 'Projeto salvo.');
     if (isNew) {
@@ -731,10 +733,29 @@
     var alt = document.getElementById('ph-alt-' + added.id);
     if (alt) { alt.focus(); }
   }
+  /* W3-04 (DESIGN 5.10): "Remover foto" announces "Foto removida." with a persistent "Desfazer" action in the toast.
+     Removals are stacked in ed.removed; each Desfazer restores the last one, until "Salvar" resets the stack. */
   function removePhoto(id) {
-    ed.draft.photos = ed.draft.photos.filter(function (p) { return p.id !== id; });
+    var idx = ed.draft.photos.findIndex(function (p) { return p.id === id; });
+    if (idx < 0) { return; }
+    var draft = ed.draft;
+    var removed = ed.draft.photos.splice(idx, 1)[0];
+    ed.removed.push({ photo: removed, idx: idx });
     renderPhotos();
-    document.getElementById('pj-photo').focus();
+    /* W8-01: the toast takes focus on its "Desfazer" action; focus is not moved back to #pj-photo here. */
+    U().toast('Foto removida.', 0, { label: 'Desfazer', onClick: function () { undoPhotoRemoval(draft); } });
+  }
+  /* Restores the last removal of the draft captured at removal time; a stale draft only hides the toast. */
+  function undoPhotoRemoval(draft) {
+    if (!ed || ed.draft !== draft || ed.removed.length === 0) { U().hideToast(false); return; }
+    var last = ed.removed.pop();
+    draft.photos.splice(Math.min(last.idx, draft.photos.length), 0, last.photo);
+    renderPhotos();
+    if (ed.removed.length > 0) {
+      U().toast('Foto restaurada.', 0, { label: 'Desfazer', onClick: function () { undoPhotoRemoval(draft); } });
+    } else {
+      U().toast('Foto restaurada.');
+    }
   }
 
   /* One delegated handler per form: inputs update the draft and the preview; structural actions re-render the builder. */
@@ -846,10 +867,10 @@
         ed = null;
         return;
       }
-      ed = { isNew: false, draft: JSON.parse(JSON.stringify(p)), before: snapshot(p) };
+      ed = { isNew: false, draft: JSON.parse(JSON.stringify(p)), before: snapshot(p), removed: [] };
     } else {
       var d = newDraft();
-      ed = { isNew: true, draft: d, before: snapshot(d) };
+      ed = { isNew: true, draft: d, before: snapshot(d), removed: [] };
     }
     main.innerHTML = editorHtml(ed.draft);
     bindEditor(document.getElementById('project-form'));

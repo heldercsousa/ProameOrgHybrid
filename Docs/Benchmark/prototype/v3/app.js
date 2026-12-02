@@ -40,16 +40,104 @@
     return t ? t.name : '';
   }
   /* ---------- shared UI helpers (X20, X22, X23): reused by 5b and 5c ---------- */
-  /* Toast (X22) and snackbar (R2-C2): one role=status live region (#toast), never takes focus. toast 5 s, snackbar 3 s. */
-  function notify(msg, ms) {
-    var t = document.getElementById('toast');
-    t.textContent = msg;
-    t.hidden = false;
-    clearTimeout(notify.timer);
-    notify.timer = setTimeout(function () { t.hidden = true; }, ms);
+  /* Toast (X22) and snackbar (R2-C2): one role=status live region (#toast), kept in the DOM (W8-02).
+     Shown and hidden with the is-shown class. Text is cleared, then set TOAST_TEXT_DELAY ms later so a repeated
+     message is announced again. Auto-hide runs 5 s and pauses on hover or focus (W8-03). ms 0 keeps the toast until
+     it is acted on or closed. action {label, onClick} adds one button that takes focus (W8-01). Escape, "Fechar"
+     and the action return focus to the element focused before the toast appeared. */
+  var TOAST_TEXT_DELAY = 100;
+  var TOAST_MS = 5000;
+  var toastState = { msg: '', action: null, ms: 0, left: 0, since: null, timer: null, render: null, opener: null, hover: false };
+  function toastEl() { return document.getElementById('toast'); }
+  function toastStopTimer() {
+    if (toastState.since === null) { return; }
+    clearTimeout(toastState.timer);
+    toastState.left -= Date.now() - toastState.since;
+    toastState.since = null;
   }
-  function toast(msg) { notify(msg, 5000); }
-  function snackbar(msg) { notify(msg, 3000); }
+  function toastCanRun() {
+    var t = toastEl();
+    return !toastState.hover && !t.contains(document.activeElement);
+  }
+  function toastRunTimer() {
+    if (!toastState.ms || toastState.since !== null || !toastCanRun()) { return; }
+    toastState.since = Date.now();
+    toastState.timer = setTimeout(function () { hideToast(false); }, toastState.left);
+  }
+  function renderToast() {
+    var t = toastEl();
+    t.textContent = '';
+    var text = document.createElement('span');
+    text.textContent = toastState.msg;
+    t.appendChild(text);
+    if (toastState.action) {
+      var act = document.createElement('button');
+      act.type = 'button';
+      act.className = 'toast-action';
+      act.textContent = toastState.action.label;
+      act.addEventListener('click', function () {
+        var onClick = toastState.action.onClick;
+        hideToast(true);
+        onClick();
+      });
+      t.appendChild(act);
+      act.focus();
+    }
+    if (toastState.ms === 0 || toastState.action) {
+      var close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'toast-close';
+      close.textContent = 'Fechar';
+      close.addEventListener('click', function () { hideToast(true); });
+      t.appendChild(close);
+    }
+  }
+  function notify(msg, ms, action) {
+    var t = toastEl();
+    if (!t.contains(document.activeElement)) { toastState.opener = document.activeElement; }
+    toastStopTimer();
+    clearTimeout(toastState.timer);
+    clearTimeout(toastState.render);
+    toastState.msg = msg;
+    toastState.action = action || null;
+    toastState.ms = action ? 0 : (ms > 0 ? ms : 0);
+    toastState.left = toastState.ms;
+    t.classList.add('is-shown');
+    t.textContent = '';
+    toastState.render = setTimeout(renderToast, TOAST_TEXT_DELAY);
+    toastRunTimer();
+  }
+  /* Hides the toast; restore returns focus to the opener (Escape, "Fechar", action). Focus inside the toast is restored too. */
+  function hideToast(restore) {
+    var t = toastEl();
+    var hadFocus = t.contains(document.activeElement);
+    var back = toastState.opener;
+    clearTimeout(toastState.timer);
+    clearTimeout(toastState.render);
+    toastState.msg = '';
+    toastState.action = null;
+    toastState.ms = 0;
+    toastState.left = 0;
+    toastState.since = null;
+    toastState.opener = null;
+    toastState.hover = false;
+    t.classList.remove('is-shown');
+    t.textContent = '';
+    if ((restore || hadFocus) && back && back.focus && document.body.contains(back)) { back.focus(); }
+  }
+  function bindToast() {
+    var t = toastEl();
+    t.removeAttribute('hidden');
+    t.addEventListener('mouseenter', function () { toastState.hover = true; toastStopTimer(); });
+    t.addEventListener('mouseleave', function () { toastState.hover = false; toastRunTimer(); });
+    t.addEventListener('focusin', toastStopTimer);
+    t.addEventListener('focusout', function (ev) {
+      if (!ev.relatedTarget || !t.contains(ev.relatedTarget)) { toastRunTimer(); }
+    });
+    t.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { hideToast(true); } });
+  }
+  function toast(msg, ms, action) { notify(msg, ms === undefined ? TOAST_MS : ms, action); }
+  function snackbar(msg) { notify(msg, TOAST_MS); }
   /* Copies text: Clipboard API first, textarea fallback (file:// and older browsers). */
   function copyText(text, done, fail) {
     function fallback() {
@@ -102,10 +190,14 @@
   }
   /* Error summary (X20): heading "Confira os campos marcados", one anchor per invalid field.
      errors: [{ id: control id, message }]. Empty list hides it. Anchor clicks are handled in onDocClick. */
-  function errorSummary(host, errors) {
+  function errorSummary(host, errors, heading) {
     if (!errors.length) { host.hidden = true; host.innerHTML = ''; return; }
     host.classList.add('summary-error');
-    host.innerHTML = '<strong>Confira os campos marcados</strong><ul>' + errors.map(function (e) {
+    /* W8-04: a group named by its heading, not role=alert, so the summary is announced once while focus is on it. */
+    var titleId = (host.id || 'error-summary') + '-title';
+    host.setAttribute('role', 'group');
+    host.setAttribute('aria-labelledby', titleId);
+    host.innerHTML = '<strong id="' + esc(titleId) + '">' + esc(heading || 'Confira os campos marcados') + '</strong><ul>' + errors.map(function (e) {
       return '<li><a href="#' + esc(e.id) + '">' + esc(e.message) + '</a></li>';
     }).join('') + '</ul>';
     host.hidden = false;
@@ -420,7 +512,8 @@
     var nav = NAV_PUBLIC.map(function (l) { return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>'; }).join('');
     return '<footer class="site-footer" id="contato" tabindex="-1" aria-label="Rodapé"><div class="wrap footer-grid">' +
       '<div class="footer-block footer-brand">' +
-        '<img class="footer-logo" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
+        '<img class="footer-logo footer-logo-full" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
+        '<img class="footer-logo footer-logo-light" src="' + S.org.logoLightBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
         '<p class="caption">' + esc(S.org.fullName) + ', ' + esc(S.org.city) + '</p>' +
       '</div>' +
       '<section class="footer-block footer-contact" aria-labelledby="contato-titulo">' +
@@ -431,14 +524,14 @@
           contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
           contactRow(CONTACT_ICON.mail, 'E-mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>', copyButton(c.email, 'E-mail', 'Copiar e-mail')) +
           contactRow(CONTACT_ICON.place, 'Endereço', '<a href="' + mapUrl + '" target="_blank" rel="noopener">' + esc(c.address) + ' <svg class="ext-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg><span class="sr-only">(abre o mapa em nova aba)</span></a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
-          contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '</a>', '') +
-          contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '</a>', '') +
+          contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '<span class="sr-only"> (abre em nova aba)</span></a>', '') +
+          contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '<span class="sr-only"> (abre em nova aba)</span></a>', '') +
         '</ul>' +
       '</section>' +
       '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav +
         '<li><a href="index.html#/admin">Área do administrador</a></li></ul></nav>' +
       '</div>' +
-      '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span>' +
+      '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span><span>Protótipo com dados fictícios</span>' +
         '<span>Versão ' + esc(S.releases[0].version) + ' · <a href="index.html#/admin/novidades">Ver novidades</a></span></div>' +
       '</footer>';
   }
@@ -593,6 +686,7 @@
     // Automático follows the OS live; an explicit Claro or Escuro choice never changes (R2-A3, Review Focus 1)
     OS_DARK.addEventListener('change', function () { if (storedMode() === 'auto') { applyTheme(effectiveTheme('auto')); } });
     initFrame();
+    bindToast();
     window.addEventListener('hashchange', function () { closeDrawer(false); closeProto(); });
     initProto();
     // leaving the burger range (960 px and up) closes an open drawer
@@ -601,7 +695,7 @@
     applyTheme(currentTheme());
     // shared helpers for 5b and 5c screens and for QA
     window.ProameUI = {
-      toast: toast, snackbar: snackbar, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,
+      toast: toast, snackbar: snackbar, hideToast: hideToast, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,
       emptyWanted: emptyWanted, emptyState: emptyState,
       esc: esc, fmtDate: fmtDate, fmtDT: fmtDT, readJSON: readJSON, writeJSON: writeJSON,
       projectById: projectById, published: published, typeName: typeName, setCurrent: setCurrent,
@@ -611,7 +705,8 @@
     function syncTitle(main, name) {
       var h = main.querySelector('h1');
       var label = name === 'home' ? 'Início' : (h ? h.textContent.replace(/\s+/g, ' ').trim() : 'Início');
-      document.title = S.org.name + ' – ' + label + ' (v3)';
+      var area = name.indexOf('admin') === 0 ? ' · Administração' : ''; /* W2-05 */
+    document.title = S.org.name + ' – ' + label + area + ' (v3)';
     }
     ProameRouter.start({
       main: function () { return document.getElementById('conteudo'); },

@@ -346,7 +346,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-3-helder
 		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\design.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\design.md
 		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\plan.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\plan.md
 		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md
-		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-4-footer-and-field-types", "prototype-v3-round-4-footer-and-field-types", "{BD4BBED2-965F-573D-B641-5B202333FCA4}"
@@ -355,6 +354,27 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-4-footer
 		Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\design.md = Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\design.md
 		Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\task-log.md
 		Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\plan.md = Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\plan.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-deep-review", "prototype-v3-deep-review", "{C1B6ED21-C246-5F2D-ADD0-044BC0A5F7B7}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v3-deep-review\README.md = Docs\Management\cross-cutting\prototype-v3-deep-review\README.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\design.md = Docs\Management\cross-cutting\prototype-v3-deep-review\design.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\task-log.md = Docs\Management\cross-cutting\prototype-v3-deep-review\task-log.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "findings", "findings", "{12210651-E4E6-5DC3-A10D-685591FFEA3F}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\INDEX.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\INDEX.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W1-visual-identity.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W1-visual-identity.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W2-ia-navigation.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W2-ia-navigation.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W3-flows-interaction.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W3-flows-interaction.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W4-parity.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W4-parity.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W5-forms.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W5-forms.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W6-layout-critique.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W6-layout-critique.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W7-copy.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W7-copy.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W8-accessibility.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W8-accessibility.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W9-specs-process.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W9-specs-process.md
 	EndProjectSection
 EndProject
 Global
@@ -549,5 +569,7 @@ Global
 		{9E5F45A3-09B9-5C2D-9B3C-4A6DE687FE6E} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{FCFBC4E3-AC04-5A57-9B0A-8760FA3B4E26} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{BD4BBED2-965F-573D-B641-5B202333FCA4} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{C1B6ED21-C246-5F2D-ADD0-044BC0A5F7B7} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{12210651-E4E6-5DC3-A10D-685591FFEA3F} = {C1B6ED21-C246-5F2D-ADD0-044BC0A5F7B7}
 	EndGlobalSection
 EndGlobal

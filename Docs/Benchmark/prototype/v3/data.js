@@ -33,7 +33,7 @@
     baseField('endereco', 'Endereço', 'text', 'Rua, número e bairro.'),
     phoneBaseField,
     emailBaseField,
-    baseField('cad_unico', 'Cad. Único', 'nis', 'Número do Cadastro Único (governo). Se não souber, procure o CRAS.')
+    baseField('cad_unico', 'CadÚnico', 'nis', 'Número do NIS no Cadastro Único do governo. Se não souber, procure o CRAS (Centro de Referência de Assistência Social) do seu bairro.')
   ];
 
   global.PROAME_V3_SEED = {
@@ -159,7 +159,7 @@
 
     pageHelp: {
       '/home': 'Página inicial do site. O texto do banner e a missão são editados em Páginas.',
-      '/projeto': 'Detalhes do projeto e formulário de inscrição. Campos com * são obrigatórios. Antes de enviar, leia o termo de consentimento.',
+      '/projeto': 'Detalhes do projeto e formulário de inscrição. Campos com * são obrigatórios. Antes de enviar, leia o termo de uso dos dados pessoais.',
       '/colaborar': 'Formulário para empresas, professores, monitores e seguranças que querem apoiar o PROAME. Os dados são usados apenas para contato.',
       '/admin': 'Resumo das inscrições, ofertas e editais. Use os atalhos para ir direto às áreas que precisam de atenção.',
       '/admin/paginas': 'Textos do site e dados de contato. Use “Testar” para conferir cada link antes de salvar.',
@@ -168,7 +168,7 @@
       '/admin/inscricoes': 'Inscrições recebidas. CadÚnico aparece mascarado na lista; o CSV traz os dados completos.',
       '/admin/ofertas': 'Ofertas de colaboração recebidas do formulário “Como posso colaborar”.',
       '/admin/editais': 'Editais em PDF para a Transparência. Arquivos acima do limite são recusados.',
-      '/admin/administradores': 'Quem acessa a área admin. Mantenha pelo menos dois Roots ativos. Administradores são desativados, nunca apagados.',
+      '/admin/administradores': 'Quem acessa a área admin. Mantenha pelo menos um Root ativo. Root: administrador com acesso total, inclusive a Configurações.',
       '/admin/configuracoes': 'Configurações restritas ao Root: e-mail, termo LGPD e notificações.',
       '/admin/auditoria': 'Registro das ações sensíveis. Os eventos não podem ser editados.',
       '/admin/ajuda': 'Perguntas frequentes sobre acesso, administradores, e-mail e LGPD.',

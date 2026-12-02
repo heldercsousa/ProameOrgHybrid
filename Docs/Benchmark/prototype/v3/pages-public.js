@@ -62,11 +62,13 @@
   }
   function colaborarLink() { return '<a href="index.html#/colaborar">Veja como colaborar</a>'; }
 
-  /* Project card (home and S04). `badge` marks the newest project on the home page. */
-  function projectCard(p, badge) {
+  /* Project card (home and S04). `badge` marks the newest project on the home page. `level` is the title heading
+     (W8-07: S04 has no h2 above its cards, so it passes 2; the home cards sit under the h2 "O que temos"). */
+  function projectCard(p, badge, level) {
+    var h = level === 2 ? 'h2' : 'h3';
     return '<article class="card project-card">' +
       '<div class="meta"><span class="chip">' + esc(U().typeName(p)) + '</span>' + (badge ? '<span class="badge-lime">Novo</span>' : '') + '</div>' +
-      '<h3 class="card-title">' + esc(p.title) + '</h3>' +
+      '<' + h + ' class="card-title">' + esc(p.title) + '</' + h + '>' +
       '<p class="caption">' + esc(U().fmtDate(p.startsAt)) + ' a ' + esc(U().fmtDate(p.endsAt)) + '</p>' +
       '<p class="caption">' + esc(p.location) + '</p>' +
       '<p>' + esc(String(p.description).split('\n')[0]) + '</p>' +
@@ -237,7 +239,7 @@
     document.getElementById('project-count').textContent = plural(list.length);
     var host = document.getElementById('project-list');
     host.innerHTML = list.length
-      ? '<div class="grid-cards three">' + list.map(function (p) { return projectCard(p, false); }).join('') + '</div>'
+      ? '<div class="grid-cards three">' + list.map(function (p) { return projectCard(p, false, 2); }).join('') + '</div>'
       : listedProjects().length
         ? U().emptyState('Nada encontrado com esses filtros. Limpe os filtros para ver todos os projetos.',
           '<button type="button" class="btn btn-outline" data-clear-filters>Limpar filtros</button>')
@@ -267,7 +269,7 @@
     });
     main.innerHTML = '<section class="wrap section">' +
       '<h1 id="page-title">O que temos</h1>' +
-      '<p class="mt-3">Projetos agendados com inscrições para beneficiários.</p>' +
+      '<p class="mt-3">Cursos, esportes e outras atividades do PROAME. Veja as datas e faça a sua inscrição.</p>' +
       (groups.length ? '<div class="filter-block">' + groups.map(function (g) { return chipGroupHtml(g, published); }).join('') + '</div>' : '') +
       '<p class="count" id="project-count" role="status" aria-live="polite"></p>' +
       '<div id="project-list"></div>' +
@@ -287,13 +289,13 @@
     return '<section class="form-card" id="form-area" aria-labelledby="signup-title">' +
       '<div class="section-head"><h2 id="signup-title">Inscrição</h2>' + F().helpButton('/projeto') + '</div>' +
       '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
-      '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
+      '<div id="form-summary" class="summary-error" tabindex="-1" hidden></div>' +
       '<form id="signup" novalidate>' +
         p.fields.map(function (f) { return F().fieldHtml(f); }).join('') +
         F().consentBlock() +
         F().turnstileBlock() +
         '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-        '<span>Depois de enviar, a equipe do ' + S.org.name + ' entra em contato pelo telefone informado.</span></p>' +
+        '<span>Depois de enviar, a equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informar.</span></p>' +
         '<button type="submit" class="btn btn-primary btn-block">Enviar inscrição</button>' +
       '</form>' +
       '</section>';
@@ -302,7 +304,7 @@
   function closedBlock() {
     return '<section class="form-card" aria-labelledby="signup-title"><h2 id="signup-title">Inscrição</h2>' +
       '<div class="info-msg" role="note"><span aria-hidden="true">i</span>' +
-      '<p><strong>Inscrições fechadas.</strong> Acompanhe os próximos projetos na página inicial.</p></div></section>';
+      '<p><strong>Inscrições encerradas.</strong> Este projeto não recebe mais inscrições. Veja outros projetos com inscrições abertas. <a href="index.html#/projetos">Ver projetos</a></p></div></section>';
   }
 
   function finishSignup(p, answers) {
@@ -314,7 +316,7 @@
     U().writeJSON(U().KEYS.signups, list);
     var area = document.getElementById('form-area');
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Inscrição enviada</h2>' +
-      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do ' + S.org.name + ' entra em contato pelo telefone informado.</p>' +
+      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informou.</p>' +
       '<p class="done-links mt-4"><a href="index.html#/projetos">Ver outros projetos</a>' +
       '<a href="index.html#/">Voltar ao início</a></p></div>';
     document.getElementById('done').focus();
@@ -323,7 +325,7 @@
   function renderProjeto(main, params) {
     var p = U().projectById(params.id);
     if (!p || p.status !== 'published') {
-      main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1><p class="mt-3"><a href="index.html#/projetos">Ver projetos</a></p></div>';
+      main.innerHTML = '<div class="wrap section"><h1>Projeto não encontrado</h1><p class="mt-3">O endereço não existe ou o projeto saiu do ar. Veja os projetos que estão abertos.</p><p class="mt-3"><a href="index.html#/projetos">Ver projetos</a></p></div>';
       return;
     }
     var facts = '<dl class="facts">' +
@@ -347,7 +349,7 @@
         '<div class="sticky">' + (p.signupOpen ? signupBlock(p) : closedBlock()) + '</div>' +
       '</div></div>';
     if (p.signupOpen) {
-      F().bindSubmit(document.getElementById('signup'), p.fields, function (answers) { finishSignup(p, answers); });
+      F().bindSubmit(document.getElementById('signup'), p.fields, function (answers) { finishSignup(p, answers); }, 'Não conseguimos enviar sua inscrição. Confira os campos marcados e tente de novo.');
     }
   }
 
@@ -355,7 +357,9 @@
   function offerAnswers(answers) {
     return {
       name: answerValue(answers, 'nome'), profile: answerValue(answers, 'perfil'),
-      contribution: answerValue(answers, 'colaboracao'), phone: answerValue(answers, 'telefone'),
+      profileOther: answerValue(answers, 'perfil_outro'),
+      contribution: answerValue(answers, 'colaboracao'), contributionOther: answerValue(answers, 'colaboracao_outro'),
+      phone: answerValue(answers, 'telefone'),
       email: answerValue(answers, 'email'), observation: answerValue(answers, 'observacao')
     };
   }
@@ -364,7 +368,8 @@
     var o = offerAnswers(answers);
     var list = U().readJSON(U().KEYS.offers, []);
     list.push({
-      id: 'o-' + Date.now(), name: o.name, profile: o.profile, contribution: o.contribution,
+      id: 'o-' + Date.now(), name: o.name, profile: o.profile, profileOther: o.profileOther,
+      contribution: o.contribution, contributionOther: o.contributionOther,
       phone: o.phone, email: o.email, observation: o.observation, status: 'Nova',
       createdAt: new Date().toISOString(), consent: true, consentText: S.consentText, consentVersion: S.consentVersion
     });
@@ -383,9 +388,9 @@
       '<div class="section-head"><h1>Como posso colaborar</h1>' + F().helpButton('/colaborar') + '</div>' +
       '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe responde pelo telefone ou e-mail que você informar.</p>' +
       '<section class="form-card mt-6" id="form-area" aria-labelledby="offer-title">' +
-        '<h2 id="offer-title">Sua oferta</h2>' +
+        '<h2 id="offer-title" class="sub-heading">Sua oferta</h2>' +
         '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
-        '<div id="form-summary" class="summary-error" tabindex="-1" role="alert" hidden></div>' +
+        '<div id="form-summary" class="summary-error" tabindex="-1" hidden></div>' +
         '<form id="offer" novalidate>' +
           '<div class="field-pair">' + fh.nome + fh.perfil + '</div>' +
           fh.colaboracao +
@@ -401,7 +406,7 @@
       '</section>';
     /* The "Qual?" field of Outro is handled by forms.js (change listener and validateAll). */
     var form = document.getElementById('offer');
-    F().bindSubmit(form, COLLAB_FIELDS, finishOffer);
+    F().bindSubmit(form, COLLAB_FIELDS, finishOffer, 'Não conseguimos enviar sua colaboração. Confira os campos marcados e tente de novo.');
   }
 
   /* ---------- S07 Transparência ---------- */
@@ -414,15 +419,30 @@
   function fileInfo(e) {
     return hasFile(e) ? 'PDF, ' + sizeLabel(e.fileSize) : 'Arquivo de exemplo (TXT, sem PDF)';
   }
+  /* W3-06 (DESIGN 5.10): "Baixar edital" is an <a href download> link. Uploaded PDFs link their stored data URL
+     (byte-identical); seed editais link a labelled TXT placeholder. */
+  function editalFile(e) {
+    if (hasFile(e)) {
+      return { href: e.dataUrl, name: e.fileName || 'edital.pdf', msg: 'Download iniciado.' };
+    }
+    var text = S.org.name + ' - Edital ' + e.number + '\n' + e.title + '\n\n' +
+      'Arquivo de demonstração (protótipo). O PDF oficial será disponibilizado na versão final.\n';
+    return {
+      href: 'data:text/plain;charset=utf-8,' + encodeURIComponent(text),
+      name: 'edital-' + e.number.replace(/\W+/g, '-') + '-exemplo.txt',
+      msg: 'Download iniciado. No protótipo o arquivo é de exemplo.'
+    };
+  }
   function editalRow(e) {
     var info = fileInfo(e);
+    var f = editalFile(e);
     return '<li class="edital-row"><div>' +
       '<p class="caption">Edital nº ' + esc(e.number) + '</p>' +
       '<h2 class="edital-title">' + esc(e.title) + '</h2>' +
       '<p class="caption">Publicado em ' + esc(U().fmtDate(e.date)) + (e.deadline ? ' · Prazo: ' + esc(U().fmtDate(e.deadline)) : '') + '</p>' +
       '<p class="caption">' + esc(info) + '</p></div>' +
-      '<button type="button" class="btn btn-outline" data-edital="' + esc(e.id) + '">Baixar edital' +
-      '<span class="sr-only"> ' + esc(e.title) + ', ' + esc(info) + '</span></button></li>';
+      '<a class="btn btn-outline" href="' + esc(f.href) + '" download="' + esc(f.name) + '" data-edital="' + esc(e.id) + '">Baixar edital' +
+      '<span class="sr-only"> ' + esc(e.title) + ', ' + esc(info) + '</span></a></li>';
   }
 
   function renderTransparencia(main) {
@@ -437,40 +457,12 @@
       '</section>';
   }
 
-  function bytesOf(dataUrl) {
-    var bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
-    return bytes;
-  }
-  function saveBlob(blob, name) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  }
-  /* Uploaded PDFs download byte-identical with their real name (S16). Seed editais download a labelled TXT placeholder. */
-  function downloadEdital(id) {
-    var e = S.editais.filter(function (x) { return x.id === id; })[0];
-    if (!e) { return; }
-    if (hasFile(e)) {
-      saveBlob(new Blob([bytesOf(e.dataUrl)], { type: 'application/pdf' }), e.fileName || 'edital.pdf');
-      U().toast('Download iniciado.');
-      return;
-    }
-    var text = S.org.name + ' - Edital ' + e.number + '\n' + e.title + '\n\n' +
-      'Arquivo de demonstração (protótipo). O PDF oficial será disponibilizado na versão final.\n';
-    saveBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'edital-' + e.number.replace(/\W+/g, '-') + '-exemplo.txt');
-    U().toast('Download iniciado. No protótipo o arquivo é de exemplo.');
-  }
-
+  /* The link downloads natively; the click only announces "Download iniciado" (toast stays). */
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-edital]');
-    if (b) { downloadEdital(b.getAttribute('data-edital')); }
+    var a = ev.target.closest('a[data-edital]');
+    if (!a) { return; }
+    var e = S.editais.filter(function (x) { return x.id === a.getAttribute('data-edital'); })[0];
+    if (e) { U().toast(editalFile(e).msg); }
   });
 
   window.ProamePages = window.ProamePages || {};

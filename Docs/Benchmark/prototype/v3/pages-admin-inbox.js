@@ -176,7 +176,7 @@
     }).join('');
     dlg.innerHTML = '<form method="dialog" class="sheet-form" id="ins-detail-form">' +
       '<div class="sheet-body">' +
-        '<h2 id="ins-d-title">Inscrição de ' + esc(answerOf(s, 'nome')) + '</h2>' +
+        '<h2 id="ins-d-title" tabindex="-1">Inscrição de ' + esc(answerOf(s, 'nome')) + '</h2>' +
         '<p class="caption">' + esc(projectTitle(s.projectId)) + ' · Recebida em ' + esc(stampOf(s.createdAt)) + '</p>' +
         '<p>Termo aceito: versão ' + esc(s.consentVersion) + '</p>' +
         '<dl class="kv">' + kv + '</dl>' +
@@ -209,7 +209,8 @@
       if (back && back.focus) { back.focus(); }
     });
     dlg.showModal();
-    dlg.querySelector('#ins-d-status').focus();
+    /* W3-05 (DESIGN 5.10): focus lands on the heading; Tab then reaches the status field. */
+    dlg.querySelector('#ins-d-title').focus();
   }
 
   function saveStatus(s, status, dlg) {
@@ -273,9 +274,12 @@
         '<th scope="col" class="col-opt">Telefone</th><th scope="col" class="col-opt">E-mail</th>' +
         '<th scope="col">Status</th><th scope="col" class="col-opt">Recebida em</th></tr></thead><tbody>' +
         rows.map(function (o) {
+          var outroText = function (choice, other) {
+            return choice === 'Outro' && other ? 'Outro: ' + esc(other) : esc(choice);
+          };
           return '<tr><td class="name" data-label="Nome">' + esc(o.name) + '</td>' +
-            '<td data-label="Perfil">' + esc(o.profile) + '</td>' +
-            '<td data-label="Colaboração">' + esc(o.contribution) +
+            '<td data-label="Perfil">' + outroText(o.profile, o.profileOther) + '</td>' +
+            '<td data-label="Colaboração">' + outroText(o.contribution, o.contributionOther) +
               (o.contribution === 'Outro' && o.observation ? '<br><span class="caption">' + esc(o.observation) + '</span>' : '') + '</td>' +
             '<td class="col-opt num" data-label="Telefone">' + esc(o.phone) + '</td>' +
             '<td class="col-opt" data-label="E-mail">' + esc(o.email || '—') + '</td>' +

@@ -110,12 +110,21 @@
     if (t.hasAttribute('data-counter')) { updateCounter(t); }
   });
 
-  /* §3.1 paste into an integer: a pasted decimal ("1.234,56") is truncated, not read as digits (100x error).
-     Text without a comma and text that does not parse fall through to the native paste. */
+  /* §3.1 paste into a number field. Integer: a pasted decimal ("1.234,56") is truncated, not read as digits (100x error).
+     Text without a comma and text that does not parse fall through to the native paste.
+     W5-02: decimal and money paste is normalised first (R$, spaces and letters dropped; last "," or "." + 1-2 digits is the decimal). */
   document.addEventListener('paste', function (ev) {
     var t = ev.target;
-    if (!t || !t.getAttribute || t.getAttribute('data-num') !== 'integer') { return; }
+    if (!t || !t.getAttribute || !t.hasAttribute('data-num')) { return; }
     var text = ev.clipboardData ? ev.clipboardData.getData('text') : '';
+    if (t.getAttribute('data-num') !== 'integer') {
+      var norm = window.ProameFieldRules.normalizePaste(text);
+      if (norm === null) { return; }
+      ev.preventDefault();
+      t.setRangeText(norm, t.selectionStart, t.selectionEnd, 'end');
+      applyNumber(t);
+      return;
+    }
     if (text.indexOf(',') === -1) { return; }
     var n = window.ProameFieldRules.parseNumber(text);
     if (isNaN(n)) { return; }
@@ -204,7 +213,7 @@
     }).join('');
     var container = cards ? 'choice-grid' : 'radio-group';
     return '<div class="field"><p class="field-label" id="lbl-' + f.key + '">' + esc(f.label) + req + '</p>' + helpHtml +
-      '<div class="' + container + '" role="radiogroup" aria-labelledby="lbl-' + f.key + '" aria-describedby="' + describe + '">' +
+      '<div class="' + container + '" role="radiogroup" aria-labelledby="lbl-' + f.key + '" aria-describedby="' + describe + '"' + reqAttr + '>' +
       items + '</div>' + err + '</div>';
   }
 
@@ -271,6 +280,7 @@
       if (f.key === 'nome') { extra = ' autocomplete="name"'; }
       if (f.key === 'telefone') { extra = ' autocomplete="tel"'; }
       if (f.type === 'email') { extra = ' autocomplete="email"'; }
+      if (f.key === 'endereco') { extra = ' autocomplete="street-address"'; } /* W8-06: CadÚnico/NIS keeps no token */
       if (INPUTMODE[f.type]) { extra += ' inputmode="' + INPUTMODE[f.type] + '"'; }
       if (MASK_DIGITS[f.type]) { extra += ' data-mask="' + f.type + '"'; }
       if (LIMITED[f.type]) { extra += limitAttrs(f); }
@@ -294,14 +304,16 @@
   /* Inline error: icon + word "Erro:" + message, and aria-invalid on the control (never colour alone). */
   function setError(f, msg, control) {
     var el = document.getElementById('e-' + f.key);
+    /* W8-05: a radio control stands for its group, so aria-invalid goes on the radiogroup. */
+    var target = control.type === 'radio' ? (control.closest('[role="radiogroup"]') || control) : control;
     if (msg) {
       el.innerHTML = '<span>Erro:</span> ' + esc(msg);
       el.hidden = false;
-      control.setAttribute('aria-invalid', 'true');
+      target.setAttribute('aria-invalid', 'true');
     } else {
       el.textContent = '';
       el.hidden = true;
-      control.removeAttribute('aria-invalid');
+      target.removeAttribute('aria-invalid');
     }
   }
 
@@ -337,7 +349,7 @@
     /* §4 runtime order: an empty optional field skips the checks below. */
     else if (!v) { msg = ''; }
     /* Steps 2-4 for number, money, text and texto longo come from field-rules (one comparator per kind). */
-    else if (NUMERIC[f.type]) { msg = R.validateValue(f, R.parseNumber(v)) || ''; }
+    else if (NUMERIC[f.type]) { msg = R.validateValue(f, R.parseNumber(v, R.isDecimalKind(f))) || ''; }
     else if (f.type === 'text' || f.type === 'textarea') { msg = R.validateValue(f, v) || ''; }
     else if (v && f.type === 'phone' && isIntlPhone(v) && (digits.length < 8 || digits.length > 15)) { msg = MSG.phoneIntl; }
     else if (v && f.type === 'phone' && !isIntlPhone(v) && !/^\d{10,11}$/.test(digits)) { msg = MSG.phone; }
@@ -425,7 +437,7 @@
     var n = R.normalizeField(f);
     var money = f.type === 'money';
     var dec = money ? 2 : (n.numberKind === 'decimal' ? n.decimals : 0);
-    return R.formatNumber(R.parseNumber(v), dec, { money: money });
+    return R.formatNumber(R.parseNumber(v, R.isDecimalKind(f)), dec, { money: money });
   }
 
   /* Answers stored with a submission: [{ key, label, value, raw }]. `value` is the pt-BR display text (inbox, export);
@@ -439,7 +451,7 @@
       var raw = v;
       if (isInterval(f)) { val = intervalAnswer(f.type, v); }
       else if (f.type === 'checkbox') { val = v ? 'Sim' : 'Não'; }
-      else if (NUMERIC[f.type]) { val = v === '' ? '' : numberAnswer(f, v); raw = v === '' ? '' : R.parseNumber(v); }
+      else if (NUMERIC[f.type]) { val = v === '' ? '' : numberAnswer(f, v); raw = v === '' ? '' : R.parseNumber(v, R.isDecimalKind(f)); }
       else { val = v; }
       out.push({ key: f.key, label: f.label, value: val, raw: raw });
       if (isChoice(f) && String(v) === OTHER) {
@@ -526,12 +538,12 @@
 
   /* Submit flow shared by S05 and S06 (F1 steps 5-6): invalid -> error summary gets focus; valid -> onValid(answers).
      The summary element is #form-summary inside the same screen. */
-  function bindSubmit(form, fields, onValid) {
+  function bindSubmit(form, fields, onValid, heading) {
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var summary = document.getElementById('form-summary');
       var errors = validateAll(fields, form);
-      if (errors.length) { U().errorSummary(summary, errors); return; }
+      if (errors.length) { U().errorSummary(summary, errors, heading); return; }
       U().errorSummary(summary, []);
       onValid(answersFor(fields, form));
     });

@@ -63,7 +63,7 @@ Prototype-only (1 route, not part of the final app, not counted in the 21):
 
 | # | Screen | Route | Source |
 |---|--------|-------|--------|
-| S22 | Testar acessibilidade | `#/acessibilidade` | guided test script and simulators for the stakeholder (section 2.5); linked from the footer zone "Opções do protótipo" |
+| S22 | Testar acessibilidade | `#/acessibilidade` | guided test script and simulators for the stakeholder (section 2.5); linked from the Protótipo panel (section 10.2) |
 
 Admin (13 routes, session gate; unauthenticated visits go to S09 with a message):
 
@@ -107,7 +107,7 @@ Admin nav groups (plain sentence-case headings, no all-caps):
 - Painel
 - Conteúdo: Páginas e contato, Projetos, Editais
 - Participação: Inscrições, Ofertas
-- Sistema: Administradores, Configurações (Root), Auditoria
+- Sistema: Administradores, Configurações (editing is Root only; others see it read-only, W2-04), Auditoria
 - Suporte: Ajuda, Novidades
 
 Admin top bar: logo, current section title (an `h1` in the content, not in the bar), "?" help button (opens the page-help dialog from `pageHelp`), **"Ver site"** link (to `#/`, same tab; v2 parity, `v2/app.js` lines 250 and 273), "Sair". Breadcrumb only on S13 (Projetos > Editar projeto).
@@ -116,14 +116,13 @@ Skip link: first focusable element, text "Ir para o conteúdo", visible on focus
 
 ### 2.4 Footer content model
 
-`<footer id="contato" tabindex="-1">`, three zones. Mobile order is contact first (the v3.0 complaint was usability), then navigation, then prototype options.
+`<footer id="contato" tabindex="-1">`, two zones plus the base bar. Mobile order is contact first (the v3.0 complaint was usability), then navigation. The prototype options (accent, heading font, empty lists, phone frame, links v1/v2 and S22) live in the Protótipo panel (section 10.2), not in the footer. <!-- spec updated 2026-12-02, deep review W2-02: spec follows the round-2 move to the panel -->
 
 | Zone | Content | Notes |
 |------|---------|-------|
 | Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; telefone, WhatsApp, e-mail, each a real link plus a copy button; Instagram, YouTube links | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; social links `target="_blank" rel="noopener"` with sr-only " (abre em nova aba)"; copy button gives a toast and an `aria-live` message |
 | Navegue | the 6 public items, Transparência (also an item), "Área do administrador" | |
-| Opções do protótipo | Acento A/B/C (radio group), Fonte dos títulos A/B (radio group), "Ver em moldura de celular" (checkbox, v1 parity, desktop only), links "Protótipo v1" and "Protótipo v2", link "Testar acessibilidade" (S22) | all options persist; see section 5.6 |
-| Base bar | "© 2026 PROAME", "Protótipo com dados fictícios", "Versão 0.5.0" linking to S21 | the release number comes from `releases[0]` |
+| Base bar | "© 2026 PROAME", "Protótipo com dados fictícios", "Versão {n}" linking to S21 | the release number comes from `releases[0]` (W4-03: the fictitious-data text is required here, not only in the Protótipo panel) |
 
 Data source: `org` and `contact` in `data.js` (address, phone, whatsapp, email, instagram, youtube); editable from S11 (admin autonomy). The `wa.me` and `tel:` targets are derived from the digits, never typed twice. Instagram `@proame.rede` -> `https://www.instagram.com/proame.rede`; YouTube `ProameCast` -> `https://www.youtube.com/@ProameCast`. <!-- impl decision: social URL shapes derived from the handles in data.js; S11 "Testar" verifies them -->
 
@@ -226,7 +225,7 @@ S19 is never empty after normal use. These actions append an entry (time, admini
 ### F10. Shared interaction rules
 
 - Confirmation dialogs: title states the object and the action; primary button repeats the verb; the safe button is labelled with the safe verb ("Manter edital"); focus starts on the safe button for destructive actions.
-- Toasts: bottom-centre on mobile, bottom-left on desktop, 5 s, `role="status"`, never the only record of an error.
+- Toasts: bottom-centre on mobile, bottom-left on desktop, 5 s (W8-03: paused on hover or focus), `aria-live="polite"` region (W8-02), never the only record of an error.
 - Every admin list has loading (skeleton), empty and error states per `code-principles.md § UI Rendering`.
 - **200% zoom pass criterion:** at 200% browser zoom there is no loss of content or function and no two-dimensional scroll (vertical scroll only), on every route.
 - Theme, accent and heading-font choices persist across reloads; none of them is written until the user chooses (section 5.6).
@@ -272,7 +271,7 @@ Screens total: **21. Present 0, partial 3 (S01, S05, S14), missing 18.**
 | X03 | Adaptive burger drawer with focus trap | v1, v2 | missing | |
 | X04 | Admin nav (grouped, rail + drawer) | v1, v2 | missing | |
 | X05 | Skip link and `main#conteudo` | N | missing | not found in `app.js`; verify in HTML |
-| X06 | Theme toggle, label "Modo escuro", persists | v1, v2 | partial | persistence bug and fixed label |
+| X06 | Theme toggle, label "Modo escuro", persists | v1, v2 | partial | persistence bug and fixed label. **Superseded by §10.1** (W4-02): a theme menu button named "Tema: {Automático, Claro, Escuro}" |
 | X07 | `footer#contato` focus target | v1 | missing | |
 | X08 | Phone, WhatsApp, e-mail links | v1, v2 | partial | wrong `tel:` target, no WhatsApp |
 | X09 | Copy button per channel | v1 | missing | |
@@ -290,11 +289,13 @@ Screens total: **21. Present 0, partial 3 (S01, S05, S14), missing 18.**
 | X21 | Page help "?" button and dialog | v1, v2 | missing | |
 | X22 | Toasts | v1, v2 | present | |
 | X23 | Confirmation dialogs (MudMessageBox pattern) | v1, v2 | partial | only the detail dialog exists |
-| X24 | Dynamic field types (10) rendered in forms | v1, v2 | partial | `fieldHtml` covers part; verify datetime-range |
+| X24 | Dynamic field types rendered in forms (10 in v3.0; 16+ after rounds 3–4) | v1, v2 | partial | `fieldHtml` covers part; datetime-range verified in W4 (W4-06) |
 | X25 | Heading-font A/B switch and self-hosted fonts | N | missing | manual v1.1 finding 9 |
 | X26 | Accessibility test page S22 and simulators (section 2.5), nothing to install | N | missing | prototype-only; added 2026-12-01 at Helder's request |
 
 Features total: **26. Present 3 (X01, X13, X22), partial 8 (X02, X06, X08, X10, X11, X20, X23, X24), missing 15.**
+
+**v3.1 status (W4 parity audit, 2026-12-02; the v3.0 columns above are kept as history).** All 21 screens are present: S04 is present but conditional (filters appear only once the project count reaches `settings.filterThreshold`, default 7, so the 3 seed projects show no filters; W4-05, demo behaviour pending Helder D13), and S15 is read-only (D11). Features: 23 of 26 present; X06 superseded by §10.1, X11 fixed in the W4 fix wave (sr-only new-tab note on Instagram and YouTube), X15 fixed in the W4 fix wave (base-bar text, §2.4). Every §4.3 gap is closed. Evidence: `Docs/Management/cross-cutting/prototype-v3-deep-review/findings/W4-parity.md`.
 
 ### 4.3 Gaps found beyond v1/v2 (N rows, already counted above or in screens)
 
@@ -460,6 +461,117 @@ Hypothesis: `init()` calls `setTheme(currentTheme())` unconditionally, which wri
 
 If the check passes on v3.0, the hypothesis is wrong and 5d reports the actual cause before changing code. Fix: apply the attribute without writing; write only in the toggle handler. The button keeps the fixed visible label "Modo escuro" with `aria-pressed` reflecting the state (a state toggle does not rename itself). <!-- impl decision: fixed label + aria-pressed chosen over a label that flips between Modo escuro and Modo claro -->
 
+### 5.8 Deep-review W1 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W1, `cross-cutting/prototype-v3-deep-review/findings/W1-visual-identity.md`). This section is the source of the prototype's non-colour tokens (decision D7). Decisions D1–D9 stay open for Helder; the `?acento=` and `?fonte=` switches stay in place.
+
+| W1 ID | Rule |
+|-------|------|
+| W1-01 | The footer logo follows the theme: in dark mode (`data-theme="dark"`) it uses the `logo-light` asset, as the header does. |
+| W1-05 | No literal type or motion values in component rules. `.card-title` uses `--fs-h5` with line height 1.4 (no hard-coded 20/24 px). The `.error-msg::before` icon is at least 16 px. Every `transition` uses `var(--dur-fast)` or `var(--dur-base)` with `var(--ease)`; no literal `150ms ease`. |
+| W1-06 | `.chip` (non-interactive label) uses a `--surface` fill with `--ink-2` text; the unused `.chip-accent` rule is removed. The selected-chip rule in 5.3 is unchanged. |
+| W1-07 | `.btn-outline`, `.btn-text` and `.chip-btn` get a pressed (`:active`) 10 % state layer, as in 5.3. Disabled switch and disabled input (`.input:disabled`) use 38 % opacity (not 0.5) and `cursor: not-allowed`. |
+| W1-08 | A `@media (forced-colors: active)` block keeps focus rings, borders of buttons/inputs/chips and the selected state visible (system colours, e.g. `Highlight`, `ButtonText`). |
+| W1-09 | Section sub-headings inside a page body use the sans H5/H6 tokens (`--fs-h5` / `--fs-h6`, `--font-body`, weight 600), never the heading font at an off-scale size (e.g. /colaborar h2 24 px, h3 16 px in the heading font). |
+| W1-14 | Footer contact links have a hit area of at least `--target` (48 px) high. |
+| W1-15 | `.copy-btn` is `--target` × `--target` (48 × 48 px); the icon stays 24 px. |
+| W1-16 | New token `--lh-caption: 1.43`; every caption/overline line height uses it (no literal `1.43`). |
+| W1-17 | New z-index tokens: `--z-header`, `--z-drawer`, `--z-scrim`, `--z-dialog`, `--z-toast`, `--z-fab` (ascending order matching today's stacking); no literal z-index outside the token block. Icon sizes `--icon-sm` 16 px, `--icon-md` 24 px. |
+| W1-18 | Prose (paragraph text, page intros, edital descriptions) has `max-width: 70ch`; full-width rows (tables, edital list rows) keep the layout width but their text block is capped at 70ch. |
+| W1-19 (D8) | Token naming mapping, no rename: colour roles follow M3 (`--primary`, `--on-primary`, `--*-container`); scale tokens use short prefixes (`--s1…9` spacing, `--r-*` radius, `--fs-*` size, `--lh-*` line height, `--z-*`, `--icon-*`); motion uses `--dur-*` / `--ease`. |
+
+Gate: the existing harnesses plus the contrast re-run (unchanged colour tokens) and `t1_footer` / `foot_m` for the footer targets.
+
+### 5.9 Deep-review W2 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W2, `cross-cutting/prototype-v3-deep-review/findings/W2-ia-navigation.md`).
+
+| W2 ID | Rule |
+|-------|------|
+| W2-01 | The admin rail never sits under the Protótipo button: `.rail-inner` reserves bottom padding of at least the button height plus 3 × `--s4` plus the app-bar height (`--target` + 2 × `--s2`), because the 100vh rail starts below the app bar; the last rail link (Novidades) then scrolls clear of the button at 1280 × 800 and 960 × 800 (W2-01b). |
+| W2-04 | The rail item reads "Configurações", the same as the S18 `h1`. Non-Root admins keep the link and see the read-only view (S18 already gates editing with `isRootSession()`). |
+| W2-05 | Admin document titles carry an area cue: `PROAME – <h1> · Administração (v3)` for every `admin-*` route. Public titles are unchanged. |
+| W2-08 | Accepted: mid-scroll the Protótipo button may cover content at 360/390/768; the body bottom padding (10.2) keeps the last line clear. The button is prototype-only. |
+
+Closed with no action: W2-03 (the footer "Ver novidades" goes through the F4 gate and S09 returns to S21 after login) and W2-07 (skip link present, `index.html:54`).
+
+### 5.10 Deep-review W3 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W3, `cross-cutting/prototype-v3-deep-review/findings/W3-flows-interaction.md`).
+
+| W3 ID | Rule |
+|-------|------|
+| W3-01 | F2: when "Outro" is chosen in Perfil or Colaboração, the "Qual?" text is saved with the offer (`profileOther`, `contributionOther`) and S15 shows it next to the choice as "Outro: <texto>". No answer the visitor typed is dropped. |
+| W3-04 | F5: "Remover foto" announces "Foto removida." in the toast (`#toast`, polite). The photo is restorable until "Salvar" with a "Desfazer" action in the toast. |
+| W3-05 | F6: the S14 detail dialog moves focus to its heading (`tabindex="-1"`) on open, not to the first status radio; Tab then reaches the radios. Focus still returns to "Ver" on close. |
+| W3-06 | F3: "Baixar edital" is an `<a href download>` (a link with the file name), not a `<button>`; the "Download iniciado" toast stays. |
+
+Closed with no action: W3-03 (the F4 return route works for in-app navigation; the probe reloaded the page, which clears the in-memory gate, an accepted prototype limit). W3-02 (S15 has no status or detail view) goes to Helder as D11.
+
+### 5.11 Deep-review W5 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W5, `cross-cutting/prototype-v3-deep-review/findings/W5-forms.md`). These rules extend the round-4 spec §3–§4 (`cross-cutting/prototype-v3-round-4-footer-and-field-types/design.md`) without changing its existing codes.
+
+| W5 ID | Rule |
+|-------|------|
+| W5-01 | Decimal and money fields: when the text has no "," and exactly one "." followed by 1 or 2 digits at the end (e.g. "12.50", "3.5"), the "." is the decimal point, so "12.50" is 12,50. Any other "." is a thousands separator (pt-BR). Integer fields keep treating "." as a thousands separator. |
+| W5-02 | Pasting into a number or money field normalises the text before the live format: "R$", spaces and letters are dropped, and the last "," or "." followed by 1–2 digits (decimal/money only) is the decimal separator; every other separator is a thousands separator. "1,234.56" and "1.234,56" both become 1.234,56. Nothing is dropped silently. |
+| W5-03 | Magnitude cap: no number setting (min, max) or value may exceed 999.999.999.999,99 in absolute value. A setting beyond it is a new Bloqueia rule **C-18** "Use um valor de até 999.999.999.999,99."; a typed value beyond it is rejected with the same text. |
+| W5-04 | checkConfig: a min or max that is not a finite number (text, NaN, Infinity) gives the Bloqueia message **C-19** "Informe um número válido." on that setting, instead of C-1…C-4. |
+| W5-05 | Text min length is compared against the trimmed value; a value that is only whitespace counts as empty for "Obrigatório". |
+| W5-06 | Date validation rejects a month outside 1–12 (and a day outside the month, as today). |
+| W5-07 | One message per problem: when a Bloqueia rule fires, the Aviso it implies is not shown (C-17 suppresses C-2 for the same date-range; C-1 suppresses C-8 for the same text length pair). |
+
+### 5.12 Deep-review W6 rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W6, `cross-cutting/prototype-v3-deep-review/findings/W6-layout-critique.md`). Admin density (W6-01, W6-02) is open as decision W6-D1 and is not changed here. W6-05 and W6-07 apply the reviewer's "unify" option; decision W6-D2 can revert them.
+
+| W6 ID | Rule |
+|-------|------|
+| W6-03 | Admin Configurações: the first content block shares the h1's left edge (no extra inset) at every width. |
+| W6-04 | Admin grids use `minmax(0,1fr)` columns; values such as e-mail addresses wrap only at natural break points (`overflow-wrap:anywhere` as a last resort only). |
+| W6-05 | Public sibling pages (S02, S03, S04, S06, S07): the gap from the h1 to the first block is `--s4` (16) at every width. |
+| W6-06 | Home hero h1 uses `text-wrap:balance` (no orphaned word); the subtitle sits `--s3` below the h1. |
+| W6-07 | Hero top and bottom padding are equal at every width (`--s7` on compact/medium, `--s8` from 960 px). |
+| W6-08 | The footer-meta divider spans the `.wrap` content width, aligned to the content edges at every width. |
+| W6-09 | Footer contact rows: every row (Endereço included) has the same label-to-value offset; row height follows the 48 px target plus one line, no taller than the nav rows need. |
+| W6-10 | The FAB clearance under the footer is painted in the footer surface colour (no cream stripe); no gap between the last home band and the footer. |
+| W6-11 | S06: `.alert-info` takes the form's full width; at medium width the name field stacks above the profile radios. |
+| W6-12 | Admin shell: the rail spans the full page height; no stray underline in admin tables; the first block aligns with the h1 to the pixel. |
+
+### 5.13 Deep-review W7 copy rules (2026-12-02)
+
+> **Spec updated 2026-12-02** (deep review W7, `cross-cutting/prototype-v3-deep-review/findings/W7-copy.md`). W7-03 (consent checkbox wording), W7-06 ("oferta" vs "colaboração") and W7-14 (CSV warning) are open as D17–D19 and are not changed here. W7-12 aligns the help text with the enforced rule; D20 can change the rule instead.
+
+| W7 ID | Rule (exact pt-BR strings) |
+|-------|------|
+| W7-01 | Signup hint: "Depois de enviar, a equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informar." Success: "Recebemos a sua inscrição em {projeto}. A equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informou." |
+| W7-02 | "Publicar nova versão" of the term opens a confirmation dialog: title "Publicar a versão {N} do termo?"; body "As próximas inscrições passam a aceitar este texto. As inscrições antigas continuam ligadas à versão em que foram aceitas."; buttons "Publicar versão" (primary) / "Voltar à edição". The toast and audit entry happen only after "Publicar versão". |
+| W7-04 | One name for the term: "Termo de uso dos dados pessoais", in the term-help dialog title (S05) and the admin section title. The W7-02 publish-confirmation title keeps "Publicar a versão {N} do termo?" ("termo" is the short form there, since the section title is on screen behind it); page help "leia o termo de uso dos dados pessoais"; audit "Termo de uso dos dados publicado: versão {N}". |
+| W7-05 | Field label "CadÚnico"; help "Número do NIS no Cadastro Único do governo. Se não souber, procure o CRAS (Centro de Referência de Assistência Social) do seu bairro."; builder field-type label "Número NIS (CadÚnico)". |
+| W7-07 | `errorSummary` takes a heading. Signup: "Não conseguimos enviar sua inscrição. Confira os campos marcados e tente de novo." Collaboration form: "Não conseguimos enviar sua colaboração. Confira os campos marcados e tente de novo." Admin forms: "Não foi possível salvar. Confira os campos marcados e tente de novo." |
+| W7-08 | Login code: empty "Digite o código de 6 números."; wrong format "O código tem 6 números. Confira o aplicativo e digite de novo." |
+| W7-09 | Project not found: below the h1, "O endereço não existe ou o projeto saiu do ar. Veja os projetos que estão abertos." and the CTA "Ver projetos". |
+| W7-10 | Closed signup: "Inscrições encerradas. Este projeto não recebe mais inscrições. Veja outros projetos com inscrições abertas." with the link "Ver projetos". |
+| W7-11 | S04 intro: "Cursos, esportes e outras atividades do PROAME. Veja as datas e faça a sua inscrição." |
+| W7-12 | Administradores help: "Mantenha pelo menos um Root ativo. Root: administrador com acesso total, inclusive a Configurações." |
+| W7-13 | "Restaurar dados de exemplo?" dialog: cancel button "Manter meus dados" instead of "Cancelar". Form sheets (e.g. "Conceder acesso") keep "Cancelar". |
+
+### 5.14 Deep-review W8 accessibility rules (2026-12-02)
+Source: `Docs/Management/cross-cutting/prototype-v3-deep-review/findings/W8-accessibility.md`.
+
+| ID | Rule |
+|---|---|
+| W8-01 | A toast with an action (e.g. "Desfazer") moves focus to that action button when it appears. Escape dismisses it and returns focus to the element that was focused before. The toast stays persistent until it is acted on or dismissed. An action toast is always persistent, whatever duration the caller passes (W9-06). |
+| W8-02 | `#toast` is always in the DOM as an `aria-live="polite"` region (never `hidden`). It is shown and hidden with a CSS class. To announce a message, clear the text first, then set the new text about 100 ms later, so a repeated or replacing message is announced again. |
+| W8-03 | Auto-hiding toasts and snackbars show for at least 5 s. The timer pauses while the pointer is over the toast or focus is inside it. A persistent or action toast has a close button labelled "Fechar". |
+| W8-04 | The error summary keeps receiving focus but has no `role=alert`. It is `role="group"` with `aria-labelledby` pointing to its heading, so it is announced once. |
+| W8-05 | A required radio group has `aria-required="true"`. When it fails validation it also gets `aria-invalid="true"`, which is removed once it is valid. |
+| W8-06 | The signup Endereço field has `autocomplete="street-address"`. The CadÚnico/NIS field has no autocomplete token. |
+| W8-07 | Project card titles on S04 Projetos are `h2` elements with the current card-title styling, so there is no skipped heading level after the `h1`. |
+| W8-08 | Each rules section in the project editor has a unique accessible name that includes its field label. |
+| W8-09 | Prototype-only: the page has `scroll-padding-bottom` equal to the Protótipo button height + 16 px, so focused elements scroll clear of it. The toast sits above the button. This is not needed in the product. |
+
 ## 6. Layout direction
 
 The identity is fixed by the manual; this section only decides arrangement and hierarchy.
@@ -474,6 +586,8 @@ The identity is fixed by the manual; this section only decides arrangement and h
 | Type | H1 large serif; body 16; line length <= 65ch | page title (`h1` element) set at the `--fs-h3` size (usage rule, 5.2) so it does not dominate; body 16; table text 14-16 |
 | Components | hero, cards, chips, galleries, long forms in one column | tables, filters, stats tiles, dialogs, side-by-side fields |
 | Images | photo slots 16:9 | none except project photo manager |
+
+Open: D14 (deep-review `design.md` §7). Until decided, §6.1 is the target and the code differs (W9-08).
 | Interactive target | >= 48 px | >= 48 px (density is spacing, not smaller controls) |
 
 ### 6.2 Page patterns
@@ -504,14 +618,14 @@ Names checked against the MudBlazor MCP `list_components` (served version 9.5.0;
 | Select, option list | `MudSelect` + `MudSelectItem` | |
 | Checkbox, switch, radios | `MudCheckBox`, `MudSwitch`, `MudRadioGroup` + `MudRadio` | |
 | Date, time | `MudDatePicker`, `MudTimePicker` | **no datetime picker**: "Intervalo de datas e horas" is two `MudDatePicker` + two `MudTimePicker`. `MudDateRangePicker` covers dates only |
-| Phone / CadÚnico mask | `MudMask` | |
+| Phone / CEP / NIS mask | `MudTextField<string>` with `Mask="@PatternMask"` (R3-6; `MudMask` avoided) | |
 | Form and validation | `MudForm` | summary built by a shared component, not per page |
 | File | `MudFileUpload` | size cap checked in the service, shown in the UI |
 | Chips | `MudChip` + `MudChipSet` | neutral by default; selected uses `Tertiary` |
 | Cards, panels | `MudCard` family, `MudPaper` (`Outlined`, `Elevation=0`) | no shadow |
 | Tables | `MudTable` (`Breakpoint`, `MudTd DataLabel`) | `MudDataGrid` is unnecessary at this size |
 | Dialogs | `MudDialog` via `IDialogService`; confirmations `MudMessageBox` | never native dialogs |
-| Toasts | `MudSnackbarProvider` + `ISnackbar` | |
+| Toasts | `MudSnackbarProvider` + `ISnackbar` | Needs a custom `ToastHost` (or snackbar Action + `RequireInteraction`/`ShowCloseIcon`/`VisibleStateDuration >= 5000`); hover/focus pause and re-announce of identical text are not built in; verify on 9.14.0 (W9-16). |
 | Inline alerts | `MudAlert` (`Severity`) | icon plus word always |
 | Skeletons, progress | `MudSkeleton`, `MudProgressLinear` | |
 | FAQ | `MudExpansionPanels`, `MudExpansionPanel` | |
@@ -533,7 +647,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 |---------|------|
 | Skip link | Ir para o conteúdo |
 | Burger (open / close) | Abrir menu / Fechar menu |
-| Theme toggle | Modo escuro |
+| Theme menu button (§10.1) | Tema: {Automático, Claro, Escuro} |
 | New-tab note (sr-only) | (abre em nova aba) |
 | Required legend | Campos com * são obrigatórios. |
 | Optional suffix | (opcional) |
@@ -555,11 +669,10 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Map link | Ver no mapa |
 | Nav heading | Navegue |
 | Admin link | Área do administrador |
-| Options heading | Opções do protótipo |
 | Accent group | Cor de destaque: Opção A (roxo), Opção B (azul-violeta), Opção C (âmbar) |
 | Heading font group | Fonte dos títulos: Opção A (Fraunces), Opção B (Source Serif 4) |
 | Frame option | Ver em moldura de celular |
-| Release | Versão {0.5.0}. Ver novidades |
+| Release | Versão {n} · Ver novidades (n from `releases[0]`) |
 
 ### 7.3 Signup (S05) and collaborator offer (S06)
 
@@ -768,7 +881,7 @@ Scope: only the new elements of round 2. The identity above does not change: war
 
 **10.5 Empty states (R2-I1…I4).** A flat `--surface` card with `--r-card`, a one-line heading in `--ink`, a short explanation in `--ink-2`, and a single next-step control: a primary button when the next step is an action, or a text link in `--primary` otherwise. The filtered "nothing found" variant adds a "Limpar filtros" outline button. No illustration: the existing offer icon is the only glyph, in `--ink-2`. Tokens: `--surface`, `--line`, `--ink`, `--ink-2`, `--primary`, `--outline`. App target: `MudPaper` card with `MudText`, plus `MudButton`, or a `MudAlert` for the admin lists.
 
-**10.6 Snackbar.** A single `role=status` live region, 3 s, in the same style as the existing toast (`--ink` fill, `--bg` ink, `--r-button`). It reuses `#toast` rather than adding a second region. App target: `MudSnackbar`.
+**10.6 Snackbar.** A single `aria-live="polite"` live region, 5 s (W8-03: paused on hover or focus), in the same style as the existing toast (`--ink` fill, `--bg` ink, `--r-button`). It reuses `#toast` rather than adding a second region. App target: `MudSnackbar`.
 
 **10.7 Raw hex exceptions (R2-N3).** Colours come from `styles.css` tokens only. Two raw hex values are the only allowed exceptions outside `styles.css`, both for the browser chrome: `<meta name="theme-color">` = `#166E00` (light) and `#1E201C` (dark), set in the pre-paint script of `index.html` and in `app.js`. Seed data in `data.js` keeps its own placeholder colours (project category and photo caption swatches, e.g. `#386663`, `#8a5100`); they are content, not UI styling, and no other hex literal may appear in `*.js` or `*.html`. <!-- impl decision: seed swatches in data.js treated as content, not styling; Helder to confirm (R2-N3 wording covers only theme-color) -->
 
