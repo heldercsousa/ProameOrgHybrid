@@ -255,7 +255,7 @@
           field('tamanho', 'Tamanho da camiseta', 'select', true, '', ['P', 'M', 'G', 'GG']),
           withSettings(field('horario', 'Horário disponível', 'time-range', true, '', []), { startRequired: true, endRequired: false, rule: 'lt', min: '07:00', max: '22:00' }),
           /* R4-5 / AC-R4-5: household size, integer 1-20; LGPD purpose help is a draft pending Helder approval (design §5). */
-          withSettings(field('pessoas_casa', 'Quantas pessoas moram na casa?', 'number', true, 'Usada só pelo PROAME para organizar o atendimento da família (LGPD). Conte você também.', []), { numberKind: 'integer', min: 1, max: 20 }),
+          withSettings(field('pessoas_casa', 'Quantas pessoas moram na casa?', 'number', true, 'Usada só pelo PROAME para organizar o atendimento à família. Inclua você na conta.', []), { numberKind: 'integer', min: 1, max: 20 }),
           /* R3-1 / AC-R3-1b: admin-built select with 7 options, so it renders as a dropdown. */
           field('escolaridade', 'Escolaridade', 'select', false, '', [
             'Sem escolaridade', 'Ensino fundamental incompleto', 'Ensino fundamental completo',
