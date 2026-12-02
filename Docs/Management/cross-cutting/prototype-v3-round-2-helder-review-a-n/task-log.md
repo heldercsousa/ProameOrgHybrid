@@ -1,7 +1,7 @@
 # Task log — Prototype v3 round 2
 
 ### Checkpoint
-- Step: Tasks 0–10 done on branch (..66271cb); next: Task 11 (release 0.6.0, docs, full matrix), verifier, merge.
+- Step: Tasks 0–11 done on branch (..c18c869); verifier pass 1 FAIL on missing Task 11 evidence (logged below); next: re-verify, merge.
 - Context manifest: design.md · plan.md · Docs/Benchmark/prototype/v3/DESIGN.md
 - Updated: 2026-12-01
 
@@ -43,5 +43,19 @@
 - ux-copy: no wording changed; admin e-mail example → "como nome@exemplo.com." (design message list).
 - design-critique 390/1280: High — hero "Quero colaborar" second accent → btn-outline. Medium — count line spacing; odd last choice card spans two columns. Open → Task 11: editor datetime "Fim" touches card edge @1280; footer contact icons to confirm visually. Open → Helder: Protótipo pill overlaps content while scrolling (R2-B3 places it literally).
 - Contrast from tokens: ink-2/surface 8.06:1 · ink-2/bg 8.95:1 · primary/bg 6.14:1 · white/tertiary 6.43:1 · outline/surface 3.85:1.
-- R2-N3: org name, city, e-mail, phone only in data.js across page/component code. Exceptions (static head markup): index.html title + meta description; admin.html/projeto.html redirect titles. theme-color: `#166E00` (light) and `#1E201C` (dark) — the only raw hex outside styles.css tokens.
+- R2-N3: org name, city, e-mail, phone only in data.js across page/component code. Exceptions (static head markup): index.html title + meta description; admin.html/projeto.html redirect titles. theme-color: `#166E00` (light) and `#1E201C` (dark) — the only raw hex in UI code outside styles.css tokens (data.js seed project-type colours `#386663`/`#8a5100` are admin content, DESIGN.md §10.7).
 - Sweep 390/1280 × light/dark, 11 pages: 0 overflow, 0 console errors.
+
+## Task 11 — Conformance and docs (To Review)
+### Changed files
+- v3/styles.css (`.datetime-pair` flex-wrap, 200 px min per input — 389aca7) · v3/data.js (release 0.6.0, 0.5.0 palette note marked superseded) · v3/DESIGN.md (§10.7; S06/F2/copy table offer cards marked superseded — c18c869) · v3/HANDOFF.md (§9) · v3/BUILD-TASKS.md (§5f) — 2a4a798
+### Evidence
+- Datetime pair: stacks at 390; fits card padding at 768/1280 (Fim right edge 719 px vs content edge 720 px).
+- Footer contact icons: visible after networkidle + 500 ms, 24×24, opacity 1 (light rgb(67,72,63), dark rgb(195,200,188)); screenshots 390/1280. Odd last choice card spans two columns ≥600 px (Task 10 fix, re-seen in matrix).
+- R2-N2: footer "Versão 0.6.0" read from `releases[0]`.
+- R2-N3 grep: org data only in data.js; exceptions index.html title + meta description, admin.html/projeto.html titles; theme-color hex in index.html (meta + pre-paint) and app.js only.
+- Matrix (Python Playwright): 22 routes × 390/768/1280 × light/dark = 132 combos → 0 horizontal overflow, 0 console/page errors.
+- axe-core 4.10.2, 22 routes × 1280 light/dark = 44 runs → 0 serious/critical.
+### Notes
+- R2-B3 met as specified (bottom-left 16 px, body reserves bottom padding so the last footer line is never covered); the pill still floats over content mid-scroll — offered to Helder (hide on scroll).
+- R2-F5: "Projetos públicos" is in Configurações, which (like all settings) is editable by the root admin only — existing v3 permission model.
