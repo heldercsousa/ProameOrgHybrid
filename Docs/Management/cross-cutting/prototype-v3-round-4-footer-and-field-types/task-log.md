@@ -151,7 +151,7 @@ R3-8 row marked superseded by R4-1 (AC-R4-1a–e). New §12 with R4-1, R4-2, a f
 ### Build notes
 Prototype has no build. Tests: t5_seeds 16 passed, 0 failed; regressions as listed above.
 Files written and re-read: data.js (withSettings, periodo, data_nascimento, horario, pessoas_casa, releases), DESIGN.md (R3-8 row, §12), plan.md (T5 boxes).
-Commit SHA: (see git log on task/prototype-v3-round-4)
+Commit SHA: ef57f05 (branch `task/prototype-v3-round4`)
 
 ---
 ## Task: Round 4 T6 closure (orchestrator: ITFs, regression run, AC matrix)
