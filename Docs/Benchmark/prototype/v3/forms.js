@@ -489,6 +489,12 @@
     }
   });
 
+  /* D17 lawyer-review warning (copy table, DESIGN.md): shown wherever a legal text is displayed. */
+  var LEGAL_WARN = 'Aviso: texto pendente de revisão jurídica. O advogado do PROAME precisa revisar este texto antes do lançamento.';
+  function legalNote() {
+    return '<p class="alert-warn" role="note"><span class="alert-icon" aria-hidden="true">!</span><span>' + LEGAL_WARN + '</span></p>';
+  }
+
   /* Consent (F1 step 3): label is the stored consentText; the term link opens the term dialog (X18). */
   function consentBlock() {
     var S = U().S;
@@ -496,6 +502,7 @@
       '<div class="check"><input type="checkbox" id="f-consent" name="consent" aria-describedby="e-consent" aria-required="true">' +
       '<label for="f-consent">' + esc(S.consentText) + ' <span class="req" aria-hidden="true">*</span></label></div>' +
       '<p class="term-link"><button type="button" class="btn btn-text" data-term>Ler o termo completo (versão ' + esc(S.consentVersion) + ')</button></p>' +
+      legalNote() +
       '<p class="error-msg" id="e-consent" hidden></p>' +
       '</div>';
   }
@@ -507,7 +514,7 @@
     return U().confirmDialog({
       info: true,
       title: 'Termo de uso dos dados pessoais',
-      lines: ['Versão ' + S.consentVersion + ', de ' + U().fmtDate(t.date), S.termBody, S.termNote],
+      lines: ['Versão ' + S.consentVersion + ', de ' + U().fmtDate(t.date), S.termBody, S.termNote, LEGAL_WARN],
       ok: 'Fechar'
     });
   }
@@ -562,6 +569,7 @@
     validateAll: validateAll,
     answersFor: answersFor,
     consentBlock: consentBlock,
+    legalNote: legalNote,
     turnstileBlock: turnstileBlock,
     helpButton: helpButton,
     bindSubmit: bindSubmit,

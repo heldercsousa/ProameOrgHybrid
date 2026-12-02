@@ -189,3 +189,4 @@ Carried to the real build (first `src/` tasks, not this prototype):
 - D21: compile-check every MudBlazor API mapped in `HANDOFF.md` against 9.14.0 at the first `src/` task.
 - D23: pre-release gate. NVDA + VoiceOver + TalkBack pass on the public forms and the admin inbox (`HANDOFF.md` §7).
 - D17: PROAME's lawyer confirms the consent wording before release.
+- Lawyer warning: render the copy-table 'Lawyer warning' text (MudAlert Severity.Warning) on the consent block, term dialog, admin term editor, CSV export and privacy policy link until item `lawyer-review-consent-legal-texts` is ✅; production launch is blocked until then.

@@ -686,6 +686,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Term dialog body | O PROAME usa os seus dados só para organizar o projeto e falar com você. (1) Quais dados: nome, endereço, telefone, número do CadÚnico e as respostas do formulário. (2) Para quê: confirmar a sua vaga, avisar sobre datas e entrar em contato, inclusive por WhatsApp. (3) Quem vê: apenas pessoas autorizadas da equipe do PROAME. Não vendemos nem repassamos os seus dados. (4) Por quanto tempo: enquanto o projeto durar e pelo prazo que a lei pedir. (5) Seus direitos: você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento, pelo e-mail {contato@proame.org}. |
 | Term dialog note | Texto de exemplo do protótipo. O texto jurídico final será revisado pelo PROAME. |
 | Term dialog button | Fechar |
+| Lawyer warning (D17) | Aviso: texto pendente de revisão jurídica. O advogado do PROAME precisa revisar este texto antes do lançamento. |
 | Turnstile heading | Verificação de segurança |
 | Turnstile text | Aqui aparece a verificação anti-robô (Cloudflare Turnstile). No protótipo ela já vem concluída. |
 | Turnstile error | Não foi possível confirmar que você não é um robô. Tente de novo. |
@@ -701,6 +702,8 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Offer fields | Seu nome / Como você se descreve? / Como você quer colaborar? / Telefone / E-mail (opcional) / Quer contar mais? (opcional) |
 | Offer card button | *(removed in round 2, R2-H1)* |
 | Page help "?" | Ajuda sobre esta página |
+
+Shown on the consent block, term dialog, admin term editor and CSV toast; the real build shows the same warning until backlog item `lawyer-review-consent-legal-texts` is done. The privacy policy link (item `privacy-policy-page-link`) does not exist yet; when added, it carries the same warning.
 
 ### 7.4 Projetos (S04) and Transparência (S07)
 
@@ -954,7 +957,7 @@ Source: `Docs/Management/cross-cutting/prototype-v3-deep-review/design.md` §7. 
 | D14 | Admin h1 at `--fs-h3`, admin card padding `--s4` (§6.1) | `styles.css` |
 | D15 | Hero gap and padding keep the unified values (§5.12) | — |
 | D16 | Configurações info box keeps the MudAlert inset | — |
-| D17 | Consent text per §7.3 (plain wording incl. CadÚnico and removal); **PROAME's lawyer confirms the final wording before release** | `forms.js` |
+| D17 | Consent text per §7.3 (plain wording incl. CadÚnico and removal); **PROAME's lawyer confirms the final wording before release**; pt-BR lawyer warning shown (copy table) | `forms.js` |
 | D18 | Public form says "colaboração": "Como você quer colaborar" / "Enviar minha colaboração" / "Recebemos a sua colaboração."; admin keeps "Ofertas" | `forms.js`, `pages-public.js` |
 | D19 | CSV toast per §7.8 warns that the file holds full personal data | `pages-admin-inbox.js` |
 | D20 | One active Root is the rule (already applied, §5.13) | — |

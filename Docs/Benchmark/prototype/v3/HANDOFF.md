@@ -124,6 +124,8 @@ No horizontal scroll at any width: tables scroll inside their wrapper (visually 
 
 Options: `CloseOnEscapeKey = true`, `FullWidth = true`, `MaxWidth = MaxWidth.Small`, `BackdropClick` off for destructive confirms. Radius 16, scrim from the theme. Verified in the prototype for S13 remove-field and S17 deactivate / temporary Root: Tab and Shift+Tab stay inside, Esc closes, focus returns to the trigger. Re-verify in `MudDialog` with a screen reader.
 
+Lawyer warning: render the copy-table 'Lawyer warning' text (MudAlert Severity.Warning) on the consent block, term dialog, admin term editor, CSV export and privacy policy link until item `lawyer-review-consent-legal-texts` is ✅; production launch is blocked until then.
+
 ## 7. Accessibility requirements (WCAG 2.1 AA)
 
 - Contrast 4.5:1 for text, 3:1 for large text and UI, in light, dark and all accents (axe 4.10.2: 0 violations on the audited pages and widths).

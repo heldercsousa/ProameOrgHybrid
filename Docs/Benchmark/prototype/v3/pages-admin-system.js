@@ -567,7 +567,8 @@
         '<p class="error-msg" id="e-cfg-term" hidden></p></div>' +
         '<div class="sys-inline"><button type="button" class="btn btn-outline" id="cfg-term-publish">Publicar nova versão</button></div>';
     return '<section class="sys-section" aria-labelledby="term-title"><h2 id="term-title">Termo de uso dos dados pessoais</h2>' +
-      body + '<ul class="ruled mt-4" aria-label="Histórico de versões">' + history + '</ul></section>';
+      '<p class="alert-warn" role="note"><span class="alert-icon" aria-hidden="true">!</span><span>Aviso: texto pendente de revisão jurídica. O advogado do PROAME precisa revisar este texto antes do lançamento.</span></p>' +
+      body +'<ul class="ruled mt-4" aria-label="Histórico de versões">' + history + '</ul></section>';
   }
   /* R3-4 setting: a missing or unreadable value means the default "either". */
   function contactRuleSetting() {
