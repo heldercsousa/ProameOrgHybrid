@@ -122,7 +122,7 @@ Skip link: first focusable element, text "Ir para o conteúdo", visible on focus
 |------|---------|-------|
 | Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; telefone, WhatsApp, e-mail, each a real link plus a copy button; Instagram, YouTube links | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; social links `target="_blank" rel="noopener"` with sr-only " (abre em nova aba)"; copy button gives a toast and an `aria-live` message |
 | Navegue | the 6 public items, Transparência (also an item), "Área do administrador" | |
-| Base bar | "© 2026 PROAME", "Protótipo com dados fictícios", "Versão 0.5.0" linking to S21 | the release number comes from `releases[0]` |
+| Base bar | "© 2026 PROAME", "Protótipo com dados fictícios", "Versão {n}" linking to S21 | the release number comes from `releases[0]` (W4-03: the fictitious-data text is required here, not only in the Protótipo panel) |
 
 Data source: `org` and `contact` in `data.js` (address, phone, whatsapp, email, instagram, youtube); editable from S11 (admin autonomy). The `wa.me` and `tel:` targets are derived from the digits, never typed twice. Instagram `@proame.rede` -> `https://www.instagram.com/proame.rede`; YouTube `ProameCast` -> `https://www.youtube.com/@ProameCast`. <!-- impl decision: social URL shapes derived from the handles in data.js; S11 "Testar" verifies them -->
 
@@ -271,7 +271,7 @@ Screens total: **21. Present 0, partial 3 (S01, S05, S14), missing 18.**
 | X03 | Adaptive burger drawer with focus trap | v1, v2 | missing | |
 | X04 | Admin nav (grouped, rail + drawer) | v1, v2 | missing | |
 | X05 | Skip link and `main#conteudo` | N | missing | not found in `app.js`; verify in HTML |
-| X06 | Theme toggle, label "Modo escuro", persists | v1, v2 | partial | persistence bug and fixed label |
+| X06 | Theme toggle, label "Modo escuro", persists | v1, v2 | partial | persistence bug and fixed label. **Superseded by §10.1** (W4-02): a theme menu button named "Tema: {Automático, Claro, Escuro}" |
 | X07 | `footer#contato` focus target | v1 | missing | |
 | X08 | Phone, WhatsApp, e-mail links | v1, v2 | partial | wrong `tel:` target, no WhatsApp |
 | X09 | Copy button per channel | v1 | missing | |
@@ -289,11 +289,13 @@ Screens total: **21. Present 0, partial 3 (S01, S05, S14), missing 18.**
 | X21 | Page help "?" button and dialog | v1, v2 | missing | |
 | X22 | Toasts | v1, v2 | present | |
 | X23 | Confirmation dialogs (MudMessageBox pattern) | v1, v2 | partial | only the detail dialog exists |
-| X24 | Dynamic field types (10) rendered in forms | v1, v2 | partial | `fieldHtml` covers part; verify datetime-range |
+| X24 | Dynamic field types rendered in forms (10 in v3.0; 16+ after rounds 3–4) | v1, v2 | partial | `fieldHtml` covers part; datetime-range verified in W4 (W4-06) |
 | X25 | Heading-font A/B switch and self-hosted fonts | N | missing | manual v1.1 finding 9 |
 | X26 | Accessibility test page S22 and simulators (section 2.5), nothing to install | N | missing | prototype-only; added 2026-12-01 at Helder's request |
 
 Features total: **26. Present 3 (X01, X13, X22), partial 8 (X02, X06, X08, X10, X11, X20, X23, X24), missing 15.**
+
+**v3.1 status (W4 parity audit, 2026-12-02; the v3.0 columns above are kept as history).** All 21 screens are present: S04 is present but conditional (filters appear only once the project count reaches `settings.filterThreshold`, default 7, so the 3 seed projects show no filters; W4-05, demo behaviour pending Helder D13), and S15 is read-only (D11). Features: 23 of 26 present; X06 superseded by §10.1, X11 fixed in the W4 fix wave (sr-only new-tab note on Instagram and YouTube), X15 fixed in the W4 fix wave (base-bar text, §2.4). Every §4.3 gap is closed. Evidence: `Docs/Management/cross-cutting/prototype-v3-deep-review/findings/W4-parity.md`.
 
 ### 4.3 Gaps found beyond v1/v2 (N rows, already counted above or in screens)
 
@@ -579,7 +581,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 |---------|------|
 | Skip link | Ir para o conteúdo |
 | Burger (open / close) | Abrir menu / Fechar menu |
-| Theme toggle | Modo escuro |
+| Theme menu button (§10.1) | Tema: {Automático, Claro, Escuro} |
 | New-tab note (sr-only) | (abre em nova aba) |
 | Required legend | Campos com * são obrigatórios. |
 | Optional suffix | (opcional) |
@@ -604,7 +606,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Accent group | Cor de destaque: Opção A (roxo), Opção B (azul-violeta), Opção C (âmbar) |
 | Heading font group | Fonte dos títulos: Opção A (Fraunces), Opção B (Source Serif 4) |
 | Frame option | Ver em moldura de celular |
-| Release | Versão {0.5.0}. Ver novidades |
+| Release | Versão {n} · Ver novidades (n from `releases[0]`) |
 
 ### 7.3 Signup (S05) and collaborator offer (S06)
 

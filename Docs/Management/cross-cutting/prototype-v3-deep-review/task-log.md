@@ -1,12 +1,18 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W3 fix wave merged (956fcd6). Next: W4 parity review (IX, DESIGN §4), with a fresh sonnet subagent and findings in `findings/W4-parity.md`.
+- **Step:** W4 triaged; spec updated (DESIGN §2.4, §4). Next: W4 fix wave (W4-03 base-bar text, W4-04 sr-only suffix) in worktree `task/prototype-v3-review-w4`, then W5.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`, `findings/W3-flows-interaction.md`
+  - `findings/INDEX.md`, `findings/W4-parity.md`
   - `Docs/Benchmark/prototype/v3/DESIGN.md` (§4, §5.10)
 - **Updated:** 2026-12-02
+
+## Task: W4 triage (orchestrator)
+- W4-01, 02, 05, 06 are spec-only: DESIGN §4 gets a v3.1 status note (the v3.0 columns stay as history), X06 is marked superseded by §10.1, X24 is recounted, and the copy table is updated.
+- W4-03 (Major): the base bar must show "Protótipo com dados fictícios" (DESIGN §2.4), so it goes to the fix wave. Its position beyond the base bar goes to Helder as D12.
+- W4-04 goes to the fix wave. W4-05 (the demo threshold) goes to Helder as D13.
+- Process note for W9: the W4 reviewer did not read `artifacts.md` in full and did not open `emerging.md` or `examples.md`, despite the brief.
 
 ## Task: W3 fix wave (implementor haiku, worktree `task/prototype-v3-review-w3`)
 ### Changed files

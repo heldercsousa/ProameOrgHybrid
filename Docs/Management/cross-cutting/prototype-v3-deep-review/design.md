@@ -111,5 +111,7 @@ Running list. Each entry shows its ID, the question, the options, the reviewer's
 | D9 (conflict, no action) | VD recommends a 1.333 type scale and an OKLCH primitive ramp | — | The manual v1.1 scale, hex values and M3 roles win (§5) | W1-20, W1-21 |
 | D10 | S22 "Testar acessibilidade" is reachable only from the Protótipo panel | keep it in the panel · add a footer link | **Keep in the panel**: S22 is a prototype-only tool for the stakeholder, and the panel is where prototype tools live (low impact) | W2-06 |
 | D11 | S15 Ofertas is read-only: no status change and no detail view, unlike S14 Inscrições | keep read-only · add status + detail like S14 | **Add status + detail like S14**: CLAUDE.md says the admin reviews offers, and the S14 pattern already exists (medium impact; the prototype stays read-only until decided) | W3-02 |
+| D12 | Position of the "dados fictícios" note (X15) | base bar only (DESIGN §2.4, applied in W4) · also a banner on the form pages | **Base bar only**: forms already say "Nada é enviado" in the Protótipo panel, and a banner adds noise; revisit if stakeholders miss it (low impact) | W4-03 |
+| D13 | S04 filters stay hidden with the 3 seed projects because `settings.filterThreshold` defaults to 7 | keep 7 (real behaviour) · lower the demo threshold so Helder sees the filters | **Keep 7, add more seed projects or a Protótipo toggle**: the threshold is the real rule, and the demo should show it working (low impact) | W4-05 |
 
 The prototype keeps the `?acento=` and `?fonte=` switches until Helder decides D1 and D2.
