@@ -19,13 +19,14 @@
     { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, help: '', options: [] }
   ];
 
-  /* S04 filter state (v2 parity): type, date window, photo. Kept while the visitor stays in the prototype. */
-  var filters = { type: 'all', date: 'all', cover: 'all' };
+  /* S04 filter state: type and situation (R2-F1, R2-F2). Kept while the visitor stays in the prototype. */
+  var filters = { type: 'all', situation: 'all' };
   var FILTER_GROUPS = [
-    { group: 'type', label: 'Tipo' },
-    { group: 'date', label: 'Data' },
-    { group: 'cover', label: 'Foto' }
+    { group: 'type', label: 'Tipo', allLabel: 'Todos os tipos' },
+    { group: 'situation', label: 'Situação', allLabel: 'Todas as situações' }
   ];
+  var SITUATION_ORDER = ['open', 'running', 'closed'];
+  var SITUATION_LABEL = { open: 'Inscrições abertas', running: 'Em andamento', closed: 'Encerrados' };
 
   var MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=';
 
@@ -38,12 +39,6 @@
   }
   function byStartDesc(a, b) { return a.startsAt < b.startsAt ? 1 : -1; }
   function plural(n) { return n === 1 ? '1 projeto encontrado' : n + ' projetos encontrados'; }
-  function daysFromToday(iso) {
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-    var d = new Date(String(iso).slice(0, 10) + 'T00:00:00');
-    return Math.round((d - today) / 86400000);
-  }
   function answerValue(answers, key) {
     var a = answers.filter(function (x) { return x.key === key; })[0];
     return a ? a.value : '';
@@ -148,28 +143,67 @@
   });
 
   /* ---------- S04 O que temos (filters, live count, empty state) ---------- */
-  function filteredProjects() {
-    return U().published().filter(function (p) {
-      if (filters.type !== 'all' && p.typeId !== filters.type) { return false; }
-      var days = daysFromToday(p.startsAt);
-      if (filters.date === '30' && (days < 0 || days > 30)) { return false; }
-      if (filters.date === 'later' && days <= 30) { return false; }
-      if (filters.cover === 'with' && !p.photos.length) { return false; }
-      if (filters.cover === 'without' && p.photos.length) { return false; }
-      return true;
+  /* R2-F2: situation from the project dates, on the local calendar day (ISO day strings compare as text). */
+  function isoDay(d) {
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function projectSituation(p, today) {
+    var day = isoDay(today);
+    var start = String(p.startsAt).slice(0, 10);
+    var end = String(p.endsAt || p.startsAt).slice(0, 10);
+    if (day < start) { return 'open'; }
+    if (day <= end) { return 'running'; }
+    return 'closed';
+  }
+  /* R2-F6: open signups, then running, then closed; by start date ascending within each. Returns a new array. */
+  function sortProjects(list) {
+    var today = new Date();
+    return list.slice().sort(function (a, b) {
+      var rank = SITUATION_ORDER.indexOf(projectSituation(a, today)) - SITUATION_ORDER.indexOf(projectSituation(b, today));
+      if (rank !== 0) { return rank; }
+      return a.startsAt < b.startsAt ? -1 : (a.startsAt > b.startsAt ? 1 : 0);
     });
   }
-
-  function filterOptions(group) {
-    if (group === 'type') { return [['all', 'Todos os tipos']].concat(S.projectTypes.map(function (t) { return [t.id, t.name]; })); }
-    if (group === 'date') { return [['all', 'Todas as datas'], ['30', 'Próximos 30 dias'], ['later', 'Depois de 30 dias']]; }
-    return [['all', 'Com ou sem foto'], ['with', 'Com foto'], ['without', 'Sem foto']];
+  /* R2-F5: threshold from Configurações; missing = 7 (seed default). 0, blank or not a number = always show the filters (Review Focus 3). */
+  function filterThreshold() {
+    var raw = S.settings.filterThreshold;
+    if (raw === undefined || raw === null) { return 7; }
+    var n = Math.floor(Number(raw));
+    return isFinite(n) && n > 0 ? n : 0;
+  }
+  /* Values present among the published projects (R2-F2): only these become chips. */
+  function presentValues(published, group) {
+    if (group === 'type') {
+      return S.projectTypes.filter(function (t) {
+        return published.some(function (p) { return p.typeId === t.id; });
+      }).map(function (t) { return [t.id, t.name]; });
+    }
+    var today = new Date();
+    var seen = published.map(function (p) { return projectSituation(p, today); });
+    return SITUATION_ORDER.filter(function (s) { return seen.indexOf(s) !== -1; })
+      .map(function (s) { return [s, SITUATION_LABEL[s]]; });
+  }
+  /* R2-F3 and R2-F4: no bar below the threshold; a group needs at least 2 distinct values. */
+  function visibleGroups(published) {
+    var thr = filterThreshold();
+    if (thr > 0 && published.length < thr) { return []; }
+    return FILTER_GROUPS.filter(function (g) { return presentValues(published, g.group).length >= 2; });
   }
 
-  function chipGroupHtml(g) {
+  function filteredProjects() {
+    var today = new Date();
+    return sortProjects(U().published().filter(function (p) {
+      if (filters.type !== 'all' && p.typeId !== filters.type) { return false; }
+      if (filters.situation !== 'all' && projectSituation(p, today) !== filters.situation) { return false; }
+      return true;
+    }));
+  }
+
+  function chipGroupHtml(g, published) {
+    var options = [['all', g.allLabel]].concat(presentValues(published, g.group));
     return '<div class="filter-group" role="group" aria-labelledby="flt-' + g.group + '">' +
       '<p class="filter-label" id="flt-' + g.group + '">' + esc(g.label) + '</p><div class="chips">' +
-      filterOptions(g.group).map(function (o) {
+      options.map(function (o) {
         return '<button type="button" class="chip-btn" data-filter="' + g.group + '" data-value="' + esc(o[0]) +
           '" aria-pressed="' + (filters[g.group] === o[0]) + '">' + esc(o[1]) + '</button>';
       }).join('') + '</div></div>';
@@ -192,16 +226,25 @@
   }
 
   function clearFilters() {
-    filters = { type: 'all', date: 'all', cover: 'all' };
+    filters = { type: 'all', situation: 'all' };
     refreshProjects();
-    document.querySelector('[data-filter="type"]').focus();
+    var first = document.querySelector('[data-filter]');
+    if (first) { first.focus(); }
   }
 
   function renderProjetos(main) {
+    var published = U().published();
+    var groups = visibleGroups(published);
+    /* A hidden group or a value no longer present resets to "all", so the list never filters on something the visitor cannot see. */
+    FILTER_GROUPS.forEach(function (g) {
+      var shown = groups.some(function (x) { return x.group === g.group; });
+      var valid = presentValues(published, g.group).some(function (o) { return o[0] === filters[g.group]; });
+      if (!shown || !valid) { filters[g.group] = 'all'; }
+    });
     main.innerHTML = '<section class="wrap section">' +
       '<h1 id="page-title">O que temos</h1>' +
       '<p class="mt-3">Projetos agendados com inscrições para beneficiários.</p>' +
-      '<div class="filter-block">' + FILTER_GROUPS.map(chipGroupHtml).join('') + '</div>' +
+      (groups.length ? '<div class="filter-block">' + groups.map(function (g) { return chipGroupHtml(g, published); }).join('') + '</div>' : '') +
       '<p class="count" id="project-count" role="status" aria-live="polite"></p>' +
       '<div id="project-list"></div>' +
       '</section>';

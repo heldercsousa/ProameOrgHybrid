@@ -21,6 +21,8 @@
   var MSG_NO_STORAGE = 'Não foi possível salvar neste navegador.';
   var MSG_LAST_ROOT = 'Deve haver pelo menos um Root ativo. Defina outro Root antes de alterar este.';
   var MSG_CAP = 'Informe um valor entre 1 e 50.';
+  var MSG_FILTER = 'Informe um número inteiro, a partir de 0.';
+  var FILTER_DEFAULT = 7;
 
   function U() { return window.ProameUI; }
   function A() { return window.ProameAdmin; }
@@ -39,6 +41,13 @@
     return (bytes / MB).toFixed(1).replace('.', ',') + ' MB';
   }
   function capMb() { var c = Number(S.settings.editalCapMb); return c >= CAP_MIN && c <= CAP_MAX ? c : CAP_DEFAULT; }
+  /* Same rule as pages-public.js filterThreshold(): missing = 7, blank or 0 = always show. */
+  function filterThresholdSetting() {
+    var raw = S.settings.filterThreshold;
+    if (raw === undefined || raw === null) { return FILTER_DEFAULT; }
+    var n = Math.floor(Number(raw));
+    return isFinite(n) && n > 0 ? n : 0;
+  }
   function val(id) { var el = document.getElementById(id); return el ? String(el.value).trim() : ''; }
 
   /* ---------- storage: saved values are applied at load, written on every change ---------- */
@@ -573,6 +582,10 @@
         '<div class="sys-cap">' + field('cfg-cap', 'Tamanho máximo do PDF (MB)',
           textInput('cfg-cap', capText(capMb()), 'text', { help: true, attrs: ' inputmode="decimal" required' }), { help: 'Valor entre 1 e 50.', req: true }) +
         '</div></section>' +
+      '<section class="sys-section" aria-labelledby="filter-title"><h2 id="filter-title">Projetos públicos</h2>' +
+        '<div class="sys-cap">' + field('cfg-filter', 'Mostrar filtros a partir de N projetos',
+          textInput('cfg-filter', String(filterThresholdSetting()), 'number', { help: true, attrs: ' min="0" step="1" inputmode="numeric"' }), { help: 'Use 0 para mostrar os filtros sempre.' }) +
+        '</div></section>' +
       '<div id="cfg-summary" tabindex="-1" hidden></div>' +
       '<div class="form-actions"><button type="submit" class="btn btn-primary">Salvar configurações</button></div>' +
       '</form>';
@@ -597,9 +610,16 @@
     var raw = val('cfg-cap');
     var cap = Number(raw.replace(',', '.'));
     var capOk = raw !== '' && isFinite(cap) && cap >= CAP_MIN && cap <= CAP_MAX;
+    var rawFilter = val('cfg-filter');
+    var threshold = rawFilter === '' ? 0 : Number(rawFilter);
+    var filterOk = rawFilter === '' || (isFinite(threshold) && threshold >= 0 && Math.floor(threshold) === threshold);
     setFieldError('cfg-cap', capOk ? '' : MSG_CAP);
-    U().errorSummary(document.getElementById('cfg-summary'), capOk ? [] : [{ id: 'cfg-cap', message: MSG_CAP }]);
-    if (!capOk) { document.getElementById('cfg-cap').focus(); return; }
+    setFieldError('cfg-filter', filterOk ? '' : MSG_FILTER);
+    var errors = [];
+    if (!capOk) { errors.push({ id: 'cfg-cap', message: MSG_CAP }); }
+    if (!filterOk) { errors.push({ id: 'cfg-filter', message: MSG_FILTER }); }
+    U().errorSummary(document.getElementById('cfg-summary'), errors);
+    if (errors.length) { document.getElementById(errors[0].id).focus(); return; }
     var pass = val('cfg-smtp-pass');
     S.smtp = {
       host: val('cfg-smtp-host'), port: val('cfg-smtp-port'), user: val('cfg-smtp-user'),
@@ -611,6 +631,7 @@
       newEdital: document.getElementById('cfg-n-edital').checked
     };
     S.settings.editalCapMb = cap;
+    S.settings.filterThreshold = threshold;
     if (!saveConfig()) { U().toast(MSG_NO_STORAGE); return; }
     A().audit('Configurações salvas (limite de PDF de ' + capText(cap) + ' MB)');
     U().toast('Configurações salvas.');

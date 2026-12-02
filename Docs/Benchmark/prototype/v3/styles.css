@@ -497,6 +497,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .help-btn:hover { background: var(--surface); }
 .filter-block { display: grid; gap: var(--s4); margin-top: var(--s5); }
 .filter-group { display: grid; gap: var(--s2); }
+.filter-block + .count { margin-top: var(--s4); }
 .filter-label { font-weight: 600; color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .chip-btn {

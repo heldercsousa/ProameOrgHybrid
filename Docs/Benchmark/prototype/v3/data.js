@@ -61,8 +61,8 @@
     termBody: 'O PROAME usa os seus dados só para organizar o projeto e falar com você. (1) Quais dados: nome, endereço, telefone, número do CadÚnico e as respostas do formulário. (2) Para quê: confirmar a sua vaga, avisar sobre datas e entrar em contato, inclusive por WhatsApp. (3) Quem vê: apenas pessoas autorizadas da equipe do PROAME. Não vendemos nem repassamos os seus dados. (4) Por quanto tempo: enquanto o projeto durar e pelo prazo que a lei pedir. (5) Seus direitos: você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento, pelo e-mail contato@proame.org.',
     termNote: 'Texto de exemplo do protótipo. O texto jurídico final será revisado pelo PROAME.',
 
-    /* Configurações (S18): edital cap in MB, allowed 1 to 50 (DESIGN F9). Saved values are applied by pages-admin-system.js. */
-    settings: { editalCapMb: 2 },
+    /* Configurações (S18): edital cap in MB, allowed 1 to 50 (DESIGN F9); filterThreshold = projects needed before the O que temos filters show (R2-F5, 0 = always). Saved values are applied by pages-admin-system.js. */
+    settings: { editalCapMb: 2, filterThreshold: 7 },
     admins: [
       { id: 'adm-1', name: 'Ana Ribeiro', role: 'Root', active: true, twoFactor: true, lastAccess: '2026-11-27T11:40:00.000Z', rootUntil: '' },
       { id: 'adm-2', name: 'Pedro Lima', role: 'Admin', active: true, twoFactor: true, lastAccess: '2026-11-25T14:05:00.000Z', rootUntil: '' },
