@@ -107,4 +107,7 @@ Running list. Each entry shows its ID, the question, the options, the reviewer's
 | D6 (conflict, docs) | The manual §4.1 label says "1.25", but its table steps are about 1.2–1.25 | relabel as "rounded steps" · change the table | **Relabel** in a manual `changes/` note. No code change. | W1-10 |
 | D7 | What is the source of the non-colour tokens? | extend the generator and `tokens.json` (spacing, shape, motion, focus, accent states) · declare DESIGN.md §5 the source | **DESIGN.md §5** for the prototype; generator scope goes to the real build | W1-11 |
 
+| D8 | Token names mix three naming schemes | document the mapping in DESIGN.md §5 · rename them | **Document**; renaming them is churn with no user gain | W1-19 |
+| D9 (conflict, no action) | VD recommends a 1.333 type scale and an OKLCH primitive ramp | — | The manual v1.1 scale, hex values and M3 roles win (§5) | W1-20, W1-21 |
+
 The prototype keeps the `?acento=` and `?fonte=` switches until Helder decides D1 and D2.

@@ -4,6 +4,6 @@ One row per wave file. Review subagents read this index before they start, so th
 
 | Wave | File | Critical | Major | Minor | Decisions/conflicts | Status |
 |---|---|---|---|---|---|---|
-| W1 Visual identity | `W1-visual-identity.md` | – | – | – | – | pending |
+| W1 Visual identity | `W1-visual-identity.md` | 0 | 1 | 18 | D1–D9 | triaged: fix wave W1-01, 05–09, 14–18 |
 
 Baseline screenshot set: `S/review/shots/<route>_<width>_<mode>.png` and `S/review/shots/accent/<route>_<width>_<accent>.png`, where S is the session scratchpad.
