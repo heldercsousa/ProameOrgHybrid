@@ -144,7 +144,7 @@ Each task lists Files owned, Consumes, Produces, ACs and Review lane. Estimates 
 - [x] Playwright scratch tests:
   - AC-R4-3b, 3c, 3f, 4c, 4e and 4f, the last checking `aria-required`, `aria-invalid`, describedby and `document.activeElement` = the summary;
   - Review Focus 1: paste "R$ 1.234,56" → shown "1.234,56", stored 1234.56;
-  - Review Focus 2: on "1.234", put the caret after "1" and press Delete → "234" with the caret before "2".
+  - Review Focus 2: on "1.234", put the caret after "1" and press Backspace → "234" with the caret before "2".
 - [x] Commit `feat(prototype-v3): forms number masks, text lengths, hints, error a11y`.
 
 ### Task 4a: Admin builder — type picker and interval card (§3, §3.3), ~60 min

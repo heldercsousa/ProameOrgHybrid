@@ -110,6 +110,20 @@
     if (t.hasAttribute('data-counter')) { updateCounter(t); }
   });
 
+  /* §3.1 paste into an integer: a pasted decimal ("1.234,56") is truncated, not read as digits (100x error).
+     Text without a comma and text that does not parse fall through to the native paste. */
+  document.addEventListener('paste', function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute || t.getAttribute('data-num') !== 'integer') { return; }
+    var text = ev.clipboardData ? ev.clipboardData.getData('text') : '';
+    if (text.indexOf(',') === -1) { return; }
+    var n = window.ProameFieldRules.parseNumber(text);
+    if (isNaN(n)) { return; }
+    ev.preventDefault();
+    t.setRangeText((n < 0 ? '-' : '') + String(Math.trunc(Math.abs(n))), t.selectionStart, t.selectionEnd, 'end');
+    applyNumber(t);
+  });
+
   /* Interval types (§3.3): two ends, each its own input. Kinds that carry native limits (§3.2). */
   var INTERVAL_BASE = { 'date-range': 'date', 'time-range': 'time', 'datetime-range': 'datetime' };
   var END_INPUT = { date: 'date', time: 'time', datetime: 'datetime-local' };
@@ -414,19 +428,23 @@
     return R.formatNumber(R.parseNumber(v), dec, { money: money });
   }
 
-  /* Answers stored with a submission: [{ key, label, value }]. */
+  /* Answers stored with a submission: [{ key, label, value, raw }]. `value` is the pt-BR display text (inbox, export);
+     `raw` is canonical: number, YYYY-MM-DD / HH:MM / YYYY-MM-DDTHH:MM, boolean for checkbox, {ini, fim} for intervals. */
   function answersFor(fields, form) {
+    var R = window.ProameFieldRules;
     var out = [];
     fields.forEach(function (f) {
       var v = readValue(f, form);
       var val;
+      var raw = v;
       if (isInterval(f)) { val = intervalAnswer(f.type, v); }
       else if (f.type === 'checkbox') { val = v ? 'Sim' : 'Não'; }
-      else if (NUMERIC[f.type]) { val = v === '' ? '' : numberAnswer(f, v); }
+      else if (NUMERIC[f.type]) { val = v === '' ? '' : numberAnswer(f, v); raw = v === '' ? '' : R.parseNumber(v); }
       else { val = v; }
-      out.push({ key: f.key, label: f.label, value: val });
+      out.push({ key: f.key, label: f.label, value: val, raw: raw });
       if (isChoice(f) && String(v) === OTHER) {
-        out.push({ key: f.key + '_outro', label: 'Qual?', value: form.elements[f.key + '_outro'].value.trim() });
+        var other = form.elements[f.key + '_outro'].value.trim();
+        out.push({ key: f.key + '_outro', label: 'Qual?', value: other, raw: other });
       }
     });
     return out;
