@@ -225,7 +225,7 @@ S19 is never empty after normal use. These actions append an entry (time, admini
 ### F10. Shared interaction rules
 
 - Confirmation dialogs: title states the object and the action; primary button repeats the verb; the safe button is labelled with the safe verb ("Manter edital"); focus starts on the safe button for destructive actions.
-- Toasts: bottom-centre on mobile, bottom-left on desktop, 5 s, `role="status"`, never the only record of an error.
+- Toasts: bottom-centre on mobile, bottom-left on desktop, 5 s (W8-03: paused on hover or focus), `aria-live="polite"` region (W8-02), never the only record of an error.
 - Every admin list has loading (skeleton), empty and error states per `code-principles.md § UI Rendering`.
 - **200% zoom pass criterion:** at 200% browser zoom there is no loss of content or function and no two-dimensional scroll (vertical scroll only), on every route.
 - Theme, accent and heading-font choices persist across reloads; none of them is written until the user chooses (section 5.6).
@@ -547,7 +547,7 @@ Closed with no action: W3-03 (the F4 return route works for in-app navigation; t
 |-------|------|
 | W7-01 | Signup hint: "Depois de enviar, a equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informar." Success: "Recebemos a sua inscrição em {projeto}. A equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informou." |
 | W7-02 | "Publicar nova versão" of the term opens a confirmation dialog: title "Publicar a versão {N} do termo?"; body "As próximas inscrições passam a aceitar este texto. As inscrições antigas continuam ligadas à versão em que foram aceitas."; buttons "Publicar versão" (primary) / "Voltar à edição". The toast and audit entry happen only after "Publicar versão". |
-| W7-04 | One name for the term: "Termo de uso dos dados pessoais" (dialog title, admin section title); page help "leia o termo de uso dos dados pessoais"; audit "Termo de uso dos dados publicado: versão {N}". |
+| W7-04 | One name for the term: "Termo de uso dos dados pessoais", in the term-help dialog title (S05) and the admin section title. The W7-02 publish-confirmation title keeps "Publicar a versão {N} do termo?" ("termo" is the short form there, since the section title is on screen behind it); page help "leia o termo de uso dos dados pessoais"; audit "Termo de uso dos dados publicado: versão {N}". |
 | W7-05 | Field label "CadÚnico"; help "Número do NIS no Cadastro Único do governo. Se não souber, procure o CRAS (Centro de Referência de Assistência Social) do seu bairro."; builder field-type label "Número NIS (CadÚnico)". |
 | W7-07 | `errorSummary` takes a heading. Signup: "Não conseguimos enviar sua inscrição. Confira os campos marcados e tente de novo." Collaboration form: "Não conseguimos enviar sua colaboração. Confira os campos marcados e tente de novo." Admin forms: "Não foi possível salvar. Confira os campos marcados e tente de novo." |
 | W7-08 | Login code: empty "Digite o código de 6 números."; wrong format "O código tem 6 números. Confira o aplicativo e digite de novo." |
@@ -562,7 +562,7 @@ Source: `Docs/Management/cross-cutting/prototype-v3-deep-review/findings/W8-acce
 
 | ID | Rule |
 |---|---|
-| W8-01 | A toast with an action (e.g. "Desfazer") moves focus to that action button when it appears. Escape dismisses it and returns focus to the element that was focused before. The toast stays persistent until it is acted on or dismissed. |
+| W8-01 | A toast with an action (e.g. "Desfazer") moves focus to that action button when it appears. Escape dismisses it and returns focus to the element that was focused before. The toast stays persistent until it is acted on or dismissed. An action toast is always persistent, whatever duration the caller passes (W9-06). |
 | W8-02 | `#toast` is always in the DOM as an `aria-live="polite"` region (never `hidden`). It is shown and hidden with a CSS class. To announce a message, clear the text first, then set the new text about 100 ms later, so a repeated or replacing message is announced again. |
 | W8-03 | Auto-hiding toasts and snackbars show for at least 5 s. The timer pauses while the pointer is over the toast or focus is inside it. A persistent or action toast has a close button labelled "Fechar". |
 | W8-04 | The error summary keeps receiving focus but has no `role=alert`. It is `role="group"` with `aria-labelledby` pointing to its heading, so it is announced once. |
@@ -586,6 +586,8 @@ The identity is fixed by the manual; this section only decides arrangement and h
 | Type | H1 large serif; body 16; line length <= 65ch | page title (`h1` element) set at the `--fs-h3` size (usage rule, 5.2) so it does not dominate; body 16; table text 14-16 |
 | Components | hero, cards, chips, galleries, long forms in one column | tables, filters, stats tiles, dialogs, side-by-side fields |
 | Images | photo slots 16:9 | none except project photo manager |
+
+Open: D14 (deep-review `design.md` §7). Until decided, §6.1 is the target and the code differs (W9-08).
 | Interactive target | >= 48 px | >= 48 px (density is spacing, not smaller controls) |
 
 ### 6.2 Page patterns
@@ -616,14 +618,14 @@ Names checked against the MudBlazor MCP `list_components` (served version 9.5.0;
 | Select, option list | `MudSelect` + `MudSelectItem` | |
 | Checkbox, switch, radios | `MudCheckBox`, `MudSwitch`, `MudRadioGroup` + `MudRadio` | |
 | Date, time | `MudDatePicker`, `MudTimePicker` | **no datetime picker**: "Intervalo de datas e horas" is two `MudDatePicker` + two `MudTimePicker`. `MudDateRangePicker` covers dates only |
-| Phone / CadÚnico mask | `MudMask` | |
+| Phone / CEP / NIS mask | `MudTextField<string>` with `Mask="@PatternMask"` (R3-6; `MudMask` avoided) | |
 | Form and validation | `MudForm` | summary built by a shared component, not per page |
 | File | `MudFileUpload` | size cap checked in the service, shown in the UI |
 | Chips | `MudChip` + `MudChipSet` | neutral by default; selected uses `Tertiary` |
 | Cards, panels | `MudCard` family, `MudPaper` (`Outlined`, `Elevation=0`) | no shadow |
 | Tables | `MudTable` (`Breakpoint`, `MudTd DataLabel`) | `MudDataGrid` is unnecessary at this size |
 | Dialogs | `MudDialog` via `IDialogService`; confirmations `MudMessageBox` | never native dialogs |
-| Toasts | `MudSnackbarProvider` + `ISnackbar` | |
+| Toasts | `MudSnackbarProvider` + `ISnackbar` | Needs a custom `ToastHost` (or snackbar Action + `RequireInteraction`/`ShowCloseIcon`/`VisibleStateDuration >= 5000`); hover/focus pause and re-announce of identical text are not built in; verify on 9.14.0 (W9-16). |
 | Inline alerts | `MudAlert` (`Severity`) | icon plus word always |
 | Skeletons, progress | `MudSkeleton`, `MudProgressLinear` | |
 | FAQ | `MudExpansionPanels`, `MudExpansionPanel` | |
@@ -879,7 +881,7 @@ Scope: only the new elements of round 2. The identity above does not change: war
 
 **10.5 Empty states (R2-I1…I4).** A flat `--surface` card with `--r-card`, a one-line heading in `--ink`, a short explanation in `--ink-2`, and a single next-step control: a primary button when the next step is an action, or a text link in `--primary` otherwise. The filtered "nothing found" variant adds a "Limpar filtros" outline button. No illustration: the existing offer icon is the only glyph, in `--ink-2`. Tokens: `--surface`, `--line`, `--ink`, `--ink-2`, `--primary`, `--outline`. App target: `MudPaper` card with `MudText`, plus `MudButton`, or a `MudAlert` for the admin lists.
 
-**10.6 Snackbar.** A single `role=status` live region, 3 s, in the same style as the existing toast (`--ink` fill, `--bg` ink, `--r-button`). It reuses `#toast` rather than adding a second region. App target: `MudSnackbar`.
+**10.6 Snackbar.** A single `aria-live="polite"` live region, 5 s (W8-03: paused on hover or focus), in the same style as the existing toast (`--ink` fill, `--bg` ink, `--r-button`). It reuses `#toast` rather than adding a second region. App target: `MudSnackbar`.
 
 **10.7 Raw hex exceptions (R2-N3).** Colours come from `styles.css` tokens only. Two raw hex values are the only allowed exceptions outside `styles.css`, both for the browser chrome: `<meta name="theme-color">` = `#166E00` (light) and `#1E201C` (dark), set in the pre-paint script of `index.html` and in `app.js`. Seed data in `data.js` keeps its own placeholder colours (project category and photo caption swatches, e.g. `#386663`, `#8a5100`); they are content, not UI styling, and no other hex literal may appear in `*.js` or `*.html`. <!-- impl decision: seed swatches in data.js treated as content, not styling; Helder to confirm (R2-N3 wording covers only theme-color) -->
 

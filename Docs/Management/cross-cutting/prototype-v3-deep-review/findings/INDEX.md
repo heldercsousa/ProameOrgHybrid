@@ -12,5 +12,6 @@ One row per wave file. Review subagents read this index before they start, so th
 | W6 Layout and critique | `W6-layout-critique.md` | 0 | 0 | 12 | D14, D15, D16 | spec: DESIGN §5.12; fixed: W6-04..08, 10, 11, 12 (rail) merged 4f55701; W6-01, 02 → D14; W6-03 → D16; W6-09 and W6-12 underline not reproduced |
 | W7 Copy (pt-BR) | `W7-copy.md` | 0 | 3 | 11 | D17–D20 | spec: DESIGN §5.13; fixed: W7-01, 02, 04, 05, 07–13 merged 66bb525; W7-03 → D17; W7-06 → D18; W7-14 → D19; W7-12 rule → D20 |
 | W8 Accessibility | `W8-accessibility.md` | 0 | 2 | 7 | — | spec: DESIGN §5.14; fixed: W8-01..09 merged 2c860ce |
+| W9 Specs and process | `W9-specs-process.md` | 0 | 4 | 14 | D21–D24 | spec+docs: W9-01..05, 07–09, 11, 12, 15, 16 (DESIGN, HANDOFF §0, sln); W9-06 fixed by ITF (see task-log); W9-10, 13, 17, 18 → D22–D24 |
 
 Baseline screenshot set: `S/review/shots/<route>_<width>_<mode>.png` and `S/review/shots/accent/<route>_<width>_<accent>.png`, where S is the session scratchpad.

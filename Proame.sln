@@ -346,7 +346,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-3-helder
 		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\design.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\design.md
 		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\plan.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\plan.md
 		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md
-		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-4-footer-and-field-types", "prototype-v3-round-4-footer-and-field-types", "{BD4BBED2-965F-573D-B641-5B202333FCA4}"
@@ -375,6 +374,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "findings", "findings", "{12
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W6-layout-critique.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W6-layout-critique.md
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W7-copy.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W7-copy.md
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W8-accessibility.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W8-accessibility.md
+		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W9-specs-process.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W9-specs-process.md
 	EndProjectSection
 EndProject
 Global

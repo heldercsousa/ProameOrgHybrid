@@ -1,7 +1,7 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W8 fix wave merged into develop (2c860ce). Next: W9 specs and process review (sonnet, HO + MudBlazor MCP). Carry over: the action-toast persistence relies on callers passing 0 (verifier warning); the W8 review used no screen reader (announcement findings are DOM-based); `acs.py` selector updated for W8; the W7-04 vs W7-02 dialog-title ambiguity.
+- **Step:** W9 triaged; docs fixes on develop; W9-06 ITF next (`app.js:103`, action toast always persistent), then gate, merge develop → main, backlog ✅.
 - **Context manifest:**
   - `design.md` (this folder)
   - `findings/INDEX.md`
@@ -280,3 +280,13 @@ ITF: W2-01b — Docs/Benchmark/prototype/v3/styles.css — root cause: the 100vh
 ITF: W4-03/04 — Docs/Benchmark/prototype/v3/app.js — root cause: the footer base bar omits "Protótipo com dados fictícios" (DESIGN §2.4), and the Instagram/YouTube `_blank` links lack the sr-only "(abre em nova aba)" — expected 3 line(s).
 
 ITF: W8-02 — Docs/Benchmark/prototype/v3/index.html — root cause: #toast live region carries the hidden attribute, so the first announcement can be lost — expected 1 line(s).
+
+## Task: W9 specs and process review (sonnet, HO + MudBlazor MCP) — Triaged
+### Changed files
+- `findings/W9-specs-process.md` (0 Critical, 4 Major, 14 Minor), `findings/INDEX.md`, `design.md` §7 (D21–D24)
+- `Docs/Benchmark/prototype/v3/DESIGN.md`: toast 5 s + pause + live region, W7-04 title scope, W8-01 action toast persistent (W9-06), mask row `MudTextField Mask`, Toasts row note (W9-16), §6.1 D14 note
+- `Docs/Benchmark/prototype/v3/HANDOFF.md`: MudBlazor 9.14.0 + MCP caveat, chip `SelectedColor`, ErrorSummary group, radio row, screen-reader gate, new §0 deep-review rules
+- `Proame.sln`: duplicate round-3 task-log entry removed (W9-12)
+- Round-4 `task-log.md` Checkpoint closed (W9-11)
+
+ITF: W9-06 — Docs/Benchmark/prototype/v3/app.js — root cause: notify() keeps the caller duration for action toasts, so an action toast can auto-hide (DESIGN W8-01) — expected 1 line(s).
