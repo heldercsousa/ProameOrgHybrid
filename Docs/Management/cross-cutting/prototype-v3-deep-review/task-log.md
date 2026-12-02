@@ -1,13 +1,48 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W7 triage done (DESIGN §5.13, D17–D20). Next: W7 fix wave (implementor haiku, worktree `task/prototype-v3-review-w7`).
+- **Step:** W7 fix wave merged into develop (66bb525). Next: W8 accessibility review (sonnet, AX). Carry over: the persistent toast (WCAG 2.2.1), the W3-04 toast-replacement warning, and the W5 bulk-insert/autofill note.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`, `findings/W7-copy.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.13
-  - `Docs/Benchmark/prototype/v3/pages-public.js`, `pages-admin*.js`, `data.js`, `forms.js`, `app.js`, `field-rules.js`
+  - `findings/INDEX.md`
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.9–§5.13
 - **Updated:** 2026-12-02
+
+## Task: W7 fix wave (implementor haiku, worktree `task/prototype-v3-review-w7`) — Done
+### Changed files
+- `Docs/Benchmark/prototype/v3/app.js`: `errorSummary` takes an optional heading
+- `forms.js`: `bindSubmit` passes the heading on
+- `data.js`, `field-rules.js`, `pages-public.js`, `pages-admin.js`, `pages-admin-projects.js`, `pages-admin-system.js`: the W7 strings in DESIGN §5.13
+
+### Commits
+- d9348f1: implementor; W7-01, 02, 04, 05, 07–13
+- 0790644: ITF; the admin heading on pages-summary and cfg-summary
+- 66bb525: ITF; the W7-10 sentence, a verifier mismatch
+
+### Verification evidence
+- Gate run against w7 on :8777:
+
+  | Harness | Result |
+  |---|---|
+  | rules_test | 186/186 |
+  | t3a | 27 |
+  | t3b | 30 |
+  | t4a | 20 |
+  | t4a_fix | 19 |
+  | t4b | 111 |
+  | t5 | 16 |
+  | acs4 | 11/11 |
+  | acs | 31/31 |
+  | t1_footer | ALL PASS |
+  | matrix | overflow 0, console errors 0, axe serious/critical 0 |
+
+- **Harness update:** `rules_test` line 22 now expects "Número NIS (CadÚnico)". The W7-05 spec changed this label, so the code was right and only the harness was out of date.
+- After 66bb525, t5, acs4, acs and matrix were re-run and are still green.
+
+### Verifier (haiku)
+- **Verdict:** FAIL, with 1 mismatch (W7-10, fixed in 66bb525) and 1 ambiguity.
+- **Ambiguity (accepted):** W7-04 says "dialog title", but W7-02 fixes the exact publish-dialog title "Publicar a versão {N} do termo?". The more specific row wins.
+- **Checked unchanged:** consent text (D17), the "oferta" labels (D18) and the CSV toast (D19).
 
 ## Task: W7 triage (orchestrator)
 - 0 Critical, 3 Major, 11 Minor. Fix wave: W7-01, 02 (Major), 04, 05, 07–13 (exact strings in DESIGN §5.13).
