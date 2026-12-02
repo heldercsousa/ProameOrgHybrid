@@ -89,3 +89,7 @@ Merge 53859f9 (no-ff). The task-log conflict was resolved in favour of the branc
 - The exception-registry row for sonnet review subagents was added on 2026-12-02.
 - The W1 reviewer skipped the locked skills because `ux:*` was not in its skill list. Fix: from now on, briefs give the on-disk `SKILL.md` path (design.md §2) and require one line per skill saying it was "invoked/read".
 - The W2 reviewer said it skimmed `references/examples.md` and parts of the other IA references. From W3 on, briefs require a full read of each listed reference file, plus one "read:" line per file in the findings.
+
+ITF: W2-01 — Docs/Benchmark/prototype/v3/styles.css — root cause: `.rail-inner` has no bottom padding, so the fixed Protótipo button covers the Ajuda and Novidades rail links at 1280×800 — expected 1 line(s).
+ITF: W2-04 — Docs/Benchmark/prototype/v3/admin-shell.js — root cause: rail label "Configurações (Root)" differs from the S18 h1 and implies non-Root admins have no access — expected 1 line(s).
+ITF: W2-05 — Docs/Benchmark/prototype/v3/app.js — root cause: syncTitle gives admin routes no area cue — expected 2 line(s).

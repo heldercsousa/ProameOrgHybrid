@@ -107,7 +107,7 @@ Admin nav groups (plain sentence-case headings, no all-caps):
 - Painel
 - Conteúdo: Páginas e contato, Projetos, Editais
 - Participação: Inscrições, Ofertas
-- Sistema: Administradores, Configurações (Root), Auditoria
+- Sistema: Administradores, Configurações (editing is Root only; others see it read-only, W2-04), Auditoria
 - Suporte: Ajuda, Novidades
 
 Admin top bar: logo, current section title (an `h1` in the content, not in the bar), "?" help button (opens the page-help dialog from `pageHelp`), **"Ver site"** link (to `#/`, same tab; v2 parity, `v2/app.js` lines 250 and 273), "Sair". Breadcrumb only on S13 (Projetos > Editar projeto).
