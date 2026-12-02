@@ -376,6 +376,164 @@
     return validateSingle(f, baseOf(f.type), value);
   }
 
+  /* ---- §3.5 hints (what the person sees before any error) ---- */
+  var NOUN_SIMPLE = { date: 'data', time: 'hora', datetime: 'data e hora' };
+  var RULE_HINT = { lt: MSG.ruleLt, lte: MSG.ruleLte, eq: MSG.ruleEq };
+
+  function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  /* Lower-case limit phrase ("entre A e B", "a partir de A", "até B") or '' when there is no limit to describe.
+     Numbers: a blank min or a min of 0 is not described (§3.5). Dates and datetimes read "de A a B". */
+  function limitSentence(f) {
+    var base = baseOf(f.type);
+    var numeric = base === 'number' || base === 'money';
+    var minSet = !isEmptyValue(f.min);
+    var maxSet = !isEmptyValue(f.max);
+    var lo = minSet ? limitText(f, 'min', resolveLimit(f, 'min')) : null;
+    var hi = maxSet ? limitText(f, 'max', resolveLimit(f, 'max')) : null;
+    if (minSet && maxSet) {
+      return base === 'date' || base === 'datetime' ? 'de ' + lo + ' a ' + hi : 'entre ' + lo + ' e ' + hi;
+    }
+    if (minSet && (!numeric || Number(f.min) !== 0)) { return 'a partir de ' + lo; }
+    if (maxSet) { return 'até ' + hi; }
+    return '';
+  }
+
+  function hint(field) {
+    var f = normalizeField(field);
+    var base = baseOf(f.type);
+    var out = [];
+    var s = limitSentence(f);
+    if (s) {
+      if (base === 'money') { out.push('Valor em reais, ' + s + '.'); }
+      else if (isInterval(f.type)) { out.push('Início e fim: ' + capitalize(s) + '.'); }
+      else { out.push(capitalize(s) + '.'); }
+    }
+    if (base === 'number' && f.numberKind === 'decimal') { out.push('Até ' + f.decimals + ' casas decimais.'); }
+    if ((base === 'text' || base === 'textarea') && f.minLength > 0) { out.push('Mínimo de ' + f.minLength + ' caracteres.'); }
+    if (isInterval(f.type) && RULE_HINT[f.rule]) { out.push(RULE_HINT[f.rule]); }
+    return out.join(' ');
+  }
+
+  /* ---- §4 configuration matrix, checked live and on save. Returns [{id, level, setting, msg}] in C-number order. ---- */
+  var C1_NEG_MIN = 'Para aceitar valores negativos, informe um mínimo negativo.';
+  var C1_MSG = 'O mínimo não pode ser maior que o máximo.';
+
+  function isWhole(v) { return typeof v === 'number' && Number.isInteger(v); }
+
+  /* Options that count toward the list size and duplicates: non-blank entries, plus "Outro" when allowed. */
+  function selectEntries(f) {
+    var list = (Array.isArray(f.options) ? f.options : []).filter(function (o) { return !isEmptyValue(o); })
+      .map(function (o) { return String(o).trim(); });
+    if (f.allowOther) { list.push('Outro'); }
+    return list;
+  }
+
+  function checkConfig(field) {
+    var f = normalizeField(field);
+    var base = baseOf(f.type);
+    var iv = isInterval(f.type);
+    var numeric = base === 'number' || base === 'money';
+    var textLike = base === 'text' || base === 'textarea';
+    var dateLike = !!FORMAT_RE[base];
+    var minSet = !isEmptyValue(f.min);
+    var maxSet = !isEmptyValue(f.max);
+    var out = [];
+    function add(id, level, setting, msg) { out.push({ id: id, level: level, setting: setting, msg: msg }); }
+    var lo = dateLike ? resolveLimit(f, 'min') : null;
+    var hi = dateLike ? resolveLimit(f, 'max') : null;
+
+    // C-1: effective min > max (blank number min counts as 0; "Hoje" resolved now)
+    if (numeric) {
+      if (maxSet && effectiveMin(f) > Number(f.max)) { add('C-1', 'block', 'min', isEmptyValue(f.min) ? C1_NEG_MIN : C1_MSG); }
+    } else if (textLike) {
+      if (isWhole(f.minLength) && isWhole(f.maxLength) && f.minLength > f.maxLength) { add('C-1', 'block', 'minLength', C1_MSG); }
+    } else if (dateLike && lo !== null && hi !== null && compareValues(lo, hi) > 0) {
+      add('C-1', 'block', 'min', C1_MSG);
+    }
+
+    // C-2: min = max (warning)
+    if (numeric && minSet && maxSet && Number(f.min) === Number(f.max)) { add('C-2', 'warn', 'max', 'Só um valor será aceito.'); }
+    if (dateLike && lo !== null && hi !== null && lo === hi) { add('C-2', 'warn', 'max', 'Só um valor será aceito.'); }
+
+    // C-3: integer kind with fractional limits
+    if (base === 'number' && f.numberKind !== 'decimal') {
+      if (minSet && !Number.isInteger(Number(f.min))) { add('C-3', 'block', 'min', 'Use números inteiros no mínimo e no máximo.'); }
+      if (maxSet && !Number.isInteger(Number(f.max))) { add('C-3', 'block', 'max', 'Use números inteiros no mínimo e no máximo.'); }
+    }
+
+    // C-4: more decimals than the field allows (money 2, decimal kind = decimals)
+    if (numeric && (base === 'money' || f.numberKind === 'decimal')) {
+      var d = decimalsOf(f);
+      if (minSet && decimalPlaces(Number(f.min)) > d) { add('C-4', 'block', 'min', 'Use no máximo ' + d + ' casas decimais.'); }
+      if (maxSet && decimalPlaces(Number(f.max)) > d) { add('C-4', 'block', 'max', 'Use no máximo ' + d + ' casas decimais.'); }
+    }
+
+    // C-5: decimal places outside 1-4
+    if (base === 'number' && f.numberKind === 'decimal' && !(Number.isInteger(f.decimals) && f.decimals >= 1 && f.decimals <= 4)) {
+      add('C-5', 'block', 'decimals', 'Escolha de 1 a 4 casas decimais.');
+    }
+
+    // C-6: money cannot be negative
+    if (base === 'money' && minSet && Number(f.min) < 0) { add('C-6', 'block', 'min', 'Valor em reais não pode ser negativo.'); }
+
+    // C-7a / C-7b / C-8: text lengths
+    if (textLike) {
+      var cap = DEFAULTS[base].cap;
+      if (!isWhole(f.maxLength) || f.maxLength < 1 || f.maxLength > cap) {
+        add('C-7a', 'block', 'maxLength', 'Informe um número inteiro entre 1 e ' + cap + '.');
+      }
+      if (!isEmptyValue(f.minLength) && (!isWhole(f.minLength) || f.minLength < 0 || f.minLength > cap)) {
+        add('C-7b', 'block', 'minLength', 'Informe um número inteiro entre 0 e ' + cap + '.');
+      }
+      if (isWhole(f.minLength) && f.minLength > 0 && !f.required) {
+        add('C-8', 'warn', 'minLength', 'Vale quando a pessoa preencher.');
+      }
+    }
+
+    // C-9 / C-10 / C-17: interval rules
+    if (iv && f.rule === 'eq') {
+      add('C-9', 'warn', 'rule', 'Com a regra "igual", início e fim terão o mesmo valor. Um campo simples de ' + NOUN_SIMPLE[base] + ' pode ser mais fácil.');
+    }
+    if (iv && !f.startRequired && !f.endRequired) {
+      add('C-10', 'warn', 'startRequired', 'Campo opcional: a pessoa pode deixar início e fim em branco.');
+    }
+
+    // C-12 .. C-14: select options
+    if (base === 'select') {
+      var entries = selectEntries(f);
+      if (f.display === 'radios' && entries.length > 6) {
+        add('C-12', 'warn', 'display', 'Com mais de 6 opções, a lista suspensa é mais fácil de usar.');
+      }
+      if (entries.length < 2) { add('C-13', 'block', 'options', 'Informe pelo menos 2 opções.'); }
+      var firstText = {};
+      var reported = {};
+      entries.forEach(function (text) {
+        var key = text.toLowerCase();
+        if (firstText[key] === undefined) { firstText[key] = text; }
+        else if (!reported[key]) {
+          reported[key] = true;
+          add('C-14', 'block', 'options', 'A opção "' + firstText[key] + '" aparece mais de uma vez.');
+        }
+      });
+    }
+
+    // C-15: label
+    if (isEmptyValue(f.label)) { add('C-15', 'block', 'label', 'Informe o rótulo do campo.'); }
+
+    // C-16: "Data fixa" with no value (stored as an empty string; an absent key is "Sem limite")
+    if (dateLike && f.min === '') { add('C-16', 'block', 'min', 'Informe a data do limite.'); }
+    if (dateLike && f.max === '') { add('C-16', 'block', 'max', 'Informe a data do limite.'); }
+
+    // C-17: lt with a single possible value
+    if (iv && f.rule === 'lt' && lo !== null && hi !== null && lo === hi) {
+      add('C-17', 'block', 'min', 'Com a regra "início antes do fim", os limites precisam permitir pelo menos dois valores.');
+    }
+    return out;
+  }
+
+  api.checkConfig = checkConfig;
+  api.hint = hint;
   api.TYPES = TYPES;
   api.TYPE_SETTINGS = TYPE_SETTINGS;
   api.DEFAULTS = DEFAULTS;
