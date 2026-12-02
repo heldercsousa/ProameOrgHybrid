@@ -1,7 +1,7 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W0 done. Round 4 is merged (develop = main = 6f1351b) and the review artefacts are set up. Next: the exception-registry entry, the baseline screenshots, then W1 (visual identity).
+- **Step:** W0 done: the exception entry is in (0d3cd62), the backlog item is 🟡 (2628340), and 168 baseline shots are in `S/review/shots/`. W1 review subagent (sonnet) dispatched. Next: triage W1, then the W1 fix wave.
 - **Context manifest:**
   - `design.md` (this folder)
   - `findings/INDEX.md`
