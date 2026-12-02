@@ -8,6 +8,11 @@
 |--------|---------|--------|
 | 2026-11 | Admin guided tutor | 💡 Pending |
 | 2026-11 | Admin help center (FAQ + user guide) | 💡 Pending |
+| — | Legal and data-protection compliance (LGPD) | 💡 Pending |
+| 2026-12-02 | ↳ ER model: unified person record and confidential-data readers | 💡 Pending |
+| 2026-12-02 | ↳ Evaluate PostgreSQL masking of sensitive data | 💡 Pending |
+| 2026-12-02 | ↳ Privacy policy page and link | 💡 Pending |
+| — | ↳ MANDATORY before production launch: lawyer review of consent and legal texts | 💡 Pending |
 <!-- BACKLOG:GENERATED:END business-features -->
 
 ## Cross-cutting
@@ -34,4 +39,9 @@
 | 2026-12 | Visual identity manual (brand guidelines) | 💡 Pending |
 | 2026-12 | Web head interactive render mode for admin | 💡 Pending |
 | 2026-12 | YouTube channel media feed (investigation) | 💡 Pending |
+| — | Security management patterns | 💡 Pending |
+| 2026-12-02 | ↳ Admin and root profiles with invite-and-activate flow | 💡 Pending |
+| 2026-12-02 | ↳ API endpoint security patterns | 💡 Pending |
+| 2026-12-02 | ↳ Front-end and back-end security integration | 💡 Pending |
+| 2026-12-02 | ↳ Sensitive-data masking (see LGPD item) | 💡 Pending |
 <!-- BACKLOG:GENERATED:END dev-cycle-craft -->
