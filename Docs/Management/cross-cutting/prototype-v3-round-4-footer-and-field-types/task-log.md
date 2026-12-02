@@ -10,3 +10,37 @@
   - `Docs/Benchmark/prototype/v3/pages-admin-projects.js` (FIELD_TYPES 16-19, builderItemHtml ~200, new field ~429)
   - `Docs/Benchmark/prototype/v3/data.js` (field() 6, seeds 222/241-246)
 - **Updated:** 2026-12-02
+
+---
+## Task: T3b Public forms: numbers, text, hints, error a11y
+**Plan:** Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/plan.md
+**Status:** To Review
+**Started:** 2026-12-02
+**Completed:** 2026-12-02
+
+### Changed files:
+- `Docs/Benchmark/prototype/v3/forms.js`
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/design.md` (dated note, T3b)
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/plan.md` (Task 3b boxes ticked)
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/task-log.md`
+
+### Build notes
+Build: n/a (prototype, no .NET change) | Scratch: t3b_forms.py 30/30, rules_test.py 141/141, t3a_forms.py 27/27 | 0 console errors
+Files written and re-read: forms.js (listener, fieldHtml, validateField, answersFor), design.md note, plan.md ticks
+
+### AC matrix (T3b)
+| AC | Implementation | Test |
+|---|---|---|
+| AC-R4-3b | forms.js applyNumber / fieldHtml NUMERIC branch, hint in help | t3b: integer, decimal, money hint, out-of-range message |
+| AC-R4-3c | allowNeg from effectiveMin < 0 | t3b: blank min "-5" -> "5"; min -10 keeps "-5" |
+| AC-R4-3f | maxlength + counter c-key; validateValue for text/textarea | t3b: 10/20 message, "10/1000", aria-live polite |
+| AC-R4-4c | checkbox validateValue, aria-required | t3b: checkbox message and aria-invalid |
+| AC-R4-4e | required before validateValue; empty optional skips | t3b: required-only message; optional submits |
+| AC-R4-4f | aria-required, aria-invalid, describedby, summary focus | t3b: attributes and activeElement = form-summary |
+| Review Focus 1 | parseNumber on display value | t3b: paste "R$ 1.234,56" -> "1.234,56", canonical 1234.56 |
+| Review Focus 2 | applyNumber caret from right | t3b: Backspace after "1" in 1.234 -> "234", caret 0 |
+
+### Spec notes / deviations
+- Spec note in design.md (T3b): number and money answers store the formatNumber display string, as interval answers already do.
+- Review Focus 2 says "press Delete" after "1"; that removes the ".", not the digit. The scratch test uses Backspace (deletes the digit before the separator).
+- Open (not changed): on an integer field, pasting "1.234,56" gives "123.456" because "," is dropped, not truncated. Needs a Helder decision.

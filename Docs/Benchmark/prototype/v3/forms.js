@@ -15,7 +15,6 @@
     cep: 'CEP incompleto.',
     nis: 'NIS incompleto: são 11 dígitos.',
     email: 'Informe um e-mail válido, como nome@exemplo.com.',
-    number: 'Informe um número.',
     consent: 'Marque para concordar com o uso dos seus dados.',
     other: 'Informe qual.',
     phoneIntl: 'Telefone internacional incompleto. Use + código do país e o número.'
@@ -38,7 +37,11 @@
      (so "+55 61 99999-9999" becomes "(61) 99999-9999"). Values are personal data: never logged.
      R3-3: a phone value that starts with "+" is international: no BR mask, "+" plus up to 15 digits. */
   var MASK_DIGITS = { phone: 11, cep: 8, nis: 11 };
-  var INPUTMODE = { phone: 'tel', cep: 'numeric', nis: 'numeric', number: 'numeric', email: 'email' };
+  var INPUTMODE = { phone: 'tel', cep: 'numeric', nis: 'numeric', email: 'email' };
+  /* §3.1: number and money are text inputs formatted live by field-rules.formatLive. */
+  var NUMERIC = { number: true, money: true };
+  var COUNTER_DEBOUNCE_MS = 300;
+  var counterTimer = null;
 
   function isIntlPhone(raw) { return String(raw).trim().charAt(0) === '+'; }
 
@@ -79,9 +82,32 @@
     input.value = formatMask(kind, maskDigits(kind, input.value));
   }
 
+  /* §3.1 live number format. The caret keeps its place by counting the digits to its right (field-rules.formatLive). */
+  function applyNumber(input) {
+    var R = window.ProameFieldRules;
+    var pos = input.selectionStart === null ? input.value.length : input.selectionStart;
+    var out = R.formatLive(input.value, input.getAttribute('data-num'), Number(input.getAttribute('data-dec')),
+      input.hasAttribute('data-neg'), input.value.length - pos);
+    input.value = out.text;
+    var caret = out.text.length - out.caretFromRight;
+    input.setSelectionRange(caret, caret);
+  }
+
+  /* §3.4 live "N/max" counter, debounced; aria-live=polite is on the counter element. */
+  function updateCounter(input) {
+    var el = document.getElementById(input.getAttribute('data-counter'));
+    if (!el) { return; }
+    clearTimeout(counterTimer);
+    counterTimer = setTimeout(function () { el.textContent = input.value.length + '/' + input.maxLength; }, COUNTER_DEBOUNCE_MS);
+  }
+
   document.addEventListener('input', function (ev) {
-    var kind = ev.target && ev.target.getAttribute ? ev.target.getAttribute('data-mask') : null;
-    if (kind) { applyMask(ev.target, kind); }
+    var t = ev.target;
+    if (!t || !t.getAttribute) { return; }
+    var kind = t.getAttribute('data-mask');
+    if (kind) { applyMask(t, kind); }
+    if (t.hasAttribute('data-num')) { applyNumber(t); }
+    if (t.hasAttribute('data-counter')) { updateCounter(t); }
   });
 
   /* Interval types (§3.3): two ends, each its own input. Kinds that carry native limits (§3.2). */
@@ -173,7 +199,10 @@
   /* Field renderer for the types: text, phone, email, number, date, time, select, choice-cards, textarea, checkbox, datetime-range. */
   function fieldHtml(f) {
     var id = 'f-' + f.key;
-    var help = f.type === 'phone' ? PHONE_HELP : (f.help || '');
+    var R = window.ProameFieldRules;
+    var norm = R.normalizeField(f);
+    /* §3.5: the generated hint is appended after the admin's help text. */
+    var help = [f.type === 'phone' ? PHONE_HELP : (f.help || ''), R.hint(f)].filter(Boolean).join(' ');
     var helpId = help ? 'h-' + f.key : '';
     var describe = (helpId ? helpId + ' ' : '') + 'e-' + f.key;
     var req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="caption">(opcional)</span>';
@@ -186,7 +215,7 @@
     var reqAttr = f.required || req.indexOf('class="req"') >= 0 ? ' aria-required="true"' : '';
 
     if (f.type === 'checkbox') {
-      return '<div class="field"><div class="check"><input type="checkbox" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '">' +
+      return '<div class="field"><div class="check"><input type="checkbox" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '"' + reqAttr + '>' +
         '<label for="' + id + '">' + esc(f.label) + '</label></div>' + helpHtml + err + '</div>';
     }
     if (isInterval(f)) {
@@ -207,21 +236,35 @@
     }
     if (f.type === 'select' || f.type === 'choice-cards') { return choiceHtml(f, req, helpHtml, err, reqAttr); }
     var ctl;
-    if (f.type === 'textarea') {
-      ctl = '<textarea class="input" id="' + id + '" name="' + f.key + '" rows="4"' + (f.maxLength ? ' maxlength="' + f.maxLength + '"' : '') + ' aria-describedby="' + describe + '"' + reqAttr + '></textarea>';
+    var counter = '';
+    /* §3.4: "N/max" counter under text and texto longo; the counter element carries aria-live=polite. */
+    var counterAttr = ' data-counter="c-' + f.key + '"';
+    var counterHtml = '<p class="caption" id="c-' + f.key + '" aria-live="polite">0/' + norm.maxLength + '</p>';
+    if (NUMERIC[f.type]) {
+      /* §3.1: text input, formatted live; money carries the R$ prefix; "-" only when the effective minimum is < 0. */
+      var numKind = f.type === 'number' && norm.numberKind === 'decimal' ? 'decimal' : (f.type === 'money' ? 'decimal' : 'integer');
+      var dec = f.type === 'money' ? 2 : (numKind === 'decimal' ? norm.decimals : 0);
+      var allowNeg = f.type === 'number' && R.effectiveMin(norm) < 0;
+      ctl = '<input class="input" id="' + id + '" name="' + f.key + '" type="text" inputmode="' + (numKind === 'integer' ? 'numeric' : 'decimal') +
+        '" data-num="' + numKind + '" data-dec="' + dec + '"' + (allowNeg ? ' data-neg="1"' : '') +
+        ' aria-describedby="' + describe + '"' + reqAttr + '>';
+      if (f.type === 'money') { ctl = '<div class="input-row"><span class="caption" aria-hidden="true">R$</span>' + ctl + '</div>'; }
+    } else if (f.type === 'textarea') {
+      ctl = '<textarea class="input" id="' + id + '" name="' + f.key + '" rows="4" maxlength="' + norm.maxLength + '"' + counterAttr + ' aria-describedby="' + describe + '"' + reqAttr + '></textarea>';
+      counter = counterHtml;
     } else {
       var extra = '';
       if (f.key === 'nome') { extra = ' autocomplete="name"'; }
       if (f.key === 'telefone') { extra = ' autocomplete="tel"'; }
       if (f.type === 'email') { extra = ' autocomplete="email"'; }
       if (INPUTMODE[f.type]) { extra += ' inputmode="' + INPUTMODE[f.type] + '"'; }
-      if (f.type === 'number') { extra += ' min="0"'; }
       if (MASK_DIGITS[f.type]) { extra += ' data-mask="' + f.type + '"'; }
       if (LIMITED[f.type]) { extra += limitAttrs(f); }
+      if (f.type === 'text') { extra += ' maxlength="' + norm.maxLength + '"' + counterAttr; counter = counterHtml; }
       ctl = '<input class="input" id="' + id + '" name="' + f.key + '" type="' + inputType(f.type) + '"' + extra +
         ' aria-describedby="' + describe + '"' + reqAttr + '>';
     }
-    return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + ctl + helpHtml + err + '</div>';
+    return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + ctl + counter + helpHtml + err + '</div>';
   }
 
   function readValue(f, form) {
@@ -259,7 +302,6 @@
 
   /* Returns the message for one field ('' when valid) and updates its inline error. */
   function validateField(f, form) {
-    if (f.type === 'checkbox') { return ''; }
     var v = readValue(f, form);
     var R = window.ProameFieldRules;
     if (isInterval(f)) {
@@ -276,13 +318,18 @@
     var el = controlOf(f, form);
     var digits = String(v).replace(/\D/g, '');
     /* requiredMessage: optional per-field wording (R2-H3). */
-    if (f.required && !v) { msg = f.type === 'select' || f.type === 'choice-cards' ? MSG.choose : (f.requiredMessage || MSG.required); }
+    if (f.type === 'checkbox') { msg = R.validateValue(f, v) || ''; }
+    else if (f.required && !v) { msg = f.type === 'select' || f.type === 'choice-cards' ? MSG.choose : (f.requiredMessage || MSG.required); }
+    /* §4 runtime order: an empty optional field skips the checks below. */
+    else if (!v) { msg = ''; }
+    /* Steps 2-4 for number, money, text and texto longo come from field-rules (one comparator per kind). */
+    else if (NUMERIC[f.type]) { msg = R.validateValue(f, R.parseNumber(v)) || ''; }
+    else if (f.type === 'text' || f.type === 'textarea') { msg = R.validateValue(f, v) || ''; }
     else if (v && f.type === 'phone' && isIntlPhone(v) && (digits.length < 8 || digits.length > 15)) { msg = MSG.phoneIntl; }
     else if (v && f.type === 'phone' && !isIntlPhone(v) && !/^\d{10,11}$/.test(digits)) { msg = MSG.phone; }
     else if (v && f.type === 'cep' && digits.length !== 8) { msg = MSG.cep; }
     else if (v && f.type === 'nis' && digits.length !== 11) { msg = MSG.nis; }
     else if (v && f.type === 'email' && !el.checkValidity()) { msg = MSG.email; }
-    else if (v && f.type === 'number' && Number(v) <= 0) { msg = MSG.number; }
     setError(f, msg, el);
     return msg;
   }
@@ -358,6 +405,15 @@
     return v.ini ? fmt(v.ini) : (v.fim ? fmt(v.fim) : '');
   }
 
+  /* Number and money answer in pt-BR through formatNumber (§3.1); decimals as the field's own setting. */
+  function numberAnswer(f, v) {
+    var R = window.ProameFieldRules;
+    var n = R.normalizeField(f);
+    var money = f.type === 'money';
+    var dec = money ? 2 : (n.numberKind === 'decimal' ? n.decimals : 0);
+    return R.formatNumber(R.parseNumber(v), dec, { money: money });
+  }
+
   /* Answers stored with a submission: [{ key, label, value }]. */
   function answersFor(fields, form) {
     var out = [];
@@ -366,6 +422,7 @@
       var val;
       if (isInterval(f)) { val = intervalAnswer(f.type, v); }
       else if (f.type === 'checkbox') { val = v ? 'Sim' : 'Não'; }
+      else if (NUMERIC[f.type]) { val = v === '' ? '' : numberAnswer(f, v); }
       else { val = v; }
       out.push({ key: f.key, label: f.label, value: val });
       if (isChoice(f) && String(v) === OTHER) {
