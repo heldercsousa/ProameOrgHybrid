@@ -16,8 +16,6 @@
     nis: 'NIS incompleto: são 11 dígitos.',
     email: 'Informe um e-mail válido, como nome@exemplo.com.',
     number: 'Informe um número.',
-    range: 'Informe o início e o fim.',
-    rangeOrder: 'O fim deve ser depois do início.',
     consent: 'Marque para concordar com o uso dos seus dados.',
     other: 'Informe qual.',
     phoneIntl: 'Telefone internacional incompleto. Use + código do país e o número.'
@@ -86,11 +84,30 @@
     if (kind) { applyMask(ev.target, kind); }
   });
 
-  /* Control id for a field; error-summary anchors point here. datetime-range links to its start input. */
-  function controlId(f) { return f.type === 'datetime-range' ? 'f-' + f.key + '_ini' : 'f-' + f.key; }
+  /* Interval types (§3.3): two ends, each its own input. Kinds that carry native limits (§3.2). */
+  var INTERVAL_BASE = { 'date-range': 'date', 'time-range': 'time', 'datetime-range': 'datetime' };
+  var END_INPUT = { date: 'date', time: 'time', datetime: 'datetime-local' };
+  var LIMITED = { date: true, time: true, datetime: true };
+  function isInterval(f) { return Object.prototype.hasOwnProperty.call(INTERVAL_BASE, f.type); }
+
+  /* Control id for the error-summary link. An interval links to the end that is marked invalid (§3.3). */
+  function controlId(f, form) {
+    if (isInterval(f)) {
+      return 'f-' + f.key + (form.elements[f.key + '_fim'].getAttribute('aria-invalid') === 'true' ? '_fim' : '_ini');
+    }
+    return 'f-' + f.key;
+  }
 
   function inputType(t) {
-    return { phone: 'tel', email: 'email', number: 'number', date: 'date', time: 'time', text: 'text' }[t] || 'text';
+    return { phone: 'tel', email: 'email', number: 'number', date: 'date', time: 'time', datetime: 'datetime-local', text: 'text' }[t] || 'text';
+  }
+
+  /* Native min/max attributes from field-rules (§3.2): "Hoje" is already resolved there. */
+  function limitAttrs(f) {
+    var R = window.ProameFieldRules;
+    var lo = R.resolveLimit(f, 'min');
+    var hi = R.resolveLimit(f, 'max');
+    return (lo !== null ? ' min="' + esc(lo) + '"' : '') + (hi !== null ? ' max="' + esc(hi) + '"' : '');
   }
 
   /* Options as { value, text }; a bare string is a label without description. allowOther appends the Outro option. */
@@ -120,7 +137,8 @@
     var id = 'f-' + f.key;
     var opts = normalizeOptions(f);
     var describe = (f.help ? 'h-' + f.key + ' ' : '') + 'e-' + f.key;
-    if (opts.length > 6) {
+    /* §2 Exibição: "Lista suspensa" forces a dropdown, "Botões de opção" forces radios, "Automática" (default) uses R3-1. */
+    if (f.display === 'select' || (f.display !== 'radios' && opts.length > 6)) {
       return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + helpHtml +
         '<select class="input" id="' + id + '" name="' + f.key + '" data-choice="' + f.key + '" aria-describedby="sh-' + f.key + ' ' + describe + '"' + reqAttr + '>' +
         '<option value="">Escolha uma opção</option>' +
@@ -171,12 +189,21 @@
       return '<div class="field"><div class="check"><input type="checkbox" id="' + id + '" name="' + f.key + '" aria-describedby="' + describe + '">' +
         '<label for="' + id + '">' + esc(f.label) + '</label></div>' + helpHtml + err + '</div>';
     }
-    if (f.type === 'datetime-range') {
-      return '<fieldset class="field fieldset"><legend class="field-label">' + esc(f.label) + req + '</legend>' + helpHtml +
-        '<div class="datetime-pair">' +
-        '<div><label for="' + id + '_ini">Início</label><input class="input" type="datetime-local" id="' + id + '_ini" name="' + f.key + '_ini" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
-        '<div><label for="' + id + '_fim">Fim</label><input class="input" type="datetime-local" id="' + id + '_fim" name="' + f.key + '_fim" aria-describedby="' + describe + '"' + reqAttr + '></div>' +
-        '</div>' + err + '</fieldset>';
+    if (isInterval(f)) {
+      /* §3.3: the legend has no marker; each end carries its own marker and aria-required (§4 per-end required). */
+      var n = window.ProameFieldRules.normalizeField(f);
+      var endHtml = function (end) {
+        var endRequired = end === 'ini' ? n.startRequired : n.endRequired;
+        var name = f.key + '_' + end;
+        var marker = endRequired
+          ? ' <span class="req" aria-hidden="true">*</span><span class="sr-only">obrigatório</span>'
+          : ' <span class="caption">(opcional)</span>';
+        return '<div><label for="f-' + name + '">' + (end === 'ini' ? 'Início' : 'Fim') + marker + '</label>' +
+          '<input class="input" type="' + END_INPUT[INTERVAL_BASE[f.type]] + '" id="f-' + name + '" name="' + name + '" aria-describedby="' + describe + '"' +
+          limitAttrs(f) + (endRequired ? ' aria-required="true"' : '') + '></div>';
+      };
+      return '<fieldset class="field fieldset"><legend class="field-label">' + esc(f.label) + '</legend>' + helpHtml +
+        '<div class="datetime-pair">' + endHtml('ini') + endHtml('fim') + '</div>' + err + '</fieldset>';
     }
     if (f.type === 'select' || f.type === 'choice-cards') { return choiceHtml(f, req, helpHtml, err, reqAttr); }
     var ctl;
@@ -190,6 +217,7 @@
       if (INPUTMODE[f.type]) { extra += ' inputmode="' + INPUTMODE[f.type] + '"'; }
       if (f.type === 'number') { extra += ' min="0"'; }
       if (MASK_DIGITS[f.type]) { extra += ' data-mask="' + f.type + '"'; }
+      if (LIMITED[f.type]) { extra += limitAttrs(f); }
       ctl = '<input class="input" id="' + id + '" name="' + f.key + '" type="' + inputType(f.type) + '"' + extra +
         ' aria-describedby="' + describe + '"' + reqAttr + '>';
     }
@@ -197,7 +225,7 @@
   }
 
   function readValue(f, form) {
-    if (f.type === 'datetime-range') {
+    if (isInterval(f)) {
       return { ini: form.elements[f.key + '_ini'].value, fim: form.elements[f.key + '_fim'].value };
     }
     var el = form.elements[f.key];
@@ -220,17 +248,31 @@
     }
   }
 
+  /* Per-end error (§3.3): the message sits under the field and aria-invalid goes on the end that failed. */
+  function setIntervalError(f, form, range) {
+    ['ini', 'fim'].forEach(function (end) { form.elements[f.key + '_' + end].removeAttribute('aria-invalid'); });
+    setError(f, range ? range.msg : '', form.elements[f.key + '_' + (range ? range.end : 'ini')]);
+  }
+
+  /* Date, time and datetime values are checked by field-rules (required, format, limits), never locally. */
+  var DATE_KINDS = { date: true, time: true, datetime: true };
+
   /* Returns the message for one field ('' when valid) and updates its inline error. */
   function validateField(f, form) {
     if (f.type === 'checkbox') { return ''; }
     var v = readValue(f, form);
-    var msg = '';
-    if (f.type === 'datetime-range') {
-      if (!v.ini || !v.fim) { msg = MSG.range; }
-      else if (v.fim <= v.ini) { msg = MSG.rangeOrder; }
-      setError(f, msg, form.elements[f.key + '_ini']);
-      return msg;
+    var R = window.ProameFieldRules;
+    if (isInterval(f)) {
+      var range = R.validateRange(f, v);
+      setIntervalError(f, form, range);
+      return range ? range.msg : '';
     }
+    if (DATE_KINDS[f.type]) {
+      var dateMsg = R.validateValue(f, v) || '';
+      setError(f, dateMsg, controlOf(f, form));
+      return dateMsg;
+    }
+    var msg = '';
     var el = controlOf(f, form);
     var digits = String(v).replace(/\D/g, '');
     /* requiredMessage: optional per-field wording (R2-H3). */
@@ -300,7 +342,7 @@
     fields.forEach(function (f) {
       var msg = validateField(f, form);
       if (contact[f.key] && !readValue(f, form)) { msg = contact[f.key]; setError(f, msg, controlOf(f, form)); }
-      if (msg) { errors.push({ id: controlId(f), message: f.label + ': ' + msg }); }
+      if (msg) { errors.push({ id: controlId(f, form), message: f.label + ': ' + msg }); }
       var other = validateOther(f, form);
       if (other) { errors.push({ id: 'f-' + f.key + '_outro', message: 'Qual?: ' + other }); }
     });
@@ -309,13 +351,20 @@
     return errors;
   }
 
+  /* Interval answer (§3.3): "início até fim" when both ends are filled, otherwise the filled end alone. */
+  function intervalAnswer(type, v) {
+    var fmt = type === 'date-range' ? U().fmtDate : type === 'datetime-range' ? U().fmtDT : function (x) { return x; };
+    if (v.ini && v.fim) { return fmt(v.ini) + ' até ' + fmt(v.fim); }
+    return v.ini ? fmt(v.ini) : (v.fim ? fmt(v.fim) : '');
+  }
+
   /* Answers stored with a submission: [{ key, label, value }]. */
   function answersFor(fields, form) {
     var out = [];
     fields.forEach(function (f) {
       var v = readValue(f, form);
       var val;
-      if (f.type === 'datetime-range') { val = U().fmtDT(v.ini) + ' até ' + U().fmtDT(v.fim); }
+      if (isInterval(f)) { val = intervalAnswer(f.type, v); }
       else if (f.type === 'checkbox') { val = v ? 'Sim' : 'Não'; }
       else { val = v; }
       out.push({ key: f.key, label: f.label, value: val });

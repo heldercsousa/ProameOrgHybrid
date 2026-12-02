@@ -347,32 +347,41 @@
     return checkValue(f, base, value);
   }
 
-  /* Interval (§3.3, §4): required per end, then each filled end, then the cross-end rule when both ends are filled. */
+  /* Interval (§3.3, §4): required per end, then each filled end, then the cross-end rule when both ends are filled.
+     Returns { msg, end } where end = 'ini' | 'fim' names the input to mark, or null when valid. */
   function validateInterval(f, value) {
     var base = baseOf(f.type);
     var v = value || {};
     var ini = isEmptyValue(v.ini) ? '' : String(v.ini);
     var fim = isEmptyValue(v.fim) ? '' : String(v.fim);
-    if (f.startRequired && !ini) { return MSG.startRequired; }
-    if (f.endRequired && !fim) { return MSG.endRequired; }
+    if (f.startRequired && !ini) { return { msg: MSG.startRequired, end: 'ini' }; }
+    if (f.endRequired && !fim) { return { msg: MSG.endRequired, end: 'fim' }; }
     var iniMsg = checkValue(f, base, ini);
-    if (iniMsg) { return iniMsg; }
+    if (iniMsg) { return { msg: iniMsg, end: 'ini' }; }
     var fimMsg = checkValue(f, base, fim);
-    if (fimMsg) { return fimMsg; }
+    if (fimMsg) { return { msg: fimMsg, end: 'fim' }; }
     if (ini && fim && f.rule !== 'none') {
       var c = compareValues(ini, fim);
-      if (f.rule === 'lt' && c >= 0) { return MSG.ruleLt; }
-      if (f.rule === 'lte' && c > 0) { return MSG.ruleLte; }
-      if (f.rule === 'eq' && c !== 0) { return MSG.ruleEq; }
+      if (f.rule === 'lt' && c >= 0) { return { msg: MSG.ruleLt, end: 'fim' }; }
+      if (f.rule === 'lte' && c > 0) { return { msg: MSG.ruleLte, end: 'fim' }; }
+      if (f.rule === 'eq' && c !== 0) { return { msg: MSG.ruleEq, end: 'fim' }; }
     }
     return null;
   }
 
-  /* Runtime validation (§4 order): required -> format -> type limits -> range -> cross-end. Returns a pt-BR message or null. */
+  /* Per-end runtime check for an interval value {ini, fim} (§3.3, §4). '' = empty end.
+     Returns { msg, end: 'ini'|'fim' } for the input to mark aria-invalid, or null when valid. */
+  function validateRange(field, value) {
+    var f = normalizeField(field);
+    return isInterval(f.type) ? validateInterval(f, value) : null;
+  }
+
+  /* Runtime validation (§4 order): required -> format -> type limits -> range -> cross-end. Returns a pt-BR message or null.
+     Intervals delegate to validateRange, so the message and the per-end attribution never diverge. */
   function validateValue(field, value) {
     var f = normalizeField(field);
     if (f.type === 'checkbox') { return f.required && value !== true ? MSG.checkbox : null; }
-    if (isInterval(f.type)) { return validateInterval(f, value); }
+    if (isInterval(f.type)) { var r = validateRange(f, value); return r ? r.msg : null; }
     return validateSingle(f, baseOf(f.type), value);
   }
 
@@ -548,5 +557,6 @@
   api.effectiveMin = effectiveMin;
   api.resolveLimit = resolveLimit;
   api.validateValue = validateValue;
+  api.validateRange = validateRange;
   window.ProameFieldRules = api;
 })();
