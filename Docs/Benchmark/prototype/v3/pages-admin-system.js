@@ -11,6 +11,14 @@
   var KEY_EDITAIS = 'proame-v3-editais';
   var KEY_ADMINS = 'proame-v3-admins';
   var KEY_SETTINGS = 'proame-v3-settings';
+  /* R3-4: org-wide contact rule read by forms.js (plain string, not JSON). */
+  var KEY_CONTACT_RULE = 'proame-v3-contact-rule';
+  var CONTACT_OPTIONS = [
+    ['either', 'Telefone ou e-mail (pelo menos um)'],
+    ['phone', 'Somente telefone'],
+    ['email', 'Somente e-mail'],
+    ['none', 'Nenhum (o contato pode ser feito pessoalmente)']
+  ];
   var MB = 1048576;
   var CAP_MIN = 1;
   var CAP_MAX = 50;
@@ -561,6 +569,15 @@
     return '<section class="sys-section" aria-labelledby="term-title"><h2 id="term-title">Termo de uso dos dados (LGPD)</h2>' +
       body + '<ul class="ruled mt-4" aria-label="Histórico de versões">' + history + '</ul></section>';
   }
+  /* R3-4 setting: a missing or unreadable value means the default "either". */
+  function contactRuleSetting() {
+    var v = null;
+    try { v = window.localStorage.getItem(KEY_CONTACT_RULE); } catch (e) { v = null; }
+    return CONTACT_OPTIONS.some(function (o) { return o[0] === v; }) ? v : 'either';
+  }
+  function saveContactRule(value) {
+    try { window.localStorage.setItem(KEY_CONTACT_RULE, value); return true; } catch (e) { return false; }
+  }
   function smtpAndSettingsForm() {
     var n = S.notifications;
     var switchRow = function (id, label, on) {
@@ -590,6 +607,13 @@
         '<div class="sys-cap">' + field('cfg-filter', 'Mostrar filtros a partir de N projetos',
           textInput('cfg-filter', String(filterThresholdSetting()), 'number', { help: true, attrs: ' min="0" step="1" inputmode="numeric"' }), { help: 'Use 0 para mostrar os filtros sempre.' }) +
         '</div></section>' +
+      '<section class="sys-section" aria-labelledby="forms-title"><h2 id="forms-title">Formulários</h2>' +
+        '<fieldset class="switch-group"><legend class="field-label">Contato exigido nos formulários</legend>' +
+        CONTACT_OPTIONS.map(function (o) {
+          return '<div class="radio-row"><input type="radio" name="cfg-contact" id="cfg-contact-' + o[0] + '" value="' + o[0] + '"' +
+            (contactRuleSetting() === o[0] ? ' checked' : '') + '><label for="cfg-contact-' + o[0] + '">' + esc(o[1]) + '</label></div>';
+        }).join('') +
+        '</fieldset></section>' +
       '<div id="cfg-summary" tabindex="-1" hidden></div>' +
       '<div class="form-actions"><button type="submit" class="btn btn-primary">Salvar configurações</button></div>' +
       '</form>';
@@ -637,6 +661,8 @@
     S.settings.editalCapMb = cap;
     S.settings.filterThreshold = threshold;
     if (!saveConfig()) { U().toast(MSG_NO_STORAGE); return; }
+    var contactChoice = document.querySelector('input[name="cfg-contact"]:checked');
+    if (contactChoice && !saveContactRule(contactChoice.value)) { U().toast(MSG_NO_STORAGE); return; }
     A().audit('Configurações salvas (limite de PDF de ' + capText(cap) + ' MB)');
     U().toast('Configurações salvas.');
   }

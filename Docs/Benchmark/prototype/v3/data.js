@@ -16,17 +16,24 @@
     return { key: key, label: label, value: value };
   }
 
+  /* R3-5.1: Telefone and E-mail are not required by themselves; the R3-4 contact rule decides which one is. */
+  var phoneBaseField = field('telefone', 'Telefone', 'phone', false, 'Com DDD, por exemplo (61) 99999-9999.', []);
+  phoneBaseField.locked = true;
+  var emailBaseField = field('email', 'E-mail', 'email', false, '', []);
+  emailBaseField.locked = true;
+
   var BASE_FIELDS = [
     baseField('nome', 'Nome', 'text', 'Nome completo.'),
     baseField('endereco', 'Endereço', 'text', 'Rua, número e bairro.'),
-    baseField('telefone', 'Telefone', 'phone', 'Com DDD, por exemplo (61) 99999-9999.'),
+    phoneBaseField,
+    emailBaseField,
     baseField('cad_unico', 'Cad. Único', 'nis', 'Número do Cadastro Único (governo). Se não souber, procure o CRAS.')
   ];
 
   global.PROAME_V3_SEED = {
     session: false,
 
-    consentText: 'Li e concordo com o uso dos meus dados pessoais pelo PROAME para fins de inscrição e contato, conforme a Lei Geral de Proteção de Dados (LGPD).',
+    consentText: 'Li e concordo com o uso dos meus dados pessoais, como nome, endereço, telefone e e-mail, pelo PROAME para fins de inscrição e contato, conforme a Lei Geral de Proteção de Dados (LGPD).',
 
     pages: {
       home: {
@@ -54,10 +61,11 @@
       /* Card text for "Outro" (R2-H); the other cards reuse helpOffers text. */
       otherText: 'Outra forma de ajudar que não está listada. Descreva no campo abaixo.'
     },
-    consentVersion: 2,
+    consentVersion: 3,
     termHistory: [
       { version: 1, date: '2026-10-02', note: 'Versão inicial do termo.' },
-      { version: 2, date: '2026-11-20', note: 'Inclusão da finalidade de contato por WhatsApp.' }
+      { version: 2, date: '2026-11-20', note: 'Inclusão da finalidade de contato por WhatsApp.' },
+      { version: 3, date: '2026-12-02', note: 'Inclusão do e-mail como contato opcional.' }
     ],
     /* Term dialog body (DESIGN 7.3). Plain-language prototype text; the final legal text is reviewed by PROAME. */
     termBody: 'O PROAME usa os seus dados só para organizar o projeto e falar com você. (1) Quais dados: nome, endereço, telefone, número do CadÚnico e as respostas do formulário. (2) Para quê: confirmar a sua vaga, avisar sobre datas e entrar em contato, inclusive por WhatsApp. (3) Quem vê: apenas pessoas autorizadas da equipe do PROAME. Não vendemos nem repassamos os seus dados. (4) Por quanto tempo: enquanto o projeto durar e pelo prazo que a lei pedir. (5) Seus direitos: você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento, pelo e-mail contato@proame.org.',
@@ -83,6 +91,9 @@
     ],
 
     releases: [
+      { version: '0.7.0', date: '2026-12-02', items: [
+        'Campo Qual? para Outro, telefone internacional, contato exigido configurável, rodapé em três colunas e serviços em duas colunas.'
+      ] },
       { version: '0.6.0', date: '2026-12-01', items: [
         'Tema: botão no cabeçalho abre o menu Automático (segue o aparelho), Claro ou Escuro; a escolha fica salva no aparelho.',
         'Painel "Protótipo" (canto inferior esquerdo) reúne as opções de protótipo; o rodapé mostra só o conteúdo final.',
@@ -228,10 +239,14 @@
         ],
         fields: BASE_FIELDS.concat([
           field('data_nascimento', 'Data de nascimento', 'date', true, '', []),
-          field('idade', 'Idade', 'number', true, '', []),
           field('responsavel', 'Nome do responsável (menores de 18 anos)', 'text', false, '', []),
           field('tamanho', 'Tamanho da camiseta', 'select', true, '', ['P', 'M', 'G', 'GG']),
-          field('horario', 'Horário preferido', 'time', false, '', [])
+          field('horario', 'Horário preferido', 'time', false, '', []),
+          /* R3-1 / AC-R3-1b: admin-built select with 7 options, so it renders as a dropdown. */
+          field('escolaridade', 'Escolaridade', 'select', false, '', [
+            'Sem escolaridade', 'Ensino fundamental incompleto', 'Ensino fundamental completo',
+            'Ensino médio incompleto', 'Ensino médio completo', 'Ensino superior incompleto', 'Ensino superior completo'
+          ])
         ])
       },
       {
@@ -309,7 +324,6 @@
           answer('telefone', 'Telefone', '(61) 90000-2222'),
           answer('cad_unico', 'Cad. Único', '987654321'),
           answer('data_nascimento', 'Data de nascimento', '10/05/2012'),
-          answer('idade', 'Idade', '14'),
           answer('responsavel', 'Nome do responsável (menores de 18 anos)', 'Ana Exemplo'),
           answer('tamanho', 'Tamanho da camiseta', 'M'),
           answer('horario', 'Horário preferido', '08:00')

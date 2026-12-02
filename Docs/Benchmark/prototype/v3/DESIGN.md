@@ -313,7 +313,7 @@ Features total: **26. Present 3 (X01, X13, X22), partial 8 (X02, X06, X08, X10, 
 | S02, S03 | none | S13 | the preview note |
 | S04 | selected filter chips | S14 | selected status chip |
 | S05 | the "what happens after sending" note is an **`--info` alert** (info container, icon + word "Informação"), decided here so the screen has one accent group | S15, S19, S20, S21 | none |
-| S06 | offer-card icons | S16 | "Novo" badge uses lime; accent none |
+| S06 | none (the offer-card icons were removed in round 2, R2-H1; the round-3 form adds no accent) | S16 | "Novo" badge uses lime; accent none |
 | S07 | none | S17 | none |
 | S08 | none | S18 | none |
 | S09 | none | S10 | "Novas inscrições" tile container |
@@ -775,3 +775,26 @@ Scope: only the new elements of round 2. The identity above does not change: war
 **Static head exceptions for the org name (R2-N3).** The organisation name is seeded in `data.js` (`S.org`) and must not be typed in page or component code. The only literal occurrences allowed are static `<head>` strings that the browser shows before scripts run: `index.html` `<title>` and `<meta name="description">`, and the `<title>` of `admin.html` and `projeto.html` (redirect pages). Check with a grep over `v3/*.js` and `v3/*.html`: only these hits may remain outside `data.js`.
 
 **Accessibility and motion.** No new motion beyond the existing `--dur-fast` transitions, and `prefers-reduced-motion` already turns them off. Focus rings use `--focus` (`--focus-on-appbar` on the appbar). Every new control is at least 48×48 except the in-row icon glyphs, which are decorative.
+
+## 11. Round 3 decisions (Helder review 1–10, 2026-12-01)
+
+Source: `Docs/Management/cross-cutting/prototype-v3-round-3-helder-review-1-10/design.md` (R3-1…R3-10). Scope: the new elements only; the identity of section 10 does not change. Each decision names its MudBlazor target.
+
+| ID | Decision in the prototype | MudBlazor target |
+|----|---------------------------|------------------|
+| R3-1 | One rule for every single-choice list: ≤ 6 options → radio group (radio cards when options have descriptions); > 6 → dropdown with the selected description as helper text. The count is computed at render time (`forms.js` `choiceHtml`). Outro reveals a required "Qual?" field (maxlength 120, error "Informe qual.") right after the Outro option, or below the dropdown; focus does not move. "Quer contar mais?" is always optional and never relabelled. S06 order: Nome, Perfil, Colaboração, Telefone \| E-mail, Quer contar mais?, consent, Enviar. | `MudRadioGroup` + `MudRadio`; radio cards = `MudRadioGroup` with `MudPaper` per option; `MudSelect` + `HelperText`; conditional `MudTextField` |
+| R3-2 | Home hero "Quero colaborar" is Filled tertiary again (`btn-accent`), restoring the spec. Protótipo "Cor de destaque" has the help line "Aparece no botão Quero colaborar, nos filtros e nas etiquetas selecionadas." | `MudButton Variant="Filled" Color="Color.Tertiary"` |
+| R3-3 | International phone without a checkbox. A value starting with "+" switches the BR mask off: "+" plus up to 15 digits, 8–15 digits valid, error "Telefone internacional incompleto. Use + código do país e o número.". Otherwise BR mask, 10–11 digits. Help on every Telefone field: "Com DDD. Do exterior? Comece com +.". | `MudTextField` (mask chosen from the first character) |
+| R3-4 | Org-wide setting "Contato exigido nos formulários" in Configurações › Formulários: Telefone ou e-mail (pelo menos um) (default) · Somente telefone · Somente e-mail · Nenhum. Stored as a plain string in `proame-v3-contact-rule`, read on every validation. Messages on the empty contact fields, from `CONTACT_MSG` in `forms.js`. | `MudRadioGroup<string>` + `MudRadio` in the admin settings form; the rule is an org setting served by the API, and validation runs in the service layer (UI shows the returned field errors). |
+| R3-5 | Base block: Nome, Endereço, Telefone, E-mail (new, optional, locked), Cad. Único. Consent text names "telefone e e-mail". Admin select fields get "Incluir opção Outro (com campo Qual?)" (`allowOther`). Dança seed: "Idade" removed (also from the sample submission). | `MudTextField<string>` with `InputType.Email` (E-mail); `MudCheckBox<bool>` for consent and for the field editor "Incluir opção Outro"; the "Qual?" field is a conditional `MudTextField` with `MaxLength=120`. |
+| R3-6 | The mask belongs to the field type (Telefone, CEP, NIS). The type picker shows the format: "Telefone — (61) 99999-9999 ou +…", "CEP — 00000-000", "NIS — 000.00000.00-0". No CPF type. Foreign postal codes use "Texto". The comment now says 12 types. | `MudTextField<string>` with `Mask` = `PatternMask` per field type (MudBlazor 9.5.0; `MudMask` avoided — known Blazor Server latency issues). Telefone swaps to no mask when the value starts with "+" (R3-3). |
+| R3-7 | Grid steps at the MudBlazor breakpoints. Services: 1 column, then 2 from 960 px. Projects (`.grid-cards.three`): 1, 2 from 600 px, 3 from 960 px. `.grid-cards.four` steps at 960 px instead of 900 px. | `MudGrid` `xs="12" sm="6" md="4"` (projects), `xs="12" md="6"` (services), `xs="12" sm="6" md="3"` (four) |
+| R3-8 | Footer: three top-aligned columns at ≥ 960 px (Marca · Contato · Navegue). 600–959 px: Marca spans both columns, Contato \| Navegue below. Below 600 px: one column. Contact rows: icon top-aligned; copy button inline after the value, named "Copiar telefone", "Copiar e-mail", "Copiar endereço" (tooltip with the same text; "Copiado" for 2 s). Bottom row: "© 2026 PROAME" left, "Versão X · Ver novidades" right, one line from 600 px. The duplicate `2fr 1fr 1fr` rule is removed. | `MudIconButton` + `MudTooltip`; `MudGrid` |
+| R3-9 | No contact page or message form. The menu's "Contato" item keeps jumping to `#contato`. WhatsApp is the first contact row. The "Fale com a gente" hints link to `#contato`. | `MudLink` (WhatsApp `https://wa.me/…`, `tel:`, `mailto:`) + `MudIconButton` with `MudTooltip` for copy; "Fale com a gente" hints are `MudLink Href="#contato"`. |
+| R3-10 | "Navegue" stays in the footer (doormat navigation); after R3-8 its heading aligns with "Contato". | `MudNavMenu`/`MudNavLink` list inside the footer `MudGrid` column; heading via `MudText Typo.h6` aligned with "Contato". |
+
+**Implementation notes (decided during round 3):**
+- <!-- impl decision: Outro is detected by the option value "Outro"; the "Qual?" control is named `<key>_outro` and is answered as an extra row labelled "Qual?". -->
+- <!-- impl decision: the "Quer contar mais?" textarea lost its 500-character limit when the Outro relabel was removed; no limit is set now. -->
+- <!-- impl decision: the consent text changed (phone and e-mail named), but `consentVersion` was not bumped. Whether this needs a new term version is open for Helder (LGPD). -->
+- <!-- impl decision: the service list and the three-column footer are CSS only in the prototype (`.service-list`, `.footer-grid`); in the app they map to `MudGrid` as listed above. -->

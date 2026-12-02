@@ -9,8 +9,9 @@
   function F() { return window.ProameForms; }
   function esc(v) { return U().esc(v); }
 
-  /* S06 collaboration fields (v2 COLLAB_FIELDS, copy from DESIGN 7.3; R2-H choice cards and Outro). */
-  var OTHER = 'Outro';
+  /* S06 collaboration fields (v2 COLLAB_FIELDS, copy from DESIGN 7.3; R2-H choice cards and Outro).
+     R3-1 order: Nome, Perfil, Colaboração, Telefone | E-mail, Quer contar mais?, consent, Enviar.
+     R3-4: phone and e-mail are not required here; the org-wide contact rule (forms.js) decides. */
   /* Card text = helpOffers text with the same title; "Outro" uses collab.otherText. */
   function contributionCards() {
     return S.collab.contributions.map(function (name) {
@@ -22,31 +23,11 @@
     { key: 'nome', label: 'Seu nome', type: 'text', required: true, help: '', options: [] },
     { key: 'perfil', label: 'Como você se descreve?', type: 'select', required: true, help: '', options: S.collab.profiles },
     { key: 'colaboracao', label: 'Como você quer colaborar?', type: 'choice-cards', required: true, help: '', options: contributionCards() },
-    { key: 'telefone', label: 'Telefone', type: 'phone', required: true, help: 'Com DDD, por exemplo (61) 99999-9999.', options: [] },
+    { key: 'telefone', label: 'Telefone', type: 'phone', required: false, help: '', options: [] },
     { key: 'email', label: 'E-mail', type: 'email', required: false, help: '', options: [] },
-    { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, requiredMessage: 'Conte como você quer colaborar.', help: '', options: [] }
+    /* R3-1: "Quer contar mais?" is always optional and never relabelled. */
+    { key: 'observacao', label: 'Quer contar mais?', type: 'textarea', required: false, help: '', options: [], maxLength: 500 }
   ];
-  /* R2-H3: with Outro the text is required and labelled "Descreva como você quer colaborar"; otherwise optional "Quer contar mais?". */
-  function applyOtherRules(outro) {
-    var obs = COLLAB_FIELDS.filter(function (f) { return f.key === 'observacao'; })[0];
-    obs.required = outro;
-    obs.label = outro ? 'Descreva como você quer colaborar' : 'Quer contar mais?';
-    return obs;
-  }
-  /* Switching away from Outro keeps the typed text, clears the error (Review Focus 4). */
-  function syncOther(form) {
-    var outro = form.elements.colaboracao.value === OTHER;
-    var obs = applyOtherRules(outro);
-    var ta = form.elements.observacao;
-    form.querySelector('label[for="f-observacao"]').innerHTML = esc(obs.label) +
-      (obs.required ? ' <span class="req" aria-hidden="true">*</span>' : ' <span class="caption">(opcional)</span>');
-    ta.setAttribute('aria-required', String(outro));
-    if (outro) { ta.setAttribute('maxlength', '500'); } else { ta.removeAttribute('maxlength'); }
-    if (!outro) {
-      var err = document.getElementById('e-observacao');
-      err.textContent = ''; err.hidden = true; ta.removeAttribute('aria-invalid');
-    }
-  }
 
   /* S04 filter state: type and situation (R2-F1, R2-F2). Kept while the visitor stays in the prototype. */
   var filters = { type: 'all', situation: 'all' };
@@ -110,7 +91,7 @@
           '<p class="lead">' + esc(h.heroText) + '</p>' +
           '<div class="hero-cta">' +
             '<a class="btn btn-primary" href="index.html#/projetos">Ver projetos</a>' +
-            '<a class="btn btn-outline" href="index.html#/colaborar">Quero colaborar</a>' +
+            '<a class="btn btn-accent" href="index.html#/colaborar">Quero colaborar</a>' +
           '</div>' +
         '</div>' +
         '<section class="card" aria-labelledby="mission-title">' +
@@ -390,18 +371,17 @@
     U().writeJSON(U().KEYS.offers, list);
     var area = document.getElementById('form-area');
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Obrigado por querer colaborar</h2>' +
-      '<p>Recebemos a sua oferta. A equipe do ' + S.org.name + ' entra em contato em breve.</p>' +
+      '<p>Recebemos a sua oferta. ' + ((o.phone || o.email) ? 'A equipe do ' + S.org.name + ' responde em breve pelo contato que você informou.' : 'Como você não deixou telefone nem e-mail, fale com a gente pelos contatos no rodapé.') + '</p>' +
       '<p class="done-links mt-4"><a href="index.html#/">Voltar ao início</a></p></div>';
     document.getElementById('done').focus();
   }
 
   function renderColaborar(main) {
-    applyOtherRules(false);
     var fh = {};
     COLLAB_FIELDS.forEach(function (f) { fh[f.key] = F().fieldHtml(f); });
     main.innerHTML = '<section class="wrap section">' +
       '<div class="section-head"><h1>Como posso colaborar</h1>' + F().helpButton('/colaborar') + '</div>' +
-      '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe entrará em contato.</p>' +
+      '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe responde pelo telefone ou e-mail que você informar.</p>' +
       '<section class="form-card mt-6" id="form-area" aria-labelledby="offer-title">' +
         '<h2 id="offer-title">Sua oferta</h2>' +
         '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
@@ -414,15 +394,13 @@
           F().consentBlock() +
           F().turnstileBlock() +
           '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-          '<span>Depois de enviar, a equipe do ' + S.org.name + ' entra em contato em breve.</span></p>' +
+          '<span>Depois de enviar, a equipe do ' + S.org.name + ' responde pelo telefone ou e-mail que você informar.</span></p>' +
           '<button type="submit" class="btn btn-primary btn-block">Enviar oferta</button>' +
         '</form>' +
       '</section>' +
       '</section>';
+    /* The "Qual?" field of Outro is handled by forms.js (change listener and validateAll). */
     var form = document.getElementById('offer');
-    form.addEventListener('change', function (ev) {
-      if (ev.target.name === 'colaboracao') { syncOther(form); }
-    });
     F().bindSubmit(form, COLLAB_FIELDS, finishOffer);
   }
 
