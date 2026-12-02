@@ -46,9 +46,10 @@
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(notify.timer);
-    notify.timer = setTimeout(function () { t.hidden = true; }, ms);
+    /* ms 0 keeps the toast until it is replaced or hidden (W3-04 undo). */
+    if (ms > 0) { notify.timer = setTimeout(function () { t.hidden = true; }, ms); }
   }
-  function toast(msg) { notify(msg, 5000); }
+  function toast(msg, ms) { notify(msg, ms === undefined ? 5000 : ms); }
   function snackbar(msg) { notify(msg, 3000); }
   /* Copies text: Clipboard API first, textarea fallback (file:// and older browsers). */
   function copyText(text, done, fail) {

@@ -355,7 +355,9 @@
   function offerAnswers(answers) {
     return {
       name: answerValue(answers, 'nome'), profile: answerValue(answers, 'perfil'),
-      contribution: answerValue(answers, 'colaboracao'), phone: answerValue(answers, 'telefone'),
+      profileOther: answerValue(answers, 'perfil_outro'),
+      contribution: answerValue(answers, 'colaboracao'), contributionOther: answerValue(answers, 'colaboracao_outro'),
+      phone: answerValue(answers, 'telefone'),
       email: answerValue(answers, 'email'), observation: answerValue(answers, 'observacao')
     };
   }
@@ -364,7 +366,8 @@
     var o = offerAnswers(answers);
     var list = U().readJSON(U().KEYS.offers, []);
     list.push({
-      id: 'o-' + Date.now(), name: o.name, profile: o.profile, contribution: o.contribution,
+      id: 'o-' + Date.now(), name: o.name, profile: o.profile, profileOther: o.profileOther,
+      contribution: o.contribution, contributionOther: o.contributionOther,
       phone: o.phone, email: o.email, observation: o.observation, status: 'Nova',
       createdAt: new Date().toISOString(), consent: true, consentText: S.consentText, consentVersion: S.consentVersion
     });
@@ -414,15 +417,30 @@
   function fileInfo(e) {
     return hasFile(e) ? 'PDF, ' + sizeLabel(e.fileSize) : 'Arquivo de exemplo (TXT, sem PDF)';
   }
+  /* W3-06 (DESIGN 5.10): "Baixar edital" is an <a href download> link. Uploaded PDFs link their stored data URL
+     (byte-identical); seed editais link a labelled TXT placeholder. */
+  function editalFile(e) {
+    if (hasFile(e)) {
+      return { href: e.dataUrl, name: e.fileName || 'edital.pdf', msg: 'Download iniciado.' };
+    }
+    var text = S.org.name + ' - Edital ' + e.number + '\n' + e.title + '\n\n' +
+      'Arquivo de demonstração (protótipo). O PDF oficial será disponibilizado na versão final.\n';
+    return {
+      href: 'data:text/plain;charset=utf-8,' + encodeURIComponent(text),
+      name: 'edital-' + e.number.replace(/\W+/g, '-') + '-exemplo.txt',
+      msg: 'Download iniciado. No protótipo o arquivo é de exemplo.'
+    };
+  }
   function editalRow(e) {
     var info = fileInfo(e);
+    var f = editalFile(e);
     return '<li class="edital-row"><div>' +
       '<p class="caption">Edital nº ' + esc(e.number) + '</p>' +
       '<h2 class="edital-title">' + esc(e.title) + '</h2>' +
       '<p class="caption">Publicado em ' + esc(U().fmtDate(e.date)) + (e.deadline ? ' · Prazo: ' + esc(U().fmtDate(e.deadline)) : '') + '</p>' +
       '<p class="caption">' + esc(info) + '</p></div>' +
-      '<button type="button" class="btn btn-outline" data-edital="' + esc(e.id) + '">Baixar edital' +
-      '<span class="sr-only"> ' + esc(e.title) + ', ' + esc(info) + '</span></button></li>';
+      '<a class="btn btn-outline" href="' + esc(f.href) + '" download="' + esc(f.name) + '" data-edital="' + esc(e.id) + '">Baixar edital' +
+      '<span class="sr-only"> ' + esc(e.title) + ', ' + esc(info) + '</span></a></li>';
   }
 
   function renderTransparencia(main) {
@@ -437,40 +455,12 @@
       '</section>';
   }
 
-  function bytesOf(dataUrl) {
-    var bin = atob(dataUrl.slice(dataUrl.indexOf(',') + 1));
-    var bytes = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
-    return bytes;
-  }
-  function saveBlob(blob, name) {
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-  }
-  /* Uploaded PDFs download byte-identical with their real name (S16). Seed editais download a labelled TXT placeholder. */
-  function downloadEdital(id) {
-    var e = S.editais.filter(function (x) { return x.id === id; })[0];
-    if (!e) { return; }
-    if (hasFile(e)) {
-      saveBlob(new Blob([bytesOf(e.dataUrl)], { type: 'application/pdf' }), e.fileName || 'edital.pdf');
-      U().toast('Download iniciado.');
-      return;
-    }
-    var text = S.org.name + ' - Edital ' + e.number + '\n' + e.title + '\n\n' +
-      'Arquivo de demonstração (protótipo). O PDF oficial será disponibilizado na versão final.\n';
-    saveBlob(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'edital-' + e.number.replace(/\W+/g, '-') + '-exemplo.txt');
-    U().toast('Download iniciado. No protótipo o arquivo é de exemplo.');
-  }
-
+  /* The link downloads natively; the click only announces "Download iniciado" (toast stays). */
   document.addEventListener('click', function (ev) {
-    var b = ev.target.closest('[data-edital]');
-    if (b) { downloadEdital(b.getAttribute('data-edital')); }
+    var a = ev.target.closest('a[data-edital]');
+    if (!a) { return; }
+    var e = S.editais.filter(function (x) { return x.id === a.getAttribute('data-edital'); })[0];
+    if (e) { U().toast(editalFile(e).msg); }
   });
 
   window.ProamePages = window.ProamePages || {};

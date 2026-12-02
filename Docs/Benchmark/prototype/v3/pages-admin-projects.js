@@ -519,6 +519,7 @@
     var before = ed.before;
     var isNew = ed.isNew;
     persistProject(d);
+    ed.removed = [];
     auditSave(before, after, isNew);
     U().toast(isNew ? 'Projeto criado.' : 'Projeto salvo.');
     if (isNew) {
@@ -731,10 +732,41 @@
     var alt = document.getElementById('ph-alt-' + added.id);
     if (alt) { alt.focus(); }
   }
+  /* W3-04 (DESIGN 5.10): "Remover foto" announces "Foto removida." with a persistent "Desfazer" action in the toast.
+     Removals are stacked in ed.removed; each Desfazer restores the last one, until "Salvar" resets the stack. */
   function removePhoto(id) {
-    ed.draft.photos = ed.draft.photos.filter(function (p) { return p.id !== id; });
+    var idx = ed.draft.photos.findIndex(function (p) { return p.id === id; });
+    if (idx < 0) { return; }
+    var draft = ed.draft;
+    var removed = ed.draft.photos.splice(idx, 1)[0];
+    ed.removed.push({ photo: removed, idx: idx });
     renderPhotos();
+    notifyWithUndo('Foto removida.', function () { undoPhotoRemoval(draft); }, 0);
     document.getElementById('pj-photo').focus();
+  }
+  /* Restores the last removal of the draft captured at removal time; a stale draft only hides the toast. */
+  function undoPhotoRemoval(draft) {
+    var t = document.getElementById('toast');
+    if (!ed || ed.draft !== draft || ed.removed.length === 0) { t.hidden = true; return; }
+    var last = ed.removed.pop();
+    draft.photos.splice(Math.min(last.idx, draft.photos.length), 0, last.photo);
+    renderPhotos();
+    if (ed.removed.length > 0) {
+      notifyWithUndo('Foto restaurada.', function () { undoPhotoRemoval(draft); }, 0);
+    } else {
+      U().toast('Foto restaurada.');
+    }
+  }
+  /* Toast with one action: the shared helper only sets text, so the action button is appended after it. */
+  function notifyWithUndo(msg, onUndo, ms) {
+    var t = document.getElementById('toast');
+    U().toast(msg, ms);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'toast-action';
+    btn.textContent = 'Desfazer';
+    btn.addEventListener('click', function () { t.hidden = true; onUndo(); });
+    t.appendChild(btn);
   }
 
   /* One delegated handler per form: inputs update the draft and the preview; structural actions re-render the builder. */
@@ -846,10 +878,10 @@
         ed = null;
         return;
       }
-      ed = { isNew: false, draft: JSON.parse(JSON.stringify(p)), before: snapshot(p) };
+      ed = { isNew: false, draft: JSON.parse(JSON.stringify(p)), before: snapshot(p), removed: [] };
     } else {
       var d = newDraft();
-      ed = { isNew: true, draft: d, before: snapshot(d) };
+      ed = { isNew: true, draft: d, before: snapshot(d), removed: [] };
     }
     main.innerHTML = editorHtml(ed.draft);
     bindEditor(document.getElementById('project-form'));
