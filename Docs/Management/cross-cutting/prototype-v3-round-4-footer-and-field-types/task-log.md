@@ -76,3 +76,36 @@ Files written and re-read: forms.js (paste listener, answersFor), pages-admin-pr
 - AC-R4-4d decimal(2) min 0,5 -> integer blocking by C-3 is not in 4a (the config check UI is Task 4b); not tested here.
 - Save and validate read `options` only for select, because switchType drops options for other types (was a crash on save after a type switch).
 - Review fixup A1 resolves the "open" paste issue noted under T3b.
+
+
+---
+## Task: Round 4 T4b — admin builder settings with live conflict checks
+**Plan:** Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/plan.md (Task 4b)
+**Status:** To Review
+**Started:** 2026-12-02
+**Completed:** 2026-12-02
+
+### Changed files:
+- `Docs/Benchmark/prototype/v3/pages-admin-projects.js`
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/design.md` (dated T4b note, §3–§4)
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/plan.md` (Task 4b boxes ticked)
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/task-log.md`
+
+### Build notes
+Build: n/a (prototype, no .NET change) | Scratch: t4b_admin.py 111/111 (Red: 67 FAIL before implementation, `scratchpad/r4/red_4b.txt`) | rules_test 141/141, t3a_forms 27/27, t3b_forms 30/30, t4a_fix 19/19, t4a_admin 20/20 | 0 console errors
+Files written and re-read: pages-admin-projects.js (helpers, rulesHtml, intervalCardHtml, builderItemHtml, renderPreview, validate, bindEditor), design.md note, plan.md ticks
+
+### AC matrix (T4b)
+| AC | Implementation | Test |
+|---|---|---|
+| AC-R4-2 | Exibição select (`fb-display-<key>`), preview via forms.js radios/select | t4b: 3 values, default Automática, 9 options forced to Botões → radios + C-12 note; 4 options forced to Lista → dropdown |
+| AC-R4-4a | checkConfig through `syncChecks` (block → `error-msg` + aria-invalid; warn → note); `validate()` blockers | t4b: 12 block rules (C-1, C-3–C-7b, C-13–C-17) save blocked + summary link; 5 warn rules (C-2, C-8, C-9, C-10, C-12) save goes through; live C-1 on input |
+| AC-R4-4f | aria-invalid + aria-describedby to the slot; failed save focuses `#form-summary`; link focuses setting | t4b: attributes on failed save, focus on summary, link focuses `fb-min-<key>` |
+| Review Focus 4 | `syncAllChecks` runs inside `renderPreview` (first render included) | t4b: stored min > max shows C-1 and aria-invalid before any input |
+
+### Spec gap / deviations (all recorded in design.md, T4b note)
+- Time limit mode reads "Horário fixo" (spec gives "Data fixa" for date kinds only). Minimal choice; flagged for review.
+- Value labels ("Data mínima", "Horário mínimo" …) and money labels ("Mínimo (R$)") are my wording; ux-copy review is in T6.
+- A blank length removes the key, so the §3.4 default applies (not "no limit"). Blank number/money limit = no limit.
+- The save-time wording "Dê um nome ao campo." and "Informe pelo menos 2 opções." is replaced by checkConfig C-15 and C-13 wording (spec §4).
+- No screenshot or design-critique review in this task (T6 orchestrator pass).

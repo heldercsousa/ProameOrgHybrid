@@ -163,22 +163,22 @@ Each task lists Files owned, Consumes, Produces, ACs and Review lane. Estimates 
 ### Task 4b: Admin builder — Regras de preenchimento and live conflict checks (§2, §3, §4), ~90 min
 - **Files owned:** `pages-admin-projects.js`.
 - **Consumes:** `TYPE_SETTINGS`, `checkConfig`, `resolveLimit`, and the `forms.js` render for the preview. **ACs:** AC-R4-2 (admin), AC-R4-4a (UI), AC-R4-4f (admin half). Review Focus 4.
-- [ ] Add a "Regras de preenchimento" block. Show only the settings in `TYPE_SETTINGS[type]`:
+- [x] Add a "Regras de preenchimento" block. Show only the settings in `TYPE_SETTINGS[type]`:
   - **number:** Tipo (Inteiro / Decimal), Casas decimais (1–4, hidden for Inteiro), Mínimo, Máximo.
   - **money:** Mínimo, Máximo (R$).
   - **date, datetime and intervals:** limit mode (Sem limite / Hoje / Data fixa) plus a value. `time` and `time-range` have no Hoje.
   - **text:** Mínimo de caracteres, Máximo de caracteres.
   - **select:** Exibição (Automática (recomendado) / Botões de opção / Lista suspensa), with the help "Automática mostra botões até 6 opções e lista acima disso."
-- [ ] Run `checkConfig` on every input change **and on the card's first render**:
+- [x] Run `checkConfig` on every input change **and on the card's first render**:
   - show `block` results inline under their setting, with `aria-invalid` and describedby;
   - show `warn` results as a note;
   - block saving while any `block` remains;
   - the existing error summary lists each blocker, and its link focuses the setting.
-- [ ] The preview re-renders through `forms.js` on every change.
-- [ ] Playwright scratch tests:
+- [x] The preview re-renders through `forms.js` on every change.
+- [x] Playwright scratch tests:
   - AC-R4-2 (admin), 4a (one case per block/warn rule), 4f (admin);
   - Review Focus 4: put a field with min > max into localStorage, open the builder, and check that the C-1 error is visible before any input.
-- [ ] Commit `feat(prototype-v3): admin builder settings with live conflict checks`.
+- [x] Commit `feat(prototype-v3): admin builder settings with live conflict checks`.
 
 ### Task 5: Seeds, release entry, DESIGN.md (§5), ~45 min
 - **Files owned:** `data.js` (lines 222, 241, 244 and the release list), `DESIGN.md`.
