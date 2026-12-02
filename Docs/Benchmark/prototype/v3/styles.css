@@ -509,7 +509,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 /* R2-H choice cards (DESIGN 10.4): radio group of cards, two columns from 600 px. */
 .choice-grid { display: grid; gap: var(--s3); }
 @media (min-width: 600px) { .choice-grid { grid-template-columns: 1fr 1fr; }
-.choice-grid > .choice-card:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+.choice-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .choice-card { display: flex; align-items: flex-start; gap: var(--s3); cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s4); }
 .choice-card input { width: 24px; height: 24px; margin: 0; flex: 0 0 24px; accent-color: var(--primary); }
 .choice-body { display: grid; gap: var(--s1); }
