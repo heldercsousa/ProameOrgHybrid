@@ -371,7 +371,7 @@
     U().writeJSON(U().KEYS.offers, list);
     var area = document.getElementById('form-area');
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Obrigado por querer colaborar</h2>' +
-      '<p>Recebemos a sua oferta. A equipe do ' + S.org.name + ' entra em contato em breve.</p>' +
+      '<p>Recebemos a sua oferta. ' + ((o.phone || o.email) ? 'A equipe do ' + S.org.name + ' responde em breve pelo contato que você informou.' : 'Como você não deixou telefone nem e-mail, fale com a gente pelos contatos no rodapé.') + '</p>' +
       '<p class="done-links mt-4"><a href="index.html#/">Voltar ao início</a></p></div>';
     document.getElementById('done').focus();
   }
@@ -381,7 +381,7 @@
     COLLAB_FIELDS.forEach(function (f) { fh[f.key] = F().fieldHtml(f); });
     main.innerHTML = '<section class="wrap section">' +
       '<div class="section-head"><h1>Como posso colaborar</h1>' + F().helpButton('/colaborar') + '</div>' +
-      '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe entrará em contato.</p>' +
+      '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe responde pelo telefone ou e-mail que você informar.</p>' +
       '<section class="form-card mt-6" id="form-area" aria-labelledby="offer-title">' +
         '<h2 id="offer-title">Sua oferta</h2>' +
         '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
@@ -394,7 +394,7 @@
           F().consentBlock() +
           F().turnstileBlock() +
           '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-          '<span>Depois de enviar, a equipe do ' + S.org.name + ' entra em contato em breve.</span></p>' +
+          '<span>Depois de enviar, a equipe do ' + S.org.name + ' responde pelo telefone ou e-mail que você informar.</span></p>' +
           '<button type="submit" class="btn btn-primary btn-block">Enviar oferta</button>' +
         '</form>' +
       '</section>' +

@@ -309,7 +309,7 @@ a:hover { text-decoration-thickness: 2px; }
 .footer-grid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
 .footer-grid li { min-height: 32px; display: flex; align-items: center; }
 .footer-grid li a { display: inline-flex; align-items: center; min-height: var(--target); min-width: var(--target); }
-.footer-meta { margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: var(--s3) var(--s5); }
+.footer-meta { margin-top: var(--s6); padding-top: var(--s4); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3) var(--s5); }
 
 /* ---------- surfaces, chips, badges ---------- */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s5); }
@@ -331,7 +331,7 @@ a:hover { text-decoration-thickness: 2px; }
 .status-recusada { color: var(--error); background: transparent; }
 
 /* ---------- forms ---------- */
-.field { display: grid; gap: var(--s1); margin-bottom: var(--s4); }
+.field { display: grid; gap: var(--s1); margin-bottom: var(--s4); align-content: start; }
 .field > label, .field > .field-label { font-weight: 600; color: var(--ink); }
 .field .help { color: var(--ink-2); font-size: var(--fs-caption); line-height: 1.43; }
 .input {
@@ -551,7 +551,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .edital-row > div { display: grid; gap: var(--s1); }
 .edital-title { font-size: var(--fs-subtitle1); line-height: var(--lh-subtitle1); }
 /* R3-7: services are one column, then two from 960 px (MudGrid xs=12 md=6). */
-.service-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+.service-list { list-style: none; margin: var(--s4) 0 0; padding: 0; display: grid; gap: var(--s4); }
 @media (min-width: 960px) { .service-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .alert-info {
   display: flex; gap: var(--s3); align-items: flex-start; margin: var(--s4) 0;
