@@ -55,7 +55,7 @@ Public (8 routes):
 | S03 | O que realizamos | `#/servicos` | `services[]` (admin-editable) |
 | S04 | O que temos | `#/projetos` | published projects; filter chips Tipo / Data / Foto; live count |
 | S05 | Projeto + inscrição | `#/projeto/:id` | facts, gallery, signup form built from the project's fields |
-| S06 | Como posso colaborar | `#/colaborar` | `helpOffers[]` cards + offer form |
+| S06 | Como posso colaborar | `#/colaborar` | offer form with choice cards incl. Outro (round 2: `helpOffers[]` cards removed, R2-H1) |
 | S07 | Transparência | `#/transparencia` | published editais, download |
 | S08 | Página não encontrada | any unknown route | 404 |
 
