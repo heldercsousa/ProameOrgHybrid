@@ -1,7 +1,7 @@
 # Task log — Prototype v3 round 2
 
 ### Checkpoint
-- Step: Tasks 0–11 done on branch (..c18c869); verifier pass 1 FAIL on missing Task 11 evidence (logged below); next: re-verify, merge.
+- Step: DONE. Verifier pass 2: evidence PASS, spot run 24 combos 0 overflow/0 errors; its one doc blocker (DESIGN.md S06 row) fixed in cfdf90c. Merged to develop (d653103) and main. Open for Helder: Protótipo pill mid-scroll overlap; seed type colours as content.
 - Context manifest: design.md · plan.md · Docs/Benchmark/prototype/v3/DESIGN.md
 - Updated: 2026-12-01
 

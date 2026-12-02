@@ -1,10 +1,11 @@
 ---
 id: prototype-v3-round-2-helder-review-a-n
 title: Prototype v3 round 2 — Helder review a–n
-status: 🟡 In Progress
+status: ✅ Done
 target: 2026-12
 section: cross-cutting
 goal: Theme menu, prototype-options panel, contact icons, adaptive filters, margins, colaborar layout + Outro, empty states, SR verbosity, input masks, copy-form-from-project, conformance review
+closed: 2026-12
 kind: feature
 ---
 
