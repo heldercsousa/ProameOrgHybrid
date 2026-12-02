@@ -16,17 +16,22 @@
     return { key: key, label: label, value: value };
   }
 
+  /* R3-5.1: E-mail is an optional base field; the R3-4 contact rule decides whether phone or e-mail is required. */
+  var emailBaseField = field('email', 'E-mail', 'email', false, '', []);
+  emailBaseField.locked = true;
+
   var BASE_FIELDS = [
     baseField('nome', 'Nome', 'text', 'Nome completo.'),
     baseField('endereco', 'Endereço', 'text', 'Rua, número e bairro.'),
     baseField('telefone', 'Telefone', 'phone', 'Com DDD, por exemplo (61) 99999-9999.'),
+    emailBaseField,
     baseField('cad_unico', 'Cad. Único', 'nis', 'Número do Cadastro Único (governo). Se não souber, procure o CRAS.')
   ];
 
   global.PROAME_V3_SEED = {
     session: false,
 
-    consentText: 'Li e concordo com o uso dos meus dados pessoais pelo PROAME para fins de inscrição e contato, conforme a Lei Geral de Proteção de Dados (LGPD).',
+    consentText: 'Li e concordo com o uso dos meus dados pessoais, como nome, endereço, telefone e e-mail, pelo PROAME para fins de inscrição e contato, conforme a Lei Geral de Proteção de Dados (LGPD).',
 
     pages: {
       home: {
@@ -83,6 +88,9 @@
     ],
 
     releases: [
+      { version: '0.7.0', date: '2026-12-02', items: [
+        'Campo Qual? para Outro, telefone internacional, contato exigido configurável, rodapé em três colunas e serviços em duas colunas.'
+      ] },
       { version: '0.6.0', date: '2026-12-01', items: [
         'Tema: botão no cabeçalho abre o menu Automático (segue o aparelho), Claro ou Escuro; a escolha fica salva no aparelho.',
         'Painel "Protótipo" (canto inferior esquerdo) reúne as opções de protótipo; o rodapé mostra só o conteúdo final.',
@@ -228,10 +236,14 @@
         ],
         fields: BASE_FIELDS.concat([
           field('data_nascimento', 'Data de nascimento', 'date', true, '', []),
-          field('idade', 'Idade', 'number', true, '', []),
           field('responsavel', 'Nome do responsável (menores de 18 anos)', 'text', false, '', []),
           field('tamanho', 'Tamanho da camiseta', 'select', true, '', ['P', 'M', 'G', 'GG']),
-          field('horario', 'Horário preferido', 'time', false, '', [])
+          field('horario', 'Horário preferido', 'time', false, '', []),
+          /* R3-1 / AC-R3-1b: admin-built select with 7 options, so it renders as a dropdown. */
+          field('escolaridade', 'Escolaridade', 'select', false, '', [
+            'Sem escolaridade', 'Ensino fundamental incompleto', 'Ensino fundamental completo',
+            'Ensino médio incompleto', 'Ensino médio completo', 'Ensino superior incompleto', 'Ensino superior completo'
+          ])
         ])
       },
       {
@@ -309,7 +321,6 @@
           answer('telefone', 'Telefone', '(61) 90000-2222'),
           answer('cad_unico', 'Cad. Único', '987654321'),
           answer('data_nascimento', 'Data de nascimento', '10/05/2012'),
-          answer('idade', 'Idade', '14'),
           answer('responsavel', 'Nome do responsável (menores de 18 anos)', 'Ana Exemplo'),
           answer('tamanho', 'Tamanho da camiseta', 'M'),
           answer('horario', 'Horário preferido', '08:00')
