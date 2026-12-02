@@ -462,11 +462,18 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .footer-block h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin: 0 0 var(--s1); }
 .footer-block ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
 .footer-logo { width: 107px; height: auto; }
-.contact-list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); min-height: var(--target); }
-.contact-label { font-weight: 600; color: var(--ink); min-width: 92px; }
+/* contact row (R2-C1, D1): leading icon · label and value · trailing copy button at the right edge */
+.contact-list li.contact-row { display: flex; align-items: center; gap: var(--s3); min-height: var(--target); }
+.contact-ico { flex: 0 0 24px; width: 24px; height: 24px; fill: currentColor; color: var(--ink-2); }
+.contact-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.contact-label { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--ink-2); }
 .contact-list a { color: var(--primary); }
-.copy-btn { min-height: var(--target); min-width: var(--target); padding: 0 var(--s3); border: 1px solid var(--outline); border-radius: var(--r-button); background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-caption); cursor: pointer; }
-.copy-btn:hover { background: var(--surface); }
+.copy-btn { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); min-width: var(--target); padding: 0; border: 1px solid var(--outline); border-radius: var(--r-button); background: transparent; color: var(--ink); cursor: pointer; }
+.copy-btn svg { width: 24px; height: 24px; fill: currentColor; }
+.copy-btn .copy-check { display: none; }
+.copy-btn.is-copied .copy-check { display: block; color: var(--success); }
+.copy-btn.is-copied .copy-icon { display: none; }
+.copy-btn:hover { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
 .copy-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .opt-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s1); min-width: 0; }
 .opt-group legend { font-weight: 600; color: var(--ink); padding: 0; margin-bottom: var(--s1); }

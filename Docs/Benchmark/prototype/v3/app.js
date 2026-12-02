@@ -40,14 +40,16 @@
     return t ? t.name : '';
   }
   /* ---------- shared UI helpers (X20, X22, X23): reused by 5b and 5c ---------- */
-  /* Toast (X22): #toast is the role=status live region, 5 s, never takes focus. */
-  function toast(msg) {
+  /* Toast (X22) and snackbar (R2-C2): one role=status live region (#toast), never takes focus. toast 5 s, snackbar 3 s. */
+  function notify(msg, ms) {
     var t = document.getElementById('toast');
     t.textContent = msg;
     t.hidden = false;
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(function () { t.hidden = true; }, 5000);
+    clearTimeout(notify.timer);
+    notify.timer = setTimeout(function () { t.hidden = true; }, ms);
   }
+  function toast(msg) { notify(msg, 5000); }
+  function snackbar(msg) { notify(msg, 3000); }
   /* Copies text: Clipboard API first, textarea fallback (file:// and older browsers). */
   function copyText(text, done, fail) {
     function fallback() {
@@ -306,8 +308,31 @@
       nav + '</div>';
   }
   /* footer#contato (X07-X15, DESIGN 2.4 and 7.2). Mobile order: contact, navigation, prototype options. */
+  /* contact rows (R2-C1, C2, D1): decorative leading icon, label + value, trailing 48 px copy icon button */
+  var ICON_COPY = 'M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z';
+  var ICON_CHECK = 'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
+  var CONTACT_ICON = {
+    place: '<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>',
+    call: '<path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>',
+    chat: '<path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>',
+    mail: '<path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>',
+    youtube: '<rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z"/>'
+  };
+  function contactRow(icon, label, valueHtml, action) {
+    return '<li class="contact-row"><svg class="contact-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg>' +
+      '<div class="contact-text"><span class="contact-label">' + esc(label) + '</span>' + valueHtml + '</div>' + action + '</li>';
+  }
+  /* icon button, name "Copiar <rótulo>"; the check icon shows for 2 s after a successful copy (markCopied) */
   function copyButton(value, label, name) {
-    return ' <button type="button" class="copy-btn" data-copy="' + esc(value) + '" data-label="' + esc(label) + '" aria-label="' + esc(name) + '">Copiar</button>';
+    return '<button type="button" class="copy-btn" data-copy="' + esc(value) + '" data-label="' + esc(label) + '" aria-label="' + esc(name) + '">' +
+      '<svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICON_COPY + '"/></svg>' +
+      '<svg class="copy-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICON_CHECK + '"/></svg></button>';
+  }
+  function markCopied(btn) {
+    clearTimeout(btn.copyTimer);
+    btn.classList.add('is-copied');
+    btn.copyTimer = setTimeout(function () { btn.classList.remove('is-copied'); }, 2000);
   }
   function optionRadios(name, items, checked) {
     return items.map(function (it) {
@@ -388,18 +413,18 @@
     var newTab = ' <span class="sr-only">(abre em nova aba)</span>';
     var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address);
     var nav = NAV_PUBLIC.map(function (l) { return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>'; }).join('');
-    return '<footer class="site-footer" id="contato" tabindex="-1" aria-labelledby="contato-titulo"><div class="wrap footer-grid">' +
+    return '<footer class="site-footer" id="contato" tabindex="-1" aria-label="Rodapé"><div class="wrap footer-grid">' +
       '<section class="footer-block" aria-labelledby="contato-titulo">' +
         '<img class="footer-logo" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="PROAME">' +
         '<p class="caption">' + esc(S.org.fullName) + ', Gama (DF)</p>' +
         '<h2 id="contato-titulo">Contato</h2>' +
         '<ul class="contact-list">' +
-          '<li><span class="contact-label">Endereço</span><span>' + esc(c.address) + '</span> <a href="' + mapUrl + '" target="_blank" rel="noopener">Ver no mapa' + newTab + '</a></li>' +
-          '<li><span class="contact-label">Telefone</span><a href="tel:+' + esc(digits) + '">' + esc(c.phone) + '</a>' + copyButton(c.phone, 'Telefone', 'Copiar telefone') + '</li>' +
-          '<li><span class="contact-label">WhatsApp</span><a href="https://wa.me/' + esc(digits) + '">' + esc(c.phone) + '</a>' + copyButton('+' + digits, 'WhatsApp', 'Copiar WhatsApp') + '</li>' +
-          '<li><span class="contact-label">E-mail</span><a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + copyButton(c.email, 'E-mail', 'Copiar e-mail') + '</li>' +
-          '<li><span class="contact-label">Instagram</span><a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '</a>' + newTab + '</li>' +
-          '<li><span class="contact-label">YouTube</span><a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '</a>' + newTab + '</li>' +
+          contactRow(CONTACT_ICON.place, 'Endereço', '<span>' + esc(c.address) + '</span> <a href="' + mapUrl + '" target="_blank" rel="noopener">Ver no mapa' + newTab + '</a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
+          contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
+          contactRow(CONTACT_ICON.chat, 'WhatsApp', '<a href="https://wa.me/' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton('+' + digits, 'WhatsApp', 'Copiar WhatsApp')) +
+          contactRow(CONTACT_ICON.mail, 'E-mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>', copyButton(c.email, 'E-mail', 'Copiar e-mail')) +
+          contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '</a>' + newTab, '') +
+          contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '</a>' + newTab, '') +
         '</ul>' +
       '</section>' +
       '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav +
@@ -479,7 +504,7 @@
     if (copy) {
       var label = copy.getAttribute('data-label');
       copyText(copy.getAttribute('data-copy'),
-        function () { toast(label + ' copiado.'); },
+        function () { snackbar(label + ' copiado'); markCopied(copy); },
         function () { toast('Não foi possível copiar. Selecione o texto e copie.'); });
       return;
     }
@@ -568,7 +593,7 @@
     applyTheme(currentTheme());
     // shared helpers for 5b and 5c screens and for QA
     window.ProameUI = {
-      toast: toast, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,
+      toast: toast, snackbar: snackbar, confirmDialog: confirmDialog, errorSummary: errorSummary, copyText: copyText,
       esc: esc, fmtDate: fmtDate, fmtDT: fmtDT, readJSON: readJSON, writeJSON: writeJSON,
       projectById: projectById, published: published, typeName: typeName, setCurrent: setCurrent,
       KEYS: { signups: KEY_SIGNUPS, offers: KEY_OFFERS }, S: S, themeControlHtml: themeControlHtml
