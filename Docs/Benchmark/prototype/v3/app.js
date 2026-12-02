@@ -325,7 +325,7 @@
   }
   /* icon button, name "Copiar <rótulo>"; the check icon shows for 2 s after a successful copy (markCopied) */
   function copyButton(value, label, name) {
-    return '<button type="button" class="copy-btn" data-copy="' + esc(value) + '" data-label="' + esc(label) + '" aria-label="' + esc(name) + '">' +
+    return '<button type="button" class="copy-btn" data-copy="' + esc(value) + '" data-label="' + esc(label) + '" aria-label="' + esc(name) + '" title="' + esc(name) + '">' +
       '<svg class="copy-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICON_COPY + '"/></svg>' +
       '<svg class="copy-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICON_CHECK + '"/></svg></button>';
   }
@@ -354,7 +354,8 @@
       '<h2 id="proto-title">Protótipo</h2>' +
       '<p class="caption">Opções desta amostra. Não fazem parte do aplicativo.</p>' +
       '<fieldset class="opt-group"><legend>Cor de destaque</legend>' +
-        optionRadios('accent', [['a', 'Opção A (roxo)'], ['b', 'Opção B (azul-violeta)'], ['c', 'Opção C (âmbar)']], currentAccent()) + '</fieldset>' +
+        optionRadios('accent', [['a', 'Opção A (roxo)'], ['b', 'Opção B (azul-violeta)'], ['c', 'Opção C (âmbar)']], currentAccent()) +
+        '<p class="caption">Aparece no botão Quero colaborar, nos filtros e nas etiquetas selecionadas.</p></fieldset>' +
       '<fieldset class="opt-group"><legend>Fonte dos títulos</legend>' +
         optionRadios('heading', [['a', 'Opção A (Fraunces)'], ['b', 'Opção B (Source Serif 4)']], currentFont()) + '</fieldset>' +
       '<fieldset class="opt-group"><legend>Listas</legend>' +
@@ -419,24 +420,27 @@
     var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address);
     var nav = NAV_PUBLIC.map(function (l) { return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>'; }).join('');
     return '<footer class="site-footer" id="contato" tabindex="-1" aria-label="Rodapé"><div class="wrap footer-grid">' +
-      '<div class="footer-block">' +
+      '<div class="footer-block footer-brand">' +
         '<img class="footer-logo" src="' + S.org.logoBase + '@2x.png" width="107" height="40" alt="' + esc(S.org.name) + '">' +
         '<p class="caption">' + esc(S.org.fullName) + ', ' + esc(S.org.city) + '</p>' +
+      '</div>' +
+      '<section class="footer-block footer-contact" aria-labelledby="contato-titulo">' +
         '<h2 id="contato-titulo">Contato</h2>' +
         '<ul class="contact-list">' +
-          contactRow(CONTACT_ICON.place, 'Endereço', '<span>' + esc(c.address) + '</span> <a href="' + mapUrl + '" target="_blank" rel="noopener">Ver no mapa' + newTab + '</a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
-          contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
+          /* R3-9: WhatsApp is the first contact row. R3-8: the copy button sits inline, named after what it copies. */
           contactRow(CONTACT_ICON.chat, 'WhatsApp', '<a href="https://wa.me/' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton('+' + digits, 'WhatsApp', 'Copiar WhatsApp')) +
+          contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
           contactRow(CONTACT_ICON.mail, 'E-mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>', copyButton(c.email, 'E-mail', 'Copiar e-mail')) +
+          contactRow(CONTACT_ICON.place, 'Endereço', '<span>' + esc(c.address) + '</span> <a href="' + mapUrl + '" target="_blank" rel="noopener">Ver no mapa' + newTab + '</a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
           contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '</a>', '') +
           contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '</a>', '') +
         '</ul>' +
-      '</div>' +
+      '</section>' +
       '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav +
         '<li><a href="index.html#/admin">Área do administrador</a></li></ul></nav>' +
       '</div>' +
       '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span>' +
-        '<a href="index.html#/admin/novidades">Versão ' + esc(S.releases[0].version) + '. Ver novidades</a></div>' +
+        '<span>Versão ' + esc(S.releases[0].version) + ' · <a href="index.html#/admin/novidades">Ver novidades</a></span></div>' +
       '</footer>';
   }
 

@@ -305,7 +305,6 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---------- footer ---------- */
 .site-footer { background: var(--surface); border-top: 1px solid var(--line); margin-top: var(--s8); padding: var(--s7) 0 var(--s6); }
 .footer-grid { display: grid; gap: var(--s5); grid-template-columns: 1fr; }
-@media (min-width: 900px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr; } }
 .footer-grid h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin-bottom: var(--s2); }
 .footer-grid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
 .footer-grid li { min-height: 32px; display: flex; align-items: center; }
@@ -365,8 +364,9 @@ textarea.input { min-height: 96px; resize: vertical; }
 .section-head { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); align-items: baseline; justify-content: space-between; margin-bottom: var(--s5); }
 .section-head a { display: inline-flex; align-items: center; min-height: var(--target); }
 .grid-cards { display: grid; gap: var(--s4); grid-template-columns: 1fr; }
-@media (min-width: 600px) { .grid-cards.two { grid-template-columns: 1fr 1fr; } .grid-cards.four { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 900px) { .grid-cards.four { grid-template-columns: repeat(4, 1fr); } .grid-cards.three { grid-template-columns: repeat(3, 1fr); } }
+/* R3-7: MudBlazor breakpoints, sm = 600 px and md = 960 px. Projects: 1, 2, then 3 columns. */
+@media (min-width: 600px) { .grid-cards.two { grid-template-columns: 1fr 1fr; } .grid-cards.three { grid-template-columns: 1fr 1fr; } .grid-cards.four { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 960px) { .grid-cards.four { grid-template-columns: repeat(4, 1fr); } .grid-cards.three { grid-template-columns: repeat(3, 1fr); } }
 .project-card { display: grid; gap: var(--s3); align-content: start; }
 .project-card .meta { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .project-card .foot { margin-top: auto; padding-top: var(--s2); }
@@ -459,13 +459,18 @@ dialog.sheet::backdrop { background: var(--scrim); }
 /* ---------- 5a2: footer, helpers (toast, confirm dialog, error summary), 404 ---------- */
 .footer-grid { grid-template-columns: 1fr; }
 @media (min-width: 600px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 960px) { .footer-grid { grid-template-columns: 1.4fr 1fr 1.2fr; } }
+/* R3-8: Marca · Contato · Navegue, top-aligned. 600-959 px: Marca spans both columns, Contato | Navegue below it. */
+@media (min-width: 600px) { .footer-brand { grid-column: 1 / -1; } }
+@media (min-width: 960px) { .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .footer-brand { grid-column: auto; } }
+.footer-grid { align-items: start; }
 .footer-block { display: grid; gap: var(--s2); align-content: start; }
 .footer-block h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin: 0 0 var(--s1); }
 .footer-block ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
 .footer-logo { width: 107px; height: auto; }
 /* contact row (R2-C1, D1): leading icon · label and value · trailing copy button at the right edge */
-.contact-list li.contact-row { display: flex; align-items: center; gap: var(--s3); min-height: var(--target); }
+/* R3-8: icon top-aligned with the label line; the copy button follows the value inline. */
+.contact-list li.contact-row { display: flex; align-items: flex-start; gap: var(--s3); min-height: var(--target); }
+@media (min-width: 600px) { .footer-meta { justify-content: space-between; align-items: baseline; } }
 .contact-ico { flex: 0 0 24px; width: 24px; height: 24px; fill: currentColor; color: var(--ink-2); }
 .contact-text { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .contact-label { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--ink-2); }
@@ -516,6 +521,11 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
 /* Short fields side by side on wide screens (R2-H4). */
 .field-pair { display: grid; gap: var(--s4); }
+/* Single-choice lists (R3-1): plain radio group, and the Outro item that holds its "Qual?" field. */
+.radio-group { display: grid; gap: var(--s2); }
+.radio-row { display: flex; align-items: center; gap: var(--s2); min-height: var(--target); color: var(--ink); }
+.radio-row input { width: 24px; height: 24px; margin: 0; flex: 0 0 24px; accent-color: var(--primary); }
+.choice-item, .radio-item { display: grid; gap: var(--s2); align-content: start; }
 @media (min-width: 600px) { .field-pair { grid-template-columns: 1fr 1fr; } }
 .filter-label { font-weight: 600; color: var(--ink); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -540,7 +550,9 @@ dialog.sheet::backdrop { background: var(--scrim); }
 }
 .edital-row > div { display: grid; gap: var(--s1); }
 .edital-title { font-size: var(--fs-subtitle1); line-height: var(--lh-subtitle1); }
+/* R3-7: services are one column, then two from 960 px (MudGrid xs=12 md=6). */
 .service-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s4); }
+@media (min-width: 960px) { .service-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .alert-info {
   display: flex; gap: var(--s3); align-items: flex-start; margin: var(--s4) 0;
   padding: var(--s3) var(--s4); border-radius: var(--r-button); background: var(--info-container); color: var(--on-info-container);
