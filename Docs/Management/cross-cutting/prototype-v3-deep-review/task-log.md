@@ -1,12 +1,36 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W3 review done (`findings/W3-flows-interaction.md`), triaged, DESIGN §5.10 written. Next: W3 fix wave (W3-01, 04, 05, 06) in worktree `task/prototype-v3-review-w3`, then W4 parity.
+- **Step:** W3 fix wave merged (956fcd6). Next: W4 parity review (IX, DESIGN §4), with a fresh sonnet subagent and findings in `findings/W4-parity.md`.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`, `findings/W2-ia-navigation.md`, `findings/W3-flows-interaction.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§3 F1–F11, §5.10)
+  - `findings/INDEX.md`, `findings/W3-flows-interaction.md`
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§4, §5.10)
 - **Updated:** 2026-12-02
+
+## Task: W3 fix wave (implementor haiku, worktree `task/prototype-v3-review-w3`)
+### Changed files
+- `Docs/Benchmark/prototype/v3/pages-public.js`: profileOther and contributionOther are kept (W3-01); the edital link uses `<a download>` (W3-05) (e74bc81)
+- `Docs/Benchmark/prototype/v3/pages-admin-inbox.js`: S15 shows "Outro: <text>" (W3-01); the S14 h2 gets `tabindex="-1"` and focus on open (W3-06) (e74bc81)
+- `Docs/Benchmark/prototype/v3/pages-admin-projects.js`: removePhoto announces "Foto removida." with Desfazer (W3-04, e74bc81); the undo stack persists until Salvar, with a stale-draft guard (0189321)
+- `Docs/Benchmark/prototype/v3/app.js`: `notify` sets no hide timer when ms is 0, and `toast` defaults to 5000 (0189321)
+- `Docs/Benchmark/prototype/v3/styles.css`: `.toast .toast-action` (W3-04) (e74bc81)
+
+### Deviations (accepted)
+- A local `notifyWithUndo` helper in `pages-admin-projects.js` instead of a shared toast-action API. The prototype has only one undo caller.
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| rules_test / t3a / t3b | 141/141 · 27/27 · 30/30 |
+| t4a / t4a_fix / t4b / t5 | 20/20 · 19/19 · 111/111 · 16/16 |
+| acs4 / acs / t1_footer | 11/11 · 31/31 · ALL PASS |
+| matrix.py | 132 combos: overflow 0, errors 0, axe serious/critical 0 |
+| `S/review/w3g/probe.py` | 7/7: S15 "Outro: Voluntaria W3" with the text escaped; toast "Foto removida." + Desfazer at 16.38 contrast, 48 px; undo restores; 0 errors |
+| `S/review/w3g/probe2.py` | 7/7: 2 photos removed; the toast is still visible after 6.5 s; the first undo restores one and keeps Desfazer; the second restores all and drops the action; the plain toast auto-hides; 0 errors |
+
+Verifier on e74bc81: **FAIL**, with one blocker. W3-04 undo lasted only 5 s, against "restorable until Salvar". Fixed in 0189321.
+Verifier re-run on 0189321: **PASS**. Its warning: a plain toast from another caller (e.g. copy-fields, `pages-admin-projects.js:653`) replaces the persistent Desfazer toast, leaving the pending removals unrestorable until Salvar. **Deferred to W8**, which already reviews the persistent toast (WCAG 2.2.1, content overlap). Merge 956fcd6 (no-ff).
 
 ## Task: W3 triage (orchestrator)
 - W3-03 is closed as a probe artefact. The harness `go()` reloads the page, which clears the in-memory gate. Setting `location.hash` in-app returns to `#/admin/editais` correctly.
