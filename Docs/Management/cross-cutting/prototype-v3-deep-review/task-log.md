@@ -1,12 +1,28 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W4 triaged; spec updated (DESIGN §2.4, §4). Next: W4 fix wave (W4-03 base-bar text, W4-04 sr-only suffix) in worktree `task/prototype-v3-review-w4`, then W5.
+- **Step:** W4 closed (fix wave merged b889eae). Next: W5 Forms and field-type logic review (IX + harnesses, sonnet), output `findings/W5-forms.md`.
 - **Context manifest:**
   - `design.md` (this folder)
-  - `findings/INDEX.md`, `findings/W4-parity.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§4, §5.10)
+  - `findings/INDEX.md`
+  - `Docs/Benchmark/prototype/v3/field-rules.js`, `forms.js`, `pages-admin-projects.js`
+  - `../prototype-v3-round-4-footer-and-field-types/design.md`
 - **Updated:** 2026-12-02
+
+## Task: W4 fix wave (orchestrator, ITF lane, worktree `task/prototype-v3-review-w4`)
+### Changed files
+- `Docs/Benchmark/prototype/v3/app.js`: the footer base bar shows "Protótipo com dados fictícios" (W4-03); the Instagram/YouTube links get the sr-only "(abre em nova aba)" (W4-04) (376fa0e)
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| rules_test / t3a / t3b | 141/141 · 27/27 · 30/30 |
+| t4a / t4a_fix / t4b / t5 | 20/20 · 19/19 · 111/111 · 16/16 |
+| acs4 / acs / t1_footer | 11/11 · 31/31 · ALL PASS |
+| matrix.py | 132 combos: overflow 0, errors 0, axe serious/critical 0 |
+| `S/review/w4g/probe.py` | 8/8 at 390 and 1280: base-bar note present; both social links have the sr-only suffix; no overflow; 0 errors |
+
+Verifier: **PASS**. It raised two warnings, both rejected. (1) The line count: ITF counts modified lines, as in W1 and W2, and Guard 3 accepted 3. (2) The trailer, which is the session's required attribution. Merge b889eae (no-ff).
 
 ## Task: W4 triage (orchestrator)
 - W4-01, 02, 05, 06 are spec-only: DESIGN §4 gets a v3.1 status note (the v3.0 columns stay as history), X06 is marked superseded by §10.1, X24 is recounted, and the copy table is updated.
@@ -144,3 +160,4 @@ ITF: W2-01 — Docs/Benchmark/prototype/v3/styles.css — root cause: `.rail-inn
 ITF: W2-04 — Docs/Benchmark/prototype/v3/admin-shell.js — root cause: rail label "Configurações (Root)" differs from the S18 h1 and implies non-Root admins have no access — expected 1 line(s).
 ITF: W2-05 — Docs/Benchmark/prototype/v3/app.js — root cause: syncTitle gives admin routes no area cue — expected 2 line(s).
 ITF: W2-01b — Docs/Benchmark/prototype/v3/styles.css — root cause: the 100vh rail starts below the 64 px app bar, so 964b4fc's padding left Novidades under the Protótipo button (probe: link bottom 768, button top 736) — expected 1 line(s).
+ITF: W4-03/04 — Docs/Benchmark/prototype/v3/app.js — root cause: the footer base bar omits "Protótipo com dados fictícios" (DESIGN §2.4), and the Instagram/YouTube `_blank` links lack the sr-only "(abre em nova aba)" — expected 3 line(s).
