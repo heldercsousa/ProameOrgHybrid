@@ -109,13 +109,13 @@
   /* ---------- S02 Quem somos ---------- */
   function renderQuemSomos(main) {
     var c = S.contact;
-    main.innerHTML = '<section class="wrap section col-read">' +
+    main.innerHTML = '<section class="wrap section">' +
       '<h1>Quem somos</h1>' +
-      '<div class="mt-4">' + paragraphs(S.pages.quemSomos.body) + '</div>' +
+      '<div class="mt-4 col-read">' + paragraphs(S.pages.quemSomos.body) + '</div>' +
       '<dl class="facts mt-5"><div><dt>Endereço</dt><dd>' + esc(c.address) + '</dd></div></dl>' +
       '<p class="mt-4"><a href="' + esc(mapsLink(c.address)) + '" target="_blank" rel="noopener">Como chegar' +
         '<span class="sr-only"> (abre em nova aba)</span></a></p>' +
-      '<p class="mt-3">Fale com a gente pelos contatos no rodapé. <a href="#contato" data-contato>Ir para os contatos</a></p>' +
+      '<p class="mt-3 col-read">Fale com a gente pelos contatos no rodapé. <a href="#contato" data-contato>Ir para os contatos</a></p>' +
       '</section>';
   }
 
@@ -135,9 +135,9 @@
   }
   function renderServicos(main) {
     var intro = S.pages.servicos ? S.pages.servicos.intro : '';
-    main.innerHTML = '<section class="wrap section col-read">' +
+    main.innerHTML = '<section class="wrap section">' +
       '<h1>O que realizamos</h1>' +
-      (intro ? '<div class="mt-3">' + paragraphs(intro) + '</div>' : '') +
+      (intro ? '<div class="mt-3 col-read">' + paragraphs(intro) + '</div>' : '') +
       '<ul class="service-list mt-5">' + activeServices().map(serviceItem).join('') + '</ul>' +
       '</section>';
   }
@@ -367,9 +367,9 @@
   function renderTransparencia(main) {
     var list = S.editais.filter(function (e) { return e.status === 'published'; })
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    main.innerHTML = '<section class="wrap section col-read">' +
+    main.innerHTML = '<section class="wrap section">' +
       '<h1>Transparência</h1>' +
-      '<p class="mt-3">Aqui ficam os editais do PROAME. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
+      '<p class="mt-3 col-read">Aqui ficam os editais do PROAME. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
       (list.length
         ? '<ul class="ruled mt-5">' + list.map(editalRow).join('') + '</ul>'
         : '<p class="mt-5 empty-note">Nenhum edital publicado no momento. Volte em breve.</p>') +
