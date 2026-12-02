@@ -447,7 +447,7 @@
         phone: '(61) 90000-4444',
         email: '',
         observation: 'Tenho disponibilidade às terças e quintas à noite.',
-        status: 'Em contato',
+        status: 'Confirmada',
         createdAt: '2026-11-18T09:05:00.000Z',
         consent: true
       }
