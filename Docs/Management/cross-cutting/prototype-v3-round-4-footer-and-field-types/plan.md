@@ -183,14 +183,14 @@ Each task lists Files owned, Consumes, Produces, ACs and Review lane. Estimates 
 ### Task 5: Seeds, release entry, DESIGN.md (§5), ~45 min
 - **Files owned:** `data.js` (lines 222, 241, 244 and the release list), `DESIGN.md`.
 - **Consumes:** the T2a field shape. **ACs:** AC-R4-5.
-- [ ] Seeds per §5:
+- [x] Seeds per §5:
   - `periodo`: `startRequired`, `endRequired`, `rule: 'lt'`;
   - `data_nascimento`: `max: 'today'`;
   - `horario` becomes a `time-range` "Horário disponível": Início required, Fim optional, `lt`, 07:00–22:00;
   - new `pessoas_casa`: integer 1–20, required, with the LGPD purpose help from §5.
-- [ ] Add the release entry "Rodada 4", with pt-BR bullets.
-- [ ] DESIGN.md: add R4-1 and R4-2 sections plus a field-type and config-matrix summary, linking the spec rather than copying its tables. Mark AC-R3-8 as superseded by AC-R4-1.
-- [ ] Playwright scratch covers AC-R4-5, and each seed passes `checkConfig` with no `block` result.
+- [x] Add the release entry "Rodada 4", with pt-BR bullets.
+- [x] DESIGN.md: add R4-1 and R4-2 sections plus a field-type and config-matrix summary, linking the spec rather than copying its tables. Mark AC-R3-8 as superseded by AC-R4-1.
+- [x] Playwright scratch covers AC-R4-5, and each seed passes `checkConfig` with no `block` result.
 - [ ] Commit `docs(prototype-v3): round-4 seeds, release note, DESIGN.md`. Push the branch, then report the changed files and AC → test mapping.
 
 ### Task 6 (orchestrator): tool order, matrix, verifier, merge

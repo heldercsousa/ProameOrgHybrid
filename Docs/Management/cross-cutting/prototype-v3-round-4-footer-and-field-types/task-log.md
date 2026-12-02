@@ -109,3 +109,51 @@ Files written and re-read: pages-admin-projects.js (helpers, rulesHtml, interval
 - A blank length removes the key, so the §3.4 default applies (not "no limit"). Blank number/money limit = no limit.
 - The save-time wording "Dê um nome ao campo." and "Informe pelo menos 2 opções." is replaced by checkConfig C-15 and C-13 wording (spec §4).
 - No screenshot or design-critique review in this task (T6 orchestrator pass).
+
+---
+## Task: Round 4 T5 seeds, release note, DESIGN.md (§5)
+**Plan:** `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/plan.md` (Task 5)
+**Status:** To Review
+**Started:** 2026-12-02
+**Completed:** 2026-12-02
+
+### Changed files:
+- `Docs/Benchmark/prototype/v3/data.js`
+- `Docs/Benchmark/prototype/v3/DESIGN.md`
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/plan.md` (T5 boxes)
+- `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-types/task-log.md`
+
+### Seeds changed (data.js)
+- `periodo`: `startRequired`, `endRequired`, `rule: 'lt'` (via new helper `withSettings`).
+- `data_nascimento`: `max: 'today'`.
+- `horario`: `time-range`, label "Horário disponível", Início required, Fim optional, `lt`, min 07:00, max 22:00.
+- `pessoas_casa` (new, on p-danca): "Quantas pessoas moram na casa?", number, integer 1–20, required, LGPD help.
+- Release entry "Rodada 4" (4 pt-BR bullets) at the top of `releases`.
+
+### AC matrix (T5)
+| AC | Criterion | Implementation location | Test |
+|----|-----------|------------------------|------|
+| AC-R4-5 | `pessoas_casa` integer 1–20, hint "Entre 1 e 20." | data.js (p-danca fields) | t5_seeds.py: pessoas_casa renders / inputmode / hint / validateValue |
+| AC-R4-5 | `horario` time-range, Início * / Fim (opcional) | data.js (p-danca fields) | t5_seeds.py: horario markers, time inputs 07:00–22:00 |
+| T5 | every seeded field passes checkConfig, no block | data.js (all projects, base block) | t5_seeds.py: seed audit |
+| T5 | `periodo` markers, `data_nascimento` max today, release entry | data.js | t5_seeds.py |
+
+Scratch test (not in repo): `<scratchpad>/r4/t5_seeds.py`, 16/16 pass, 0 console errors.
+
+### Regression harnesses (all green, not edited)
+rules_test.py 141/141 · t3a_forms.py 27/27 · t3b_forms.py 30/30 · t4a_fix.py 19/19 · t4a_admin.py 20/20 · t4b_admin.py 111/111.
+
+### DESIGN.md
+R3-8 row marked superseded by R4-1 (AC-R4-1a–e). New §12 with R4-1, R4-2, a field-type and config-matrix summary that links the spec (no copied tables), and the open gaps below.
+
+### Spec gaps / deviations
+- **Spec gap (Blocking: No, draft used):** design §5 names the LGPD purpose help for `pessoas_casa` but gives no text. The field carries a draft: "Usada só pelo PROAME para organizar o atendimento da família (LGPD). Conte você também." Helder to approve or replace.
+- **Spec gap (Blocking: No, literal used):** release label "Rodada 4" renders in the footer as "Versão Rodada 4 · Ver novidades". Keep, or switch to a semantic version.
+- **Assumption (Blocking: No):** `pessoas_casa` placed on the "Dança" project (spec says only "one project").
+- **Seed refresh:** no seed-version key exists. Browsers that saved project edits (`proame-v3-projects`) keep the old `periodo`/`horario` seeds until "Restaurar dados de exemplo" runs. Adding a version key would touch app.js/admin-shell.js, outside this task's files, so it is not done here.
+- **Stale answer label (not changed):** the sample inscription in data.js (~line 343) still labels `horario` "Horário preferido" with value "08:00". Display text still reads correctly; left as is because the sample answer is outside the T5 bullets.
+
+### Build notes
+Prototype has no build. Tests: t5_seeds 16 passed, 0 failed; regressions as listed above.
+Files written and re-read: data.js (withSettings, periodo, data_nascimento, horario, pessoas_casa, releases), DESIGN.md (R3-8 row, §12), plan.md (T5 boxes).
+Commit SHA: (see git log on task/prototype-v3-round-4)
