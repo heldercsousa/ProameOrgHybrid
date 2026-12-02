@@ -1,15 +1,53 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W1 review + skill pass triaged (0 Critical, 1 Major, 18 Minor; D1–D9 in design.md §7). Spec for the fix wave written in `v3/DESIGN.md` §5.8.
-  - Next: worktree `task/prototype-v3-review-w1` from develop, haiku implementor, verifier, gate, merge; then W2.
+- **Step:** W1 fix wave merged into develop (a14fdec). Verifier FAIL on W1-05 was fixed by ITF fb2f5bf and re-checked.
+  - Next: W2 IA and navigation review (sonnet), then triage, fix wave, gate, merge.
 - **Context manifest:**
   - `design.md` (this folder)
   - `findings/INDEX.md`
-  - `cross-cutting/visual-identity-manual-brand-guidelines/manual.md`
-  - `Docs/Benchmark/prototype/v3/DESIGN.md`
-  - `Docs/Benchmark/prototype/v3/styles.css` (token block)
+  - `Docs/Benchmark/prototype/v3/DESIGN.md` (§2)
+  - `Docs/Benchmark/prototype/v3/router.js`
+  - `Docs/Benchmark/prototype/v3/admin-shell.js`
+  - `Docs/Benchmark/prototype/v3/app.js` (nav, footer)
 - **Updated:** 2026-12-02
+
+## Task: W1 fix wave (implementor haiku, worktree `task/prototype-v3-review-w1`)
+### Changed files
+- `Docs/Benchmark/prototype/v3/styles.css`: W1-01 footer logo-light in dark, W1-05/06/07/08/09/14/15/16/17/18 per DESIGN §5.8 (8316e18); `.lead` 60ch and `.col-read` 65ch restored (ITF 9010e86)
+- `Docs/Benchmark/prototype/v3/app.js`: footer renders both logo variants (W1-01)
+- `Docs/Benchmark/prototype/v3/pages-public.js`: "Sua oferta" h2 gets `sub-heading` (W1-09)
+
+### Deviations (accepted)
+- Extra z tokens `--z-badge`, `--z-menu`, `--z-skip`: literal z-index values existed outside the §5.8 list, and the rule's intent is no literal z-index.
+- Global `p { max-width: 70ch }`, as well as `.prose`, `.edital-row > div` and `.col-read`: a cap only. The implementor widened `.lead`/`.col-read` and ITF 9010e86 reverted that.
+- The `.copy-btn` `::before` 48 px hack and its −8 px margin are removed, because the button itself is now 48×48 (W1-15).
+
+ITF: W1-05 — Docs/Benchmark/prototype/v3/styles.css — root cause: `.sim-banner p` and `.sim-icon` kept literal font-sizes (verifier FAIL) — expected 2 line(s).
+
+### Verification evidence
+Worktree served on :8777, harness copies in `S/review/w1gate/`.
+
+| Harness | Result |
+|---|---|
+| rules_test | 141/141 |
+| t3a / t3b | 27/27 · 30/30 |
+| t4a / t4a_fix / t4b | 20/20 · 19/19 · 111/111 |
+| t5 | 16/16 |
+| acs4 / acs | 11/11 · 31/31 |
+| t1_footer | ALL PASS. Check 1b was updated to W1-15 (48×48 button, 24 px icon, no `::before`) in `S/r4/t1_footer.py`; the old round-1 rule (40 px + `::before` 48) is superseded by DESIGN §5.8. |
+| matrix.py | 132 combos: overflow 0, errors 0, axe serious/critical 0 |
+| chip contrast (W1-06) | `--ink-2` on `--surface`: 8.06 light, 9.63 dark. No colour token changed, so the generator was not re-run. |
+| matrix.py after ITF fb2f5bf | 132 combos: overflow 0, errors 0, axe serious/critical 0 |
+
+Verifier on `task/prototype-v3-review-w1`: **FAIL**, with one blocker. W1-05: `.sim-banner p` (0.875rem) and `.sim-icon` (0.8125rem) still had literal font-sizes. Everything else passed:
+- W1-01, 06–09 and 14–19;
+- no literal z-index;
+- `.chip-accent` removed;
+- the 60ch and 65ch measures;
+- no files outside v3.
+
+ITF fb2f5bf changed both to `var(--fs-caption)`. A grep afterwards found no literal type values after the token block. Merge a14fdec (no-ff).
 
 ## Task: W0 baseline and round-4 closure (orchestrator)
 ### Changed files
