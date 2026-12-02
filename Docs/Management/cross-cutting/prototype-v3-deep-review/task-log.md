@@ -1,13 +1,35 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W6 triaged (DESIGN §5.12; D14, D15 added). Next: W6 fix wave (haiku implementor, worktree `task/prototype-v3-review-w6`) for W6-03..12.
+- **Step:** W6 fix wave merged (4f55701, fast-forward); D16 added. Next: W7 copy review (sonnet, CP).
 - **Context manifest:**
   - `design.md` (this folder)
   - `findings/INDEX.md`, `findings/W6-layout-critique.md`
   - `Docs/Benchmark/prototype/v3/DESIGN.md` §5.12, §6
   - `Docs/Benchmark/prototype/v3/styles.css`
 - **Updated:** 2026-12-02
+
+## Task: W6 fix wave (implementor haiku, worktree `task/prototype-v3-review-w6`)
+### Changed files
+- `Docs/Benchmark/prototype/v3/styles.css`: section h1 gap `--s4` (W6-05); hero h1 `text-wrap:balance`, subtitle `--s3` (W6-06); equal hero padding `--s7`/`--s8` from 960 (W6-07); footer-meta divider inset to content width (W6-08); FAB clearance moved into the footer surface (W6-10); full-width `.alert-info` and medium-width name stack on S06 (W6-11); full-height admin rail with sticky inner (W6-12) (4f55701)
+
+### Verification evidence
+| Check | Result |
+|---|---|
+| W6-04 email dd | 2 lines → 1 at 768 and 1280 (the rule was already met by existing `minmax(0,1fr)`; no new hunk) |
+| W6-07 hero padding | 48/32 → 48/48 at 390/768; 64/64 at 1280 |
+| W6-08 divider | 40..1240 → 64..1216 at 1280 |
+| W6-10 cream stripe | 80 px → 0 |
+| W6-11 alert width | 557 → 1102 px at 1280 |
+| W6-12 rail | 64..964 → 64..1209.6 at 1280 |
+| Gate | rules_test 186 · t3a 27 · t3b 30 · t4a 20 · t4a_fix 19 · t4b 111 · t5 16 · acs4 11 · acs 31 · t1_footer ALL PASS · matrix overflow 0, errors 0, axe serious/critical 0 |
+
+Verifier: **PASS** (scope styles.css only, token vars only, no hex). Merged into develop as 4f55701 (fast-forward).
+
+**Not changed**
+- W6-03: the 52 px offset is `.alert-info` internal padding plus the icon; the box already sits on the h1 edge. Goes to Helder as D16.
+- W6-09: not reproduced (all footer contact rows 68 px, same offset).
+- W6-12 stray table underline and 1 px h1 offset: not reproduced by measurement; reopen only with a screenshot.
 
 ## Task: W6 triage (orchestrator)
 - 12 Minor findings, 0 Critical/Major. W6-01 and W6-02 (admin density, code vs DESIGN §6.1) go to Helder as D14; W6-03..12 go to one fix wave.
