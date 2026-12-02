@@ -125,4 +125,6 @@ Running list. Each entry shows its ID, the question, the options, the reviewer's
 | D22 | Rounds 1–2 lack a Checkpoint, verifier run, AC matrix or tool-order line | retro-fill them · accept them as historic, since this review re-checked every area | **Accept as historic**: the deep review re-measured all of it, and retro-filling adds no evidence (low impact) | W9-10, W9-11, W9-13 |
 | D23 | No real screen reader has tested the prototype; W8 announcement findings are DOM-based | add a pre-release NVDA + VoiceOver + TalkBack gate in the real build · accept DOM checks | **Add the gate** in the real build (HANDOFF line 129) (medium impact: low-literacy and blind users) | W9-17 |
 | D24 | The W4 and W6 reviewers read some skill references partially | re-run those waves · accept, since later briefs fixed the reading rule and W7–W9 found no gap they would have caught | **Accept** (low impact) | W9-18 |
-The prototype keeps the `?acento=` and `?fonte=` switches until Helder decides D1 and D2.
+**Decided (Helder, 2026-12-02):** every row D1–D24 takes the recommended option. Applied in backlog item `prototype-v3-decisions-d1-d24-applied`; the prototype mapping is in `Docs/Benchmark/prototype/v3/DESIGN.md` §13 and the manual notes in `visual-identity-manual-brand-guidelines/changes/2026-12-02-deep-review-decisions/`. D17's final wording still needs confirmation by PROAME's lawyer.
+
+The `?acento=` and `?fonte=` switches stay in the prototype as preview-only alternatives; the defaults are now B (accent) and Source Serif 4 (headings).

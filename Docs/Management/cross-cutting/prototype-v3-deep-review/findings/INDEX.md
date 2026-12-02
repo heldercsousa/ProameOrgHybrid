@@ -14,4 +14,6 @@ One row per wave file. Review subagents read this index before they start, so th
 | W8 Accessibility | `W8-accessibility.md` | 0 | 2 | 7 | — | spec: DESIGN §5.14; fixed: W8-01..09 merged 2c860ce |
 | W9 Specs and process | `W9-specs-process.md` | 0 | 4 | 14 | D21–D24 | spec+docs: W9-01..05, 07–09, 11, 12, 15, 16 (DESIGN, HANDOFF §0, sln); W9-06 fixed 75ffdcb; W9-10, 13, 17, 18 → D22–D24 |
 
+Decisions D1–D24: all decided by Helder on 2026-12-02 (recommended options), applied in item `prototype-v3-decisions-d1-d24-applied`.
+
 Baseline screenshot set: `S/review/shots/<route>_<width>_<mode>.png` and `S/review/shots/accent/<route>_<width>_<accent>.png`, where S is the session scratchpad.

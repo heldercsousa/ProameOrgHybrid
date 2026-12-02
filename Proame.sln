@@ -241,25 +241,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v2", "v2", "{2A282A6D-8E5B-
 		Docs\Benchmark\prototype\v2\pages-public.js = Docs\Benchmark\prototype\v2\pages-public.js
 		Docs\Benchmark\prototype\v2\styles.css = Docs\Benchmark\prototype\v2\styles.css
 		Docs\Benchmark\prototype\v2\themes.css = Docs\Benchmark\prototype\v2\themes.css
-		Docs\Benchmark\prototype\v3\BUILD-TASKS.md = Docs\Benchmark\prototype\v3\BUILD-TASKS.md
-		Docs\Benchmark\prototype\v3\DESIGN.md = Docs\Benchmark\prototype\v3\DESIGN.md
-		Docs\Benchmark\prototype\v3\HANDOFF.md = Docs\Benchmark\prototype\v3\HANDOFF.md
-		Docs\Benchmark\prototype\v3\app.js = Docs\Benchmark\prototype\v3\app.js
-		Docs\Benchmark\prototype\v3\data.js = Docs\Benchmark\prototype\v3\data.js
-		Docs\Benchmark\prototype\v3\router.js = Docs\Benchmark\prototype\v3\router.js
-		Docs\Benchmark\prototype\v3\forms.js = Docs\Benchmark\prototype\v3\forms.js
-		Docs\Benchmark\prototype\v3\field-rules.js = Docs\Benchmark\prototype\v3\field-rules.js
-		Docs\Benchmark\prototype\v3\admin-shell.js = Docs\Benchmark\prototype\v3\admin-shell.js
-		Docs\Benchmark\prototype\v3\pages-admin.js = Docs\Benchmark\prototype\v3\pages-admin.js
-		Docs\Benchmark\prototype\v3\pages-admin-projects.js = Docs\Benchmark\prototype\v3\pages-admin-projects.js
-		Docs\Benchmark\prototype\v3\pages-admin-inbox.js = Docs\Benchmark\prototype\v3\pages-admin-inbox.js
-		Docs\Benchmark\prototype\v3\pages-admin-system.js = Docs\Benchmark\prototype\v3\pages-admin-system.js
-		Docs\Benchmark\prototype\v3\pages-a11y.js = Docs\Benchmark\prototype\v3\pages-a11y.js
-		Docs\Benchmark\prototype\v3\pages-public.js = Docs\Benchmark\prototype\v3\pages-public.js
-		Docs\Benchmark\prototype\v3\index.html = Docs\Benchmark\prototype\v3\index.html
-		Docs\Benchmark\prototype\v3\projeto.html = Docs\Benchmark\prototype\v3\projeto.html
-		Docs\Benchmark\prototype\v3\admin.html = Docs\Benchmark\prototype\v3\admin.html
-		Docs\Benchmark\prototype\v3\styles.css = Docs\Benchmark\prototype\v3\styles.css
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "screens", "screens", "{EBE165A8-696C-597B-B009-99C3A7549321}"
@@ -375,6 +356,39 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "findings", "findings", "{12
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W7-copy.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W7-copy.md
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W8-accessibility.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W8-accessibility.md
 		Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W9-specs-process.md = Docs\Management\cross-cutting\prototype-v3-deep-review\findings\W9-specs-process.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-decisions-d1-d24-applied", "prototype-v3-decisions-d1-d24-applied", "{90BA3466-C03C-5BA0-B839-EB40F11405DA}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v3-decisions-d1-d24-applied\README.md = Docs\Management\cross-cutting\prototype-v3-decisions-d1-d24-applied\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v3", "v3", "{084803CC-DBD2-548A-AB6F-CCE1B56923B9}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\v3\BUILD-TASKS.md = Docs\Benchmark\prototype\v3\BUILD-TASKS.md
+		Docs\Benchmark\prototype\v3\DESIGN.md = Docs\Benchmark\prototype\v3\DESIGN.md
+		Docs\Benchmark\prototype\v3\HANDOFF.md = Docs\Benchmark\prototype\v3\HANDOFF.md
+		Docs\Benchmark\prototype\v3\admin-shell.js = Docs\Benchmark\prototype\v3\admin-shell.js
+		Docs\Benchmark\prototype\v3\admin.html = Docs\Benchmark\prototype\v3\admin.html
+		Docs\Benchmark\prototype\v3\app.js = Docs\Benchmark\prototype\v3\app.js
+		Docs\Benchmark\prototype\v3\data.js = Docs\Benchmark\prototype\v3\data.js
+		Docs\Benchmark\prototype\v3\field-rules.js = Docs\Benchmark\prototype\v3\field-rules.js
+		Docs\Benchmark\prototype\v3\forms.js = Docs\Benchmark\prototype\v3\forms.js
+		Docs\Benchmark\prototype\v3\index.html = Docs\Benchmark\prototype\v3\index.html
+		Docs\Benchmark\prototype\v3\pages-a11y.js = Docs\Benchmark\prototype\v3\pages-a11y.js
+		Docs\Benchmark\prototype\v3\pages-admin-inbox.js = Docs\Benchmark\prototype\v3\pages-admin-inbox.js
+		Docs\Benchmark\prototype\v3\pages-admin-projects.js = Docs\Benchmark\prototype\v3\pages-admin-projects.js
+		Docs\Benchmark\prototype\v3\pages-admin-system.js = Docs\Benchmark\prototype\v3\pages-admin-system.js
+		Docs\Benchmark\prototype\v3\pages-admin.js = Docs\Benchmark\prototype\v3\pages-admin.js
+		Docs\Benchmark\prototype\v3\pages-public.js = Docs\Benchmark\prototype\v3\pages-public.js
+		Docs\Benchmark\prototype\v3\projeto.html = Docs\Benchmark\prototype\v3\projeto.html
+		Docs\Benchmark\prototype\v3\router.js = Docs\Benchmark\prototype\v3\router.js
+		Docs\Benchmark\prototype\v3\styles.css = Docs\Benchmark\prototype\v3\styles.css
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-deep-review-decisions", "2026-12-02-deep-review-decisions", "{5974522F-F7BB-54FA-9714-7CC1EC6B7795}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\changes\2026-12-02-deep-review-decisions\README.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\changes\2026-12-02-deep-review-decisions\README.md
 	EndProjectSection
 EndProject
 Global
@@ -571,5 +585,8 @@ Global
 		{BD4BBED2-965F-573D-B641-5B202333FCA4} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{C1B6ED21-C246-5F2D-ADD0-044BC0A5F7B7} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{12210651-E4E6-5DC3-A10D-685591FFEA3F} = {C1B6ED21-C246-5F2D-ADD0-044BC0A5F7B7}
+		{90BA3466-C03C-5BA0-B839-EB40F11405DA} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{084803CC-DBD2-548A-AB6F-CCE1B56923B9} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
+		{5974522F-F7BB-54FA-9714-7CC1EC6B7795} = {BF2B0C10-49FB-5D1C-919C-2503D09B2385}
 	EndGlobalSection
 EndGlobal

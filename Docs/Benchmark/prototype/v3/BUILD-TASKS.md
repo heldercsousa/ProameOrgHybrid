@@ -176,3 +176,16 @@ Spec: `Docs/Management/cross-cutting/prototype-v3-round-3-helder-review-1-10/des
 - [x] Task 5 shell and styles (`app.js`, `styles.css`): three-column footer with WhatsApp first, copy buttons named and titled, bottom row, grid breakpoints at 600/960, two-column services from 960, Protótipo accent help line, duplicate footer rule removed.
 - [x] Task 6 docs: `DESIGN.md` § 4.4 S06 row corrected and § 11 round-3 decisions added; this section.
 - [ ] Browser verification (AC-R3-1a…10, Playwright matrix, axe): owner is the main agent (plan Task 7).
+
+## Decisions D1–D24 (Helder, 2026-12-02)
+
+Spec: `DESIGN.md` §13; item `prototype-v3-decisions-d1-d24-applied`. Worktree `task/prototype-v3-decisions`.
+
+- [ ] Task A visual (`styles.css`, `app.js`): D1 accent B default, D2 heading font default Source Serif 4, D3 logo ≥ 120 px, D5 17 px body below 600 px, D14 admin h1 `--fs-h3` and card padding `--s4`.
+- [ ] Task B behaviour and copy (`pages-admin-inbox.js`, `forms.js`, `pages-public.js`, `app.js`, `data.js`): D11 Ofertas status and detail view, D13 Protótipo toggle "Mostrar mais projetos de exemplo", D17 consent text, D18 "colaboração" copy, D19 CSV toast.
+- [ ] Gate: harnesses, `acs.py`, `matrix.py`, 360 px overflow, contrast.
+
+Carried to the real build (first `src/` tasks, not this prototype):
+- D21: compile-check every MudBlazor API mapped in `HANDOFF.md` against 9.14.0 at the first `src/` task.
+- D23: pre-release gate. NVDA + VoiceOver + TalkBack pass on the public forms and the admin inbox (`HANDOFF.md` §7).
+- D17: PROAME's lawyer confirms the consent wording before release.

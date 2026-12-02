@@ -1,6 +1,6 @@
 # PROAME prototype v3 - build handoff (MudBlazor)
 
-Source of truth: `DESIGN.md` (rules and pt-BR copy) and `styles.css` (token values). This file maps them to the MudBlazor 9.14.0 build (`Directory.Packages.props:13`) in `Proame.UI`. Component and parameter names were checked with the MudBlazor MCP (MCP served v9.5.0; every name below must be re-confirmed on 9.14.0 at first build, see DESIGN 6.3; D21). `MudTheme`, `PaletteLight`, `PaletteDark`, `Typography` and `LayoutProperties` are not in the MCP component catalogue, so those property names come from the MudBlazor API and must be confirmed by the first build.
+Source of truth: `DESIGN.md` (rules and pt-BR copy) and `styles.css` (token values). This file maps them to the MudBlazor 9.14.0 build (`Directory.Packages.props:13`) in `Proame.UI`. Component and parameter names were checked with the MudBlazor MCP (MCP served v9.5.0; every name below must be re-confirmed on 9.14.0 at first build, see DESIGN 6.3; D21, decided 2026-12-02: compile-check against 9.14.0 at the first `src/` task). `MudTheme`, `PaletteLight`, `PaletteDark`, `Typography` and `LayoutProperties` are not in the MCP component catalogue, so those property names come from the MudBlazor API and must be confirmed by the first build.
 
 Fixed rules: UI text pt-BR; colours only from the theme (no hex in components); dialogs only `MudDialog` / `MudMessageBox`; brand `#3E9528` and lime are fills/decoration, never text on light surfaces.
 
@@ -10,7 +10,7 @@ Fixed rules: UI text pt-BR; colours only from the theme (no hex in components); 
 - Open decisions D1–D24 live in `Docs/Management/cross-cutting/prototype-v3-deep-review/design.md` §7. Do not port a pending item without Helder's answer. Findings per wave: `.../findings/W1`–`W9`.
 - Port-relevant rules: W2 nav (§5.9); W3 flows, incl. restorable photo removal with Desfazer (§5.10); W5 forms (§5.11); W6 layout, rail, density (§5.12); W7 pt-BR copy and the term name (§5.13); W8 (§5.14): toast live region always in the DOM, action toast always persistent with focus on the action and a Fechar button, auto-hide ≥ 5 s paused on hover/focus, error summary `role="group"`, radio `aria-required`/`aria-invalid`, `autocomplete="street-address"`, S04 card titles `h2`, unique rules-section names.
 - Prototype-only, do not port: W8-09 scroll-padding, the accent and heading switches, S22.
-- Verification harnesses (session scratchpad, not in the repo): Playwright probes, `acs.py`, `acs4.py`, `matrix.py`, axe-core 4.10.2. Real screen readers have not been run (§7, D23).
+- Verification harnesses (session scratchpad, not in the repo): Playwright probes, `acs.py`, `acs4.py`, `matrix.py`, axe-core 4.10.2. Real screen readers have not been run; D23 (decided 2026-12-02) makes them a pre-release gate (§7).
 
 ## 1. Tokens to MudTheme
 
@@ -135,7 +135,7 @@ Options: `CloseOnEscapeKey = true`, `FullWidth = true`, `MaxWidth = MaxWidth.Sma
 - Photos use the admin caption as alt text.
 - Reflow at 390 px and 200 % zoom without horizontal scroll; honour `prefers-reduced-motion` and `prefers-color-scheme` (a stored choice wins).
 - Tables have captions and `scope` on headers.
-- Not tested: real screen readers (NVDA, VoiceOver, TalkBack). Pre-release gate (D23): NVDA + Firefox/Chrome, VoiceOver Safari/iOS, TalkBack on the MAUI build, for W8-01/02/04/05. Test focus return and labels in `MudDialog`, `MudSelect`, `MudDatePicker`, and live regions in `MudAlert` and `ISnackbar`.
+- Not tested: real screen readers (NVDA, VoiceOver, TalkBack). Pre-release gate (D23, decided by Helder 2026-12-02; blocks release of the public forms and the admin inbox): NVDA + Firefox/Chrome, VoiceOver Safari/iOS, TalkBack on the MAUI build, for W8-01/02/04/05. Test focus return and labels in `MudDialog`, `MudSelect`, `MudDatePicker`, and live regions in `MudAlert` and `ISnackbar`.
 
 ## 8. Prototype-only (do not build)
 

@@ -1,6 +1,6 @@
 # PROAME prototype v3 - design spec (v3.1, rebuild for full parity)
 
-Source of truth: `Docs/Management/cross-cutting/visual-identity-manual-brand-guidelines/manual.md` **v1.1** (accent Option B is provisional until Helder confirms; A, B and C are offered equally in the prototype). Plan: `Docs/Management/cross-cutting/prototype-v3-redesign-parity-tool-guided/plan.md`. Build tasks: `BUILD-TASKS.md` (same folder as this file).
+Source of truth: `Docs/Management/cross-cutting/visual-identity-manual-brand-guidelines/manual.md` **v1.1** (accent Option B and heading font Source Serif 4 decided by Helder 2026-12-02, §13; A, C and Fraunces stay as preview switches only). Plan: `Docs/Management/cross-cutting/prototype-v3-redesign-parity-tool-guided/plan.md`. Build tasks: `BUILD-TASKS.md` (same folder as this file).
 
 Tools used for this spec, in order: `ux/information-architecture` + `ux/interaction-design` (sections IA, Flows, Parity), `design:design-system` (Tokens), `frontend-design` (Layout direction), `design:ux-copy` (Copy). The identity is fixed by the manual; `frontend-design` only shapes layout and hierarchy.
 
@@ -20,7 +20,7 @@ Status of this file: v3.1 built (tasks 5a1-5e landed); QA 2026-12-01, see `Docs/
 
 ## 1. Direction and decisions kept
 
-Warm, plain and direct. Source Sans 3 does everything functional. Headings use a serif; **the heading font is an open A/B for Helder** (Fraunces vs Source Serif 4; Fraunces is a known "generated page" tell, so it is not assumed). v3.1 offers both through a footer switch (section 5.6). The one memorable moment stays the Home hero: a large serif headline against a calm mission card, two CTAs side by side. Everything else is quiet so the green primary and the lime fills read as deliberate.
+Warm, plain and direct. Source Sans 3 does everything functional. Headings use a serif; **the heading font is Source Serif 4** (decided 2026-12-02, D2; Fraunces stays as a preview switch, section 5.6). The one memorable moment stays the Home hero: a large serif headline against a calm mission card, two CTAs side by side. Everything else is quiet so the green primary and the lime fills read as deliberate.
 
 Kept from v3.0 (still valid under manual v1.1):
 
@@ -437,17 +437,17 @@ Self-hosted woff2 from `Docs/Benchmark/prototype/assets/fonts/` (latin subset, `
 - Priority: URL `?acento=` (then stored) > stored (`proame-v3-accent`) > default B. A URL value is stored only after the user picks it in the footer; opening a shared link must not overwrite a visitor's saved choice. <!-- impl decision: URL param is a preview, not a write -->
 - The pre-paint inline script in `index.html` sets `data-theme` and `data-accent` before first paint (no flash).
 - `<meta name="theme-color">` follows the header colour per mode (#166E00 / #1E201C).
-> **Spec updated 2026-12-01:** B has no `data-accent` rule (it is the `:root` / dark default); A and C have light rules plus `html[data-theme="dark"][data-accent]` rules that win in dark mode. Heading font default with nothing stored or in the URL is A (Fraunces), the value the CSS already used; the footer previously pre-checked B. Fonts stay in `Docs/Benchmark/prototype/assets/fonts/` (existing, referenced as `../assets/fonts/`), not a new `v3/assets/fonts/` folder.
+> **Spec updated 2026-12-01:** B has no `data-accent` rule (it is the `:root` / dark default); A and C have light rules plus `html[data-theme="dark"][data-accent]` rules that win in dark mode. Heading font default with nothing stored or in the URL is B (Source Serif 4) since D2 (2026-12-02); A (Fraunces) is preview-only. Fonts stay in `Docs/Benchmark/prototype/assets/fonts/` (existing, referenced as `../assets/fonts/`), not a new `v3/assets/fonts/` folder.
 
 Values (from manual v1.1 section 3.6; Option C is a fill only, never text on light):
 
 | Option | Light accent / on | Light container / on | Dark accent / on | Dark container / on |
 |--------|-------------------|----------------------|------------------|---------------------|
 | A purple | #6B47BB / #FFFFFF | #E9DDFF / #23005C | #D0BCFF / #000000 | #522CA2 / #E9DDFF |
-| B blue-violet (default, provisional) | #3755C5 / #FFFFFF | #DDE1FF / #001454 | #B8C4FF / #000000 | #173AAC / #DDE1FF |
+| B blue-violet (default, decided D1 2026-12-02) | #3755C5 / #FFFFFF | #DDE1FF / #001454 | #B8C4FF / #000000 | #173AAC / #DDE1FF |
 | C amber | #D87900 / #000000 | #FFDCC1 / #2E1500 | #FFB779 / #000000 | #6C3A00 / #FFDCC1 |
 
-Other persisted switches: theme `proame-v3-theme` (written only on a user toggle), heading font `proame-v3-font` (`?fonte=a|b`, a = Fraunces, b = Source Serif 4; a Fraunces/Source Serif A/B of Helder's choice, no default declared "final"), phone frame `proame-v3-frame`.
+Other persisted switches: theme `proame-v3-theme` (written only on a user toggle), heading font `proame-v3-font` (`?fonte=a|b`, a = Fraunces, b = Source Serif 4; default b, decided D2; a is preview-only), phone frame `proame-v3-frame`.
 
 ### 5.7 Theme persistence bug (5d)
 
@@ -587,7 +587,7 @@ The identity is fixed by the manual; this section only decides arrangement and h
 | Components | hero, cards, chips, galleries, long forms in one column | tables, filters, stats tiles, dialogs, side-by-side fields |
 | Images | photo slots 16:9 | none except project photo manager |
 
-Open: D14 (deep-review `design.md` §7). Until decided, §6.1 is the target and the code differs (W9-08).
+Decided: D14 (Helder, 2026-12-02): the code follows §6.1 (admin h1 at `--fs-h3`, card padding `--s4`).
 | Interactive target | >= 48 px | >= 48 px (density is spacing, not smaller controls) |
 
 ### 6.2 Page patterns
@@ -680,7 +680,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 |---------|------|
 | Form heading (S05) | Inscrição |
 | Base-field helps | Nome: nome completo. Endereço: rua, número e bairro. Telefone: com DDD, por exemplo (61) 99999-9999. CadÚnico: Número do Cadastro Único (governo). Se não souber, procure o CRAS. |
-| Consent label | Li e concordo com o uso dos meus dados pessoais pelo PROAME para fins de inscrição e contato, conforme a Lei Geral de Proteção de Dados (LGPD). |
+| Consent label | Concordo que o PROAME use meus dados (nome, endereço, telefone, e-mail e número do CadÚnico) só para organizar a minha inscrição e falar comigo. Posso pedir a remoção a qualquer momento. *(D17; final wording to be confirmed by PROAME's lawyer)* |
 | Term link | Ler o termo completo (versão {2}) |
 | Term dialog title / subtitle | Termo de uso dos dados pessoais / Versão {2}, de {20/11/2026} |
 | Term dialog body | O PROAME usa os seus dados só para organizar o projeto e falar com você. (1) Quais dados: nome, endereço, telefone, número do CadÚnico e as respostas do formulário. (2) Para quê: confirmar a sua vaga, avisar sobre datas e entrar em contato, inclusive por WhatsApp. (3) Quem vê: apenas pessoas autorizadas da equipe do PROAME. Não vendemos nem repassamos os seus dados. (4) Por quanto tempo: enquanto o projeto durar e pelo prazo que a lei pedir. (5) Seus direitos: você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento, pelo e-mail {contato@proame.org}. |
@@ -689,7 +689,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Turnstile heading | Verificação de segurança |
 | Turnstile text | Aqui aparece a verificação anti-robô (Cloudflare Turnstile). No protótipo ela já vem concluída. |
 | Turnstile error | Não foi possível confirmar que você não é um robô. Tente de novo. |
-| Submit | Enviar inscrição / Enviar oferta |
+| Submit | Enviar inscrição / Enviar minha colaboração |
 | Error summary title | Confira os campos marcados |
 | Error summary intro | Corrija os itens abaixo para enviar. |
 | Summary item | {Rótulo}: {mensagem} |
@@ -697,7 +697,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Messages | Preencha este campo. / Informe o telefone com DDD, por exemplo (61) 99999-9999. / Informe um e-mail válido, como nome@exemplo.com. / Informe um número. / Escolha uma opção. / Informe o início e o fim. / O fim deve ser depois do início. / Marque para concordar com o uso dos seus dados. / Complete a verificação de segurança. |
 | Signup success | Inscrição enviada. Recebemos a sua inscrição em {projeto}. A equipe do PROAME entra em contato pelo telefone informado. (links: Ver outros projetos, Voltar ao início) |
 | Signup closed | Inscrições fechadas. Acompanhe os próximos projetos na página inicial. |
-| Offer success | Obrigado por querer colaborar. Recebemos a sua oferta. A equipe do PROAME entra em contato em breve. |
+| Offer success | Obrigado por querer colaborar. Recebemos a sua colaboração. A equipe do PROAME entra em contato em breve. |
 | Offer fields | Seu nome / Como você se descreve? / Como você quer colaborar? / Telefone / E-mail (opcional) / Quer contar mais? (opcional) |
 | Offer card button | *(removed in round 2, R2-H1)* |
 | Page help "?" | Ajuda sobre esta página |
@@ -782,7 +782,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Count | {n} inscrições (singular: 1 inscrição) |
 | CadÚnico note | O CadÚnico aparece parcialmente na lista. O arquivo CSV traz o número completo. |
 | CSV button / help | Baixar CSV / O arquivo traz os dados completos, inclusive o CadÚnico. Guarde com cuidado. |
-| CSV toast | Arquivo gerado: inscricoes-proame-exemplo.csv |
+| CSV toast | Arquivo baixado: inscricoes-proame-exemplo.csv. Ele tem dados pessoais completos. Guarde com cuidado e não compartilhe. |
 | Empty | Nenhuma inscrição encontrada. Tente limpar os filtros. (button: Limpar filtros) |
 | Detail dialog | Inscrição de {nome} / Termo aceito: versão {2} / Status / Salvar status, Fechar / CadÚnico: {***.***.789}, Mostrar CadÚnico completo (logged) |
 | Status toast | Status atualizado. |
@@ -834,7 +834,7 @@ Not in v3.1:
 
 Open items for Helder (none block this spec):
 
-1. **Accent A / B / C** and **heading font Fraunces / Source Serif 4**: v3.1 offers each equally; only Helder confirms.
+1. **Accent A / B / C** and **heading font Fraunces / Source Serif 4**: decided 2026-12-02 (B and Source Serif 4, §13); the others stay as preview switches.
 2. A1 (hash SPA with redirect stubs) and A2 (phone-frame toggle kept, low priority).
 3. Legal text of the term dialog is a placeholder; retention period wording needs PROAME review.
 4. Edital cap bounds (1-50 MB) are an assumption; the Operate default is 2 MB.
@@ -932,3 +932,33 @@ Source: `Docs/Management/cross-cutting/prototype-v3-round-4-footer-and-field-typ
 > <!-- impl decision: `pessoas_casa` lives on the "Dança" project, where `horario` and `data_nascimento` already are; the spec says only "one project". -->
 > <!-- impl decision: no seed-version key exists, so a browser with saved project edits keeps the old `periodo`/`horario` seeds until "Restaurar dados de exemplo" is used. -->
 
+## 13. Decisions D1–D24 (Helder, 2026-12-02)
+
+Source: `Docs/Management/cross-cutting/prototype-v3-deep-review/design.md` §7. Helder took the recommended option on every row. Item: `prototype-v3-decisions-d1-d24-applied`. Manual notes: `visual-identity-manual-brand-guidelines/changes/2026-12-02-deep-review-decisions/README.md`.
+
+| ID | Decision in the prototype | Where |
+|----|---------------------------|-------|
+| D1 | Accent B ships; `?acento=a` and `?acento=c` stay preview-only | §5.6, `styles.css` |
+| D2 | Heading font default Source Serif 4 (`?fonte=b`); Fraunces preview-only | §5.6, `app.js` |
+| D3 | Full logo at least 120 px wide everywhere it renders (was 107 px) | `styles.css` |
+| D4 | 60-30-10 is measured guidance (about 94/5/0.2); no colour added | manual note only |
+| D5 | Body 17 px on phones: `html{font-size:106.25%}` below 600 px; 360 px must not overflow | `styles.css` |
+| D6 | Manual §4.1 scale relabelled "rounded steps"; table unchanged | manual note only |
+| D7 | This file's §5 is the source of the non-colour tokens; generator scope moves to the real build | §5 |
+| D8 | Token names keep their three schemes; the mapping is the §5.2 table (CSS name ↔ manual name ↔ MudTheme property) | §5.2 |
+| D9 | No change: manual scale, hex values and M3 roles stand | — |
+| D10 | S22 stays reachable from the Protótipo panel only | §2 |
+| D11 | S15 Ofertas gets a status (same set and control as S14) and a detail view like S14 | `pages-admin-inbox.js` |
+| D12 | "Dados fictícios" note stays in the base bar only | §2.4 |
+| D13 | `filterThreshold` stays 7; the Protótipo panel gets a toggle "Mostrar mais projetos de exemplo" that adds in-memory demo projects (not persisted) so the S04 filters appear; off by default | `app.js`, `data.js` |
+| D14 | Admin h1 at `--fs-h3`, admin card padding `--s4` (§6.1) | `styles.css` |
+| D15 | Hero gap and padding keep the unified values (§5.12) | — |
+| D16 | Configurações info box keeps the MudAlert inset | — |
+| D17 | Consent text per §7.3 (plain wording incl. CadÚnico and removal); **PROAME's lawyer confirms the final wording before release** | `forms.js` |
+| D18 | Public form says "colaboração": "Como você quer colaborar" / "Enviar minha colaboração" / "Recebemos a sua colaboração."; admin keeps "Ofertas" | `forms.js`, `pages-public.js` |
+| D19 | CSV toast per §7.8 warns that the file holds full personal data | `pages-admin-inbox.js` |
+| D20 | One active Root is the rule (already applied, §5.13) | — |
+| D21 | Compile-check every mapped MudBlazor API against 9.14.0 at the first `src/` task | `HANDOFF.md`, `BUILD-TASKS.md` |
+| D22 | Rounds 1–2 process gaps accepted as historic | — |
+| D23 | Pre-release gate in the real build: NVDA + VoiceOver + TalkBack pass on the public forms and the admin inbox | `HANDOFF.md`, `BUILD-TASKS.md` |
+| D24 | W4/W6 partial skill reads accepted | — |
