@@ -415,7 +415,7 @@
     var s = limitSentence(f);
     if (s) {
       if (base === 'money') { out.push('Valor em reais, ' + s + '.'); }
-      else if (isInterval(f.type)) { out.push('Início e fim: ' + capitalize(s) + '.'); }
+      else if (isInterval(f.type)) { out.push('Início e fim: ' + s + '.'); }
       else { out.push(capitalize(s) + '.'); }
     }
     if (base === 'number' && f.numberKind === 'decimal') { out.push('Até ' + f.decimals + ' casas decimais.'); }
