@@ -1,7 +1,9 @@
 # Task log: prototype v3 deep review
 
 ### Checkpoint
-- **Step:** W0 done: the exception entry is in (0d3cd62), the backlog item is 🟡 (2628340), and 168 baseline shots are in `S/review/shots/`. W1 review subagent (sonnet) dispatched. Next: triage W1, then the W1 fix wave.
+- **Step:** W1 review is done (0 Critical, 1 Major, 10 Minor, 2 decisions). Decisions D1–D7 are in design.md §7.
+  - The skill-pass subagent was dispatched because the W1 reviewer didn't invoke the VD, DS or AX skills.
+  - Next: triage the skill pass, then the W1 fix wave in `task/prototype-v3-review-w1`.
 - **Context manifest:**
   - `design.md` (this folder)
   - `findings/INDEX.md`
@@ -43,3 +45,4 @@ Merge 53859f9 (no-ff). The task-log conflict was resolved in favour of the branc
 ### Notes carried to W9 (process audit)
 - `python .claude/scripts/sln_nest.py --dry-run` raises "Docs entry set changed". The cause is not new: HEAD fails the same way (145 → 146). `misplaced()` lists 19 `Docs\Benchmark\prototype\v3\*` entries, and re-placing them would create a duplicate. This review's new files are registered correctly by the hook.
 - The exception-registry row for sonnet review subagents was added on 2026-12-02.
+- The W1 reviewer skipped the locked skills because `ux:*` was not in its skill list. Fix: from now on, briefs give the on-disk `SKILL.md` path (design.md §2) and require one line per skill saying it was "invoked/read".

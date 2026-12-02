@@ -36,6 +36,12 @@ No force-push and no destructive git.
 | MCP | Playwright MCP / Python Playwright; MudBlazor MCP (manifest version) |
 | Scripts | `accent-options/gen-accent-options.mjs`, `measure-logo-colours.mjs`, `tokens.json`; harnesses `rules_test`, t3a–t5, `acs.py`, `acs4.py`, `matrix.py`, `foot_m.py`, `shots4.py` |
 
+The `ux:*` skills (VD, IA, IX) don't show up in this session's skill list, but the plugin is installed. Review subagents therefore **Read** them directly:
+- `SKILL.md` plus `references/*.md`
+- under `~/.claude/plugins/cache/teslasoft-skills/ux/1.0.0/skills/<skill>/`
+
+It is the same source, so this is not a substitute tool. The `design:*` skills are invoked normally.
+
 Excluded, because v3 never used them:
 - ux research, strategy and orchestration
 - Impeccable, Figma and Stitch
@@ -91,4 +97,14 @@ Each wave file starts with a severity count table, followed by one row per findi
 ## 7. Decisions for Helder
 Running list. Each entry shows its ID, the question, the options, the reviewer's recommendation and the source finding.
 
-_(empty)_
+| ID | Question | Options | Recommendation | Source |
+|---|---|---|---|---|
+| D1 | Which accent ships? | A calm purple · B blue-violet (current default) · C warm, fill only | **B**: it works as both text and fill, and it carries no flag-colour reading. The accent is under 1 % of pixels, so the risk is low. | W1-12, manual §11 #1, #5 |
+| D2 | Which heading font? | A Fraunces (warmer) · B Source Serif 4 (sober) | **B**, unless a read-aloud test with NGO readers favours A | W1-13, manual §11 #2, #6 |
+| D3 | Minimum logo size | raise to 120 px wide (now 107 px) · lower the manual minimum after a real-phone test | **120 px** | W1-02, manual §11 #4 |
+| D4 | 60-30-10 rule (measured about 94 / 5 / 0.2) | restate manual §3.2 as measured guidance · add brand bands or imagery | **Restate**; don't add colour just to hit a ratio | W1-03, manual §11 #3 |
+| D5 | Body text on phones | 17 px (`html{font-size:106.25%}` below 600 px) · keep 16 px | **17 px**, with a 360 px overflow re-check | W1-04, manual §11 #7 |
+| D6 (conflict, docs) | The manual §4.1 label says "1.25", but its table steps are about 1.2–1.25 | relabel as "rounded steps" · change the table | **Relabel** in a manual `changes/` note. No code change. | W1-10 |
+| D7 | What is the source of the non-colour tokens? | extend the generator and `tokens.json` (spacing, shape, motion, focus, accent states) · declare DESIGN.md §5 the source | **DESIGN.md §5** for the prototype; generator scope goes to the real build | W1-11 |
+
+The prototype keeps the `?acento=` and `?fonte=` switches until Helder decides D1 and D2.
