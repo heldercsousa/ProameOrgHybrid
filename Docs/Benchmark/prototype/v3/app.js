@@ -237,6 +237,7 @@
     var t = ev.target;
     if (!t || t.type !== 'checkbox' || (t.name !== 'frame' && t.name !== 'frame-stage')) { return; }
     writeOption(KEY_FRAME, t.checked ? '1' : '0');
+    closeProto(); // the frame hides the page chrome, so the panel must not stay open behind it
     applyFrame();
     if (!t.checked) { var f = document.querySelector('input[name="frame"]'); if (f && WIDE.matches) { f.focus(); } }
   }
@@ -313,6 +314,74 @@
       return '<label class="opt-radio"><input type="radio" name="' + name + '" value="' + it[0] + '"' + (it[0] === checked ? ' checked' : '') + '><span>' + esc(it[1]) + '</span></label>';
     }).join('');
   }
+  /* ---------- Protótipo panel (R2-B1..B3): every prototype option lives here, never in the footer ---------- */
+  var KEY_EMPTY = 'proame-v3-empty';
+  function emptyWanted() {
+    try { return localStorage.getItem(KEY_EMPTY) === '1'; } catch (e) { return false; }
+  }
+  function protoPanelHtml() {
+    return '<div class="sheet-body proto-body">' +
+      '<h2 id="proto-title">Protótipo</h2>' +
+      '<p class="caption">Opções desta amostra. Não fazem parte do aplicativo.</p>' +
+      '<fieldset class="opt-group"><legend>Cor de destaque</legend>' +
+        optionRadios('accent', [['a', 'Opção A (roxo)'], ['b', 'Opção B (azul-violeta)'], ['c', 'Opção C (âmbar)']], currentAccent()) + '</fieldset>' +
+      '<fieldset class="opt-group"><legend>Fonte dos títulos</legend>' +
+        optionRadios('heading', [['a', 'Opção A (Fraunces)'], ['b', 'Opção B (Source Serif 4)']], currentFont()) + '</fieldset>' +
+      '<fieldset class="opt-group"><legend>Listas</legend>' +
+        '<label class="opt-check"><input type="checkbox" name="empty"' + (emptyWanted() ? ' checked' : '') + '><span>Simular listas vazias</span></label></fieldset>' +
+      '<div class="opt-frame"><label class="opt-check"><input type="checkbox" name="frame"' + (frameWanted() ? ' checked' : '') + (WIDE.matches ? '' : ' disabled') + '><span>Ver em moldura de celular</span></label>' +
+        '<p class="caption opt-frame-note">Disponível só em telas largas.</p></div>' +
+      '<ul class="proto-links"><li><a href="../index.html">Protótipo v1</a></li><li><a href="../v2/index.html">Protótipo v2</a></li>' +
+        '<li><a href="index.html#/acessibilidade" data-proto-close>Testar acessibilidade</a></li></ul>' +
+      '<p class="caption">Protótipo com dados fictícios.</p>' +
+      '</div>' +
+      '<div class="sheet-actions"><button type="button" class="btn btn-outline" data-proto-close>Fechar</button></div>';
+  }
+  function protoDialog() { return document.getElementById('proto-dialog'); }
+  /* rebuilt on each open so the checked states match the stored choices */
+  function protoPanelOpen() {
+    var d = protoDialog();
+    d.innerHTML = protoPanelHtml();
+    if (!d.open) { d.showModal(); }
+  }
+  function closeProto() {
+    var d = protoDialog();
+    if (d && d.open) { d.close(); }
+  }
+  function onEmptyChoice(ev) {
+    var t = ev.target;
+    if (t && t.type === 'checkbox' && t.name === 'empty') { writeOption(KEY_EMPTY, t.checked ? '1' : '0'); }
+  }
+  /* floating button (bottom-left, 16 px) and its native dialog; the phone-frame iframe hides both (CSS) */
+  function initProto() {
+    var fab = document.createElement('button');
+    fab.type = 'button';
+    fab.id = 'proto-fab';
+    fab.className = 'proto-fab';
+    fab.setAttribute('aria-haspopup', 'dialog');
+    fab.setAttribute('aria-controls', 'proto-dialog');
+    fab.textContent = 'Protótipo';
+    var d = document.createElement('dialog');
+    d.id = 'proto-dialog';
+    d.className = 'sheet proto-dialog';
+    d.setAttribute('aria-labelledby', 'proto-title');
+    document.body.appendChild(fab);
+    document.body.appendChild(d);
+    fab.addEventListener('click', protoPanelOpen);
+    d.addEventListener('click', function (ev) { if (ev.target.closest('[data-proto-close]')) { closeProto(); } });
+    d.addEventListener('close', function () { fab.focus(); });
+    // native showModal does not stop Tab at the last control, so the panel wraps focus itself (R2-B2)
+    d.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Tab') { return; }
+      var f = Array.prototype.slice.call(d.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'));
+      var first = f[0];
+      var last = f[f.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || !d.contains(document.activeElement))) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && (document.activeElement === last || !d.contains(document.activeElement))) { ev.preventDefault(); first.focus(); }
+    });
+    document.addEventListener('change', onEmptyChoice);
+  }
+
   function footer() {
     var c = S.contact;
     var digits = c.whatsapp;
@@ -335,18 +404,8 @@
       '</section>' +
       '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav +
         '<li><a href="index.html#/admin">Área do administrador</a></li></ul></nav>' +
-      '<section class="footer-block footer-options" aria-labelledby="opcoes-titulo"><h2 id="opcoes-titulo">Opções do protótipo</h2>' +
-        '<fieldset class="opt-group"><legend>Cor de destaque</legend>' +
-          optionRadios('accent', [['a', 'Opção A (roxo)'], ['b', 'Opção B (azul-violeta)'], ['c', 'Opção C (âmbar)']], currentAccent()) + '</fieldset>' +
-        '<fieldset class="opt-group"><legend>Fonte dos títulos</legend>' +
-          optionRadios('heading', [['a', 'Opção A (Fraunces)'], ['b', 'Opção B (Source Serif 4)']], currentFont()) + '</fieldset>' +
-        '<div class="opt-frame"><label class="opt-check"><input type="checkbox" name="frame"' + (frameWanted() ? ' checked' : '') + (WIDE.matches ? '' : ' disabled') + '><span>Ver em moldura de celular</span></label>' +
-          '<p class="caption opt-frame-note">Disponível só em telas largas.</p></div>' +
-        '<ul><li><a href="../index.html">Protótipo v1</a></li><li><a href="../v2/index.html">Protótipo v2</a></li>' +
-          '<li><a href="index.html#/acessibilidade">Testar acessibilidade</a></li></ul>' +
-      '</section>' +
       '</div>' +
-      '<div class="wrap footer-meta caption"><span>© 2026 PROAME</span><span>Protótipo com dados fictícios</span>' +
+      '<div class="wrap footer-meta caption"><span>© 2026 PROAME</span>' +
         '<a href="index.html#/admin/novidades">Versão ' + esc(S.releases[0].version) + '. Ver novidades</a></div>' +
       '</footer>';
   }
@@ -501,7 +560,8 @@
     // Automático follows the OS live; an explicit Claro or Escuro choice never changes (R2-A3, Review Focus 1)
     OS_DARK.addEventListener('change', function () { if (storedMode() === 'auto') { applyTheme(effectiveTheme('auto')); } });
     initFrame();
-    window.addEventListener('hashchange', function () { closeDrawer(false); });
+    window.addEventListener('hashchange', function () { closeDrawer(false); closeProto(); });
+    initProto();
     // leaving the burger range (960 px and up) closes an open drawer
     window.matchMedia('(min-width: 960px)').addEventListener('change', function (ev) { if (ev.matches) { closeDrawer(false); } });
     // load path: reflect the mode without writing storage (the old unconditional setTheme write is the persistence bug)

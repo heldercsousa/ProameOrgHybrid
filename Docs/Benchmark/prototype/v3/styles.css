@@ -745,3 +745,19 @@ html[data-sim-structure] h6::before { content: "h6"; }
 .phone-bar { align-self: stretch; display: flex; justify-content: center; }
 .phone-shell { width: calc(390px + 2 * var(--s3) + 4px); max-width: 100%; box-sizing: border-box; padding: var(--s3); border: 2px solid var(--ink); border-radius: calc(var(--r-card) * 2); background: var(--bg); }
 .phone-frame { display: block; width: 390px; max-width: 100%; height: 844px; border: 0; border-radius: var(--r-card); background: var(--bg); }
+
+/* ---------- Protótipo button and panel (R2-B2, B3): prototype-only, bottom-left, 16 px from the edges ---------- */
+.proto-fab {
+  position: fixed; left: var(--s4); bottom: var(--s4); z-index: 40; min-height: var(--target); padding: 0 var(--s4);
+  border: 1px solid var(--outline); border-radius: var(--r-chip); background: var(--surface); color: var(--ink);
+  font: 600 var(--fs-caption)/1.43 var(--font-body); cursor: pointer;
+}
+.proto-fab:hover { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
+.proto-fab:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* the page keeps its last line clear of the button */
+body { padding-bottom: calc(var(--target) + 2 * var(--s4)); }
+.in-frame .proto-fab { display: none; }
+dialog.proto-dialog { max-height: calc(100vh - 2 * var(--s4)); overflow-y: auto; }
+.proto-body { gap: var(--s3); }
+.proto-links { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
+.proto-links a { display: inline-flex; align-items: center; min-height: var(--target); color: var(--primary); }
