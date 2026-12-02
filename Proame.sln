@@ -348,6 +348,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-3-helder
 		Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-3-helder-review-1-10\task-log.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-round-4-footer-and-field-types", "prototype-v3-round-4-footer-and-field-types", "{BD4BBED2-965F-573D-B641-5B202333FCA4}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\README.md = Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\README.md
+		Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\design.md = Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\design.md
+		Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\task-log.md = Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\task-log.md
+		Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\plan.md = Docs\Management\cross-cutting\prototype-v3-round-4-footer-and-field-types\plan.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -539,5 +547,6 @@ Global
 		{D0D390DB-AD6E-598A-A8E1-5EB980D28D29} = {BF2B0C10-49FB-5D1C-919C-2503D09B2385}
 		{9E5F45A3-09B9-5C2D-9B3C-4A6DE687FE6E} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{FCFBC4E3-AC04-5A57-9B0A-8760FA3B4E26} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{BD4BBED2-965F-573D-B641-5B202333FCA4} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 	EndGlobalSection
 EndGlobal
