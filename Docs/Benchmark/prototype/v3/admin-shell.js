@@ -145,7 +145,7 @@
     ] },
     { title: 'Sistema', items: [
       ['admin-administradores', 'Administradores', 'index.html#/admin/administradores'],
-      ['admin-configuracoes', 'Configurações (Root)', 'index.html#/admin/configuracoes'],
+      ['admin-configuracoes', 'Configurações', 'index.html#/admin/configuracoes'],
       ['admin-auditoria', 'Auditoria', 'index.html#/admin/auditoria']
     ] },
     { title: 'Suporte', items: [

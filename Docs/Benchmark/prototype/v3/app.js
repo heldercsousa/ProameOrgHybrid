@@ -612,7 +612,8 @@
     function syncTitle(main, name) {
       var h = main.querySelector('h1');
       var label = name === 'home' ? 'Início' : (h ? h.textContent.replace(/\s+/g, ' ').trim() : 'Início');
-      document.title = S.org.name + ' – ' + label + ' (v3)';
+      var area = name.indexOf('admin') === 0 ? ' · Administração' : ''; /* W2-05 */
+    document.title = S.org.name + ' – ' + label + area + ' (v3)';
     }
     ProameRouter.start({
       main: function () { return document.getElementById('conteudo'); },
