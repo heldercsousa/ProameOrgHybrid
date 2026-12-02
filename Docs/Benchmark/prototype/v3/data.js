@@ -97,7 +97,7 @@
     ],
 
     releases: [
-      { version: 'Rodada 4', date: '2026-12-02', items: [
+      { version: '0.8.0', date: '2026-12-02', items: [
         'Rodapé: contatos com ícone, botão de copiar ao lado do valor e endereço que abre o mapa em nova aba.',
         'Escolha única: a exibição pode ser automática, em botões ou em lista suspensa; o construtor avisa quando há muitas opções em botões.',
         'Tipos de campo: número inteiro ou decimal, valor em reais (R$), datas e horas com limites, intervalos de datas, de horas e de data e hora, com máscaras no padrão brasileiro.',
@@ -340,7 +340,7 @@
           answer('data_nascimento', 'Data de nascimento', '10/05/2012'),
           answer('responsavel', 'Nome do responsável (menores de 18 anos)', 'Ana Exemplo'),
           answer('tamanho', 'Tamanho da camiseta', 'M'),
-          answer('horario', 'Horário preferido', '08:00')
+          answer('horario', 'Horário disponível', '08:00 – 12:00')
         ]
       }
     ],
