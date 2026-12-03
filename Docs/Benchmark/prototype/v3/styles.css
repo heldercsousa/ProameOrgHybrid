@@ -499,6 +499,7 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .footer-block { display: grid; gap: var(--s2); align-content: start; }
 .footer-block h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin: 0 0 var(--s1); }
 .footer-block ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
+.copy-fallback { position: fixed; opacity: 0; pointer-events: none; }
 .footer-logo { width: 120px; height: auto; }
 /* W1-01: footer logo follows the theme; dark mode uses the light-mark asset, as the header does */
 .footer-logo-light { display: none; }

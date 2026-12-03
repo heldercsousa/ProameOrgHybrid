@@ -67,4 +67,7 @@ Code review of `index.html`, `router.js`, `app.js`, `pages-public.js`, `forms.js
 | R25 | `S.org.name` instead of hard-coded "PROAME" | applied |
 | R3, R5 | Not defects: signup flag and date-based situation are different concepts; the click handler already prevents the default for `#contato` | not applied |
 | R18 | `!important` left: they implement reduced-motion and the WCAG 1.4.12 simulation, where overriding is the purpose | not applied |
-| R12, R14, R15, R17, R21, R22, R23 | Low-value polish; deferred, no behaviour defect found | not applied |
+| R12 | Comment in the pre-paint script says it mirrors `app.js` | applied |
+| R14 | `copyText` fallback textarea styled by `.copy-fallback` class (Clipboard API already first) | applied |
+| R17 | `COPIED_FLAG_MS` constant; other timers were already named | applied |
+| R15, R21, R22, R23 | Verified already satisfied: footer logo sized by CSS, switches sit in a 48 px label hit area, external links already carry the sr-only "(abre em nova aba)", radios are wrapped in labels | no change needed |
