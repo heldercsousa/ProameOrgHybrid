@@ -116,13 +116,12 @@ Skip link: first focusable element, text "Ir para o conteúdo", visible on focus
 
 ### 2.4 Footer content model
 
-`<footer id="contato" tabindex="-1">`, two zones plus the meta strip. Mobile order is contact first (the v3.0 complaint was usability), then navigation. The prototype options (accent, heading font, empty lists, phone frame, links v1/v2 and S22) live in the Protótipo panel (section 10.2), not in the footer. <!-- spec updated 2026-12-02, deep review W2-02: spec follows the round-2 move to the panel -->
+`<footer id="contato" tabindex="-1">`, one contact zone plus the meta strip. The public menu is NOT repeated in the footer (header and drawer own it; Helder, 2026-12-03). Mobile order: brand, then contact. The prototype options (accent, heading font, empty lists, phone frame, links v1/v2 and S22) live in the Protótipo panel (section 10.2), not in the footer. <!-- spec updated 2026-12-02, deep review W2-02: spec follows the round-2 move to the panel -->
 
 | Zone | Content | Notes |
 |------|---------|-------|
 | Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; **Telefone** row (shows `contact.phone`; `tel:` from its digits; copy gives `contact.phone`); **WhatsApp** row (shows `contact.whatsapp` formatted as `+55 (61) 99161-6494`; link to `wa.me`; copy gives the formatted number); e-mail link with copy button; **Redes** row: two 48 px icon links (Instagram, YouTube) | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; each copy button names what it copies; social links `target="_blank" rel="noopener"`, icons `aria-hidden`, accessible names "Instagram do PROAME (abre em nova aba)" and "YouTube do PROAME (abre em nova aba)" |
-| Navegue | the 6 public items (Início to Transparência); below 600 px a compact two-column list | "Área do administrador" moved to the meta strip |
-| Meta strip | "© 2026 PROAME", "Área do administrador" (`#/admin`), "Versão {n} · Ver novidades" (`#/admin/novidades`) | lowest emphasis in the footer: caption size, `--ink-2`, separated from the contact and nav zones, wraps cleanly on mobile; the release number comes from `releases[0]` |
+| Meta strip | "© 2026 PROAME", "Área do administrador" (`#/admin`), "Versão {n} · Ver novidades" (`#/admin/novidades`) | lowest emphasis in the footer: caption size, `--ink-2`, separated from the contact zone, wraps cleanly on mobile; the release number comes from `releases[0]` |
 
 The prototype notice ("Protótipo com dados fictícios") is not in the footer; the Protótipo panel (section 10.2) carries it. <!-- spec updated 2026-12-03: footer rework; supersedes W4-03 and D12, which kept the notice in the base bar -->
 
@@ -671,8 +670,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Contact heading | Contato |
 | Labels | Endereço, Telefone, WhatsApp, E-mail, Redes |
 | Map link | Ver no mapa |
-| Nav heading | Navegue |
-| Social icon names | Instagram do PROAME (abre em nova aba); YouTube do PROAME (abre em nova aba) |
+| Nav heading | Social icon names | Instagram do PROAME (abre em nova aba); YouTube do PROAME (abre em nova aba) |
 | Admin link | Área do administrador |
 | Accent group | Cor de destaque: Opção A (roxo), Opção B (azul-violeta), Opção C (âmbar) |
 | Heading font group | Fonte dos títulos: Opção A (Fraunces), Opção B (Source Serif 4) |
@@ -913,7 +911,7 @@ Source: `Docs/Management/cross-cutting/prototype-v3-round-3-helder-review-1-10/d
 | R3-7 | Grid steps at the MudBlazor breakpoints. Services: 1 column, then 2 from 960 px. Projects (`.grid-cards.three`): 1, 2 from 600 px, 3 from 960 px. `.grid-cards.four` steps at 960 px instead of 900 px. | `MudGrid` `xs="12" sm="6" md="4"` (projects), `xs="12" md="6"` (services), `xs="12" sm="6" md="3"` (four) |
 | R3-8 | **Superseded by R4-1 (AC-R4-1a–e); see §12.** Footer: three top-aligned columns at ≥ 960 px (Marca · Contato · Navegue). 600–959 px: Marca spans both columns, Contato \| Navegue below. Below 600 px: one column. Contact rows: icon top-aligned; copy button inline after the value, named "Copiar telefone", "Copiar e-mail", "Copiar endereço" (tooltip with the same text; "Copiado" for 2 s). Bottom row: "© 2026 PROAME" left, "Versão X · Ver novidades" right, one line from 600 px. The duplicate `2fr 1fr 1fr` rule is removed. | `MudIconButton` + `MudTooltip`; `MudGrid` |
 | R3-9 | No contact page or message form. The menu's "Contato" item keeps jumping to `#contato`. WhatsApp is the first contact row. The "Fale com a gente" hints link to `#contato`. | `MudLink` (WhatsApp `https://wa.me/…`, `tel:`, `mailto:`) + `MudIconButton` with `MudTooltip` for copy; "Fale com a gente" hints are `MudLink Href="#contato"`. |
-| R3-10 | "Navegue" stays in the footer (doormat navigation); after R3-8 its heading aligns with "Contato". | `MudNavMenu`/`MudNavLink` list inside the footer `MudGrid` column; heading via `MudText Typo.h6` aligned with "Contato". |
+| R3-10 | **Superseded 2026-12-03: the footer no longer repeats the menu.** "Navegue" stays in the footer (doormat navigation); after R3-8 its heading aligns with "Contato". | `MudNavMenu`/`MudNavLink` list inside the footer `MudGrid` column; heading via `MudText Typo.h6` aligned with "Contato". |
 
 **Implementation notes (decided during round 3):**
 - <!-- impl decision: Outro is detected by the option value "Outro"; the "Qual?" control is named `<key>_outro` and is answered as an extra row labelled "Qual?". -->

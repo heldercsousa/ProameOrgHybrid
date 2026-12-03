@@ -549,7 +549,6 @@
     var waText = formatPhone(c.whatsapp);
     var igHandle = c.instagram.replace(/^@/, '');
     var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address);
-    var nav = NAV_PUBLIC.map(function (l) { return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>'; }).join('');
     return '<footer class="site-footer" id="contato" tabindex="-1" aria-label="Rodapé"><div class="wrap footer-grid">' +
       '<div class="footer-block footer-brand">' +
         '<img class="footer-logo footer-logo-full" src="' + S.org.logoBase + '@2x.png" width="120" height="45" alt="' + esc(S.org.name) + '">' +
@@ -571,7 +570,6 @@
           '</span>', '') +
         '</ul>' +
       '</section>' +
-      '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul class="footer-nav">' + nav + '</ul></nav>' +
       '</div>' +
       /* meta strip (DESIGN 2.4): lowest emphasis; the prototype notice lives in the Protótipo panel */
       '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span>' +
