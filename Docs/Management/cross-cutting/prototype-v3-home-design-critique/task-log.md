@@ -56,3 +56,4 @@ Footer like v2 (Helder: v2 is better organised): one-column ruled list, v2 order
 Hero alignment (Helder): after the address line left the mission card, the card ended above the left block. `.hero` now uses `align-items: stretch` from 900 px, so the card bottom equals the left block bottom.
 Footer meta under the logo (Helder, like v2): "© 2026 PROAME", "Área do administrador" and "Versão · Ver novidades" now stack in the brand column (48 px rows) instead of a strip below the grid; the divider strip CSS is removed.
 Footer contact (Helder): the "Contato" title and the rule above the list are removed (the section keeps aria-label "Contato"); Endereço is the first row again, then Telefone, WhatsApp, E-mail, Instagram, YouTube.
+Footer spacing (Helder): contact value links had a 48 px centred box, leaving ~13 px between label and value after the v2-style rework; links now use natural line height (hit area stays the whole row via ::after).
