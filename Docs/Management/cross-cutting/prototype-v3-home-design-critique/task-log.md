@@ -40,4 +40,4 @@ Changed files: `Docs/Benchmark/prototype/v3/{app.js,styles.css,DESIGN.md}` (bran
 - One "Redes" row with two 48 px icon links (aria-labels name the network and "abre em nova aba").
 - Navegue list is two columns below 600 px; "Protótipo com dados fictícios" removed from the footer (the panel carries it).
 - Icon exception: Material has no Instagram/YouTube/WhatsApp glyphs, so the existing `CONTACT_ICON` glyphs stay.
-Verification: `node --check app.js` passes. Live check pending the Pages deploy.
+Verification: `node --check app.js` passes. Live (390 px, deployed fe9cd9d): rows WhatsApp, Telefone, E-mail, Endereço, Redes; two social links 51 px with accessible names and target _blank; Navegue in 2 columns; meta strip shows only ©, Área do administrador, Versão · Ver novidades; no horizontal overflow. Default data has the same number in both fields, so the rows look equal until the admin edits one.
