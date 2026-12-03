@@ -109,7 +109,6 @@ var HOME_PROJECTS = 3;
         '<section class="card" aria-labelledby="mission-title">' +
           '<h2 id="mission-title">Nossa missão</h2>' +
           '<p class="mt-3">' + esc(h.missionText) + '</p>' +
-          '<p class="caption mt-4">' + esc(S.contact.address) + '</p>' +
         '</section>' +
       '</section>' +
       '<section class="wrap section" aria-labelledby="services-title">' +
