@@ -28,3 +28,6 @@ HC-02, HC-06, HC-08 applied to `Docs/Benchmark/prototype/v3/{pages-public.js,app
 
 ### Follow-up (2026-12-03): workaround review applied
 Second pass over the v3 code; 15 items applied, 9 recorded as not applied with reasons (`findings.md § Applied (second pass)`). Verification: `node --check` on app.js, router.js, forms.js, pages-public.js. Live re-check after the Pages deploy.
+
+### Follow-up (2026-12-03, later): R3, R5, R18 applied
+Changed files: `Docs/Benchmark/prototype/v3/{pages-public.js,router.js,styles.css}`, `findings.md`. R3: card status requires `signupOpen` and a not-finished date situation. R5: router ignores a non-`#/` fragment after first render. R18: each remaining `!important` carries a rationale comment. Verification: `node --check` passes; deployed build (commit 3753ff8) served the new `router.js`/`pages-public.js`; `#contato` on `#/projetos` kept the "O que temos" page; project cards read "Inscrições abertas" for the three current projects. The success-panel `aria-labelledby` fix (`done-title`) is present in the deployed `pages-public.js`.
