@@ -775,6 +775,7 @@ html[data-sim-focus] .appbar :focus-visible, html[data-sim-focus] .drawer-nav :f
 html[data-sim-motion] *, html[data-sim-motion] *::before, html[data-sim-motion] *::after {
   animation: none !important; transition: none !important; scroll-behavior: auto !important;
 }
+/* !important is deliberate: WCAG 1.4.12 simulation must override author spacing everywhere. */
 html[data-sim-spacing] body *:not(.sim-banner, .sim-banner *) { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }
 html[data-sim-spacing] body p { margin-bottom: 2em !important; }
 /* structure: outlines and labels never take layout space (absolute badges keep their static position) */
@@ -830,6 +831,7 @@ html[data-sim-structure] h6::before { content: "h6"; }
 .opt-frame-note { margin: 0; display: none; }
 @media (max-width: 959.98px) { .opt-frame-note { display: block; } }
 .in-frame .opt-frame { display: none; }
+/* !important is deliberate: hides every body child whatever display rule the child's own id/class sets. */
 .frame-on body > *:not(#phone-stage) { display: none !important; }
 #phone-stage { min-height: 100vh; background: var(--surface); display: flex; flex-direction: column; align-items: center; gap: var(--s3); padding: var(--s4); box-sizing: border-box; }
 .phone-bar { align-self: stretch; display: flex; justify-content: center; }

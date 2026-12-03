@@ -65,8 +65,9 @@ Code review of `index.html`, `router.js`, `app.js`, `pages-public.js`, `forms.js
 | R20 | Home/End in the theme menu | applied |
 | R24 | Heading "Como posso colaborar?" | applied |
 | R25 | `S.org.name` instead of hard-coded "PROAME" | applied |
-| R3, R5 | Not defects: signup flag and date-based situation are different concepts; the click handler already prevents the default for `#contato` | not applied |
-| R18 | `!important` left: they implement reduced-motion and the WCAG 1.4.12 simulation, where overriding is the purpose | not applied |
+| R3 | Project card status and link text now require `signupOpen` AND a not-finished date situation (same rule as the filter), so a finished project never reads "Inscrições abertas" | applied |
+| R5 | Router ignores a non-`#/` fragment (e.g. `#contato`) after the first render instead of showing a 404 | applied |
+| R18 | Remaining `!important` uses (hidden, reduced-motion, a11y simulators, phone-frame) each carry a comment stating why override is intended; none can be replaced by specificity safely | applied (documented) |
 | R12 | Comment in the pre-paint script says it mirrors `app.js` | applied |
 | R14 | `copyText` fallback textarea styled by `.copy-fallback` class (Clipboard API already first) | applied |
 | R17 | `COPIED_FLAG_MS` constant; other timers were already named | applied |

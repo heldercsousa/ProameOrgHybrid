@@ -39,6 +39,7 @@
   ];
 
   var options = null;
+  var rendered = false; /* true after the first render; later in-page fragments are ignored */
   var lastPath = null; /* scroll resets only when the route path changes (a same-route re-render keeps the position) */
 
   function segments(path) {
@@ -91,6 +92,9 @@
   }
 
   function dispatch(isNavigation) {
+    // A non-route fragment (e.g. '#contato') is an in-page anchor: stay put, never render a 404 for it.
+    if (pathFromHash(location.hash) === null && rendered) { return; }
+    rendered = true;
     var r = resolve(location.hash);
     if (r.redirect !== undefined) { location.replace('#/' + r.redirect); return; }
     if (r.route && options.guard) {
