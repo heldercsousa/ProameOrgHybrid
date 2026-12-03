@@ -34,3 +34,13 @@ Critical 0 · Major 1 · Minor 7. Status: new 4 · known 2 (HC-01, HC-07) · nee
 
 ## Retracted from the first pass (contradicted by the manual or D1–D24, not findings)
 Blue secondary CTA (D1), "make collaborate the primary action", 14 px meta captions, the low colour share (D4, ~94/5/0.2 measured guidance), chip versus badge style.
+
+## Applied to v3 (2026-12-02, Helder authorised the recommended changes)
+| ID | Change | Files |
+|---|---|---|
+| HC-02 | Project cards show "Inscrições abertas" or "Inscrições encerradas" (from `signupOpen`; the data has no deadline field, so no date) | `pages-public.js` |
+| HC-06 | "Área do administrador" moved out of the public footer list into the footer meta row (the drawer keeps its separated entry) | `app.js` |
+| HC-08 | Service titles and "Como chegar" get a 48 px minimum target | `styles.css` |
+
+Not applied: HC-01 (needs real photos), HC-03 (needs the working mission line from Helder; no copy invented), HC-04 and HC-05 (Helder's decisions), HC-07 (prototype-only, accepted in W2-08).
+Checks: `node --check` passes on both JS files. Not re-measured on the live site, because the change is not deployed until pushed.

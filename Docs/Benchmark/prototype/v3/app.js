@@ -550,10 +550,10 @@
           contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '<span class="sr-only"> (abre em nova aba)</span></a>', '') +
         '</ul>' +
       '</section>' +
-      '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav +
-        '<li><a href="index.html#/admin">Área do administrador</a></li></ul></nav>' +
+      '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav + '</ul></nav>' +
       '</div>' +
       '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span><span>Protótipo com dados fictícios</span>' +
+        '<span><a href="index.html#/admin">Área do administrador</a></span>' +
         '<span>Versão ' + esc(S.releases[0].version) + ' · <a href="index.html#/admin/novidades">Ver novidades</a></span></div>' +
       '</footer>';
   }

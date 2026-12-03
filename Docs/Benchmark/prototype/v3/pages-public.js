@@ -71,6 +71,7 @@
       '<' + h + ' class="card-title">' + esc(p.title) + '</' + h + '>' +
       '<p class="caption">' + esc(U().fmtDate(p.startsAt)) + ' a ' + esc(U().fmtDate(p.endsAt)) + '</p>' +
       '<p class="caption">' + esc(p.location) + '</p>' +
+      '<p class="caption">' + (p.signupOpen ? 'Inscrições abertas' : 'Inscrições encerradas') + '</p>' +
       '<p>' + esc(String(p.description).split('\n')[0]) + '</p>' +
       '<div class="foot"><a class="btn-text" href="index.html#/projeto/' + esc(p.id) + '">' +
         (p.signupOpen ? 'Ver projeto e inscrição' : 'Ver projeto') + '<span class="sr-only"> ' + esc(p.title) + '</span></a></div>' +
