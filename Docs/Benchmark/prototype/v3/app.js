@@ -276,6 +276,10 @@
       ev.preventDefault();
       items[(i + (ev.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
     }
+    else if (ev.key === 'Home' || ev.key === 'End') {
+      ev.preventDefault();
+      items[ev.key === 'Home' ? 0 : items.length - 1].focus();
+    }
     else if (ev.key === 'Tab') { setThemeMenu(false, false); }
   }
   /* accent and heading font: URL preview (?acento= / ?fonte=) > saved > default; the pre-paint script applies the same rule */
@@ -355,12 +359,12 @@
   /* ---------- chrome ---------- */
   /* public nav (X02): 6 items in order; routes are hash routes, the router lands in 5a2 */
   var NAV_PUBLIC = [
-    ['home', 'Início', 'index.html#/'],
-    ['quem-somos', 'Quem somos', 'index.html#/quem-somos'],
-    ['servicos', 'O que realizamos', 'index.html#/servicos'],
-    ['projetos', 'O que temos', 'index.html#/projetos'],
-    ['colaborar', 'Como posso colaborar', 'index.html#/colaborar'],
-    ['transparencia', 'Transparência', 'index.html#/transparencia']
+    ['home', 'Início', '#/'],
+    ['quem-somos', 'Quem somos', '#/quem-somos'],
+    ['servicos', 'O que realizamos', '#/servicos'],
+    ['projetos', 'O que temos', '#/projetos'],
+    ['colaborar', 'Como posso colaborar', '#/colaborar'],
+    ['transparencia', 'Transparência', '#/transparencia']
   ];
   /* route name -> public nav item (DESIGN 2.3); admin routes have no public item */
   var ROUTE_NAV = { 'home': 'home', 'quem-somos': 'quem-somos', 'servicos': 'servicos', 'projetos': 'projetos', 'projeto': 'projetos', 'colaborar': 'colaborar', 'transparencia': 'transparencia' };
@@ -381,7 +385,7 @@
   }
   function header() {
     return '<header class="appbar"><div class="wrap appbar-inner">' +
-      '<a class="brand" href="index.html" aria-label="' + esc(S.org.domain) + '"><img src="../assets/logo/logo-light@2x.png" alt="" aria-hidden="true"></a>' +
+      '<a class="brand" href="#/" aria-label="' + esc(S.org.domain) + '"><img src="../assets/logo/logo-light@2x.png" alt="" aria-hidden="true"></a>' +
       '<button type="button" class="burger" id="burger" aria-expanded="false" aria-controls="drawer">' + ICON_BURGER + '<span class="sr-only">Abrir menu</span></button>' +
       '<nav class="nav-inline" aria-label="Principal">' + navLinks() + '</nav>' +
       themeControlHtml() +
@@ -393,7 +397,7 @@
       return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>';
     }).join('') +
       '<li class="drawer-sep"><a href="#contato" data-contato>Contato</a></li>' +
-      '<li><a href="index.html#/admin">Área do administrador</a></li>' +
+      '<li><a href="#/admin">Área do administrador</a></li>' +
       '</ul></nav>';
     return '<div class="drawer-scrim" data-drawer-close hidden></div>' +
       '<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Menu" hidden>' +
@@ -459,7 +463,7 @@
       '<div class="opt-frame"><label class="opt-check"><input type="checkbox" name="frame"' + (frameWanted() ? ' checked' : '') + (WIDE.matches ? '' : ' disabled') + '><span>Ver em moldura de celular</span></label>' +
         '<p class="caption opt-frame-note">Disponível só em telas largas.</p></div>' +
       '<ul class="proto-links"><li><a href="../index.html">Protótipo v1</a></li><li><a href="../v2/index.html">Protótipo v2</a></li>' +
-        '<li><a href="index.html#/acessibilidade" data-proto-close>Testar acessibilidade</a></li></ul>' +
+        '<li><a href="#/acessibilidade" data-proto-close>Testar acessibilidade</a></li></ul>' +
       '<p class="caption">Protótipo com dados fictícios.</p>' +
       '</div>' +
       '<div class="sheet-actions"><button type="button" class="btn btn-outline" data-proto-close>Fechar</button></div>';
@@ -514,7 +518,11 @@
     document.body.appendChild(d);
     fab.addEventListener('click', protoPanelOpen);
     d.addEventListener('click', function (ev) { if (ev.target.closest('[data-proto-close]')) { closeProto(); } });
-    d.addEventListener('close', function () { fab.focus(); });
+    d.addEventListener('close', function () {
+      // restore focus only when it was lost with the dialog; a navigation may already have moved it to main
+      var a = document.activeElement;
+      if (!a || a === document.body || d.contains(a)) { fab.focus(); }
+    });
     // native showModal does not stop Tab at the last control, so the panel wraps focus itself (R2-B2)
     d.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Tab') { return; }
@@ -553,8 +561,8 @@
       '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav + '</ul></nav>' +
       '</div>' +
       '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span><span>Protótipo com dados fictícios</span>' +
-        '<span><a href="index.html#/admin">Área do administrador</a></span>' +
-        '<span>Versão ' + esc(S.releases[0].version) + ' · <a href="index.html#/admin/novidades">Ver novidades</a></span></div>' +
+        '<span><a href="#/admin">Área do administrador</a></span>' +
+        '<span>Versão ' + esc(S.releases[0].version) + ' · <a href="#/admin/novidades">Ver novidades</a></span></div>' +
       '</footer>';
   }
 
@@ -565,7 +573,7 @@
   function setPageInert(on) {
     // While the modal drawer is open, everything outside it is inert (no focus, no clicks).
     Array.prototype.forEach.call(document.body.children, function (el) {
-      if (el.id === 'drawer-root') { return; }
+      if (el.id === 'drawer-root' || el.id === 'toast') { return; }
       if (on) { el.setAttribute('inert', ''); } else { el.removeAttribute('inert'); }
     });
   }
@@ -653,13 +661,13 @@
     setCurrent('');
     main.innerHTML = '<div class="wrap section"><h1>Página não encontrada</h1>' +
       '<p class="mt-3">O endereço não existe ou foi trocado. Volte ao início ou veja os projetos.</p>' +
-      '<p class="mt-4"><a class="btn btn-primary" href="index.html#/">Ir para o início</a> ' +
-      '<a class="btn btn-outline" href="index.html#/projetos">Ver projetos</a></p></div>';
+      '<p class="mt-4"><a class="btn btn-primary" href="#/">Ir para o início</a> ' +
+      '<a class="btn btn-outline" href="#/projetos">Ver projetos</a></p></div>';
   }
   /* Routes whose screens arrive in 5c2 and 5c3. */
   function renderStub(main) {
     main.innerHTML = '<div class="wrap section"><h1>Em construção</h1><p class="mt-3">Esta tela ainda não está montada neste protótipo.</p>' +
-      '<p class="mt-4"><a class="btn btn-outline" href="index.html#/admin">Voltar ao painel</a></p></div>';
+      '<p class="mt-4"><a class="btn btn-outline" href="#/admin">Voltar ao painel</a></p></div>';
   }
   /* Public screens (S01-S07) register into window.ProamePages from pages-public.js; admin screens from pages-admin*.js. */
   function renderRoute(main, name, params) {
@@ -728,7 +736,7 @@
       var h = main.querySelector('h1');
       var label = name === 'home' ? 'Início' : (h ? h.textContent.replace(/\s+/g, ' ').trim() : 'Início');
       var area = name.indexOf('admin') === 0 ? ' · Administração' : ''; /* W2-05 */
-    document.title = S.org.name + ' – ' + label + area + ' (v3)';
+      document.title = S.org.name + ' – ' + label + area + ' (v3)';
     }
     setDemoProjects(false); // D13: demo projects never survive a load, even if a stored copy exists
     ProameRouter.start({

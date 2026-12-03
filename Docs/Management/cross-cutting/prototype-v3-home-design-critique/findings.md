@@ -44,3 +44,27 @@ Blue secondary CTA (D1), "make collaborate the primary action", 14 px meta capti
 
 Not applied: HC-01 (needs real photos), HC-03 (needs the working mission line from Helder; no copy invented), HC-04 and HC-05 (Helder's decisions), HC-07 (prototype-only, accepted in W2-08).
 Checks: `node --check` passes on both JS files. Not re-measured on the live site, because the change is not deployed until pushed.
+
+## Applied (second pass, 2026-12-03) — workaround review of the whole prototype
+Code review of `index.html`, `router.js`, `app.js`, `pages-public.js`, `forms.js`, `styles.css` (admin and a11y pages not reviewed). All edits in `Docs/Benchmark/prototype/v3/`; `node --check` passes on every edited JS file.
+
+| ID | Change | Status |
+|---|---|---|
+| R1 | Protótipo dialog restores focus to its button only if focus was lost with the dialog (not after a navigation moved it) | applied |
+| R2 | Internal links use `#/…` instead of `index.html#/…` (keeps query such as `?moldura=0`) | applied |
+| R4 | Submit guard (`aria-busy`, button disabled); counter ids instead of `Date.now()` | applied |
+| R6 | Scroll to top only when the route path changes | applied |
+| R7 | Router strips `?…` and trailing slashes before matching | applied |
+| R8 | Toast stays reachable while the drawer is open | applied |
+| R9 | Null-guard for the optional "outro" input | applied |
+| R10 | Phone check requires a valid DDD (11–99) | applied |
+| R11 | `<meta charset>` first in `<head>` | applied |
+| R13 | Stable sort tie-break (`localeCompare('pt-BR')`) | applied |
+| R16 | Home preview counts named (`HOME_SERVICES`, `HOME_PROJECTS`) | applied |
+| R19 | `syncTitle` indent fixed | applied |
+| R20 | Home/End in the theme menu | applied |
+| R24 | Heading "Como posso colaborar?" | applied |
+| R25 | `S.org.name` instead of hard-coded "PROAME" | applied |
+| R3, R5 | Not defects: signup flag and date-based situation are different concepts; the click handler already prevents the default for `#contato` | not applied |
+| R18 | `!important` left: they implement reduced-motion and the WCAG 1.4.12 simulation, where overriding is the purpose | not applied |
+| R12, R14, R15, R17, R21, R22, R23 | Low-value polish; deferred, no behaviour defect found | not applied |

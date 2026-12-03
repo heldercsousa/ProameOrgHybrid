@@ -352,7 +352,7 @@
     else if (NUMERIC[f.type]) { msg = R.validateValue(f, R.parseNumber(v, R.isDecimalKind(f))) || ''; }
     else if (f.type === 'text' || f.type === 'textarea') { msg = R.validateValue(f, v) || ''; }
     else if (v && f.type === 'phone' && isIntlPhone(v) && (digits.length < 8 || digits.length > 15)) { msg = MSG.phoneIntl; }
-    else if (v && f.type === 'phone' && !isIntlPhone(v) && !/^\d{10,11}$/.test(digits)) { msg = MSG.phone; }
+    else if (v && f.type === 'phone' && !isIntlPhone(v) && !/^[1-9][1-9]9?\d{8}$/.test(digits)) { msg = MSG.phone; }
     else if (v && f.type === 'cep' && digits.length !== 8) { msg = MSG.cep; }
     else if (v && f.type === 'nis' && digits.length !== 11) { msg = MSG.nis; }
     else if (v && f.type === 'email' && !el.checkValidity()) { msg = MSG.email; }
@@ -455,7 +455,8 @@
       else { val = v; }
       out.push({ key: f.key, label: f.label, value: val, raw: raw });
       if (isChoice(f) && String(v) === OTHER) {
-        var other = form.elements[f.key + '_outro'].value.trim();
+        var otherInput = form.elements[f.key + '_outro'];
+        var other = otherInput ? otherInput.value.trim() : '';
         out.push({ key: f.key + '_outro', label: 'Qual?', value: other, raw: other });
       }
     });
@@ -552,6 +553,10 @@
       var errors = validateAll(fields, form);
       if (errors.length) { U().errorSummary(summary, errors, heading); return; }
       U().errorSummary(summary, []);
+      if (form.getAttribute('aria-busy') === 'true') { return; } /* double-submit guard */
+      form.setAttribute('aria-busy', 'true');
+      var submit = form.querySelector('[type="submit"]');
+      if (submit) { submit.disabled = true; }
       onValid(answersFor(fields, form));
     });
   }

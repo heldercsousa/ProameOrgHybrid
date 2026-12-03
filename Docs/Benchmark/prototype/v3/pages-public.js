@@ -4,6 +4,10 @@
 (function () {
   'use strict';
 
+/* how many items the home page previews */
+var HOME_SERVICES = 4;
+var HOME_PROJECTS = 3;
+
   var S = window.PROAME_V3_SEED;
   function U() { return window.ProameUI; }
   function F() { return window.ProameForms; }
@@ -47,7 +51,10 @@
   function activeServices() {
     return S.services.filter(function (s) { return s.active; }).sort(function (a, b) { return a.sort - b.sort; });
   }
-  function byStartDesc(a, b) { return a.startsAt < b.startsAt ? 1 : -1; }
+  /* Unique record ids even for two submissions in the same millisecond. */
+  var idSeq = 0;
+  function nextId() { return Date.now() + '-' + (++idSeq); }
+  function byStartDesc(a, b) { return a.startsAt < b.startsAt ? 1 : a.startsAt > b.startsAt ? -1 : a.title.localeCompare(b.title, 'pt-BR'); }
   function plural(n) { return n === 1 ? '1 projeto encontrado' : n + ' projetos encontrados'; }
   function answerValue(answers, key) {
     var a = answers.filter(function (x) { return x.key === key; })[0];
@@ -107,14 +114,14 @@
         '<div class="section-head"><h2 id="services-title">O que realizamos</h2>' +
         '<a href="index.html#/servicos">Ver todos os serviços</a></div>' +
         (services.length
-          ? '<div class="grid-cards four">' + services.slice(0, 4).map(serviceCard).join('') + '</div>'
+          ? '<div class="grid-cards four">' + services.slice(0, HOME_SERVICES).map(serviceCard).join('') + '</div>'
           : U().emptyState('Ainda não há serviços publicados.', colaborarLink())) +
       '</section>' +
       '<section class="wrap section" aria-labelledby="projects-title">' +
         '<div class="section-head"><h2 id="projects-title">O que temos</h2>' +
         (pubs.length ? '<a href="index.html#/projetos">Todos os projetos</a>' : '') + '</div>' +
         (pubs.length
-          ? '<div class="grid-cards three">' + pubs.slice(0, 3).map(function (p, i) { return projectCard(p, i === 0); }).join('') + '</div>'
+          ? '<div class="grid-cards three">' + pubs.slice(0, HOME_PROJECTS).map(function (p, i) { return projectCard(p, i === 0); }).join('') + '</div>'
           : U().emptyState('Ainda não há projetos publicados. Acompanhe o ' + S.org.name + ' para saber quando abrem as próximas turmas.', instagramLink())) +
       '</section>' +
       '<section class="band" aria-labelledby="collab-title"><div class="wrap">' +
@@ -270,7 +277,7 @@
     });
     main.innerHTML = '<section class="wrap section">' +
       '<h1 id="page-title">O que temos</h1>' +
-      '<p class="mt-3">Cursos, esportes e outras atividades do PROAME. Veja as datas e faça a sua inscrição.</p>' +
+      '<p class="mt-3">Cursos, esportes e outras atividades do ' + esc(S.org.name) + '. Veja as datas e faça a sua inscrição.</p>' +
       (groups.length ? '<div class="filter-block">' + groups.map(function (g) { return chipGroupHtml(g, published); }).join('') + '</div>' : '') +
       '<p class="count" id="project-count" role="status" aria-live="polite"></p>' +
       '<div id="project-list"></div>' +
@@ -296,7 +303,7 @@
         F().consentBlock() +
         F().turnstileBlock() +
         '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-        '<span>Depois de enviar, a equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informar.</span></p>' +
+        '<span>Depois de enviar, a equipe do ' + esc(S.org.name) + ' entra em contato pelo telefone ou pelo e-mail que você informar.</span></p>' +
         '<button type="submit" class="btn btn-primary btn-block">Enviar inscrição</button>' +
       '</form>' +
       '</section>';
@@ -311,13 +318,13 @@
   function finishSignup(p, answers) {
     var list = U().readJSON(U().KEYS.signups, []);
     list.push({
-      id: 'l-' + Date.now(), projectId: p.id, status: 'Nova', createdAt: new Date().toISOString(),
+      id: 'l-' + nextId(), projectId: p.id, status: 'Nova', createdAt: new Date().toISOString(),
       consent: true, consentText: S.consentText, consentVersion: S.consentVersion, answers: answers
     });
     U().writeJSON(U().KEYS.signups, list);
     var area = document.getElementById('form-area');
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Inscrição enviada</h2>' +
-      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do PROAME entra em contato pelo telefone ou pelo e-mail que você informou.</p>' +
+      '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do ' + esc(S.org.name) + ' entra em contato pelo telefone ou pelo e-mail que você informou.</p>' +
       '<p class="done-links mt-4"><a href="index.html#/projetos">Ver outros projetos</a>' +
       '<a href="index.html#/">Voltar ao início</a></p></div>';
     document.getElementById('done').focus();
@@ -369,7 +376,7 @@
     var o = offerAnswers(answers);
     var list = U().readJSON(U().KEYS.offers, []);
     list.push({
-      id: 'o-' + Date.now(), name: o.name, profile: o.profile, profileOther: o.profileOther,
+      id: 'o-' + nextId(), name: o.name, profile: o.profile, profileOther: o.profileOther,
       contribution: o.contribution, contributionOther: o.contributionOther,
       phone: o.phone, email: o.email, observation: o.observation, status: 'Nova',
       createdAt: new Date().toISOString(), consent: true, consentText: S.consentText, consentVersion: S.consentVersion
@@ -386,7 +393,7 @@
     var fh = {};
     COLLAB_FIELDS.forEach(function (f) { fh[f.key] = F().fieldHtml(f); });
     main.innerHTML = '<section class="wrap section">' +
-      '<div class="section-head"><h1>Como posso colaborar</h1>' + F().helpButton('/colaborar') + '</div>' +
+      '<div class="section-head"><h1>Como posso colaborar?</h1>' + F().helpButton('/colaborar') + '</div>' +
       '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe responde pelo telefone ou e-mail que você informar.</p>' +
       '<section class="form-card mt-6" id="form-area" aria-labelledby="offer-title">' +
         '<h2 id="offer-title" class="sub-heading">Como você quer colaborar</h2>' +
