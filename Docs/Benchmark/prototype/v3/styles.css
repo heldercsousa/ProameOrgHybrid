@@ -526,6 +526,14 @@ html[data-theme="dark"] .footer-logo-light { display: block; }
 .copy-btn.is-copied .copy-icon { display: none; }
 .copy-btn:hover { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
 .copy-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* footer "Redes" row (DESIGN 2.4): two 48 px icon links in --primary; focus ring as .copy-btn */
+.social-links { display: inline-flex; align-items: center; gap: var(--s2); }
+.social-link { display: inline-flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); min-width: var(--target); border-radius: var(--r-button); color: var(--primary); }
+.social-link svg { width: var(--icon-md); height: var(--icon-md); fill: currentColor; }
+.social-link:hover { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
+.social-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* footer navegue: compact two-column list below 600 px */
+@media (max-width: 599px) { .footer-nav { grid-template-columns: 1fr 1fr; column-gap: var(--s4); } }
 .opt-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s1); min-width: 0; }
 .opt-group legend { font-weight: 600; color: var(--ink); padding: 0; margin-bottom: var(--s1); }
 .opt-radio, .opt-check { display: flex; align-items: center; gap: var(--s2); min-height: var(--target); color: var(--ink); }

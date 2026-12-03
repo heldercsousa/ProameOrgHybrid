@@ -32,3 +32,12 @@ Second pass over the v3 code; 15 items applied, 9 recorded as not applied with r
 ### Follow-up (2026-12-03, later): R3, R5, R18 applied
 Changed files: `Docs/Benchmark/prototype/v3/{pages-public.js,router.js,styles.css}`, `findings.md`. R3: card status requires `signupOpen` and a not-finished date situation. R5: router ignores a non-`#/` fragment after first render. R18: each remaining `!important` carries a rationale comment. Verification: `node --check` passes; deployed build (commit 3753ff8) served the new `router.js`/`pages-public.js`; `#contato` on `#/projetos` kept the "O que temos" page; project cards read "Inscrições abertas" for the three current projects. The success-panel `aria-labelledby` fix (`done-title`) is present in the deployed `pages-public.js`.
 Live check of the success panel (fresh load, valid collaborator form submitted): `#form-area` is labelled by `done-title`, which resolves to "Obrigado por querer colaborar". The closed Protótipo `<dialog>` had a static `aria-labelledby="proto-title"` with no target until opened; fixed in `app.js` (`protoPanelOpen` sets it together with the content). Live check after deploy: closed state has 0 dangling references; open state labelled by `proto-title`, 0 dangling.
+
+### Follow-up (2026-12-03, footer rework after Helder's device test)
+Decisions (Helder): header keeps Transparência and Como posso colaborar; phone and WhatsApp stay distinct admin fields; email and address stay links; Instagram and YouTube as icons; no CNPJ or legal name; no footer CTA (manual §3.2, §7); "Área do administrador" and "Versão · Ver novidades" are business items, so they stay in the footer's lowest-emphasis row, not in the Protótipo panel.
+Changed files: `Docs/Benchmark/prototype/v3/{app.js,styles.css,DESIGN.md}` (branch commit cc7cb15).
+- Bug fixed: WhatsApp and Telefone rows both showed `c.phone`, and `tel:` used the WhatsApp digits. Now each row uses its own field (`formatPhone` helper).
+- One "Redes" row with two 48 px icon links (aria-labels name the network and "abre em nova aba").
+- Navegue list is two columns below 600 px; "Protótipo com dados fictícios" removed from the footer (the panel carries it).
+- Icon exception: Material has no Instagram/YouTube/WhatsApp glyphs, so the existing `CONTACT_ICON` glyphs stay.
+Verification: `node --check app.js` passes. Live check pending the Pages deploy.
