@@ -853,3 +853,6 @@ dialog.proto-dialog { max-height: calc(100vh - 2 * var(--s4)); overflow-y: auto;
 .proto-body { gap: var(--s3); }
 .proto-links { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s1); }
 .proto-links a { display: inline-flex; align-items: center; min-height: var(--target); color: var(--primary); }
+
+/* HC-08: inline navigation links reach the 44 px target (service titles, "Como chegar"). */
+.service-item .card-title a, .col-read + .facts + p a { display: inline-flex; align-items: center; min-height: var(--target); }

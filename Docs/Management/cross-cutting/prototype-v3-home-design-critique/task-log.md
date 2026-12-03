@@ -22,3 +22,6 @@ Critical 0 · Major 1 · Minor 7 (8 findings: 4 new, 2 known, 2 need Helder). Me
 
 ### Tests
 No production code changed and no acceptance criteria, so no AC matrix and no tests (Level C, documentation).
+
+### Follow-up (2026-12-02): v3 changes applied
+HC-02, HC-06, HC-08 applied to `Docs/Benchmark/prototype/v3/{pages-public.js,app.js,styles.css}`; see `findings.md § Applied`. Re-measure on the live site after the push.
