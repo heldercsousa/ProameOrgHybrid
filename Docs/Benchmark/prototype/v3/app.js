@@ -48,6 +48,7 @@
      and the action return focus to the element focused before the toast appeared. */
   var TOAST_TEXT_DELAY = 100;
   var TOAST_MS = 5000;
+  var COPIED_FLAG_MS = 2000; /* how long a copy button shows its "copied" state */
   var toastState = { msg: '', action: null, ms: 0, left: 0, since: null, timer: null, render: null, opener: null, hover: false };
   function toastEl() { return document.getElementById('toast'); }
   function toastStopTimer() {
@@ -145,8 +146,7 @@
       var ta = document.createElement('textarea');
       ta.value = text;
       ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
+      ta.className = 'copy-fallback';
       document.body.appendChild(ta);
       ta.select();
       var ok = false;
@@ -429,7 +429,7 @@
   function markCopied(btn) {
     clearTimeout(btn.copyTimer);
     btn.classList.add('is-copied');
-    btn.copyTimer = setTimeout(function () { btn.classList.remove('is-copied'); }, 2000);
+    btn.copyTimer = setTimeout(function () { btn.classList.remove('is-copied'); }, COPIED_FLAG_MS);
   }
   function optionRadios(name, items, checked) {
     return items.map(function (it) {

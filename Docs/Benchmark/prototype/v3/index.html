@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css">
   <script>
     // Pre-paint: saved or OS colour scheme, accent and heading font, before first render (no flash).
+    // Mirrors the theme/accent/font rules in app.js (keep the two in step); it must stay inline to run before first paint.
     // Read-only: nothing is written to storage here (only the theme menu and the Protótipo panel write, on a click).
     // URL previews (?acento=, ?fonte=) win over the saved value for this page view only.
     (function () {
