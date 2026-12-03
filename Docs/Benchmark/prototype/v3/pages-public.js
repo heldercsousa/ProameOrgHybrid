@@ -73,15 +73,17 @@ var HOME_PROJECTS = 3;
      (W8-07: S04 has no h2 above its cards, so it passes 2; the home cards sit under the h2 "O que temos"). */
   function projectCard(p, badge, level) {
     var h = level === 2 ? 'h2' : 'h3';
+    // Signup flag AND dates must agree: a finished project never reads as open (same rule as the filter).
+    var open = p.signupOpen && projectSituation(p, new Date()) !== 'closed';
     return '<article class="card project-card">' +
       '<div class="meta"><span class="chip">' + esc(U().typeName(p)) + '</span>' + (badge ? '<span class="badge-lime">Novo</span>' : '') + '</div>' +
       '<' + h + ' class="card-title">' + esc(p.title) + '</' + h + '>' +
       '<p class="caption">' + esc(U().fmtDate(p.startsAt)) + ' a ' + esc(U().fmtDate(p.endsAt)) + '</p>' +
       '<p class="caption">' + esc(p.location) + '</p>' +
-      '<p class="caption">' + (p.signupOpen ? 'Inscrições abertas' : 'Inscrições encerradas') + '</p>' +
+      '<p class="caption">' + (open ? 'Inscrições abertas' : 'Inscrições encerradas') + '</p>' +
       '<p>' + esc(String(p.description).split('\n')[0]) + '</p>' +
       '<div class="foot"><a class="btn-text" href="index.html#/projeto/' + esc(p.id) + '">' +
-        (p.signupOpen ? 'Ver projeto e inscrição' : 'Ver projeto') + '<span class="sr-only"> ' + esc(p.title) + '</span></a></div>' +
+        (open ? 'Ver projeto e inscrição' : 'Ver projeto') + '<span class="sr-only"> ' + esc(p.title) + '</span></a></div>' +
       '</article>';
   }
 
