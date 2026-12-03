@@ -555,6 +555,12 @@
         '<img class="footer-logo footer-logo-full" src="' + S.org.logoBase + '@2x.png" width="120" height="45" alt="' + esc(S.org.name) + '">' +
         '<img class="footer-logo footer-logo-light" src="' + S.org.logoLightBase + '@2x.png" width="120" height="45" alt="' + esc(S.org.name) + '">' +
         '<p class="caption">' + esc(S.org.fullName) + ', ' + esc(S.org.city) + '</p>' +
+        /* Helder 2026-12-03: like v2, the meta items sit under the logo (lowest emphasis), not in a strip below */
+        '<ul class="footer-meta caption">' +
+          '<li>© 2026 ' + esc(S.org.name) + '</li>' +
+          '<li><a href="#/admin">Área do administrador</a></li>' +
+          '<li>Versão ' + esc(S.releases[0].version) + ' · <a href="#/admin/novidades">Ver novidades</a></li>' +
+        '</ul>' +
       '</div>' +
       '<section class="footer-block footer-contact" aria-labelledby="contato-titulo">' +
         '<h2 id="contato-titulo">Contato</h2>' +
@@ -570,10 +576,6 @@
         '</ul>' +
       '</section>' +
       '</div>' +
-      /* meta strip (DESIGN 2.4): lowest emphasis; the prototype notice lives in the Protótipo panel */
-      '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span>' +
-        '<span><a href="#/admin">Área do administrador</a></span>' +
-        '<span>Versão ' + esc(S.releases[0].version) + ' · <a href="#/admin/novidades">Ver novidades</a></span></div>' +
       '</footer>';
   }
 
