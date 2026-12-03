@@ -420,6 +420,12 @@
     return '<li class="contact-row"><svg class="contact-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg>' +
       '<div class="contact-text"><span class="contact-label">' + esc(label) + '</span><span class="contact-value">' + valueHtml + action + '</span></div></li>';
   }
+  /* DESIGN 2.4: '5561991616494' -> '+55 (61) 99161-6494'; values that are not a 13-digit BR number are shown as given */
+  function formatPhone(value) {
+    var d = String(value).replace(/\D/g, '');
+    if (d.length === 13 && d.indexOf('55') === 0) return '+55 (' + d.slice(2, 4) + ') ' + d.slice(4, 9) + '-' + d.slice(9);
+    return String(value);
+  }
   /* icon button, name "Copiar <rótulo>"; the check icon shows for 2 s after a successful copy (markCopied) */
   function copyButton(value, label, name) {
     return '<button type="button" class="copy-btn" data-copy="' + esc(value) + '" data-label="' + esc(label) + '" aria-label="' + esc(name) + '" title="' + esc(name) + '">' +
@@ -537,7 +543,10 @@
 
   function footer() {
     var c = S.contact;
-    var digits = c.whatsapp;
+    var waDigits = String(c.whatsapp).replace(/\D/g, '');
+    var telDigits = String(c.phone).replace(/\D/g, '');
+    var waText = formatPhone(c.whatsapp);
+    var igHandle = c.instagram.replace(/^@/, '');
     var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address);
     var nav = NAV_PUBLIC.map(function (l) { return '<li><a href="' + l[2] + '" data-nav="' + l[0] + '">' + l[1] + '</a></li>'; }).join('');
     return '<footer class="site-footer" id="contato" tabindex="-1" aria-label="Rodapé"><div class="wrap footer-grid">' +
@@ -550,17 +559,21 @@
         '<h2 id="contato-titulo">Contato</h2>' +
         '<ul class="contact-list">' +
           /* R3-9: WhatsApp is the first contact row. R3-8: the copy button sits inline, named after what it copies. */
-          contactRow(CONTACT_ICON.whatsapp, 'WhatsApp', '<a href="https://wa.me/' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton('+' + digits, 'WhatsApp', 'Copiar WhatsApp')) +
-          contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(digits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
+          contactRow(CONTACT_ICON.whatsapp, 'WhatsApp', '<a href="https://wa.me/' + esc(waDigits) + '">' + esc(waText) + '</a>', copyButton(waText, 'WhatsApp', 'Copiar WhatsApp')) +
+          contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(telDigits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
           contactRow(CONTACT_ICON.mail, 'E-mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>', copyButton(c.email, 'E-mail', 'Copiar e-mail')) +
           contactRow(CONTACT_ICON.place, 'Endereço', '<a href="' + mapUrl + '" target="_blank" rel="noopener">' + esc(c.address) + ' <svg class="ext-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg><span class="sr-only">(abre o mapa em nova aba)</span></a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
-          contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://www.instagram.com/' + esc(c.instagram.replace(/^@/, '')) + '" target="_blank" rel="noopener">' + esc(c.instagram) + '<span class="sr-only"> (abre em nova aba)</span></a>', '') +
-          contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://www.youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">' + esc(c.youtube) + '<span class="sr-only"> (abre em nova aba)</span></a>', '') +
+          /* Redes (DESIGN 2.4): one row, two 48 px icon links; the leading icon slot stays empty so the label aligns with the rows above */
+          contactRow('', 'Redes', '<span class="social-links">' +
+            '<a class="social-link" href="https://instagram.com/' + esc(igHandle) + '" target="_blank" rel="noopener" aria-label="Instagram do PROAME (abre em nova aba)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + CONTACT_ICON.instagram + '</svg></a>' +
+            '<a class="social-link" href="https://youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener" aria-label="YouTube do PROAME (abre em nova aba)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + CONTACT_ICON.youtube + '</svg></a>' +
+          '</span>', '') +
         '</ul>' +
       '</section>' +
-      '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul>' + nav + '</ul></nav>' +
+      '<nav class="footer-block" aria-labelledby="navegue-titulo"><h2 id="navegue-titulo">Navegue</h2><ul class="footer-nav">' + nav + '</ul></nav>' +
       '</div>' +
-      '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span><span>Protótipo com dados fictícios</span>' +
+      /* meta strip (DESIGN 2.4): lowest emphasis; the prototype notice lives in the Protótipo panel */
+      '<div class="wrap footer-meta caption"><span>© 2026 ' + esc(S.org.name) + '</span>' +
         '<span><a href="#/admin">Área do administrador</a></span>' +
         '<span>Versão ' + esc(S.releases[0].version) + ' · <a href="#/admin/novidades">Ver novidades</a></span></div>' +
       '</footer>';

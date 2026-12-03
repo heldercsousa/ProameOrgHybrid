@@ -116,15 +116,17 @@ Skip link: first focusable element, text "Ir para o conteúdo", visible on focus
 
 ### 2.4 Footer content model
 
-`<footer id="contato" tabindex="-1">`, two zones plus the base bar. Mobile order is contact first (the v3.0 complaint was usability), then navigation. The prototype options (accent, heading font, empty lists, phone frame, links v1/v2 and S22) live in the Protótipo panel (section 10.2), not in the footer. <!-- spec updated 2026-12-02, deep review W2-02: spec follows the round-2 move to the panel -->
+`<footer id="contato" tabindex="-1">`, two zones plus the meta strip. Mobile order is contact first (the v3.0 complaint was usability), then navigation. The prototype options (accent, heading font, empty lists, phone frame, links v1/v2 and S22) live in the Protótipo panel (section 10.2), not in the footer. <!-- spec updated 2026-12-02, deep review W2-02: spec follows the round-2 move to the panel -->
 
 | Zone | Content | Notes |
 |------|---------|-------|
-| Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; telefone, WhatsApp, e-mail, each a real link plus a copy button; Instagram, YouTube links | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; social links `target="_blank" rel="noopener"` with sr-only " (abre em nova aba)"; copy button gives a toast and an `aria-live` message |
-| Navegue | the 6 public items, Transparência (also an item), "Área do administrador" | |
-| Base bar | "© 2026 PROAME", "Protótipo com dados fictícios", "Versão {n}" linking to S21 | the release number comes from `releases[0]` (W4-03: the fictitious-data text is required here, not only in the Protótipo panel) |
+| Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; **Telefone** row (shows `contact.phone`; `tel:` from its digits; copy gives `contact.phone`); **WhatsApp** row (shows `contact.whatsapp` formatted as `+55 (61) 99161-6494`; link to `wa.me`; copy gives the formatted number); e-mail link with copy button; **Redes** row: two 48 px icon links (Instagram, YouTube) | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; each copy button names what it copies; social links `target="_blank" rel="noopener"`, icons `aria-hidden`, accessible names "Instagram do PROAME (abre em nova aba)" and "YouTube do PROAME (abre em nova aba)" |
+| Navegue | the 6 public items (Início to Transparência); below 600 px a compact two-column list | "Área do administrador" moved to the meta strip |
+| Meta strip | "© 2026 PROAME", "Área do administrador" (`#/admin`), "Versão {n} · Ver novidades" (`#/admin/novidades`) | lowest emphasis in the footer: caption size, `--ink-2`, separated from the contact and nav zones, wraps cleanly on mobile; the release number comes from `releases[0]` |
 
-Data source: `org` and `contact` in `data.js` (address, phone, whatsapp, email, instagram, youtube); editable from S11 (admin autonomy). The `wa.me` and `tel:` targets are derived from the digits, never typed twice. Instagram `@proame.rede` -> `https://www.instagram.com/proame.rede`; YouTube `ProameCast` -> `https://www.youtube.com/@ProameCast`. <!-- impl decision: social URL shapes derived from the handles in data.js; S11 "Testar" verifies them -->
+The prototype notice ("Protótipo com dados fictícios") is not in the footer; the Protótipo panel (section 10.2) carries it. <!-- spec updated 2026-12-03: footer rework; supersedes W4-03 and D12, which kept the notice in the base bar -->
+
+Data source: `org` and `contact` in `data.js` (address, phone, whatsapp, email, instagram, youtube); editable from S11 (admin autonomy). The `wa.me` and `tel:` targets are derived from the digits, never typed twice. Instagram `@proame.rede` -> `https://instagram.com/proame.rede`; YouTube `ProameCast` -> `https://youtube.com/@ProameCast`. <!-- spec updated 2026-12-03: social URL shapes follow the footer rework plan (no `www.`); S11 "Testar" verifies them -->
 
 ### 2.5 S22 Testar acessibilidade (prototype-only)
 
@@ -292,6 +294,8 @@ Screens total: **21. Present 0, partial 3 (S01, S05, S14), missing 18.**
 | X24 | Dynamic field types rendered in forms (10 in v3.0; 16+ after rounds 3–4) | v1, v2 | partial | `fieldHtml` covers part; datetime-range verified in W4 (W4-06) |
 | X25 | Heading-font A/B switch and self-hosted fonts | N | missing | manual v1.1 finding 9 |
 | X26 | Accessibility test page S22 and simulators (section 2.5), nothing to install | N | missing | prototype-only; added 2026-12-01 at Helder's request |
+
+<!-- spec updated 2026-12-03: footer rework. X08 now shows WhatsApp formatted from `contact.whatsapp` and Telefone from `contact.phone` (separate values); X11 is the "Redes" icon row (48 px links, accessible names in §2.4); X14 release label moves to the meta strip; X15 is removed from the footer and stays in the Protótipo panel (§10.2). Rows above are the audit record, kept as is. -->
 
 Features total: **26. Present 3 (X01, X13, X22), partial 8 (X02, X06, X08, X10, X11, X20, X23, X24), missing 15.**
 
@@ -665,14 +669,16 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Element | Copy |
 |---------|------|
 | Contact heading | Contato |
-| Labels | Endereço, Telefone, WhatsApp, E-mail, Instagram, YouTube |
+| Labels | Endereço, Telefone, WhatsApp, E-mail, Redes |
 | Map link | Ver no mapa |
 | Nav heading | Navegue |
+| Social icon names | Instagram do PROAME (abre em nova aba); YouTube do PROAME (abre em nova aba) |
 | Admin link | Área do administrador |
 | Accent group | Cor de destaque: Opção A (roxo), Opção B (azul-violeta), Opção C (âmbar) |
 | Heading font group | Fonte dos títulos: Opção A (Fraunces), Opção B (Source Serif 4) |
 | Frame option | Ver em moldura de celular |
 | Release | Versão {n} · Ver novidades (n from `releases[0]`) |
+| Prototype notice | none in the footer (the Protótipo panel carries "Protótipo com dados fictícios") <!-- spec updated 2026-12-03: footer rework --> |
 
 ### 7.3 Signup (S05) and collaborator offer (S06)
 
