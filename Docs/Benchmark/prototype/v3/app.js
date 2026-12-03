@@ -541,6 +541,7 @@
     document.addEventListener('change', onEmptyChoice);
   }
 
+  var EXT_ICO = ' <svg class="ext-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg><span class="sr-only">(abre em nova aba)</span>';
   function footer() {
     var c = S.contact;
     var waDigits = String(c.whatsapp).replace(/\D/g, '');
@@ -562,12 +563,10 @@
           contactRow(CONTACT_ICON.whatsapp, 'WhatsApp', '<a href="https://wa.me/' + esc(waDigits) + '">' + esc(waText) + '</a>', copyButton(waText, 'WhatsApp', 'Copiar WhatsApp')) +
           contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(telDigits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
           contactRow(CONTACT_ICON.mail, 'E-mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>', copyButton(c.email, 'E-mail', 'Copiar e-mail')) +
-          contactRow(CONTACT_ICON.place, 'Endereço', '<a href="' + mapUrl + '" target="_blank" rel="noopener">' + esc(c.address) + ' <svg class="ext-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 19H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg><span class="sr-only">(abre o mapa em nova aba)</span></a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
-          /* Redes (DESIGN 2.4): one row, two 48 px icon links; the leading icon slot stays empty so the label aligns with the rows above */
-          contactRow('', 'Redes', '<span class="social-links">' +
-            '<a class="social-link" href="https://instagram.com/' + esc(igHandle) + '" target="_blank" rel="noopener" aria-label="Instagram do PROAME (abre em nova aba)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + CONTACT_ICON.instagram + '</svg></a>' +
-            '<a class="social-link" href="https://youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener" aria-label="YouTube do PROAME (abre em nova aba)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + CONTACT_ICON.youtube + '</svg></a>' +
-          '</span>', '') +
+          contactRow(CONTACT_ICON.place, 'Endereço', '<a href="' + mapUrl + '" target="_blank" rel="noopener">' + esc(c.address) + EXT_ICO + '</a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
+          /* Instagram and YouTube follow the same pattern as the other rows (grey icon, label, link, copy): recognised by glyph and name */
+          contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://instagram.com/' + esc(igHandle) + '" target="_blank" rel="noopener">@' + esc(igHandle) + EXT_ICO + '</a>', copyButton('@' + igHandle, 'Instagram', 'Copiar Instagram')) +
+          contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">@' + esc(c.youtube) + EXT_ICO + '</a>', copyButton('@' + c.youtube, 'YouTube', 'Copiar YouTube')) +
         '</ul>' +
       '</section>' +
       '</div>' +

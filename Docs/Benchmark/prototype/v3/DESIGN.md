@@ -120,7 +120,7 @@ Skip link: first focusable element, text "Ir para o conteúdo", visible on focus
 
 | Zone | Content | Notes |
 |------|---------|-------|
-| Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; **Telefone** row (shows `contact.phone`; `tel:` from its digits; copy gives `contact.phone`); **WhatsApp** row (shows `contact.whatsapp` formatted as `+55 (61) 99161-6494`; link to `wa.me`; copy gives the formatted number); e-mail link with copy button; **Redes** row: two 48 px icon links (Instagram, YouTube) | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; each copy button names what it copies; social links `target="_blank" rel="noopener"`, icons `aria-hidden`, accessible names "Instagram do PROAME (abre em nova aba)" and "YouTube do PROAME (abre em nova aba)" |
+| Contato (heading `h2`) | Logo and org full name; address with "Ver no mapa" link; **Telefone** row (shows `contact.phone`; `tel:` from its digits; copy gives `contact.phone`); **WhatsApp** row (shows `contact.whatsapp` formatted as `+55 (61) 99161-6494`; link to `wa.me`; copy gives the formatted number); e-mail link with copy button; **Instagram** and **YouTube** rows in the same pattern as the others (grey icon, label, `@handle` link opening a new tab, copy button; Helder 2026-12-03: coloured-less ring icons were not recognisable) | `tel:+5561991616494`; `https://wa.me/5561991616494`; `mailto:contato@proame.org`; each copy button names what it copies; social links `target="_blank" rel="noopener"` with the sr-only "(abre em nova aba)" |
 | Meta strip | "© 2026 PROAME", "Área do administrador" (`#/admin`), "Versão {n} · Ver novidades" (`#/admin/novidades`) | lowest emphasis in the footer: caption size, `--ink-2`, separated from the contact zone, wraps cleanly on mobile; the release number comes from `releases[0]` |
 
 The prototype notice ("Protótipo com dados fictícios") is not in the footer; the Protótipo panel (section 10.2) carries it. <!-- spec updated 2026-12-03: footer rework; supersedes W4-03 and D12, which kept the notice in the base bar -->
@@ -668,7 +668,7 @@ Tone: "você", sentence case, plain words, short sentences, no jargon, no exclam
 | Element | Copy |
 |---------|------|
 | Contact heading | Contato |
-| Labels | Endereço, Telefone, WhatsApp, E-mail, Redes |
+| Labels | Endereço, Telefone, WhatsApp, E-mail, Instagram, YouTube |
 | Map link | Ver no mapa |
 | Nav heading | Social icon names | Instagram do PROAME (abre em nova aba); YouTube do PROAME (abre em nova aba) |
 | Admin link | Área do administrador |
