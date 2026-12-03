@@ -559,11 +559,11 @@
       '<section class="footer-block footer-contact" aria-labelledby="contato-titulo">' +
         '<h2 id="contato-titulo">Contato</h2>' +
         '<ul class="contact-list">' +
-          /* R3-9: WhatsApp is the first contact row. R3-8: the copy button sits inline, named after what it copies. */
+          /* Helder 2026-12-03: the address is the first contact row (full width), then the rest (supersedes R3-9). R3-8: the copy button sits inline, named after what it copies. */
+          contactRow(CONTACT_ICON.place, 'Endereço', '<a href="' + mapUrl + '" target="_blank" rel="noopener">' + esc(c.address) + EXT_ICO + '</a>', copyButton(c.address, 'Endereço', 'Copiar endereço'), 'contact-row-wide') +
           contactRow(CONTACT_ICON.whatsapp, 'WhatsApp', '<a href="https://wa.me/' + esc(waDigits) + '">' + esc(waText) + '</a>', copyButton(waText, 'WhatsApp', 'Copiar WhatsApp')) +
           contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(telDigits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
           contactRow(CONTACT_ICON.mail, 'E-mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>', copyButton(c.email, 'E-mail', 'Copiar e-mail')) +
-          contactRow(CONTACT_ICON.place, 'Endereço', '<a href="' + mapUrl + '" target="_blank" rel="noopener">' + esc(c.address) + EXT_ICO + '</a>', copyButton(c.address, 'Endereço', 'Copiar endereço'), 'contact-row-wide') +
           /* Instagram and YouTube follow the same pattern as the other rows (grey icon, label, link, copy): recognised by glyph and name */
           contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://instagram.com/' + esc(igHandle) + '" target="_blank" rel="noopener">@' + esc(igHandle) + EXT_ICO + '</a>', copyButton('@' + igHandle, 'Instagram', 'Copiar Instagram')) +
           contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">@' + esc(c.youtube) + EXT_ICO + '</a>', copyButton('@' + c.youtube, 'YouTube', 'Copiar YouTube')) +

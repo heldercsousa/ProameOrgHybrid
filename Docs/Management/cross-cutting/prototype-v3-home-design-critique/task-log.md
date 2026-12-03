@@ -51,3 +51,4 @@ Social icons (Helder: "completely invisible"): bare 24 px thin outline glyphs on
 Social rows (Helder: green ring icons unrecognisable, asked for grey icon + text like the others): the Redes icon row is replaced by two ordinary rows, Instagram and YouTube (grey glyph, label, @handle link in a new tab, copy button). Ring-button CSS removed; DESIGN 2.4 updated.
 Mission card: address line removed from the home 'Nossa missão' card (Helder); the address stays in the footer and on Quem somos.
 Address row (Helder): Endereço is a full-width row (`contact-row-wide`, `grid-column: 1 / -1`) so the long address never wraps beside another row; leading contact icons raised to 28 px (new `--icon-lg`) to read as large as the copy-button glyph. Verification: `node --check app.js`; live check after deploy.
+Order and targets (Helder): Endereço is the first contact row; copy buttons are 48 x 48 and link hit areas get min 48 x 48 (`::after` min-width/min-height `--target`).
