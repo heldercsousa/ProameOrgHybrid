@@ -323,6 +323,7 @@ var HOME_PROJECTS = 3;
     });
     U().writeJSON(U().KEYS.signups, list);
     var area = document.getElementById('form-area');
+    area.setAttribute('aria-labelledby', 'done-title'); /* the form heading is gone after the swap */
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Inscrição enviada</h2>' +
       '<p>Recebemos a sua inscrição em ' + esc(p.title) + '. A equipe do ' + esc(S.org.name) + ' entra em contato pelo telefone ou pelo e-mail que você informou.</p>' +
       '<p class="done-links mt-4"><a href="index.html#/projetos">Ver outros projetos</a>' +
@@ -383,6 +384,7 @@ var HOME_PROJECTS = 3;
     });
     U().writeJSON(U().KEYS.offers, list);
     var area = document.getElementById('form-area');
+    area.setAttribute('aria-labelledby', 'done-title'); /* the form heading is gone after the swap */
     area.innerHTML = '<div class="form-done card" id="done" tabindex="-1"><h2 id="done-title">Obrigado por querer colaborar</h2>' +
       '<p>Recebemos a sua colaboração. ' + ((o.phone || o.email) ? 'A equipe do ' + S.org.name + ' responde em breve pelo contato que você informou.' : 'Como você não deixou telefone nem e-mail, fale com a gente pelos contatos no rodapé.') + '</p>' +
       '<p class="done-links mt-4"><a href="index.html#/">Voltar ao início</a></p></div>';

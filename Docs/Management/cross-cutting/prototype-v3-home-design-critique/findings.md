@@ -71,3 +71,6 @@ Code review of `index.html`, `router.js`, `app.js`, `pages-public.js`, `forms.js
 | R14 | `copyText` fallback textarea styled by `.copy-fallback` class (Clipboard API already first) | applied |
 | R17 | `COPIED_FLAG_MS` constant; other timers were already named | applied |
 | R15, R21, R22, R23 | Verified already satisfied: footer logo sized by CSS, switches sit in a 48 px label hit area, external links already carry the sr-only "(abre em nova aba)", radios are wrapped in labels | no change needed |
+
+### Live verification (2026-12-03, Playwright on the Pages build)
+R1 focus stays on `main` after navigation with the panel open · R2 nav hrefs are `#/…` · R6 same-route re-render keeps scroll 300, new route resets to 0 · R7 `#/projetos/` routes · R8 toast not inert with the drawer open · R10 DDD 01 and 10 rejected, 61 accepted · R4 first click sets `aria-busy` and disables submit, a second click adds no record (1 → 2 entries). The check found one leftover: the success panel kept `aria-labelledby` pointing at the removed form heading; fixed by relabelling to `done-title`.
