@@ -516,7 +516,10 @@ html[data-theme="dark"] .footer-logo-light { display: block; }
 /* nowrap (spec said wrap): a long Endereço would push the copy button to a line of its own; the link wraps its text instead (AC-R4-1a). */
 .contact-value { display: inline-flex; align-items: flex-start; gap: var(--s1); flex-wrap: nowrap; }
 .footer-block .contact-list { gap: var(--s4); }
-.footer-grid .contact-value a { min-height: var(--target); min-width: auto; }
+/* label and value read as one unit: the link keeps its natural line height; the 48 px target is an invisible hit area (::after) and the copy button's extra height is pulled into the row's margin. */
+.footer-grid .contact-value a { min-height: 0; min-width: auto; position: relative; align-items: flex-start; }
+.footer-grid .contact-value a::after { content: ""; position: absolute; inset: -12px -4px; }
+.footer-grid .contact-value .copy-btn { margin-block: -12px; }
 .ext-ico { width: var(--icon-sm); height: var(--icon-sm); fill: currentColor; vertical-align: -2px; }
 .contact-list a { color: var(--primary); }
 .copy-btn { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); margin-block: 0; padding: 0; border: 0; border-radius: var(--r-button); background: transparent; color: var(--ink-2); cursor: pointer; }
