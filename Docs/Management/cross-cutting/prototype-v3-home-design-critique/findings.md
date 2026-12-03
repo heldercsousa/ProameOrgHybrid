@@ -1,0 +1,36 @@
+# Findings — prototype v3 design critique (public area)
+
+Reviewer: Claude, 2026-12-02. Read-only. Target: https://heldercsousa.github.io/ProameOrgHybrid/v3/index.html (live build). Compared against `visual-identity-manual-brand-guidelines/manual.md` and `changes/2026-12-02-deep-review-decisions` (D1–D24, which win over the manual). Out of scope by Helder: donate / Pix shortcuts.
+
+## Method and environment
+- Playwright on the live build. Home at 1366 px (computed contrast, font size, target size per text element). All 8 routes (`#/`, `quem-somos`, `servicos`, `projetos`, `projeto/p-futsal`, `colaborar`, `transparencia`, `admin`) at 390 px in light and dark: contrast against the nearest opaque background (4.5:1 text, 3:1 large), horizontal overflow, body size, targets under 44 px, image count, h1 count.
+- Screenshot of the home at 390 px (full page). Accessibility snapshots and 768 px screenshots were not taken (see task-log, not covered).
+- Defaults confirmed in `index.html`: accent `b`, font `b` (Source Serif 4) — matches D1/D2.
+
+## Measured results (no finding)
+| Check | Result |
+|---|---|
+| Text contrast, 8 routes × light/dark at 390 px | 0 failures. Lowest seen on home: link text 5.52, card meta 8.06 |
+| Horizontal overflow at 390 px | None (scrollWidth ≤ viewport on all routes) |
+| Body size at 390 px | 17 px on every route (D5 holds) |
+| Heading structure | Exactly one `h1` per route |
+| Main nav and footer targets | 48 px high |
+| Photographs in `main` | 0 on every route |
+
+## Findings
+| ID | Where | Observation (evidence) | Manual / decision | Severity | Recommendation | Status |
+|---|---|---|---|---|---|---|
+| HC-01 | Home hero, service cards, project cards, project detail | No photographs on any route (0 `img` in `main`). Cards are text-only blocks, so the page reads as a form-and-text site; the "Nossa missão" and service blocks carry the whole first screen. | Manual §5 (imagery) | Major | Plan real, consented photos (16:9 hero, 4:3 cards, alt text) before the real build; keep placeholders labelled as such until then | known (W1 "imagery not assessable", open item 12) |
+| HC-02 | Home, project cards | Cards show dates and place but no registration status or deadline line (no "Inscrições abertas até …"). Visitors must open each project to learn whether they can still sign up. | Manual §7 (card caption) | Minor | Add a one-line status caption to the card, driven by project data | new |
+| HC-03 | Home hero and "Nossa missão" | The mission card repeats the hero sentence almost word for word at 390 px, so the first two screens say the same thing. | Manual §1 (plain language, one idea per block) | Minor | Keep one version; use the second block for the working mission line or a short proof point | new |
+| HC-04 | Home hero copy | Hero says "Identificamos vulnerabilidades sociais de idosos, mulheres e crianças…". The abstract word "vulnerabilidades" reads as institutional jargon and can feel stigmatising to the beneficiaries it addresses. | Manual §1 (plain language, "Digno" tone) | Minor | Proposed wording is Helder's call, for example describing what PROAME offers rather than what it detects | needs Helder |
+| HC-05 | Home hero CTAs | Primary (dark green) is "Ver projetos", secondary (blue) "Quero colaborar". The manual's primary action is *Inscreva-se*; the hero has no sign-up entry for beneficiaries. The colour split itself is decided (D1) and is not questioned. | Manual §7 (CTA hierarchy) | Minor | Decide whether the hero primary should lead to sign-up (projects list) with that wording | needs Helder |
+| HC-06 | Footer | "Área do administrador" sits in the same list as the public navigation links (Início … Transparência). Public visitors and the admin entry look equal. | Manual §6 (footer), admin autonomy | Minor | Separate it visually (own row, lower emphasis) or keep it out of the public list | new |
+| HC-07 | "Protótipo" floating button, 390 px | The button sits over the heading "O que realizamos" in the full-page capture. Prototype-only element, but it hides content during review. | W2-08 (FAB over caption, accepted) | Minor | Nothing for the real build; optionally let it collapse on scroll in the prototype | known-related (W2-08) |
+| HC-08 | `#/servicos`, `#/quem-somos` at 390 px | Inline text links are 29 px high (service names, 6 links) and "Como chegar" is 94×24 px, below the 44 px used for nav and buttons. They meet WCAG 2.2 AA minimum (24 px) but are close to it. | WCAG 2.5.8 (AA), project target habit of 44–48 px | Minor | Add vertical padding to inline links used as navigation, or turn them into list rows | new |
+
+## Counts
+Critical 0 · Major 1 · Minor 7. Status: new 4 · known 2 (HC-01, HC-07) · needs Helder 2 (HC-04, HC-05). Those two are proposals, not applied.
+
+## Retracted from the first pass (contradicted by the manual or D1–D24, not findings)
+Blue secondary CTA (D1), "make collaborate the primary action", 14 px meta captions, the low colour share (D4, ~94/5/0.2 measured guidance), chip versus badge style.

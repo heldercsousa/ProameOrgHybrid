@@ -1,0 +1,24 @@
+# Task log — prototype v3 home design critique
+
+## T1 — Design critique of prototype v3 — To Review (2026-12-02)
+
+### Checkpoint
+- Step: findings written; next: backlog status, commit.
+- Context manifest: `visual-identity-manual-brand-guidelines/manual.md`, `.../changes/2026-12-02-deep-review-decisions/README.md`, `prototype-v3-deep-review/findings/W1-visual-identity.md`, `W6-layout-critique.md`, `Docs/Benchmark/prototype/v3/index.html`, `findings.md` (this folder).
+
+### Method and environment
+Live build https://heldercsousa.github.io/ProameOrgHybrid/v3/index.html via Playwright (a local server was not allowed). Home at 1366 px; all 8 routes at 390 px in light and dark. Detail in `findings.md`.
+
+### Result
+Critical 0 · Major 1 · Minor 7 (8 findings: 4 new, 2 known, 2 need Helder). Measured contrast, overflow, body size and heading structure all pass. Two points await Helder's decision (HC-04 wording, HC-05 hero CTA).
+
+### Changed files
+- `Docs/Management/cross-cutting/prototype-v3-home-design-critique/README.md` (generated)
+- `.../tasks.md`, `.../task-log.md`, `.../findings.md`
+- `Docs/Management/BACKLOG.md` (generated), `Proame.sln`
+
+### Not covered
+768 px captures, accessibility-tree snapshots, screen-reader and real-device runs, admin screens beyond overflow/contrast, keyboard-only pass.
+
+### Tests
+No production code changed and no acceptance criteria, so no AC matrix and no tests (Level C, documentation).
