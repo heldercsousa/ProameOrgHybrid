@@ -520,7 +520,7 @@ html[data-theme="dark"] .footer-logo-light { display: block; }
 .footer-block .contact-list { gap: var(--s4); }
 /* label and value read as one unit: the link keeps its natural line height; the 48 px target is an invisible hit area (::after) and the copy button's extra height is pulled into the row's margin. */
 .footer-grid .contact-value a { min-height: 0; min-width: auto; position: relative; align-items: flex-start; }
-.footer-grid .contact-value a::after { content: ""; position: absolute; inset: -12px -4px; }
+.footer-grid .contact-value a::after { content: ""; position: absolute; inset: -12px -4px; min-width: var(--target); min-height: var(--target); }
 .footer-grid .contact-value .copy-btn { margin-block: -12px; }
 .ext-ico { width: var(--icon-sm); height: var(--icon-sm); fill: currentColor; vertical-align: -2px; }
 .contact-list a { color: var(--primary); }
