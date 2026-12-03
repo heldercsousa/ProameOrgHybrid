@@ -519,7 +519,7 @@ html[data-theme="dark"] .footer-logo-light { display: block; }
 .contact-label { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--ink-2); }
 /* nowrap (spec said wrap): a long Endereço would push the copy button to a line of its own; the link wraps its text instead (AC-R4-1a). */
 .contact-value { display: inline-flex; align-items: flex-start; gap: var(--s1); flex-wrap: nowrap; }
-.footer-block .contact-list { gap: 0; border-block-start: 2px solid var(--ink); }
+.footer-block .contact-list { gap: 0; }
 /* the link's hit area is the whole row (above the row, below the copy button) */
 .footer-grid .contact-value a::after { content: ""; position: absolute; inset: 0; }
 .footer-grid .ext-ico { display: none; }
