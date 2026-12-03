@@ -545,6 +545,7 @@
     var c = S.contact;
     var waDigits = String(c.whatsapp).replace(/\D/g, '');
     var telDigits = String(c.phone).replace(/\D/g, '');
+    if (telDigits.length <= 11) telDigits = '55' + telDigits; /* a national number typed without +55 still dials correctly */
     var waText = formatPhone(c.whatsapp);
     var igHandle = c.instagram.replace(/^@/, '');
     var mapUrl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.address);
