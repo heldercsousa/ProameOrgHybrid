@@ -148,7 +148,7 @@ html[data-font="b"] { --font-head: 'Source Serif 4', Georgia, serif; }
   /* stacking (W1-17): ascending, values = today's stacking, tokenised */
   --z-badge: 5; --z-header: 10; --z-menu: 20; --z-fab: 40; --z-toast: 50; --z-scrim: 60; --z-drawer: 61; --z-dialog: 70; --z-skip: 100;
   /* icon sizes (W1-17) */
-  --icon-sm: 16px; --icon-md: 24px;
+  --icon-sm: 16px; --icon-md: 24px; --icon-lg: 28px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -496,6 +496,8 @@ dialog.sheet::backdrop { background: var(--scrim); }
 .footer-grid { align-items: start; }
 /* wide screens: contact rows in two columns so the footer stays short */
 @media (min-width: 960px) { .contact-list { grid-template-columns: 1fr 1fr; column-gap: var(--s6); } }
+/* the address is longer than the other values: it always takes a full row, never sits beside another contact */
+.contact-list li.contact-row-wide { grid-column: 1 / -1; }
 .footer-block { display: grid; gap: var(--s2); align-content: start; }
 .footer-block h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin: 0 0 var(--s1); }
 .footer-block ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
@@ -509,7 +511,7 @@ html[data-theme="dark"] .footer-logo-light { display: block; }
 /* R3-8: icon top-aligned with the label line; the copy button follows the value inline. */
 .contact-list li.contact-row { display: flex; align-items: flex-start; gap: var(--s3); min-height: var(--target); }
 @media (min-width: 600px) { .footer-meta { justify-content: space-between; align-items: baseline; } }
-.contact-ico { flex: 0 0 var(--icon-md); width: var(--icon-md); height: var(--icon-md); fill: currentColor; color: var(--ink-2); }
+.contact-ico { flex: 0 0 var(--icon-lg); width: var(--icon-lg); height: var(--icon-lg); fill: currentColor; color: var(--ink-2); }
 /* R4-1: each row is one tight unit (label, then value + copy button); the button hugs its value. */
 .contact-text { flex: 0 1 auto; min-width: 0; display: grid; gap: 0; overflow-wrap: anywhere; }
 .contact-label { font-size: var(--fs-caption); line-height: var(--lh-caption); font-weight: 600; color: var(--ink-2); }
