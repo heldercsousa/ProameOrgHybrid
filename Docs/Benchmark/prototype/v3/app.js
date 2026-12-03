@@ -416,8 +416,8 @@
     instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>',
     youtube: '<rect x="2" y="5" width="20" height="14" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9.5v5l4.5-2.5z"/>'
   };
-  function contactRow(icon, label, valueHtml, action) {
-    return '<li class="contact-row"><svg class="contact-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg>' +
+  function contactRow(icon, label, valueHtml, action, extraClass) {
+    return '<li class="contact-row' + (extraClass ? ' ' + extraClass : '') + '"><svg class="contact-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + icon + '</svg>' +
       '<div class="contact-text"><span class="contact-label">' + esc(label) + '</span><span class="contact-value">' + valueHtml + action + '</span></div></li>';
   }
   /* DESIGN 2.4: '5561991616494' -> '+55 (61) 99161-6494'; values that are not a 13-digit BR number are shown as given */
@@ -563,7 +563,7 @@
           contactRow(CONTACT_ICON.whatsapp, 'WhatsApp', '<a href="https://wa.me/' + esc(waDigits) + '">' + esc(waText) + '</a>', copyButton(waText, 'WhatsApp', 'Copiar WhatsApp')) +
           contactRow(CONTACT_ICON.call, 'Telefone', '<a href="tel:+' + esc(telDigits) + '">' + esc(c.phone) + '</a>', copyButton(c.phone, 'Telefone', 'Copiar telefone')) +
           contactRow(CONTACT_ICON.mail, 'E-mail', '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>', copyButton(c.email, 'E-mail', 'Copiar e-mail')) +
-          contactRow(CONTACT_ICON.place, 'Endereço', '<a href="' + mapUrl + '" target="_blank" rel="noopener">' + esc(c.address) + EXT_ICO + '</a>', copyButton(c.address, 'Endereço', 'Copiar endereço')) +
+          contactRow(CONTACT_ICON.place, 'Endereço', '<a href="' + mapUrl + '" target="_blank" rel="noopener">' + esc(c.address) + EXT_ICO + '</a>', copyButton(c.address, 'Endereço', 'Copiar endereço'), 'contact-row-wide') +
           /* Instagram and YouTube follow the same pattern as the other rows (grey icon, label, link, copy): recognised by glyph and name */
           contactRow(CONTACT_ICON.instagram, 'Instagram', '<a href="https://instagram.com/' + esc(igHandle) + '" target="_blank" rel="noopener">@' + esc(igHandle) + EXT_ICO + '</a>', copyButton('@' + igHandle, 'Instagram', 'Copiar Instagram')) +
           contactRow(CONTACT_ICON.youtube, 'YouTube', '<a href="https://youtube.com/@' + esc(c.youtube) + '" target="_blank" rel="noopener">@' + esc(c.youtube) + EXT_ICO + '</a>', copyButton('@' + c.youtube, 'YouTube', 'Copiar YouTube')) +
