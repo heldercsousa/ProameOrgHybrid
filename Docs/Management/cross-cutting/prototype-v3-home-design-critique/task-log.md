@@ -25,3 +25,6 @@ No production code changed and no acceptance criteria, so no AC matrix and no te
 
 ### Follow-up (2026-12-02): v3 changes applied
 HC-02, HC-06, HC-08 applied to `Docs/Benchmark/prototype/v3/{pages-public.js,app.js,styles.css}`; see `findings.md § Applied`. Re-measure on the live site after the push.
+
+### Follow-up (2026-12-03): workaround review applied
+Second pass over the v3 code; 15 items applied, 9 recorded as not applied with reasons (`findings.md § Applied (second pass)`). Verification: `node --check` on app.js, router.js, forms.js, pages-public.js. Live re-check after the Pages deploy.

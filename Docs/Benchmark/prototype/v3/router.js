@@ -39,6 +39,7 @@
   ];
 
   var options = null;
+  var lastPath = null; /* scroll resets only when the route path changes (a same-route re-render keeps the position) */
 
   function segments(path) {
     return path.split('/').filter(function (s) { return s !== ''; });
@@ -68,7 +69,7 @@
   function pathFromHash(hash) {
     if (hash === '' || hash === '#') { return ''; }
     if (hash.indexOf('#/') !== 0) { return null; }
-    return hash.slice(2).replace(/\/+$/, '');
+    return hash.slice(2).split('?')[0].replace(/\/+$/, '');
   }
 
   /* Returns { redirect: path } for aliases, { route, params } for a match, or { route: null } for 404. */
@@ -99,7 +100,8 @@
     var main = options.main();
     if (r.route) { options.render(main, r.route.name, r.params); }
     else { options.notFound(main); }
-    window.scrollTo(0, 0);
+    var path = pathFromHash(location.hash);
+    if (path !== lastPath) { window.scrollTo(0, 0); lastPath = path; }
     if (isNavigation) { main.focus({ preventScroll: true }); }
   }
 
