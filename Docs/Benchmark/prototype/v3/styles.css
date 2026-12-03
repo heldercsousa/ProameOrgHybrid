@@ -491,11 +491,11 @@ dialog.sheet::backdrop { background: var(--scrim); }
 
 /* ---------- 5a2: footer, helpers (toast, confirm dialog, error summary), 404 ---------- */
 .footer-grid { grid-template-columns: 1fr; }
-@media (min-width: 600px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
-/* R3-8: Marca · Contato · Navegue, top-aligned. 600-959 px: Marca spans both columns, Contato | Navegue below it. */
-@media (min-width: 600px) { .footer-brand { grid-column: 1 / -1; } }
-@media (min-width: 960px) { .footer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s7); } .footer-brand { grid-column: auto; } }
+/* Marca | Contato (the public menu lives in the header and drawer, never repeated here). */
+@media (min-width: 600px) { .footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: var(--s7); } }
 .footer-grid { align-items: start; }
+/* wide screens: contact rows in two columns so the footer stays short */
+@media (min-width: 960px) { .contact-list { grid-template-columns: 1fr 1fr; column-gap: var(--s6); } }
 .footer-block { display: grid; gap: var(--s2); align-content: start; }
 .footer-block h2 { font-size: var(--fs-h5); line-height: var(--lh-h5); margin: 0 0 var(--s1); }
 .footer-block ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
@@ -532,8 +532,6 @@ html[data-theme="dark"] .footer-logo-light { display: block; }
 .social-link svg { width: var(--icon-md); height: var(--icon-md); fill: currentColor; }
 .social-link:hover { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); }
 .social-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-/* footer navegue: compact two-column list below 600 px */
-@media (max-width: 599px) { .footer-nav { grid-template-columns: 1fr 1fr; column-gap: var(--s4); } }
 .opt-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s1); min-width: 0; }
 .opt-group legend { font-weight: 600; color: var(--ink); padding: 0; margin-bottom: var(--s1); }
 .opt-radio, .opt-check { display: flex; align-items: center; gap: var(--s2); min-height: var(--target); color: var(--ink); }
