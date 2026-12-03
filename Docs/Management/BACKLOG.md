@@ -35,7 +35,6 @@
 | 2026-12 | LGPD consent and audit foundation | 💡 Pending |
 | 2026-12 | Logging and observability with personal-data redaction | 💡 Pending |
 | 2026-12 | Notification channels foundation (e-mail / push) | 💡 Pending |
-| 2026-12 | Prototype v3 home design critique | 💡 Pending |
 | 2026-12 | UI shell and shared components | 💡 Pending |
 | 2026-12 | Visual identity manual (brand guidelines) | 💡 Pending |
 | 2026-12 | Web head interactive render mode for admin | 💡 Pending |
