@@ -316,10 +316,10 @@ a:hover { text-decoration-thickness: 2px; }
 .footer-grid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s1); }
 .footer-grid li { min-height: 32px; display: flex; align-items: center; }
 .footer-grid li a { display: inline-flex; align-items: center; min-height: var(--target); min-width: var(--target); }
-.footer-meta { position: relative; margin-top: var(--s6); padding-top: var(--s4); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s3) var(--s5); }
-/* W6-08: the divider spans the .wrap content box, inset by the same padding as the text */
-.footer-meta::before { content: ""; position: absolute; top: 0; left: var(--s4); right: var(--s4); border-top: 1px solid var(--line); }
-@media (min-width: 600px) { .footer-meta::before { left: var(--s5); right: var(--s5); } }
+/* meta items stack under the logo in the brand column */
+.footer-meta { list-style: none; padding: 0; margin: var(--s4) 0 0; display: grid; gap: 0; }
+.footer-meta li { display: flex; align-items: center; min-height: var(--target); }
+.footer-meta a { display: inline-flex; align-items: center; min-height: var(--target); }
 
 /* ---------- surfaces, chips, badges ---------- */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--s5); }
@@ -513,7 +513,6 @@ html[data-theme="dark"] .footer-logo-light { display: block; }
 .contact-list li.contact-row .contact-label { grid-column: 2; grid-row: 1; align-self: end; }
 .contact-list li.contact-row .contact-value > a { grid-column: 2; grid-row: 2; align-self: start; overflow-wrap: anywhere; }
 .contact-list li.contact-row .copy-btn { grid-column: 3; grid-row: 1 / 3; z-index: 1; border: 1px solid var(--outline); }
-@media (min-width: 600px) { .footer-meta { justify-content: space-between; align-items: baseline; } }
 .contact-ico { flex: 0 0 var(--icon-lg); width: var(--icon-lg); height: var(--icon-lg); fill: currentColor; color: var(--ink-2); }
 /* R4-1: each row is one tight unit (label, then value + copy button); the button hugs its value. */
 .contact-text { flex: 0 1 auto; min-width: 0; display: grid; gap: 0; overflow-wrap: anywhere; }
