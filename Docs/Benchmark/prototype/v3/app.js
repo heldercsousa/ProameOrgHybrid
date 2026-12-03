@@ -473,6 +473,7 @@
   function protoPanelOpen() {
     var d = protoDialog();
     d.innerHTML = protoPanelHtml();
+    d.setAttribute('aria-labelledby', 'proto-title'); /* set with the content, so it never dangles while the panel is empty */
     if (!d.open) { d.showModal(); }
   }
   function closeProto() {
@@ -513,7 +514,6 @@
     var d = document.createElement('dialog');
     d.id = 'proto-dialog';
     d.className = 'sheet proto-dialog';
-    d.setAttribute('aria-labelledby', 'proto-title');
     document.body.appendChild(fab);
     document.body.appendChild(d);
     fab.addEventListener('click', protoPanelOpen);
