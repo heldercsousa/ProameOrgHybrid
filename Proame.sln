@@ -455,6 +455,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-home-design-cr
 		Docs\Management\cross-cutting\prototype-v3-home-design-critique\task-log.md = Docs\Management\cross-cutting\prototype-v3-home-design-critique\task-log.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ux-review", "ux-review", "{88891615-9DF0-5B54-8C96-A1FEE6C27DB3}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\ux-review\01-v2-review.md = Docs\Benchmark\prototype\ux-review\01-v2-review.md
+		Docs\Benchmark\prototype\ux-review\02-v3-review.md = Docs\Benchmark\prototype\ux-review\02-v3-review.md
+		Docs\Benchmark\prototype\ux-review\03-opus-review.md = Docs\Benchmark\prototype\ux-review\03-opus-review.md
+		Docs\Benchmark\prototype\ux-review\04-claude-synthesis.md = Docs\Benchmark\prototype\ux-review\04-claude-synthesis.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -665,5 +673,6 @@ Global
 		{664F835B-B334-51C8-8678-203E1C88682C} = {48C92477-B5D8-5457-A844-F74A2578B5DF}
 		{2969771F-F9A7-58EF-B587-D10956586356} = {48C92477-B5D8-5457-A844-F74A2578B5DF}
 		{5F645B5B-B038-53F1-A008-74C140CFF385} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{88891615-9DF0-5B54-8C96-A1FEE6C27DB3} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 	EndGlobalSection
 EndGlobal
