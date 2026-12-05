@@ -14,6 +14,7 @@
 <!-- BACKLOG:GENERATED:BEGIN archive-craft -->
 | Target | Feature/Item | Status | Notes |
 |--------|--------------|--------|-------|
+| 2026-12 | Design-system audit of prototype v4 and identity verdict | ✅ Done | Goal: Evidence-based audit of v4 and the brand board; keep/fix/replace verdict on the identity; sample catalog page showing the proposed system Pointer: `cross-cutting/design-system-audit-of-prototype-v4-and-identity-verdict/`. |
 | 2026-12 | Prototype v3 decisions D1-D24 applied | ✅ Done | Goal: Apply the recommended options for the deep-review decisions D1 to D24 to the v3 prototype and its specs Pointer: `cross-cutting/prototype-v3-decisions-d1-d24-applied/`. |
 | 2026-12 | Prototype v3 deep review | ✅ Done | Goal: Systematic multi-wave review of prototype v3 (identity first), with fix waves and a Helder decision list Pointer: `cross-cutting/prototype-v3-deep-review/`. |
 | 2026-12 | Prototype v3 home design critique | ✅ Done | Goal: Design critique of the public routes of prototype v3 in light and dark themes against the brand manual and the deep-review decisions; findings recorded in the deep-review format; no prototype changes Pointer: `cross-cutting/prototype-v3-home-design-critique/`. |

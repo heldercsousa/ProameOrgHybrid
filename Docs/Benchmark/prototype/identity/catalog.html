@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROAME – Catálogo do sistema visual v1.2 (proposta)</title>
+<meta name="description" content="Proposta v1.2 do sistema visual do PROAME: tokens, componentes e casos reais, mapeados para MudBlazor.">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
+<script>
+  // Theme before first paint: saved choice, else OS preference. Catalog-only key.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('proame-catalog-theme'); } catch (e) { t = null; }
+    if (t !== 'light' && t !== 'dark') { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<style>
+/* ---------------------------------------------------------------------------
+   PROAME visual system v1.2 — PROPOSAL (design-system audit 2026-12-04).
+   Custom-property names mirror the MudBlazor palette slots (--mud-palette-*),
+   so every value below maps 1:1 to PaletteLight / PaletteDark in ProameTheme.cs.
+   Only "container" tints are derived (color-mix), as MudBlazor's Variant.Text
+   chips/alerts derive them from the base colour.
+   --------------------------------------------------------------------------- */
+@font-face { font-family: 'Source Sans 3'; src: url('../assets/fonts/SourceSans3-latin.woff2') format('woff2'); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url('../assets/fonts/SourceSerif4-600-latin.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+
+:root {
+  /* PaletteLight */
+  --mud-palette-primary: #166E00;            --mud-palette-primary-text: #FFFFFF;      /* actions on light surfaces */
+  --mud-palette-secondary: #9A4A16;          --mud-palette-secondary-text: #FFFFFF;    /* warm: Colaborar, "Novo" */
+  --mud-palette-tertiary: #A8CF45;           --mud-palette-tertiary-text: #1A2400;     /* logo green: fill only, dark ink */
+  --mud-palette-dark: #035C2B;               --mud-palette-dark-text: #FFFFFF;         /* brand band (MudPaper Class="mud-theme-dark") */
+  --mud-palette-background: #F6F8F1;
+  --mud-palette-surface: #FFFFFF;
+  --mud-palette-appbar-background: #FFFFFF;  --mud-palette-appbar-text: #1A1C18;
+  --mud-palette-drawer-background: #FFFFFF;
+  --mud-palette-text-primary: #1A1C18;
+  --mud-palette-text-secondary: #43483F;
+  --mud-palette-lines-default: #DDE2D6;      /* dividers only, never card borders */
+  --mud-palette-lines-inputs: #73796E;       /* input/outlined boundary: 4.48:1 on white */
+  --mud-palette-action-disabled: #8D9387;
+  --mud-palette-success: #2A7766;
+  --mud-palette-warning: #826700;
+  --mud-palette-error: #CC2925;
+  --mud-palette-info: #2C709E;
+  --mud-elevation-1: 0 1px 2px rgba(26,28,24,.10), 0 1px 3px 1px rgba(26,28,24,.06);
+  --mud-elevation-4: 0 4px 12px rgba(26,28,24,.14);
+  --mud-elevation-8: 0 8px 24px rgba(26,28,24,.18);
+  --tint: 12%;                               /* Variant.Text container strength */
+
+  /* Shape (MudTheme.LayoutProperties.DefaultBorderRadius = 8px; cards/dialogs override) */
+  --r-input: 4px; --r-button: 8px; --r-card: 16px; --r-dialog: 28px; --r-chip: 8px; --r-pill: 999px;
+  /* Spacing (MudBlazor spacing unit 4px → pa-1..pa-16) */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --target: 48px;
+  /* Typography (MudTheme.Typography) — ONE serif, display levels only */
+  --font-body: 'Source Sans 3', 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Source Serif 4', Georgia, serif;
+  --fs-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem);  /* page/band title */
+  --fs-h2: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);    /* section */
+  --fs-h3: 1.5rem;                                   /* card / sub-section (serif) */
+  --fs-h4: 1.25rem;                                  /* sans 600 — admin page titles, form steps */
+  --fs-h5: 1.125rem;                                 /* sans 600 — card titles in admin */
+  --fs-lead: 1.125rem;                               /* Subtitle1 — always smaller than H3 */
+  --fs-body: 1rem;
+  --fs-caption: 0.875rem;
+  --dur: 200ms;
+}
+[data-theme="dark"] {
+  /* PaletteDark */
+  --mud-palette-primary: #67BF4D;            --mud-palette-primary-text: #000000;
+  --mud-palette-secondary: #FFB68E;          --mud-palette-secondary-text: #000000;
+  --mud-palette-tertiary: #A8CF45;           --mud-palette-tertiary-text: #1A2400;
+  --mud-palette-dark: #0F3A1E;               --mud-palette-dark-text: #E2E3DC;
+  --mud-palette-background: #121410;
+  --mud-palette-surface: #1C1F1A;
+  --mud-palette-appbar-background: #1C1F1A;  --mud-palette-appbar-text: #E2E3DC;
+  --mud-palette-drawer-background: #1C1F1A;
+  --mud-palette-text-primary: #E2E3DC;
+  --mud-palette-text-secondary: #C3C8BC;
+  --mud-palette-lines-default: #353A31;
+  --mud-palette-lines-inputs: #8D9387;
+  --mud-palette-action-disabled: #6C7266;
+  --mud-palette-success: #8BD5C0;
+  --mud-palette-warning: #EAC248;
+  --mud-palette-error: #FFB4AB;
+  --mud-palette-info: #91CDFF;
+  --mud-elevation-1: 0 1px 2px rgba(0,0,0,.5), 0 1px 3px 1px rgba(0,0,0,.3);
+  --mud-elevation-4: 0 4px 12px rgba(0,0,0,.5);
+  --mud-elevation-8: 0 8px 24px rgba(0,0,0,.6);
+  --tint: 18%;
+}
+
+/* ---- base ---- */
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: 106.25%; }
+body { margin: 0; font-family: var(--font-body); font-size: var(--fs-body); line-height: 1.5; color: var(--mud-palette-text-primary); background: var(--mud-palette-background); }
+img { max-width: 100%; display: block; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; font-variant-numeric: lining-nums; line-height: 1.15; margin: 0 0 var(--s3); }
+h1 { font-size: var(--fs-h1); } h2 { font-size: var(--fs-h2); } h3 { font-size: var(--fs-h3); }
+h4, h5 { font-family: var(--font-body); font-weight: 600; line-height: 1.3; margin: 0 0 var(--s2); }
+h4 { font-size: var(--fs-h4); } h5 { font-size: var(--fs-h5); }
+p { margin: 0 0 var(--s3); }
+a { color: var(--mud-palette-primary); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 2px; border-radius: 4px; }
+.on-dark :focus-visible { outline-color: var(--mud-palette-tertiary); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--s4); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: var(--s4); top: var(--s2); z-index: 10; background: var(--mud-palette-surface); padding: var(--s2) var(--s4); }
+.muted { color: var(--mud-palette-text-secondary); }
+.caption { font-size: var(--fs-caption); }
+.lead { font-size: var(--fs-lead); color: var(--mud-palette-text-secondary); max-width: 60ch; }
+.icon { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.stack { display: grid; gap: var(--s4); }
+.row { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+.grid-2 { display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.grid-3 { display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.grid-4 { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+
+/* ---- catalog chrome (not part of the system) ---- */
+.cat-bar { position: sticky; top: 0; z-index: 5; background: var(--mud-palette-appbar-background); color: var(--mud-palette-appbar-text); box-shadow: var(--mud-elevation-1); }
+.cat-bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 64px; }
+.cat-bar img { height: 36px; width: auto; }
+.logo-dark { display: none; }
+[data-theme="dark"] .logo-light-surface { display: none; }
+[data-theme="dark"] .logo-dark { display: block; }
+.cat-nav { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.cat-nav a { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 var(--s3); color: var(--mud-palette-text-primary); text-decoration: none; font-weight: 600; border-radius: var(--r-button); }
+.cat-nav a:hover { background: color-mix(in srgb, var(--mud-palette-primary) 8%, transparent); }
+section.cat { padding: var(--s7) 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.cat-head { margin-bottom: var(--s5); }
+.eyebrow { font-size: var(--fs-caption); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mud-palette-text-secondary); margin-bottom: var(--s2); }
+.mud { display: inline-block; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 0.8rem; line-height: 1.4; padding: 2px 6px; border-radius: 4px; background: color-mix(in srgb, var(--mud-palette-text-primary) 7%, transparent); color: var(--mud-palette-text-primary); }
+.spec { margin-top: var(--s2); font-size: var(--fs-caption); color: var(--mud-palette-text-secondary); }
+.pair { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.pair > figure { margin: 0; }
+.pair figcaption { display: flex; align-items: center; gap: var(--s2); font-weight: 700; margin-bottom: var(--s2); }
+.tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--s2); border-radius: var(--r-chip); font-size: var(--fs-caption); font-weight: 700; }
+.tag-today { background: color-mix(in srgb, var(--mud-palette-error) var(--tint), transparent); color: var(--mud-palette-text-primary); }
+.tag-new { background: color-mix(in srgb, var(--mud-palette-success) var(--tint), transparent); color: var(--mud-palette-text-primary); }
+.why { margin: var(--s2) 0 0; padding-left: 1.2em; font-size: var(--fs-caption); color: var(--mud-palette-text-secondary); }
+
+/* ---- v4 replica (for "today" panels only; uses v4's real values on purpose) ---- */
+.v4 { --v4-bg: #FAFAF3; --v4-surface: #EEEEE8; --v4-line: #C3C8BC; --v4-primary: #166E00; --v4-tertiary: #4A7A1A; --v4-ink: #1A1C18; --v4-lime: #9ABC26;
+  background: var(--v4-bg); color: var(--v4-ink); border-radius: var(--r-card); overflow: hidden; outline: 1px dashed var(--mud-palette-lines-inputs); outline-offset: 4px; }
+.v4-band { background: var(--v4-primary); color: #fff; padding: var(--s5); }
+.v4-band h3 { color: #fff; font-size: 1.75rem; }
+.v4-btn { display: inline-flex; align-items: center; min-height: var(--target); padding: 0 var(--s4); border-radius: 8px; font-weight: 600; color: #fff; border: 0; font: inherit; font-weight: 600; }
+.v4-card { background: var(--v4-surface); border: 1px solid var(--v4-line); border-radius: 16px; padding: var(--s4); margin: var(--s3); }
+
+/* ---- components ---- */
+.paper { background: var(--mud-palette-surface); border-radius: var(--r-card); box-shadow: var(--mud-elevation-1); padding: var(--s5); }
+.paper-flat { background: var(--mud-palette-surface); border-radius: var(--r-card); padding: var(--s5); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--target); padding: 0 var(--s5); border-radius: var(--r-button); border: 1px solid transparent; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: box-shadow var(--dur), background var(--dur); }
+.btn:hover { box-shadow: var(--mud-elevation-1); }
+.btn-primary { background: var(--mud-palette-primary); color: var(--mud-palette-primary-text); }
+.btn-secondary { background: var(--mud-palette-secondary); color: var(--mud-palette-secondary-text); }
+.btn-tertiary { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.btn-outlined { background: transparent; color: var(--mud-palette-primary); border-color: var(--mud-palette-lines-inputs); }
+.btn-outlined-light { background: transparent; color: var(--mud-palette-dark-text); border-color: var(--mud-palette-dark-text); }
+.btn-text { background: transparent; color: var(--mud-palette-primary); padding: 0 var(--s3); }
+.btn-text:hover { box-shadow: none; background: color-mix(in srgb, var(--mud-palette-primary) 8%, transparent); }
+.btn-danger { background: var(--mud-palette-error); color: #FFFFFF; }
+[data-theme="dark"] .btn-danger { color: #000000; }
+.btn[disabled] { background: color-mix(in srgb, var(--mud-palette-text-primary) 12%, transparent); color: var(--mud-palette-text-secondary); border-color: transparent; cursor: not-allowed; box-shadow: none; }
+.btn-block { width: 100%; }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .btn { transition: none; } }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--r-chip); font-size: var(--fs-caption); font-weight: 600; color: var(--mud-palette-text-primary); }
+.chip .icon { width: 16px; height: 16px; }
+.chip-success { background: color-mix(in srgb, var(--mud-palette-success) var(--tint), var(--mud-palette-surface)); }
+.chip-success .icon { color: var(--mud-palette-success); }
+.chip-warning { background: color-mix(in srgb, var(--mud-palette-warning) var(--tint), var(--mud-palette-surface)); }
+.chip-warning .icon { color: var(--mud-palette-warning); }
+.chip-error { background: color-mix(in srgb, var(--mud-palette-error) var(--tint), var(--mud-palette-surface)); }
+.chip-error .icon { color: var(--mud-palette-error); }
+.chip-new { background: color-mix(in srgb, var(--mud-palette-secondary) var(--tint), var(--mud-palette-surface)); }
+.chip-new .icon { color: var(--mud-palette-secondary); }
+.chip-neutral { background: color-mix(in srgb, var(--mud-palette-text-primary) 8%, var(--mud-palette-surface)); }
+
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 600; }
+.req { color: var(--mud-palette-error); font-weight: 700; }
+.input { width: 100%; min-height: var(--target); padding: 0 var(--s3); border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-input); background: var(--mud-palette-surface); color: var(--mud-palette-text-primary); font: inherit; }
+.input:focus { outline: none; border-color: var(--mud-palette-primary); box-shadow: inset 0 0 0 1px var(--mud-palette-primary); }
+.input[aria-invalid="true"] { border-color: var(--mud-palette-error); box-shadow: inset 0 0 0 1px var(--mud-palette-error); }
+.helper-row { display: flex; justify-content: space-between; gap: var(--s3); font-size: var(--fs-caption); color: var(--mud-palette-text-secondary); }
+.err { display: flex; gap: 6px; align-items: flex-start; font-size: var(--fs-caption); color: var(--mud-palette-error); font-weight: 600; }
+.err .icon { width: 16px; height: 16px; margin-top: 2px; }
+
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-button); overflow: hidden; }
+.seg button { min-height: var(--target); padding: 0 var(--s4); border: 0; border-right: 1px solid var(--mud-palette-lines-inputs); background: transparent; color: var(--mud-palette-text-primary); font: inherit; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--mud-palette-primary) var(--tint), var(--mud-palette-surface)); }
+.seg button[aria-pressed="false"] .icon { display: none; }
+.choice-cards { display: grid; gap: var(--s3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.choice { display: flex; gap: var(--s3); align-items: flex-start; padding: var(--s4); border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-button); background: var(--mud-palette-surface); cursor: pointer; min-height: var(--target); }
+.choice:has(input:checked) { border-color: var(--mud-palette-primary); box-shadow: inset 0 0 0 1px var(--mud-palette-primary); background: color-mix(in srgb, var(--mud-palette-primary) 6%, var(--mud-palette-surface)); }
+.choice input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--mud-palette-primary); flex: none; }
+.choice strong { display: block; }
+.check { display: flex; gap: var(--s3); align-items: flex-start; min-height: var(--target); padding: var(--s2) 0; cursor: pointer; }
+.check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--mud-palette-primary); flex: none; }
+
+.alert { display: flex; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-button); color: var(--mud-palette-text-primary); }
+.alert .icon { margin-top: 2px; }
+.alert-info { background: color-mix(in srgb, var(--mud-palette-info) var(--tint), var(--mud-palette-surface)); } .alert-info .icon { color: var(--mud-palette-info); }
+.alert-success { background: color-mix(in srgb, var(--mud-palette-success) var(--tint), var(--mud-palette-surface)); } .alert-success .icon { color: var(--mud-palette-success); }
+.alert-warning { background: color-mix(in srgb, var(--mud-palette-warning) var(--tint), var(--mud-palette-surface)); } .alert-warning .icon { color: var(--mud-palette-warning); }
+.alert-error { background: color-mix(in srgb, var(--mud-palette-error) var(--tint), var(--mud-palette-surface)); } .alert-error .icon { color: var(--mud-palette-error); }
+
+.stepper { display: flex; gap: var(--s2); list-style: none; margin: 0 0 var(--s5); padding: 0; counter-reset: st; }
+.stepper li { flex: 1; display: grid; gap: 6px; font-size: var(--fs-caption); font-weight: 600; color: var(--mud-palette-text-secondary); }
+.stepper li::before { content: ""; height: 6px; border-radius: var(--r-pill); background: var(--mud-palette-lines-default); }
+.stepper li[data-state="done"]::before, .stepper li[data-state="current"]::before { background: var(--mud-palette-primary); }
+.stepper li[data-state="current"] { color: var(--mud-palette-text-primary); }
+
+.skel { border-radius: var(--r-input); background: linear-gradient(90deg, color-mix(in srgb, var(--mud-palette-text-primary) 7%, transparent) 0, color-mix(in srgb, var(--mud-palette-text-primary) 13%, transparent) 50%, color-mix(in srgb, var(--mud-palette-text-primary) 7%, transparent) 100%); background-size: 200% 100%; animation: sh 1.4s ease-in-out infinite; }
+@keyframes sh { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel { animation: none; } }
+
+.empty { display: grid; justify-items: center; text-align: center; gap: var(--s2); padding: var(--s6) var(--s4); }
+.empty .badge-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: color-mix(in srgb, var(--mud-palette-primary) var(--tint), var(--mud-palette-surface)); color: var(--mud-palette-primary); }
+.empty .badge-ic .icon { width: 32px; height: 32px; }
+
+/* ---- band / hero ---- */
+.band { background: var(--mud-palette-dark); color: var(--mud-palette-dark-text); border-radius: var(--r-card); padding: var(--s6) var(--s5); position: relative; overflow: hidden; }
+.band h1, .band h2, .band h3 { color: var(--mud-palette-dark-text); }
+.band .lead { color: var(--mud-palette-dark-text); opacity: .92; }
+.band::after { content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%; background: var(--mud-palette-tertiary); opacity: .14; pointer-events: none; }
+.band-grid { display: grid; gap: var(--s5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: center; }
+.band-photo { aspect-ratio: 4 / 3; border-radius: var(--r-card); background: color-mix(in srgb, var(--mud-palette-tertiary) 22%, var(--mud-palette-dark)); display: grid; place-items: center; color: var(--mud-palette-dark-text); font-size: var(--fs-caption); }
+
+/* ---- project card ---- */
+.pcard { display: grid; grid-template-rows: auto 1fr; background: var(--mud-palette-surface); border-radius: var(--r-card); box-shadow: var(--mud-elevation-1); overflow: hidden; transition: box-shadow var(--dur); }
+.pcard:hover { box-shadow: var(--mud-elevation-4); }
+.pcard-media { aspect-ratio: 16 / 9; display: grid; place-items: center; position: relative; background: color-mix(in srgb, var(--mud-palette-primary) 16%, var(--mud-palette-surface)); color: var(--mud-palette-text-secondary); font-size: var(--fs-caption); }
+.pcard-media .icon { width: 40px; height: 40px; color: var(--mud-palette-primary); opacity: .7; }
+.pcard-media .chip { position: absolute; left: var(--s3); top: var(--s3); }
+.pcard-body { display: grid; gap: var(--s2); align-content: start; padding: var(--s4) var(--s5) var(--s5); }
+.pcard-body h3 { margin: 0; }
+.meta { display: grid; gap: 4px; font-size: var(--fs-caption); color: var(--mud-palette-text-secondary); }
+.meta span { display: flex; gap: 6px; align-items: center; }
+.meta .icon { width: 16px; height: 16px; }
+.pcard .btn { margin-top: var(--s2); justify-self: start; }
+
+/* ---- service tile ---- */
+.svc { display: grid; gap: var(--s2); align-content: start; }
+.svc .ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-card); background: color-mix(in srgb, var(--mud-palette-primary) var(--tint), var(--mud-palette-surface)); color: var(--mud-palette-primary); }
+.svc .ic.warm { background: color-mix(in srgb, var(--mud-palette-secondary) var(--tint), var(--mud-palette-surface)); color: var(--mud-palette-secondary); }
+
+/* ---- admin ---- */
+.admin { display: grid; grid-template-columns: 232px 1fr; background: var(--mud-palette-background); border-radius: var(--r-card); overflow: hidden; box-shadow: var(--mud-elevation-1); }
+.admin-top { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 var(--s4); background: var(--mud-palette-appbar-background); border-bottom: 1px solid var(--mud-palette-lines-default); }
+.admin-top img { height: 28px; width: auto; }
+.rail { background: var(--mud-palette-drawer-background); padding: var(--s3) var(--s2); border-right: 1px solid var(--mud-palette-lines-default); }
+.rail .grp { font-size: var(--fs-caption); font-weight: 700; color: var(--mud-palette-text-secondary); padding: var(--s3) var(--s3) var(--s1); }
+.rail a { display: flex; align-items: center; gap: var(--s3); min-height: var(--target); padding: 0 var(--s3); border-radius: var(--r-pill); color: var(--mud-palette-text-primary); text-decoration: none; }
+.rail a[aria-current="page"] { background: color-mix(in srgb, var(--mud-palette-primary) var(--tint), var(--mud-palette-surface)); font-weight: 700; }
+.admin-main { padding: var(--s5); display: grid; gap: var(--s4); align-content: start; min-width: 0; }
+.kpi { display: grid; gap: 2px; text-decoration: none; color: inherit; }
+.kpi .n { font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi .row { justify-content: space-between; }
+.kpi .ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--mud-palette-primary) var(--tint), var(--mud-palette-surface)); color: var(--mud-palette-primary); }
+.kpi .ic.warm { background: color-mix(in srgb, var(--mud-palette-secondary) var(--tint), var(--mud-palette-surface)); color: var(--mud-palette-secondary); }
+.kpi:hover { box-shadow: var(--mud-elevation-4); }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.list li:last-child { border-bottom: 0; }
+.avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; flex: none; font-weight: 700; background: color-mix(in srgb, var(--mud-palette-primary) var(--tint), var(--mud-palette-surface)); color: var(--mud-palette-text-primary); }
+.who { display: flex; align-items: center; gap: var(--s3); min-width: 0; }
+.who div { min-width: 0; }
+
+/* table → cards (MudTable Breakpoint="Breakpoint.Sm") */
+.tbl { width: 100%; border-collapse: collapse; background: var(--mud-palette-surface); border-radius: var(--r-card); box-shadow: var(--mud-elevation-1); overflow: hidden; }
+.tbl th, .tbl td { text-align: left; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--mud-palette-lines-default); }
+.tbl th { font-size: var(--fs-caption); color: var(--mud-palette-text-secondary); font-weight: 700; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl td a.btn-text { min-height: var(--target); display: inline-flex; align-items: center; }
+@media (max-width: 720px) {
+  .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl { background: transparent; box-shadow: none; }
+  .tbl thead { display: none; }
+  .tbl tr { background: var(--mud-palette-surface); border-radius: var(--r-card); box-shadow: var(--mud-elevation-1); margin-bottom: var(--s3); padding: var(--s2) 0; }
+  .tbl td { border: 0; padding: var(--s1) var(--s4); display: flex; justify-content: space-between; gap: var(--s3); }
+  .tbl td::before { content: attr(data-label); font-size: var(--fs-caption); color: var(--mud-palette-text-secondary); font-weight: 700; }
+  .admin { grid-template-columns: 1fr; }
+  .rail { display: none; }
+}
+
+/* edital row */
+.doc { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s4); align-items: center; }
+.doc .ic { display: grid; place-items: center; width: 48px; height: 56px; border-radius: var(--r-button); background: color-mix(in srgb, var(--mud-palette-error) var(--tint), var(--mud-palette-surface)); color: var(--mud-palette-error); font-size: 0.7rem; font-weight: 800; }
+@media (max-width: 560px) { .doc { grid-template-columns: auto 1fr; } .doc .btn { grid-column: 1 / -1; width: 100%; } }
+
+/* dialog (static render of MudMessageBox) */
+.dlg-scrim { background: color-mix(in srgb, #000 40%, transparent); border-radius: var(--r-card); padding: var(--s6) var(--s4); display: grid; place-items: center; }
+.dlg { width: min(100%, 440px); background: var(--mud-palette-surface); border-radius: var(--r-dialog); box-shadow: var(--mud-elevation-8); padding: var(--s5); }
+.dlg-actions { display: flex; justify-content: flex-end; gap: var(--s2); margin-top: var(--s4); flex-wrap: wrap; }
+
+/* token sheet */
+.sw { display: grid; grid-template-columns: 56px 1fr; gap: var(--s3); align-items: center; padding: var(--s2) 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.sw i { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-button); font-style: normal; font-weight: 700; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mud-palette-text-primary) 14%, transparent); }
+.sw b { display: block; }
+.ratio { font-variant-numeric: tabular-nums; font-weight: 700; }
+.typerow { display: grid; grid-template-columns: 120px 1fr; gap: var(--s4); align-items: baseline; padding: var(--s3) 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.typerow > span:first-child { font-size: var(--fs-caption); color: var(--mud-palette-text-secondary); }
+.typerow > * > * { margin: 0; }
+@media (max-width: 560px) { .typerow { grid-template-columns: 1fr; gap: var(--s1); } }
+.elev { height: 88px; display: grid; place-items: center; font-size: var(--fs-caption); }
+.prop { display: flex; height: 28px; border-radius: var(--r-pill); overflow: hidden; }
+.prop span { display: grid; place-items: center; font-size: 0.75rem; font-weight: 700; }
+footer.cat-foot { padding: var(--s6) 0; color: var(--mud-palette-text-secondary); font-size: var(--fs-caption); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M7 2h2v2h6V2h2v2h3a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3V2Zm12 8H5v9h14v-9ZM5 8h14V6H5v2Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5Z"/></symbol>
+  <symbol id="i-people" viewBox="0 0 24 24"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6v1H1v-1Zm17.5 1v-1c0-1.7-.7-3.2-1.9-4.4 3.5.3 6.4 2.2 6.4 4.4v1h-4.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m9.5 16.6-4.1-4.1L4 13.9l5.5 5.5L20 8.9l-1.4-1.4z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm1 3v4.6l3.6 2.1-1 1.7L11 12.7V7h2Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6.4 5 5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6 10.6 12 5 6.4z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 8v7h2v-7h-2Zm0-3v2h2V7h-2Z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21 12 2l11 19H1Zm10-3v2h2v-2h-2Zm0-7v5h2v-5h-2Z"/></symbol>
+  <symbol id="i-err" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 5v6h2V7h-2Zm0 8v2h2v-2h-2Z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21 10.6 19.7C5.4 15 2 11.9 2 8.1 2 5 4.4 2.6 7.5 2.6c1.7 0 3.4.8 4.5 2.1a6 6 0 0 1 4.5-2.1C19.6 2.6 22 5 22 8.1c0 3.8-3.4 6.9-8.6 11.6L12 21Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 3h7a3 3 0 0 1 1 .2A3 3 0 0 1 13 3h7v16h-7a2 2 0 0 0-1 .3 2 2 0 0 0-1-.3H4V3Zm2 2v12h5l.0.0V6a1 1 0 0 0-1-1H6Zm12 0h-4a1 1 0 0 0-1 1v11h5V5Z"/></symbol>
+  <symbol id="i-ball" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 4.2-3.3 2.4 1.3 3.9h4l1.3-3.9L12 6.2Z"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M3 10h18l-1.6 10.2a1 1 0 0 1-1 .8H5.6a1 1 0 0 1-1-.8L3 10Zm4-6 2 4H7L5 4h2Zm6 0v4h-2V4h2Zm6 0-2 4h-2l2-4h2Z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M2 21v-8h4l6.4 2.1a2 2 0 0 1-.6 3.9H9v1h3.4l6.3-2.9a2 2 0 0 1 1.7 3.6L13 23H6v-2H2Zm11-19a3 3 0 0 1 3 3c0 2.3-3 5-3 5s-3-2.7-3-5a3 3 0 0 1 3-3Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 2h8l6 6v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Zm7 1.5V9h5.5L13 3.5Z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M11 3h2v10.2l3.6-3.6L18 11l-6 6-6-6 1.4-1.4 3.6 3.6V3ZM4 19h16v2H4v-2Z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm1 2v8h4a3 3 0 0 0 6 0h4V5H5Z"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><path d="M3 3h8v10H3V3Zm10 0h8v6h-8V3ZM3 15h8v6H3v-6Zm10-4h8v10h-8V11Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10ZM11 1h2v3h-2V1Zm0 19h2v3h-2v-3ZM1 11h3v2H1v-2Zm19 0h3v2h-3v-2ZM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1 1.4-1.4Zm14.9 14.9 2.1 2.1-1.4 1.4-2.1-2.1 1.4-1.4ZM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1-1.4-1.4ZM17.7 4.9l2.1-2.1 1.4 1.4-2.1 2.1-1.4-1.4Z"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header class="cat-bar">
+  <div class="wrap">
+    <a href="#main" aria-label="PROAME – início do catálogo">
+      <img class="logo-light-surface" src="../assets/logo/logo-full@2x.png" alt="PROAME">
+      <img class="logo-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+    </a>
+    <nav class="cat-nav" aria-label="Seções do catálogo">
+      <a href="#por-que">Por que mudar</a>
+      <a href="#tokens">Tokens</a>
+      <a href="#componentes">Componentes</a>
+      <a href="#casos">Casos</a>
+      <button class="btn btn-outlined" id="theme-toggle" type="button" aria-pressed="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg><span>Tema escuro</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section class="cat" aria-labelledby="t-intro">
+    <p class="eyebrow">Proposta · sistema visual v1.2 · 2026-12-04</p>
+    <h1 id="t-intro">Catálogo do sistema visual</h1>
+    <p class="lead">Mesma marca, papéis mais claros. O verde continua sendo o PROAME. Cada cor passa a ter um único trabalho, os cartões ganham profundidade em vez de bordas, e a tipografia passa a ter uma escala única.</p>
+    <div class="alert alert-info" role="note">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+      <div><strong>Documento de trabalho.</strong> Os nomes das variáveis seguem os slots da paleta do MudBlazor (<span class="mud">--mud-palette-*</span>). Cada componente indica o componente MudBlazor que o implementa. O relatório completo está em <span class="mud">ux-review/06-design-system-audit.md</span>.</div>
+    </div>
+  </section>
+
+  <!-- ===================== WHY ===================== -->
+  <section class="cat" id="por-que" aria-labelledby="t-why">
+    <div class="cat-head">
+      <p class="eyebrow">1 · Por que mudar</p>
+      <h2 id="t-why">Três problemas que vêm da identidade, não das páginas</h2>
+    </div>
+
+    <div class="stack" style="gap: var(--s6)">
+      <div>
+        <h3>A ação principal desaparece na faixa verde</h3>
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag tag-today">Hoje (v4)</span></figcaption>
+            <div class="v4" aria-hidden="true">
+              <div class="v4-band">
+                <h3>Ajudamos famílias de Gama a crescer</h3>
+                <div class="row">
+                  <span class="v4-btn" style="background: var(--v4-primary)">Ver projetos</span>
+                  <span class="v4-btn" style="background: var(--v4-tertiary)">Quero colaborar</span>
+                </div>
+              </div>
+            </div>
+            <ul class="why">
+              <li>“Ver projetos” é <span class="mud">#166E00</span> sobre <span class="mud">#166E00</span>: contraste de <b>1,00:1</b>. Some como botão.</li>
+              <li>“Quero colaborar” fica a <b>1,25:1</b> da faixa e parece mais forte que a ação principal.</li>
+            </ul>
+          </figure>
+          <figure>
+            <figcaption><span class="tag tag-new">Proposta</span></figcaption>
+            <div class="band on-dark">
+              <h3>Ajudamos famílias de Gama a crescer</h3>
+              <div class="row">
+                <a class="btn btn-tertiary" href="#casos">Ver projetos</a>
+                <a class="btn btn-outlined-light" href="#casos">Quero colaborar</a>
+              </div>
+            </div>
+            <ul class="why">
+              <li>Faixa em <span class="mud">Dark #035C2B</span>. A ação principal usa o verde do logo, <span class="mud">Tertiary #A8CF45</span>, com tinta escura (9,0:1). O botão se destaca da faixa a 4,5:1.</li>
+              <li>A ação secundária é um contorno claro, então a hierarquia fica correta.</li>
+            </ul>
+          </figure>
+        </div>
+      </div>
+
+      <div>
+        <h3>Tudo é uma caixa cinza com borda</h3>
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag tag-today">Hoje (v4)</span></figcaption>
+            <div class="v4" aria-hidden="true" style="padding: var(--s2)">
+              <div class="v4-card"><b>Informática básica</b><br><span style="font-size: .875rem">Inscrições abertas · 12/01</span></div>
+              <div class="v4-card"><b>Futsal comunitário</b><br><span style="font-size: .875rem">Inscrições abertas · 20/01</span></div>
+            </div>
+            <ul class="why">
+              <li>Cartão <span class="mud">#EEEEE8</span> sobre fundo <span class="mud">#FAFAF3</span> = <b>1,11:1</b>. A borda é a única coisa que separa os dois, o que dá até 13 caixas com borda por tela.</li>
+              <li>O cinza escuro dentro do cartão faz o conteúdo parecer desabilitado.</li>
+            </ul>
+          </figure>
+          <figure>
+            <figcaption><span class="tag tag-new">Proposta</span></figcaption>
+            <div class="grid-2" style="gap: var(--s3)">
+              <div class="paper" style="padding: var(--s4)"><h5>Informática básica</h5><span class="chip chip-success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Inscrições abertas</span></div>
+              <div class="paper" style="padding: var(--s4)"><h5>Futsal comunitário</h5><span class="chip chip-success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Inscrições abertas</span></div>
+            </div>
+            <ul class="why">
+              <li>Superfície branca com <span class="mud">Elevation="1"</span> sobre fundo levemente esverdeado. Sem borda.</li>
+              <li>Bordas ficam só nos campos de formulário, que precisam de limite visível (3:1).</li>
+            </ul>
+          </figure>
+        </div>
+      </div>
+
+      <div>
+        <h3>Muitos verdes, nenhum calor</h3>
+        <div class="pair">
+          <figure>
+            <figcaption><span class="tag tag-today">Hoje (v4): 7 verdes com papéis sobrepostos</span></figcaption>
+            <div class="prop" aria-hidden="true">
+              <span style="flex:1; background:#166E00; color:#fff">primary</span>
+              <span style="flex:1; background:#3E9528; color:#fff">brand</span>
+              <span style="flex:1; background:#035C2B; color:#fff">deep</span>
+              <span style="flex:1; background:#4A7A1A; color:#fff">tertiary</span>
+              <span style="flex:1; background:#9ABC26; color:#161E00">lime</span>
+              <span style="flex:1; background:#9CF97F; color:#032100">p-cont</span>
+              <span style="flex:1; background:#E4F5D2; color:#1A3D00">t-cont</span>
+            </div>
+            <ul class="why">
+              <li>Botão principal, faixa, barra superior, botão de destaque e foco usam o mesmo verde. O resultado é escuro e institucional, mais banco que ONG.</li>
+              <li>O verde do logo (<span class="mud">#A8CF45</span>, citado no CLAUDE.md) não aparece em lugar nenhum.</li>
+            </ul>
+          </figure>
+          <figure>
+            <figcaption><span class="tag tag-new">Proposta: 3 verdes + 1 cor quente, um papel cada</span></figcaption>
+            <div class="prop" aria-hidden="true">
+              <span style="flex:2; background:var(--mud-palette-primary); color:var(--mud-palette-primary-text)">Primary · ação</span>
+              <span style="flex:2; background:var(--mud-palette-dark); color:var(--mud-palette-dark-text)">Dark · faixa</span>
+              <span style="flex:1.2; background:var(--mud-palette-tertiary); color:var(--mud-palette-tertiary-text)">Tertiary · CTA</span>
+              <span style="flex:1.2; background:var(--mud-palette-secondary); color:var(--mud-palette-secondary-text)">Secondary · calor</span>
+            </div>
+            <ul class="why">
+              <li><b>Secondary terracota</b> para “Colaborar” e o selo “Novo”: traz calor, fica longe do verde e passa AA nos dois temas.</li>
+              <li>O lima do logo volta ao sistema, sempre como preenchimento com tinta escura, nunca como texto.</li>
+            </ul>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TOKENS ===================== -->
+  <section class="cat" id="tokens" aria-labelledby="t-tokens">
+    <div class="cat-head">
+      <p class="eyebrow">2 · Tokens</p>
+      <h2 id="t-tokens">Cores, tipografia, forma e profundidade</h2>
+      <p class="lead">Os contrastes abaixo foram calculados para o tema mostrado. Use o botão “Tema escuro” para ver os valores do PaletteDark.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="paper">
+        <h4>Papéis de cor</h4>
+        <div class="sw"><i style="background:var(--mud-palette-primary); color:var(--mud-palette-primary-text)">Aa</i><div><b>Primary <span class="mud">Color.Primary</span></b><span class="caption muted">Botões e links sobre superfícies claras. <span class="ratio" data-l="6,43:1" data-d="9,14:1"></span> com sua tinta.</span></div></div>
+        <div class="sw"><i style="background:var(--mud-palette-dark); color:var(--mud-palette-dark-text)">Aa</i><div><b>Dark <span class="mud">Color.Dark</span></b><span class="caption muted">Faixas de título (hero e páginas). <span class="ratio" data-l="8,17:1" data-d="9,89:1"></span></span></div></div>
+        <div class="sw"><i style="background:var(--mud-palette-tertiary); color:var(--mud-palette-tertiary-text)">Aa</i><div><b>Tertiary <span class="mud">Color.Tertiary</span></b><span class="caption muted">Verde do logo: CTA sobre a faixa, sempre com tinta escura. <span class="ratio" data-l="9,01:1" data-d="9,01:1"></span>; contra a faixa: <span class="ratio" data-l="4,54:1" data-d="7,10:1"></span></span></div></div>
+        <div class="sw"><i style="background:var(--mud-palette-secondary); color:var(--mud-palette-secondary-text)">Aa</i><div><b>Secondary <span class="mud">Color.Secondary</span></b><span class="caption muted">Calor: Colaborar, doação, selo “Novo”. <span class="ratio" data-l="6,24:1" data-d="12,33:1"></span></span></div></div>
+        <div class="sw"><i style="background:var(--mud-palette-surface); color:var(--mud-palette-text-primary)">Aa</i><div><b>Surface / TextPrimary</b><span class="caption muted">Cartões, diálogos, menu. Texto <span class="ratio" data-l="17,1:1" data-d="13,4:1"></span></span></div></div>
+        <div class="sw"><i style="background:var(--mud-palette-background); color:var(--mud-palette-text-secondary)">Aa</i><div><b>Background / TextSecondary</b><span class="caption muted">Fundo da página; texto de apoio <span class="ratio" data-l="8,77:1" data-d="9,77:1"></span></span></div></div>
+        <div class="sw"><i style="background:var(--mud-palette-surface); box-shadow: inset 0 0 0 2px var(--mud-palette-lines-inputs)"></i><div><b>LinesInputs</b><span class="caption muted">Contorno de campos (não texto ≥ 3:1): <span class="ratio" data-l="4,48:1" data-d="5,28:1"></span></span></div></div>
+      </div>
+
+      <div class="paper">
+        <h4>Cores de estado <span class="mud">Severity / Color</span></h4>
+        <div class="stack" style="gap: var(--s2)">
+          <div class="alert alert-success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><div><b>Success</b> · confirmações, “Inscrições abertas”</div></div>
+          <div class="alert alert-warning"><svg class="icon" aria-hidden="true"><use href="#i-warn"/></svg><div><b>Warning</b> · lista de espera, prazos</div></div>
+          <div class="alert alert-error"><svg class="icon" aria-hidden="true"><use href="#i-err"/></svg><div><b>Error</b> · erros de campo, exclusão</div></div>
+          <div class="alert alert-info"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><div><b>Info</b> · avisos neutros (único azul, semântico)</div></div>
+        </div>
+        <p class="spec">Estado nunca só por cor: todo chip e alerta tem ícone e texto. Os fundos são tons a 12% (18% no escuro) da cor base, como o <span class="mud">Variant.Text</span> do MudBlazor.</p>
+        <h4 style="margin-top: var(--s5)">Proporção 60 · 30 · 10</h4>
+        <div class="prop" aria-hidden="true">
+          <span style="flex:60; background:var(--mud-palette-background); color:var(--mud-palette-text-secondary); box-shadow: inset 0 0 0 1px var(--mud-palette-lines-default)">60 neutro</span>
+          <span style="flex:30; background:var(--mud-palette-dark); color:var(--mud-palette-dark-text)">30 verde</span>
+          <span style="flex:10; background:var(--mud-palette-tertiary); color:var(--mud-palette-tertiary-text)">10</span>
+        </div>
+        <p class="spec">Verde escuro só nas faixas; o lima e a terracota só nas ações. A barra superior passa a ser branca (com o logo completo), o que tira cerca de 64 px de verde de cada tela.</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top: var(--s5)">
+      <div class="paper">
+        <h4>Escala tipográfica <span class="mud">MudTheme.Typography</span></h4>
+        <div class="typerow"><span>H1 · serif 600<br>36→52 px</span><div><h1>Projetos em Gama</h1></div></div>
+        <div class="typerow"><span>H2 · serif 600<br>28→36 px</span><div><h2>O que realizamos</h2></div></div>
+        <div class="typerow"><span>H3 · serif 600<br>24 px</span><div><h3>Informática básica</h3></div></div>
+        <div class="typerow"><span>H4 · sans 600<br>20 px</span><div><h4>Passo 1 de 3 · Quem é você</h4></div></div>
+        <div class="typerow"><span>H5 · sans 600<br>18 px</span><div><h5>Inscrições recentes</h5></div></div>
+        <div class="typerow"><span>Subtitle1 · 18 px</span><div><p class="lead" style="color: var(--mud-palette-text-secondary)">Texto de abertura, sempre menor que o H3.</p></div></div>
+        <div class="typerow"><span>Body1 · 17 px</span><div><p>Texto corrido em Source Sans 3, 1,5 de entrelinha.</p></div></div>
+        <div class="typerow"><span>Caption · 15 px</span><div><p class="caption muted">Datas, contadores, dicas de campo.</p></div></div>
+        <p class="spec">Uma única serifada (Source Serif 4, numerais alinhados, sem zero cortado), só nos níveis de exibição H1 a H3. Fraunces sai do sistema. O admin usa H4/H5 sem serifa: é uma ferramenta, não uma vitrine.</p>
+      </div>
+      <div class="paper">
+        <h4>Forma, profundidade e espaço</h4>
+        <div class="grid-4" style="gap: var(--s3)">
+          <div class="elev paper-flat" style="box-shadow: inset 0 0 0 1px var(--mud-palette-lines-default)">Elevation 0</div>
+          <div class="elev paper-flat" style="box-shadow: var(--mud-elevation-1)">Elevation 1<br>cartões</div>
+          <div class="elev paper-flat" style="box-shadow: var(--mud-elevation-4)">Elevation 4<br>hover / menu</div>
+          <div class="elev paper-flat" style="box-shadow: var(--mud-elevation-8)">Elevation 8<br>diálogo</div>
+        </div>
+        <table class="tbl" style="margin-top: var(--s4); box-shadow: none">
+          <thead><tr><th>Token</th><th>Valor</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td data-label="Token">Raio campo</td><td data-label="Valor">4 px</td><td data-label="Uso">MudTextField, MudSelect</td></tr>
+            <tr><td data-label="Token">Raio botão / chip</td><td data-label="Valor">8 px</td><td data-label="Uso">DefaultBorderRadius</td></tr>
+            <tr><td data-label="Token">Raio cartão</td><td data-label="Valor">16 px</td><td data-label="Uso">MudCard, MudPaper</td></tr>
+            <tr><td data-label="Token">Raio diálogo</td><td data-label="Valor">28 px</td><td data-label="Uso">MudDialog (MD3)</td></tr>
+            <tr><td data-label="Token">Espaço</td><td data-label="Valor">4 px × n</td><td data-label="Uso">pa-1 … pa-16</td></tr>
+            <tr><td data-label="Token">Alvo de toque</td><td data-label="Valor">48 px</td><td data-label="Uso">Todos os controles</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== COMPONENTS ===================== -->
+  <section class="cat" id="componentes" aria-labelledby="t-comp">
+    <div class="cat-head">
+      <p class="eyebrow">3 · Componentes</p>
+      <h2 id="t-comp">Componentes e estados</h2>
+    </div>
+
+    <div class="grid-2">
+      <div class="paper">
+        <h4>Botões</h4>
+        <div class="row">
+          <button class="btn btn-primary" type="button">Enviar inscrição</button>
+          <button class="btn btn-secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Quero colaborar</button>
+          <button class="btn btn-outlined" type="button">Voltar</button>
+          <button class="btn btn-text" type="button">Ver detalhes</button>
+        </div>
+        <div class="row" style="margin-top: var(--s3)">
+          <button class="btn btn-primary" type="button" aria-busy="true"><span class="spinner" aria-hidden="true"></span>Enviando…</button>
+          <button class="btn btn-primary" type="button" disabled>Indisponível</button>
+          <button class="btn btn-danger" type="button">Excluir edital</button>
+        </div>
+        <p class="spec"><span class="mud">MudButton Variant="Filled" Color="Primary"</span> · <span class="mud">Color="Secondary"</span> · <span class="mud">Variant="Outlined"</span> · <span class="mud">Variant="Text"</span> · carregando: <span class="mud">MudProgressCircular Indeterminate Size="Small"</span> · <span class="mud">Color="Error"</span>. Um preenchido por área de tela.</p>
+      </div>
+
+      <div class="paper">
+        <h4>Status (chips)</h4>
+        <div class="row">
+          <span class="chip chip-new"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Nova</span>
+          <span class="chip chip-success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Confirmada</span>
+          <span class="chip chip-warning"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Em espera</span>
+          <span class="chip chip-error"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>Recusada</span>
+          <span class="chip chip-neutral">Encerrado</span>
+        </div>
+        <p class="spec"><span class="mud">MudChip T="string" Variant="Variant.Text" Color="Color.Success" Icon="…"</span>. Hoje “Nova” é lima preenchido e os outros são texto com contorno; aqui, uma variante só (tonal + ícone) e “Nova” em terracota. O lima fica reservado para CTA.</p>
+      </div>
+
+      <div class="paper">
+        <h4>Campos</h4>
+        <div class="stack">
+          <div class="field">
+            <label for="f-nome">Nome completo <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="f-nome" required aria-required="true" aria-describedby="f-nome-h" value="Maria da Silva">
+            <div class="helper-row" id="f-nome-h"><span>Como aparece no documento.</span><span>15/120</span></div>
+          </div>
+          <div class="field">
+            <label for="f-tel">Telefone com DDD <span class="req" aria-hidden="true">*</span></label>
+            <input class="input" id="f-tel" aria-invalid="true" aria-describedby="f-tel-e" value="(61) 9">
+            <div class="err" id="f-tel-e"><svg class="icon" aria-hidden="true"><use href="#i-err"/></svg>Telefone incompleto. Use o DDD e os 9 dígitos.</div>
+          </div>
+        </div>
+        <p class="spec"><span class="mud">MudTextField Variant="Outlined" Label Required HelperText Counter MaxLength Mask</span>. A dica fica à esquerda e o contador à direita, na mesma linha, abaixo do campo (hoje o contador aparece antes da dica). Obrigatório marcado com *.</p>
+      </div>
+
+      <div class="paper">
+        <h4>Escolha única</h4>
+        <div class="stack">
+          <div>
+            <p class="caption muted" style="margin-bottom: var(--s2)" id="seg-l">Poucas opções curtas</p>
+            <div class="seg" role="group" aria-labelledby="seg-l">
+              <button type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Manhã</button>
+              <button type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Tarde</button>
+              <button type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Noite</button>
+            </div>
+            <p class="spec"><span class="mud">MudToggleGroup T="string" SelectionMode="SingleSelection" CheckMark</span></p>
+          </div>
+          <label class="check"><input type="checkbox" checked><span>Li e aceito o <a href="#casos">termo de consentimento</a> para o uso dos meus dados.</span></label>
+          <p class="spec"><span class="mud">MudCheckBox</span> com o rótulo inteiro clicável: alvo de 48 px.</p>
+        </div>
+      </div>
+
+      <div class="paper">
+        <h4>Progresso em etapas</h4>
+        <ol class="stepper" aria-label="Etapas da inscrição">
+          <li data-state="done">1 · Quem é você</li>
+          <li data-state="current" aria-current="step">2 · Contato</li>
+          <li data-state="todo">3 · Confirmação</li>
+        </ol>
+        <p class="spec">Hoje é só texto (“Passo 1 de 3”). <span class="mud">MudStepper</span> (ou <span class="mud">MudProgressLinear</span> segmentado no celular) mostra onde a pessoa está e quanto falta.</p>
+      </div>
+
+      <div class="paper">
+        <h4>Carregando e vazio</h4>
+        <div class="stack" style="gap: var(--s2)" aria-hidden="true">
+          <div class="skel" style="height: 20px; width: 60%"></div>
+          <div class="skel" style="height: 14px; width: 90%"></div>
+          <div class="skel" style="height: 14px; width: 75%"></div>
+        </div>
+        <div class="empty">
+          <div class="badge-ic"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg></div>
+          <h5>Nenhuma inscrição ainda</h5>
+          <p class="caption muted">Quando alguém se inscrever em um projeto, a inscrição aparece aqui.</p>
+          <a class="btn btn-outlined" href="#casos">Ver projetos publicados</a>
+        </div>
+        <p class="spec"><span class="mud">MudSkeleton</span> no padrão de carregamento compartilhado; vazio = ícone + título + uma frase + uma ação, sem caixa com borda.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CASES ===================== -->
+  <section class="cat" id="casos" aria-labelledby="t-cases">
+    <div class="cat-head">
+      <p class="eyebrow">4 · Casos reais</p>
+      <h2 id="t-cases">O sistema aplicado às telas do PROAME</h2>
+    </div>
+
+    <div class="stack" style="gap: var(--s7)">
+
+      <!-- Home -->
+      <div>
+        <h3>Início: faixa + serviços + projetos</h3>
+        <div class="band on-dark">
+          <div class="band-grid">
+            <div>
+              <p class="eyebrow" style="color: var(--mud-palette-dark-text)">PROAME · Gama, DF</p>
+              <h2 style="font-size: var(--fs-h1)">Amor e esperança para as famílias de Gama</h2>
+              <p class="lead">Cursos, esporte e apoio para crianças, jovens e idosos da comunidade.</p>
+              <div class="row">
+                <a class="btn btn-tertiary" href="#casos">Ver projetos</a>
+                <a class="btn btn-outlined-light" href="#casos">Quero colaborar</a>
+              </div>
+            </div>
+            <div class="band-photo" role="img" aria-label="Foto: crianças na oficina de dança (exemplo)">Foto da comunidade</div>
+          </div>
+        </div>
+        <p class="spec"><span class="mud">MudPaper Class="mud-theme-dark" Elevation="0"</span> + <span class="mud">MudButton Color="Tertiary"</span> + <span class="mud">MudButton Variant="Outlined" Style="color:inherit"</span>. A foto ocupa o espaço do antigo cartão “Nossa missão”, que repetia o texto da faixa.</p>
+
+        <div class="grid-4" style="margin-top: var(--s5)">
+          <div class="paper svc"><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><h5>Cursos</h5><p class="caption muted">Informática, artesanato e reforço escolar.</p></div>
+          <div class="paper svc"><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-ball"/></svg></span><h5>Esporte e dança</h5><p class="caption muted">Futsal, dança esportiva e campeonatos.</p></div>
+          <div class="paper svc"><span class="ic warm"><svg class="icon" aria-hidden="true"><use href="#i-food"/></svg></span><h5>Cesta básica</h5><p class="caption muted">Apoio alimentar às famílias cadastradas.</p></div>
+          <div class="paper svc"><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg></span><h5>Convivência</h5><p class="caption muted">Encontros para idosos e famílias.</p></div>
+        </div>
+        <p class="spec">Serviços: <span class="mud">MudPaper Elevation="1"</span> + <span class="mud">MudIcon</span> em círculo tonal. Hoje são caixas só de texto.</p>
+
+        <div class="grid-3" style="margin-top: var(--s5)">
+          <article class="pcard">
+            <div class="pcard-media" role="img" aria-label="Foto do projeto Informática básica (exemplo)"><span class="chip chip-success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Inscrições abertas</span><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></div>
+            <div class="pcard-body">
+              <h3>Informática básica para idosos</h3>
+              <div class="meta">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>12 jan – 30 mar · ter e qui, 14h</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Sede PROAME, Setor Leste</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>60 anos ou mais · 12 vagas</span>
+              </div>
+              <a class="btn btn-primary" href="#signup">Ver e inscrever-se</a>
+            </div>
+          </article>
+          <article class="pcard">
+            <div class="pcard-media" role="img" aria-label="Foto do projeto Futsal (exemplo)"><span class="chip chip-new"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Novo</span><svg class="icon" aria-hidden="true"><use href="#i-ball"/></svg></div>
+            <div class="pcard-body">
+              <h3>Campeonato comunitário de futsal</h3>
+              <div class="meta">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>20 jan – 15 fev · sábados</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Quadra do Setor Oeste</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg>12 a 17 anos</span>
+              </div>
+              <a class="btn btn-primary" href="#signup">Ver e inscrever-se</a>
+            </div>
+          </article>
+          <article class="pcard">
+            <div class="pcard-media" role="img" aria-label="Foto do projeto Oficina de dança (exemplo)"><span class="chip chip-warning"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Lista de espera</span><svg class="icon" aria-hidden="true"><use href="#i-people"/></svg></div>
+            <div class="pcard-body">
+              <h3>Oficina de dança esportiva</h3>
+              <div class="meta">
+                <span><svg class="icon" aria-hidden="true"><use href="#i-cal"/></svg>Em andamento · seg e qua</span>
+                <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Sede PROAME</span>
+              </div>
+              <a class="btn btn-outlined" href="#signup">Entrar na lista de espera</a>
+            </div>
+          </article>
+        </div>
+        <p class="spec"><span class="mud">MudCard Elevation="1"</span> · <span class="mud">MudCardMedia</span> (foto 16:9, legenda uma vez só) · status como <span class="mud">MudChip</span> sobre a foto · meta com <span class="mud">MudIcon</span> · uma ação clara por cartão. Sai o bloco de data, o chip de categoria e o link sublinhado.</p>
+      </div>
+
+      <!-- Signup -->
+      <div id="signup">
+        <h3>Projeto: inscrição guiada</h3>
+        <div class="grid-2">
+          <div class="stack">
+            <span class="chip chip-success" style="justify-self: start"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Inscrições abertas até 10 jan</span>
+            <p>Aulas práticas de computador, celular e internet para quem tem 60 anos ou mais. Turmas pequenas, com monitores.</p>
+            <div class="alert alert-info"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><div><b>Tem CadÚnico?</b> Informe o número se tiver. Não sabe? O CRAS do Gama ajuda a consultar.</div></div>
+          </div>
+          <form class="paper" aria-labelledby="sf-t" onsubmit="return false">
+            <ol class="stepper" aria-label="Etapas da inscrição">
+              <li data-state="done">Quem é você</li>
+              <li data-state="current" aria-current="step">Contato</li>
+              <li data-state="todo">Confirmar</li>
+            </ol>
+            <h4 id="sf-t">Passo 2 de 3 · Como falamos com você</h4>
+            <div class="stack">
+              <div class="field">
+                <span class="caption muted" id="cnt-l">Como prefere ser contatado? <span class="req" aria-hidden="true">*</span></span>
+                <div class="seg" role="group" aria-labelledby="cnt-l">
+                  <button type="button" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Telefone</button>
+                  <button type="button" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>E-mail</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="s-tel">Telefone com DDD <span class="req" aria-hidden="true">*</span></label>
+                <input class="input" id="s-tel" inputmode="tel" aria-invalid="true" aria-describedby="s-tel-e" value="(61) 9">
+                <div class="err" id="s-tel-e"><svg class="icon" aria-hidden="true"><use href="#i-err"/></svg>Telefone incompleto. Use o DDD e os 9 dígitos.</div>
+              </div>
+              <div class="row" style="justify-content: space-between">
+                <button class="btn btn-text" type="button">Voltar</button>
+                <button class="btn btn-primary" type="button">Continuar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <p class="spec">Substitui os rótulos ambíguos “Telefone (ou e-mail)” / “E-mail (ou telefone)” por uma escolha explícita (<span class="mud">MudToggleGroup</span>) e um único campo obrigatório. <span class="mud">MudForm</span> + <span class="mud">MudStepper</span>; campos brancos em cartão branco, sem cinza.</p>
+      </div>
+
+      <!-- Colaborar -->
+      <div>
+        <h3>Como posso colaborar</h3>
+        <div class="paper">
+          <h4 id="col-l">Como você quer ajudar?</h4>
+          <div class="choice-cards" role="radiogroup" aria-labelledby="col-l">
+            <label class="choice"><input type="radio" name="col" checked><span><strong>Financeiro</strong><span class="caption muted">Doação única ou mensal</span></span></label>
+            <label class="choice"><input type="radio" name="col"><span><strong>Cesta básica</strong><span class="caption muted">Alimentos para as famílias</span></span></label>
+            <label class="choice"><input type="radio" name="col"><span><strong>Mão de obra ou serviço</strong><span class="caption muted">Reformas, transporte, saúde</span></span></label>
+            <label class="choice"><input type="radio" name="col"><span><strong>Formação</strong><span class="caption muted">Dar uma aula ou oficina</span></span></label>
+          </div>
+          <div class="row" style="margin-top: var(--s4); justify-content: flex-end">
+            <button class="btn btn-secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg>Continuar</button>
+          </div>
+        </div>
+        <p class="spec">Quatro opções com descrição: <span class="mud">MudRadioGroup</span> com <span class="mud">MudRadio</span> dentro de <span class="mud">MudPaper</span> clicável (cartão de escolha). A ação de colaborar usa <span class="mud">Color.Secondary</span>, a cor quente. É o segundo objetivo do site e precisa parecer diferente de “inscrever-se”.</p>
+      </div>
+
+      <!-- Transparência -->
+      <div>
+        <h3>Transparência: editais</h3>
+        <div class="stack" style="gap: var(--s3)">
+          <div class="paper doc">
+            <span class="ic" aria-hidden="true">PDF</span>
+            <div><h5 style="margin: 0">Edital 03/2026 · Chamamento de voluntários</h5><span class="caption muted">Publicado em 18/11/2026 · 412 KB</span></div>
+            <a class="btn btn-outlined" href="#casos"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Baixar PDF</a>
+          </div>
+          <div class="paper doc">
+            <span class="ic" aria-hidden="true">PDF</span>
+            <div><h5 style="margin: 0">Prestação de contas 2025</h5><span class="caption muted">Publicado em 02/03/2026 · 1,2 MB</span></div>
+            <a class="btn btn-outlined" href="#casos"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Baixar PDF</a>
+          </div>
+        </div>
+        <p class="spec"><span class="mud">MudList</span> / <span class="mud">MudPaper</span> por item · ícone de tipo · botão de 48 px que vira largura total no celular.</p>
+      </div>
+
+      <!-- Admin -->
+      <div>
+        <h3>Admin: Painel</h3>
+        <div class="admin">
+          <div class="admin-top">
+            <img class="logo-light-surface" src="../assets/logo/logo-full@2x.png" alt="PROAME">
+            <img class="logo-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+            <div class="row"><a class="btn btn-text" href="#casos">Ver site</a><span class="avatar" aria-label="Admin">A</span></div>
+          </div>
+          <nav class="rail" aria-label="Administração (exemplo)">
+            <a href="#casos" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-dash"/></svg>Painel</a>
+            <div class="grp">Conteúdo</div>
+            <a href="#casos"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Páginas</a>
+            <a href="#casos"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Projetos</a>
+            <div class="grp">Participação</div>
+            <a href="#casos"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg>Inscrições</a>
+            <a href="#casos"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg>Ofertas</a>
+          </nav>
+          <div class="admin-main">
+            <h4 style="font-size: 1.5rem">Painel</h4>
+            <div class="grid-4">
+              <a class="paper kpi" href="#casos"><div class="row"><span class="n">2</span><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-inbox"/></svg></span></div><span>Novas inscrições</span><span class="caption" style="color: var(--mud-palette-primary); font-weight: 600">Revisar →</span></a>
+              <a class="paper kpi" href="#casos"><div class="row"><span class="n">1</span><span class="ic warm"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg></span></div><span>Novas ofertas</span><span class="caption" style="color: var(--mud-palette-primary); font-weight: 600">Revisar →</span></a>
+              <div class="paper kpi"><div class="row"><span class="n">2</span><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span></div><span>Editais publicados</span></div>
+              <div class="paper kpi"><div class="row"><span class="n">3</span><span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span></div><span>Projetos publicados</span></div>
+            </div>
+            <div class="paper">
+              <h5>Inscrições recentes</h5>
+              <ul class="list">
+                <li><div class="who"><span class="avatar" aria-hidden="true">H</span><div><b>Helder</b><div class="caption muted">Campeonato comunitário de futsal · 04/12 22:47</div></div></div><span class="chip chip-new"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Nova</span></li>
+                <li><div class="who"><span class="avatar" aria-hidden="true">J</span><div><b>João Exemplo</b><div class="caption muted">Oficina de dança esportiva · 23/11 13:40</div></div></div><span class="chip chip-success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Confirmada</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <p class="spec"><span class="mud">MudLayout</span> + <span class="mud">MudAppBar Elevation="0"</span> (superfície, não verde) + <span class="mud">MudDrawer Variant="Responsive"</span> + <span class="mud">MudNavMenu / MudNavGroup / MudNavLink Icon</span>. Os KPIs que pedem ação são links com ícone. Listas usam <span class="mud">MudList</span> + <span class="mud">MudAvatar</span> + chip de status, em vez de “· item” e status em texto.</p>
+      </div>
+
+      <!-- Table → cards -->
+      <div>
+        <h3>Admin: tabela que vira cartões no celular</h3>
+        <table class="tbl">
+          <thead><tr><th>Projeto</th><th>Período</th><th>Inscrições</th><th>Situação</th><th><span class="skip">Ações</span></th></tr></thead>
+          <tbody>
+            <tr><td data-label="Projeto"><b>Informática básica</b></td><td data-label="Período">12/01 – 30/03</td><td data-label="Inscrições">8 / 12</td><td data-label="Situação"><span class="chip chip-success"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Publicado</span></td><td data-label="Ações"><a class="btn btn-text" href="#casos">Editar</a></td></tr>
+            <tr><td data-label="Projeto"><b>Futsal comunitário</b></td><td data-label="Período">20/01 – 15/02</td><td data-label="Inscrições">3 / 40</td><td data-label="Situação"><span class="chip chip-neutral">Rascunho</span></td><td data-label="Ações"><a class="btn btn-text" href="#casos">Editar</a></td></tr>
+          </tbody>
+        </table>
+        <p class="spec"><span class="mud">MudTable Breakpoint="Breakpoint.Sm"</span> (ou <span class="mud">MudDataGrid</span>) com <span class="mud">DataLabel</span>. “Editar” passa a ser <span class="mud">MudButton Variant="Text"</span> de 48 px. Hoje é um link de 22–23 px de altura.</p>
+      </div>
+
+      <!-- Dialog -->
+      <div>
+        <h3>Confirmação destrutiva</h3>
+        <div class="dlg-scrim">
+          <div class="dlg" role="dialog" aria-modal="false" aria-labelledby="dl-t" aria-describedby="dl-d">
+            <h4 id="dl-t">Excluir o edital 03/2026?</h4>
+            <p id="dl-d" class="muted">O arquivo sai da página Transparência. Esta ação não pode ser desfeita.</p>
+            <div class="dlg-actions">
+              <button class="btn btn-text" type="button">Cancelar</button>
+              <button class="btn btn-danger" type="button">Excluir</button>
+            </div>
+          </div>
+        </div>
+        <p class="spec"><span class="mud">MudMessageBox</span> (nunca diálogo nativo) · título com a pergunta e o objeto · botão de confirmação com o verbo, <span class="mud">Color.Error</span> · Cancelar como texto.</p>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer class="cat-foot wrap">
+  Proposta v1.2 para revisão de Helder. Não substitui <span class="mud">identity/manual.html</span> (v1.1) até ser aprovada. Fontes e logo locais; nenhuma requisição externa.
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    function paint() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      btn.setAttribute('aria-pressed', String(dark));
+      btn.querySelector('span').textContent = dark ? 'Tema claro' : 'Tema escuro';
+      document.querySelectorAll('.ratio').forEach(function (el) { el.textContent = el.getAttribute(dark ? 'data-d' : 'data-l'); });
+    }
+    btn.addEventListener('click', function () {
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      try { localStorage.setItem('proame-catalog-theme', root.getAttribute('data-theme')); } catch (e) { /* storage blocked: theme still applies for this view */ }
+      paint();
+    });
+    // Segmented groups: single selection, keyboard via native buttons.
+    document.querySelectorAll('.seg').forEach(function (g) {
+      g.addEventListener('click', function (ev) {
+        var b = ev.target.closest('button'); if (!b) { return; }
+        g.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      });
+    });
+    paint();
+  })();
+</script>
+</body>
+</html>
