@@ -155,4 +155,23 @@ Signup guidance (CadÚnico explained, CRAS pointer, masks, specific errors, phon
 
 ## Verification of `identity/catalog.html`
 
-See § Catalog check, appended after the Playwright run on the Pages build.
+Checked with Playwright on the GitHub Pages build (commit e457b55), 2026-12-04.
+
+| Viewport / theme | Text nodes checked | Contrast < 4.5:1 | Horizontal overflow |
+|------------------|--------------------|------------------|---------------------|
+| 1280 light | 364 | 0 | 0 |
+| 1280 dark | 364 | 0 | 0 |
+| 390 light | 349 | 0 | 0 |
+| 390 dark | 349 | 0 | 0 |
+
+- **Network:** no requests outside the origin. The fonts loaded are Source Sans 3 and Source Serif 4 600.
+- **Keyboard:** Tab shows a 3 px solid primary outline with a 2 px offset (`:focus-visible`).
+- **Console:** 0 errors, 0 warnings.
+- **Targets:** two were under 48 px and are fixed in the follow-up commit:
+  - the appbar logo link (96×36, 49×36 at 390), now 48 px tall;
+  - the skip link (26 px tall when focused), now 48 px tall.
+
+  The inline consent text link is exempt (WCAG 2.5.8 inline exception).
+- **Ruled out as measurement artefacts:**
+  - early contrast readings of about 1.2:1 came from the script misparsing `color(srgb …)` values; fixed by normalising colours through a canvas;
+  - dark-theme readings of about 3.3:1 taken right after the theme toggle came from the colour transition still running; a re-run gave 0 failures.
