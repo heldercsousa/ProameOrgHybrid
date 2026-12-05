@@ -67,6 +67,7 @@ v4's page 2 is removed. Its verdicts: Início/Fim lose the clock time and become
   - Título*, Tipo de projeto* (select + "Novo tipo"), Descrição.
   - The facts a family asks, all optional: Quando (free text, e.g. "Terças e quintas, das 14h às 15h30"), Onde, Para quem, Período (start and end dates, date only).
   - Fotos: up to 6, the first is the cover, "Descreva a foto" required per photo, reorder with arrows, remove with confirm.
+  - **No file-size limit on photos** (Helder, 2026-12-05). The system resizes and compresses every photo automatically, then shows a preview cropped to the aspect ratio where it appears (cover 16:9, gallery 4:3). The automatic crop centres on the image. If the result looks wrong, "Ajustar recorte" opens a crop tool: a fixed-ratio frame the admin drags and zooms (pointer, touch, and arrow keys plus +/− for keyboard), with a one-line tip ("Deixe o mais importante dentro da moldura"). The original stays stored, so the crop can be redone at any time. Editais PDFs are different: they keep their size cap and are never converted (Constitutional).
 - **Tab "Inscrição":**
   - "Receber inscrições" switch. Off shows a short line: "O projeto aparece no site sem o botão de inscrição."
   - Vagas (optional number, drives the public meter), Inscrições até (optional date; after it, signups close by themselves).
@@ -152,7 +153,7 @@ A fresh review checks the plan against project rules before building.
 1. **Edital size cap:** the seed settings store holds a default cap of 10 MB from pair 1. Configurações (pair 6) makes it editable. The pair order does not change.
 2. **"Today":** the real clock by default. `?hoje=AAAA-MM-DD` overrides it, so Playwright checks repeat the same way.
 3. **Privacy term:** the term version is `2026-11` (as in the catalog), with clearly marked placeholder text until PROAME supplies the real term. The Termo page is a stub from pair 2 and is completed in pair 6.
-4. **Files:** project photos really display. They are downscaled to at most 1280 px JPEG data URLs, prototype only. Edital PDFs store name, size and a SHA-256 computed in the browser (Web Crypto), not the bytes. The download link in the prototype serves a sample PDF from `assets/`.
+4. **Files:** project photos really display, with no size limit. The browser downscales the original to at most 1600 px and stores it with crop data. Displayed versions render from the crop (see 5.1). Edital PDFs store name, size and a SHA-256 computed in the browser (Web Crypto), not the bytes. The download link in the prototype serves a sample PDF from `assets/`.
 5. **Admin access before pair 6:** the admin area is open (no gate) until login is built in pair 6.
 6. **Reset:** "Restaurar dados de exemplo" in the admin menu, plus `?reset=1`, puts the seed data back.
 
