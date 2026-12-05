@@ -1,0 +1,1265 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROAME: Identidade 2.0 Cerrado (catálogo da proposta)</title>
+<meta name="description" content="Proposta 2.0 da identidade do PROAME: cores, letras, forma, componentes e telas, mapeados para MudBlazor.">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/AtkinsonHyperlegibleNext-var-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/BricolageGrotesque-var-latin.woff2" crossorigin>
+<script>
+  // Theme before first paint: saved choice, else OS preference. Catalog-only key (2.0).
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('proame-catalog2-theme'); } catch (e) { t = null; }
+    if (t !== 'light' && t !== 'dark') { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<style>
+/* ---------------------------------------------------------------------------
+   PROAME identity 2.0 "Cerrado" (PROPOSAL, 2026-12-05). Supersedes the v1.2
+   proposal that lived in this file. Custom-property names mirror MudBlazor
+   palette slots (--mud-palette-*): each maps 1:1 to PaletteLight/PaletteDark
+   in ProameTheme.cs. Extra tokens (--pro-*) are documented in the token table
+   with their MudTheme home. Brand constants (--c-*) are used only by the
+   illustrated photo placeholders.
+   --------------------------------------------------------------------------- */
+@font-face { font-family: 'Bricolage Grotesque'; src: url('../assets/fonts/BricolageGrotesque-var-latin.woff2') format('woff2'); font-weight: 500 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('../assets/fonts/AtkinsonHyperlegibleNext-var-latin.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+
+:root {
+  --c-mata: #0E4D2C; --c-mata2: #2E6B3F; --c-broto: #A8CF45; --c-ipe: #F2C230; --c-folha: #EEF5E0; --c-terra: #C98A3D;
+
+  /* PaletteLight */
+  --mud-palette-primary: #0E4D2C;          --mud-palette-primary-text: #FFFFFF;
+  --mud-palette-secondary: #F2C230;        --mud-palette-secondary-text: #2B2100;
+  --mud-palette-tertiary: #A8CF45;         --mud-palette-tertiary-text: #16300A;
+  --mud-palette-warning: #7A5A00;          --mud-palette-warning-text: #FFFFFF;
+  --mud-palette-error: #B3261E;            --mud-palette-error-text: #FFFFFF;
+  --mud-palette-success: #0E4D2C;          --mud-palette-success-text: #FFFFFF;
+  --mud-palette-background: #FFFFFF;       --mud-palette-background-gray: #EEF5E0;
+  --mud-palette-surface: #FFFFFF;
+  --mud-palette-text-primary: #1B2A1F;     --mud-palette-text-secondary: #4A5745;
+  --mud-palette-text-disabled: #5F6A59;
+  --mud-palette-lines-default: #C7D1BC;    --mud-palette-lines-inputs: #6B7564;
+  --pro-surface-2: #FFFFFF;                /* dialogs, sheets */
+  --pro-tonal: #DDEBC6;                    /* tonal button / selected row */
+  --pro-track: #DDE6CF;                    /* meter track */
+  --pro-error-soft: #FBE9E7;
+  --pro-warn-soft: #FDF3D0;
+  --pro-focus: #0E4D2C;
+  --pro-scrim: rgba(14, 30, 18, .52);
+  --pro-shadow-float: 0 10px 28px rgba(14, 50, 28, .20), 0 2px 6px rgba(14, 50, 28, .12);
+  --pro-surface-inverse: #2B3A2E;          /* snackbar */
+  --pro-on-inverse: #EEF5E0;
+  --pro-inverse-primary: #A8CF45;          /* snackbar action ink */
+
+  --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --r-input: 12px; --r-card: 20px; --r-sheet: 32px; --r-pill: 999px;
+  --ease: cubic-bezier(.2, 0, 0, 1); --dur: 200ms;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  /* PaletteDark */
+  --mud-palette-primary: #A8CF45;          --mud-palette-primary-text: #16300A;
+  --mud-palette-secondary: #F2C230;        --mud-palette-secondary-text: #2B2100;
+  --mud-palette-tertiary: #0E4D2C;         --mud-palette-tertiary-text: #A8CF45;
+  --mud-palette-warning: #F2C230;          --mud-palette-warning-text: #2B2100;
+  --mud-palette-error: #FFB4AB;            --mud-palette-error-text: #690005;
+  --mud-palette-success: #A8CF45;          --mud-palette-success-text: #16300A;
+  --mud-palette-background: #0F1A12;       --mud-palette-background-gray: #17241A;
+  --mud-palette-surface: #17241A;
+  --mud-palette-text-primary: #E6EEDF;     --mud-palette-text-secondary: #B4C2AC;
+  --mud-palette-text-disabled: #8F9C88;
+  --mud-palette-lines-default: #3A4A3C;    --mud-palette-lines-inputs: #8A9884;
+  --pro-surface-2: #203024;
+  --pro-tonal: #2A3D2E;
+  --pro-track: #3A4A3C;
+  --pro-error-soft: #3B1A17;
+  --pro-warn-soft: #33290A;
+  --pro-focus: #A8CF45;
+  --pro-scrim: rgba(0, 0, 0, .62);
+  --pro-shadow-float: 0 10px 28px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .35);
+  --pro-surface-inverse: #E6EEDF;
+  --pro-on-inverse: #1B2A1F;
+  --pro-inverse-primary: #0E4D2C;
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; }
+body { margin: 0; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; color: var(--mud-palette-text-primary); background: var(--mud-palette-background); transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+img { max-width: 100%; display: block; }
+a { color: var(--mud-palette-primary); text-underline-offset: 3px; }
+p { margin: 0 0 12px; }
+h1, h2, h3, h4 { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--pro-focus); outline-offset: 2px; }
+code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: .875rem; background: var(--mud-palette-background-gray); color: var(--mud-palette-text-primary); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 16px; top: -100px; z-index: 50; background: var(--mud-palette-primary); color: var(--mud-palette-primary-text); padding: 0 20px; min-height: 48px; display: inline-flex; align-items: center; border-radius: var(--r-pill); font-weight: 700; }
+.skip:focus { top: 12px; }
+.ico { width: 24px; height: 24px; flex: none; fill: currentColor; }
+.ico--s { width: 20px; height: 20px; }
+
+/* ---------- type scale ---------- */
+.t-display { font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 6.5vw + 1rem, 6.25rem); line-height: .9; letter-spacing: -.035em; }
+.t-h1 { font-family: var(--font-display); font-weight: 750; font-size: clamp(2rem, 2.2vw + 1.2rem, 2.75rem); line-height: 1.04; letter-spacing: -.02em; }
+.t-h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; line-height: 1.12; letter-spacing: -.012em; }
+.t-h3 { font-family: var(--font-body); font-weight: 700; font-size: 1.25rem; line-height: 1.3; }
+.t-body { font-size: 1.0625rem; line-height: 1.55; }
+.t-small { font-size: .9375rem; line-height: 1.5; }
+.t-caption { font-size: .875rem; line-height: 1.45; color: var(--mud-palette-text-secondary); }
+.muted { color: var(--mud-palette-text-secondary); }
+
+/* ---------- catalog chrome ---------- */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.cat-bar { position: sticky; top: 0; z-index: 20; background: var(--mud-palette-surface); border-bottom: 1px solid var(--mud-palette-lines-default); }
+.cat-bar .wrap { display: flex; align-items: center; gap: 16px; min-height: 72px; }
+.cat-home { display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; }
+.cat-home img { height: 40px; width: auto; }
+.cat-nav { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+.cat-nav a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: var(--r-pill); color: var(--mud-palette-text-primary); text-decoration: none; font-weight: 700; white-space: nowrap; }
+.cat-nav a:hover { background: var(--mud-palette-background-gray); }
+.theme-btn { flex: none; }
+[data-theme="dark"] .logo-on-light, [data-theme="light"] .logo-on-dark { display: none; }
+
+.intro { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); padding: 72px 0 64px; }
+.intro .t-display { max-width: 11ch; margin-bottom: 28px; }
+.intro p { max-width: 62ch; font-size: 1.1875rem; }
+.intro-facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 24px; padding: 0; list-style: none; font-weight: 700; }
+.intro-facts li { display: flex; align-items: center; gap: 8px; }
+
+.cat { padding: 72px 0; }
+.cat--leaf { background: var(--mud-palette-background-gray); }
+.cat-head { max-width: 68ch; margin-bottom: 36px; }
+.cat-head .t-h1 { margin-bottom: 12px; }
+.sub { margin: 48px 0 16px; }
+
+/* change table */
+.tbl-doc { width: 100%; border-collapse: collapse; font-size: 1rem; }
+.tbl-doc th, .tbl-doc td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.tbl-doc th { font-weight: 700; color: var(--mud-palette-text-secondary); font-size: .9375rem; }
+.tbl-doc td:first-child { font-weight: 700; white-space: nowrap; }
+.verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 2px 10px; border-radius: var(--r-pill); font-size: .875rem; white-space: nowrap; }
+.verdict--new { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.verdict--keep { background: var(--pro-tonal); color: var(--mud-palette-text-primary); }
+.verdict--drop { border: 1px solid var(--mud-palette-lines-inputs); color: var(--mud-palette-text-secondary); }
+.cat--leaf .verdict--keep { background: var(--mud-palette-surface); }
+
+/* swatches */
+.sw-table td { vertical-align: middle; }
+.sw { display: inline-flex; flex-direction: column; justify-content: flex-end; width: 132px; min-height: 76px; padding: 10px 12px; border-radius: var(--r-input); font-weight: 700; font-size: .875rem; line-height: 1.3; border: 1px solid rgba(0,0,0,.08); }
+.sw b { font-size: 1.0625rem; }
+
+/* specimens */
+.spec-row { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 20px 0; border-top: 1px solid var(--mud-palette-lines-default); align-items: baseline; }
+.spec-row:last-child { border-bottom: 1px solid var(--mud-palette-lines-default); }
+.spec-meta { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.spec-meta strong { display: block; color: var(--mud-palette-text-primary); }
+.glyphs { font-size: 2.25rem; letter-spacing: .04em; font-weight: 700; }
+
+.shapes { display: flex; flex-wrap: wrap; gap: 20px; }
+.shape { width: 152px; height: 112px; background: var(--mud-palette-background-gray); border: 1px solid var(--mud-palette-lines-default); display: flex; align-items: flex-end; padding: 12px; font-weight: 700; font-size: .9375rem; }
+.cat--leaf .shape { background: var(--mud-palette-surface); }
+.spacing { display: flex; flex-direction: column; gap: 8px; }
+.spacing div { display: flex; align-items: center; gap: 12px; font-size: .9375rem; }
+.spacing span { display: block; height: 16px; background: var(--mud-palette-primary); border-radius: 4px; }
+.elev { display: flex; flex-wrap: wrap; gap: 24px; }
+.elev > div { width: 240px; padding: 20px; border-radius: var(--r-card); }
+.elev-flat { background: var(--mud-palette-background-gray); }
+.elev-float { background: var(--pro-surface-2); box-shadow: var(--pro-shadow-float); }
+.cat--leaf .elev-flat { background: var(--mud-palette-surface); }
+
+/* component doc rows */
+.comp { display: grid; grid-template-columns: 280px 1fr; gap: 32px; padding: 28px 0; border-top: 1px solid var(--mud-palette-lines-default); }
+.comp-info .t-h3 { margin-bottom: 8px; }
+.comp-info p { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.comp-info code { display: inline-block; margin-top: 4px; }
+.comp-demo { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; min-width: 0; }
+.comp-demo.col { flex-direction: column; align-items: stretch; max-width: 460px; }
+
+/* ---------- components ---------- */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: var(--r-pill); border: 1px solid transparent; font-weight: 700; font-size: 1rem; line-height: 1.2; text-decoration: none; cursor: pointer; background: transparent; color: var(--mud-palette-primary); transition: background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.btn:hover { background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 9%, transparent)); }
+.btn--filled { background-color: var(--mud-palette-primary); color: var(--mud-palette-primary-text); }
+.btn--tonal { background-color: var(--pro-tonal); color: var(--mud-palette-primary); }
+[data-theme="light"] .btn--tonal { color: var(--mud-palette-primary); }
+.btn--outlined { border-color: var(--mud-palette-lines-inputs); }
+.btn--text { padding: 0 14px; }
+.btn--danger { background-color: var(--mud-palette-error); color: var(--mud-palette-error-text); }
+.btn--block { width: 100%; }
+.btn--icon { padding: 0; width: 48px; min-width: 48px; }
+.btn[disabled] { cursor: not-allowed; background: transparent; background-image: none; border: 1px dashed var(--mud-palette-lines-inputs); color: var(--mud-palette-text-disabled); }
+.spin { width: 20px; height: 20px; border-radius: 50%; border: 3px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px 0 8px; border-radius: var(--r-pill); font-weight: 700; font-size: .9375rem; line-height: 1.2; white-space: nowrap; }
+.chip .ico { width: 18px; height: 18px; }
+.chip--open { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.chip--last { background: var(--mud-palette-secondary); color: var(--mud-palette-secondary-text); }
+.chip--soon, .chip--closed { border: 1px solid var(--mud-palette-lines-inputs); color: var(--mud-palette-text-secondary); }
+.chip--new { background: var(--mud-palette-secondary); color: var(--mud-palette-secondary-text); }
+.chip--ok { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+
+.field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.field label, .field .lbl { font-weight: 700; font-size: 1rem; }
+.field .opt-tag { font-weight: 400; color: var(--mud-palette-text-secondary); }
+.input { width: 100%; min-height: 56px; padding: 0 16px; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-input); background: var(--mud-palette-surface); color: var(--mud-palette-text-primary); font: inherit; font-size: 1.0625rem; }
+textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
+.input::placeholder { color: var(--mud-palette-text-secondary); opacity: 1; }
+.input:focus { outline: none; border-color: var(--mud-palette-primary); box-shadow: inset 0 0 0 1px var(--mud-palette-primary); }
+.input[aria-invalid="true"] { border-color: var(--mud-palette-error); box-shadow: inset 0 0 0 1px var(--mud-palette-error); }
+.input:disabled { border-style: dashed; color: var(--mud-palette-text-disabled); background: transparent; }
+.help { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.err { display: flex; gap: 6px; align-items: flex-start; font-size: .9375rem; color: var(--mud-palette-error); font-weight: 700; }
+.err .ico { width: 20px; height: 20px; margin-top: 1px; }
+
+.seg { display: inline-flex; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-pill); overflow: hidden; max-width: 100%; }
+.seg button { min-height: 48px; padding: 0 18px; border: 0; background: transparent; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; color: var(--mud-palette-text-primary); }
+.seg button + button { border-left: 1px solid var(--mud-palette-lines-inputs); }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.seg button .ico { display: none; width: 18px; height: 18px; }
+.seg button[aria-checked="true"] .ico, .seg button[aria-pressed="true"] .ico { display: inline-block; }
+
+.check { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 12px 0; cursor: pointer; }
+.check input { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--mud-palette-lines-inputs); border-radius: 6px; display: grid; place-content: center; cursor: pointer; background: var(--mud-palette-surface); }
+.check input:checked { background: var(--mud-palette-primary); border-color: var(--mud-palette-primary); }
+.check input:checked::after { content: ""; width: 12px; height: 7px; border-left: 3px solid var(--mud-palette-primary-text); border-bottom: 3px solid var(--mud-palette-primary-text); transform: translateY(-2px) rotate(-45deg); }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+.tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 120px; padding: 16px; text-align: left; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-card); background: var(--mud-palette-surface); cursor: pointer; font-weight: 700; line-height: 1.25; }
+.tile .ico { width: 32px; height: 32px; color: var(--mud-palette-primary); }
+.tile small { font-weight: 400; color: var(--mud-palette-text-secondary); font-size: .875rem; }
+.tile[aria-pressed="true"] { border: 2px solid var(--mud-palette-primary); padding: 15px; background: var(--pro-tonal); }
+.tile[aria-pressed="true"] small { color: var(--mud-palette-text-primary); }
+.tile .tick { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--mud-palette-primary); color: var(--mud-palette-primary-text); display: none; place-content: center; }
+.tile .tick .ico { width: 18px; height: 18px; color: inherit; }
+.tile[aria-pressed="true"] .tick { display: grid; }
+
+.note { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--r-input); background: var(--mud-palette-background-gray); font-size: 1rem; width: 100%; }
+.note .ico { margin-top: 1px; }
+.note strong { display: block; }
+.note--ok { background: var(--pro-tonal); }
+.note--ok .ico { color: var(--mud-palette-primary); }
+.note--warn { background: var(--pro-warn-soft); }
+.note--warn .ico, .note--warn strong { color: var(--mud-palette-warning); }
+.note--err { background: var(--pro-error-soft); }
+.note--err .ico, .note--err strong { color: var(--mud-palette-error); }
+.cat--leaf .note:not(.note--ok):not(.note--warn):not(.note--err) { background: var(--mud-palette-surface); }
+
+.meter { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.meter-bar { height: 10px; border-radius: var(--r-pill); background: var(--pro-track); overflow: hidden; }
+.meter-bar span { display: block; height: 100%; border-radius: var(--r-pill); background: var(--mud-palette-primary); }
+.meter-txt { display: flex; justify-content: space-between; gap: 8px; font-size: .9375rem; }
+.meter-txt strong { font-weight: 700; }
+
+.facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.facts li { display: flex; gap: 12px; align-items: flex-start; }
+.facts .ico { color: var(--mud-palette-primary); margin-top: 1px; }
+.facts span { display: block; }
+.facts .k { font-size: .875rem; color: var(--mud-palette-text-secondary); }
+
+.skel { border-radius: var(--r-input); background: linear-gradient(90deg, var(--pro-track) 0%, var(--mud-palette-background-gray) 50%, var(--pro-track) 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 24px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); width: 100%; max-width: 420px; }
+.cat--leaf .empty { background: var(--mud-palette-surface); }
+.empty-art { width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, var(--c-ipe) 0 22%, transparent 23%), radial-gradient(ellipse 90% 50% at 50% 100%, var(--c-mata) 0 99%, transparent 100%), var(--c-broto); }
+
+/* dialog demo */
+.scrim { position: relative; width: 100%; max-width: 480px; padding: 40px 20px; border-radius: var(--r-card); background: var(--pro-scrim); }
+.dialog { background: var(--pro-surface-2); color: var(--mud-palette-text-primary); border-radius: var(--r-sheet); padding: 24px; box-shadow: var(--pro-shadow-float); }
+.dialog .t-h2 { font-size: 1.5rem; margin-bottom: 12px; }
+.dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+/* bottom navigation (custom, governed) */
+.bnav { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); padding: 6px 4px 10px; }
+.bnav button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 4px 2px; border: 0; background: transparent; cursor: pointer; font-size: .8125rem; font-weight: 700; color: var(--mud-palette-text-secondary); border-radius: 16px; }
+.bnav .pill { display: grid; place-content: center; width: 60px; height: 32px; border-radius: var(--r-pill); }
+.bnav [aria-current="page"] { color: var(--mud-palette-text-primary); }
+.bnav [aria-current="page"] .pill { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.bnav-float { box-shadow: var(--pro-shadow-float); border-radius: var(--r-card); border: 0; }
+
+/* photo placeholders (illustrated, brand constants) */
+.ph { border-radius: var(--r-card); aspect-ratio: 16 / 10; width: 100%; }
+.ph--a { background: radial-gradient(circle at 78% 30%, var(--c-ipe) 0 12%, transparent 12.5%), radial-gradient(ellipse 75% 46% at 18% 108%, var(--c-mata) 0 99%, transparent 100%), radial-gradient(ellipse 70% 40% at 88% 112%, var(--c-mata2) 0 99%, transparent 100%), var(--c-broto); }
+.ph--b { background: radial-gradient(circle at 24% 34%, var(--c-folha) 0 11%, transparent 11.5%), linear-gradient(162deg, transparent 58%, var(--c-terra) 58.5%), var(--c-mata2); }
+.ph--c { background: radial-gradient(circle at 70% 64%, var(--c-broto) 0 18%, transparent 18.5%), radial-gradient(circle at 30% 40%, var(--c-ipe) 0 9%, transparent 9.5%), var(--c-mata); }
+.ph--d { background: linear-gradient(180deg, transparent 62%, var(--c-mata) 62.5%), radial-gradient(circle at 50% 62%, var(--c-ipe) 0 20%, transparent 20.5%), var(--c-folha); }
+.thumb { width: 64px; height: 64px; flex: none; border-radius: var(--r-input); aspect-ratio: auto; }
+
+/* ---------- screens ---------- */
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 360px)); gap: 40px 32px; align-items: start; }
+.screen-fig { margin: 0; min-width: 0; }
+.screen-fig figcaption { margin-top: 14px; font-size: .9375rem; color: var(--mud-palette-text-secondary); max-width: 46ch; }
+.screen-fig figcaption strong { display: block; color: var(--mud-palette-text-primary); font-size: 1.0625rem; }
+.phone { width: 100%; max-width: 360px; border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-sheet); overflow: hidden; background: var(--mud-palette-background); display: flex; flex-direction: column; }
+.cat--leaf .phone { box-shadow: 0 1px 0 var(--mud-palette-lines-default); }
+.p-bar { display: flex; align-items: center; gap: 4px; min-height: 64px; padding: 8px 8px 8px 16px; }
+.p-bar img { height: 32px; width: auto; }
+.p-bar .grow { flex: 1; font-weight: 700; }
+.p-body { padding: 4px 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+.p-hero { margin: 0 8px; padding: 28px 20px 24px; border-radius: var(--r-sheet); background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.p-hero .hero-h { font-family: var(--font-display); font-weight: 800; font-size: 3.1rem; line-height: .9; letter-spacing: -.035em; margin-bottom: 14px; }
+.p-hero p { font-size: 1.0625rem; }
+.p-sticky { padding: 12px 16px 16px; background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); display: flex; gap: 8px; }
+.p-sticky .btn { flex: 1; }
+.feat { display: flex; flex-direction: column; gap: 12px; }
+.feat .t-h2 { font-size: 1.625rem; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li + li { border-top: 1px solid var(--mud-palette-lines-default); }
+.row-link { display: flex; align-items: center; gap: 14px; min-height: 88px; padding: 12px 0; color: inherit; text-decoration: none; }
+.row-link .txt { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.row-link .ttl { font-weight: 700; }
+.row-link .ico-end { color: var(--mud-palette-text-secondary); }
+.mission { padding: 20px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
+.mission a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
+.progress-top { display: flex; flex-direction: column; gap: 8px; }
+.q { font-family: var(--font-body); font-weight: 700; font-size: 1.5rem; line-height: 1.25; }
+.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 14px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; }
+.steps li::before { content: counter(s); width: 36px; height: 36px; border-radius: 50%; display: grid; place-content: center; font-weight: 700; background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.done-mark { width: 72px; height: 72px; border-radius: 50%; display: grid; place-content: center; background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.done-mark .ico { width: 40px; height: 40px; }
+.protocol { padding: 14px 16px; border-radius: var(--r-input); border: 1px dashed var(--mud-palette-lines-inputs); }
+.protocol b { font-size: 1.375rem; letter-spacing: .02em; display: block; }
+.review { list-style: none; margin: 0; padding: 0; }
+.review li { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.review .txt { flex: 1; min-width: 0; }
+.review .k { display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
+.year { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 8px; }
+.doc { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.doc-head { display: flex; gap: 12px; align-items: flex-start; }
+.doc-head .ico { color: var(--mud-palette-primary); width: 28px; height: 28px; }
+.acc { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--mud-palette-lines-default); background: transparent; cursor: pointer; font-weight: 700; font-size: 1.125rem; text-align: left; }
+
+/* desktop frames: admin */
+.desk { border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-card); overflow: hidden; background: var(--mud-palette-background); }
+.desk + figcaption, .wide-fig figcaption { max-width: 72ch; }
+.wide-fig { margin: 0 0 48px; }
+.shell { display: grid; grid-template-columns: 236px 1fr; min-height: 560px; }
+.side { background: var(--mud-palette-background-gray); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
+.side img { height: 34px; width: auto; margin: 4px 8px 16px; }
+.side .grp { font-size: .875rem; font-weight: 700; color: var(--mud-palette-text-secondary); margin: 14px 12px 4px; }
+.nav-i { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: var(--r-pill); color: var(--mud-palette-text-primary); text-decoration: none; font-weight: 700; font-size: 1rem; }
+.nav-i:hover { background: var(--pro-tonal); }
+.nav-i[aria-current="page"] { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.nav-i .badge { margin-left: auto; min-width: 26px; height: 26px; padding: 0 8px; border-radius: var(--r-pill); background: var(--mud-palette-secondary); color: var(--mud-palette-secondary-text); font-size: .875rem; display: grid; place-content: center; }
+.main { padding: 28px 32px 32px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.main-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.m-top { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 8px 8px 16px; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.m-top img { height: 30px; width: auto; }
+.today { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+.tasks { list-style: none; margin: 0; padding: 0; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
+.tasks li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; }
+.tasks li > .btn { margin-left: auto; }
+.tasks li + li { border-top: 1px solid var(--mud-palette-lines-default); }
+.tasks .dot { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-content: center; background: var(--mud-palette-surface); color: var(--mud-palette-primary); }
+.tasks .dot--warn { background: var(--mud-palette-secondary); color: var(--mud-palette-secondary-text); }
+.tasks .txt { flex: 1 1 220px; min-width: 0; }
+.tasks .txt span { display: block; font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.mini { display: flex; flex-direction: column; gap: 18px; }
+
+.editor { display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: start; }
+.ed-toggle { display: none; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.tabs button { min-height: 48px; padding: 0 14px; border: 0; background: transparent; cursor: pointer; font-weight: 700; color: var(--mud-palette-text-secondary); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--mud-palette-text-primary); border-bottom-color: var(--mud-palette-primary); }
+.fields-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.f-row { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 4px; border-radius: var(--r-input); background: var(--mud-palette-background-gray); }
+.f-row .handle { color: var(--mud-palette-text-secondary); }
+.f-row .txt { flex: 1; min-width: 0; }
+.f-row .txt span { display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
+.f-row[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--mud-palette-primary); }
+.preview { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 10px; }
+.preview .phone { max-width: 320px; }
+.savebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--r-card); background: var(--pro-surface-2); box-shadow: var(--pro-shadow-float); }
+
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl th, .tbl td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--mud-palette-lines-default); vertical-align: middle; }
+.tbl th { font-size: .9375rem; color: var(--mud-palette-text-secondary); font-weight: 700; }
+.tbl td:last-child { text-align: right; }
+
+.blocks { display: flex; flex-direction: column; gap: 12px; }
+.block { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 16px; border-radius: var(--r-card); border: 1px solid var(--mud-palette-lines-default); background: var(--mud-palette-surface); }
+.block-kind { display: flex; align-items: center; gap: 8px; font-size: .875rem; font-weight: 700; color: var(--mud-palette-text-secondary); margin-bottom: 8px; }
+.block-acts { display: flex; flex-direction: column; gap: 4px; }
+.block[aria-current="true"] { border: 2px solid var(--mud-palette-primary); padding: 15px; }
+.add-block { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 16px; border-radius: var(--r-card); border: 1px dashed var(--mud-palette-lines-inputs); }
+
+/* snackbar (MudSnackbar) */
+.snack { position: fixed; inset-inline: 16px; bottom: 16px; z-index: 40; margin-inline: auto; max-width: 560px; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; border-radius: var(--r-input); background: var(--pro-surface-inverse); color: var(--pro-on-inverse); box-shadow: var(--pro-shadow-float); font-size: 1rem; }
+.snack .msg { flex: 1; min-width: 0; }
+.snack .btn--text { color: var(--pro-inverse-primary); flex: none; }
+.snack--demo { position: static; margin: 0; width: 100%; }
+
+/* file picker (MudFileUpload + activator button) */
+.file-pick { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.file-pick label.btn:has(input:focus-visible) { outline: 3px solid var(--pro-focus); outline-offset: 2px; }
+.file-chosen { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 0 0 14px; border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-input); }
+.file-chosen .ico { color: var(--mud-palette-primary); flex: none; }
+.file-chosen .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.file-chosen .txt span { display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
+
+/* public top bar (MudAppBar) + footer */
+.pub-top { min-height: 64px; background: var(--mud-palette-surface); border-bottom: 1px solid var(--mud-palette-lines-default); }
+.pub-top .in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; max-width: 1200px; margin-inline: auto; padding: 0 24px; }
+.pub-top img { height: 36px; width: auto; }
+.pub-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.pub-nav a { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 12px; border-radius: var(--r-pill); color: var(--mud-palette-text-primary); text-decoration: none; font-weight: 700; }
+.pub-nav a:hover { background: var(--pro-tonal); }
+.pub-nav a[aria-current="page"] { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.pub-foot { background: var(--mud-palette-background-gray); padding: 32px 16px; }
+.pub-foot .in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; max-width: 1200px; margin-inline: auto; }
+.pub-foot img { height: 32px; width: auto; }
+.pub-foot p { margin: 0; color: var(--mud-palette-text-secondary); }
+.pub-foot nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.pub-foot a { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 12px; font-weight: 700; }
+
+.foot { padding: 40px 0 56px; border-top: 1px solid var(--mud-palette-lines-default); font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .comp { grid-template-columns: 1fr; gap: 16px; }
+  .today { grid-template-columns: 1fr; }
+  .editor { grid-template-columns: 1fr; }
+  .preview { position: static; }
+}
+@media (max-width: 720px) {
+  .wrap { padding: 0 16px; }
+  .cat { padding: 56px 0; }
+  .intro { padding: 48px 0 44px; }
+  .cat-bar .wrap { gap: 8px; }
+  .cat-home img { height: 32px; }
+  .spec-row { grid-template-columns: 1fr; gap: 8px; }
+  .tbl-doc thead { display: none; }
+  .tbl-doc, .tbl-doc tbody, .tbl-doc tr, .tbl-doc td { display: block; width: 100%; }
+  .tbl-doc tr { padding: 12px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+  .tbl-doc td { border: 0; padding: 4px 0; white-space: normal; }
+  .tbl-doc td:first-child { white-space: normal; font-size: 1.125rem; }
+  .tbl-doc td[data-k]::before { content: attr(data-k); display: block; font-size: .875rem; font-weight: 700; color: var(--mud-palette-text-secondary); }
+  .shell { grid-template-columns: 1fr; min-height: 0; }
+  .side { display: none; }
+  .m-top { display: flex; }
+  .main { padding: 20px 16px 24px; }
+  .ed-toggle { display: inline-flex; }
+  .editor[data-view="edit"] .preview { display: none; }
+  .editor[data-view="preview"] .ed-pane { display: none; }
+  .tbl thead { display: none; }
+  .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl tr { padding: 14px 16px; margin-bottom: 10px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
+  .tbl td { border: 0; padding: 3px 0; text-align: left; }
+  .tbl td:last-child { text-align: left; padding-top: 8px; }
+  .tbl td[data-k]::before { content: attr(data-k); display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
+  .block { grid-template-columns: 1fr; }
+  .block-acts { flex-direction: row; }
+  .elev > div { width: 100%; }
+  .snack:not(.snack--demo) { bottom: calc(80px + 8px); }
+  .pub-top { display: none; }
+  .pub-foot:not(.pub-foot--demo) { padding-bottom: calc(80px + 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .skel { background: var(--pro-track); }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+  <symbol id="i-apps" viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+  <symbol id="i-place" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></symbol>
+  <symbol id="i-group" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+  <symbol id="i-check-c" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></symbol>
+  <symbol id="i-err" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><path d="M11 18c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm-2-8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0-6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 4c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></symbol>
+  <symbol id="i-basket" viewBox="0 0 24 24"><path d="M17.21 9l-4.38-6.56c-.19-.28-.51-.42-.83-.42-.32 0-.64.14-.83.43L6.79 9H2c-.55 0-1 .45-1 1 0 .09.01.18.04.27l2.54 9.27c.23.84 1 1.46 1.92 1.46h13c.92 0 1.69-.62 1.93-1.46l2.54-9.27L23 10c0-.55-.45-1-1-1h-4.79zM9 9l3-4.4L15 9H9zm3 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></symbol>
+  <symbol id="i-school" viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></symbol>
+  <symbol id="i-today" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Ir para o conteúdo</a>
+
+<header class="cat-bar">
+  <div class="wrap">
+    <a class="cat-home" href="#main" aria-label="PROAME: início do catálogo">
+      <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME">
+      <img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+    </a>
+    <nav class="cat-nav" aria-label="Seções do catálogo">
+      <a href="#mudancas">O que mudou</a>
+      <a href="#cores">Cores</a>
+      <a href="#letras">Letras</a>
+      <a href="#forma">Forma</a>
+      <a href="#componentes">Componentes</a>
+      <a href="#telas">Telas</a>
+      <a href="#admin">Administração</a>
+    </nav>
+    <button class="btn btn--icon btn--outlined theme-btn" type="button" id="themeBtn" aria-pressed="false" aria-label="Tema escuro">
+      <svg class="ico" id="themeIco"><use href="#i-moon"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="intro" aria-labelledby="intro-h">
+  <div class="wrap">
+    <h1 class="t-display" id="intro-h">Identidade 2.0: Cerrado</h1>
+    <p>O verde do logo deixa de ser um detalhe e vira campo de cor. O amarelo do ipê, árvore do cerrado de Gama, é a segunda cor. As letras foram escolhidas para quem enxerga pouco ou lê com dificuldade, no celular. Cada valor desta página já é um token do MudTheme.</p>
+    <p>Esta proposta substitui a 1.2 que ocupava este arquivo. Tudo que funcionava nas versões anteriores continua: orientação do formulário de inscrição, cuidado com dados pessoais (LGPD), menu de administração agrupado, contraste AA e anel de foco.</p>
+    <ul class="intro-facts">
+      <li><svg class="ico"><use href="#i-check-c"/></svg>Contraste AA nos dois temas</li>
+      <li><svg class="ico"><use href="#i-check-c"/></svg>Alvos de toque com 48 px</li>
+      <li><svg class="ico"><use href="#i-check-c"/></svg>Fontes no próprio site</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= CHANGES ======================= -->
+<section class="cat" id="mudancas" aria-labelledby="mud-h">
+  <div class="wrap">
+    <div class="cat-head">
+      <h2 class="t-h1" id="mud-h">O que mudou e por quê</h2>
+      <p class="muted">A versão 1.x tinha cinco verdes com papéis parecidos, um acento azul-violeta sem relação com a marca, fundo creme com serifa (o visual que todo site gerado repete) e uma borda em cada cartão. A 2.0 corta o que confundia e dá a cada cor um único trabalho.</p>
+    </div>
+    <table class="tbl-doc">
+      <thead><tr><th scope="col">Área</th><th scope="col">Antes (1.x)</th><th scope="col">Agora (2.0)</th><th scope="col">Por quê</th></tr></thead>
+      <tbody>
+        <tr><td>Cores</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Cinco verdes, acento azul-violeta, azul de informação</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Mata para ação, Broto (o verde do logo) como campo, Ipê para atenção</td><td data-k="Por quê">Um papel por cor. O verde do logo aparece grande pela primeira vez. Ipê sinaliza “atenção” sem parecer erro.</td></tr>
+        <tr><td>Fundo e cartões</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Creme com superfícies quase iguais e borda em tudo</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Branco, faixas verde-folha, grupos separados por espaço</td><td data-k="Por quê">Sem borda obrigatória, a hierarquia vem do espaço e do tamanho, não de caixas.</td></tr>
+        <tr><td>Letras</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Fraunces e Source Serif nos títulos, Source Sans no texto</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Bricolage Grotesque nos títulos, Atkinson Hyperlegible Next no texto</td><td data-k="Por quê">Atkinson foi desenhada para baixa visão: I, l e 1 não se confundem. Bricolage dá voz forte sem serifa.</td></tr>
+        <tr><td>Forma</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Um raio igual para tudo</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> 12 campos, 20 cartões, 32 faixas e janelas, botões em pílula</td><td data-k="Por quê">O raio passa a dizer o tamanho e a importância da peça.</td></tr>
+        <tr><td>Navegação no celular</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Menu escondido no ícone de três linhas</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Barra inferior: Início, Projetos, Colaborar, Transparência</td><td data-k="Por quê">Os quatro destinos ficam à vista e ao alcance do polegar.</td></tr>
+        <tr><td>Início</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Missão primeiro, projetos em grade de cartões iguais</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Inscrições abertas primeiro, um projeto em destaque e os outros em lista</td><td data-k="Por quê">Quem chega quer saber se tem vaga. A missão vem logo depois.</td></tr>
+        <tr><td>Projeto</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Dados em uma linha só, separados por pontos</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Uma linha por dado, com ícone, e medidor de vagas</td><td data-k="Por quê">Quando, onde e para quem ficam fáceis de achar. “Restam 8 vagas” é mais claro que um número solto.</td></tr>
+        <tr><td>Inscrição</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Orientação de CadÚnico e CRAS, máscaras, erros específicos, telefone ou e-mail</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> No celular, uma pergunta por vez, revisão e protocolo no fim</td><td data-k="Por quê">O formulário longo começava a 2.500 px da tela. Uma pergunta por vez cabe na tela e mostra o progresso.</td></tr>
+        <tr><td>Painel admin</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Cartões de números</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> “Hoje”: lista do que precisa ser feito, com o botão da ação</td><td data-k="Por quê">A equipe quer saber o que fazer, não quantos registros existem.</td></tr>
+        <tr><td>Editor de projeto</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Etapas e regras em “Avançado”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Prévia ao vivo do formulário; no celular, botão “Ver como fica”</td><td data-k="Por quê">Quem cria a pergunta vê na hora como ela aparece para a família.</td></tr>
+        <tr><td>Páginas</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Caixa de texto grande</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Blocos: título, texto, imagem, botão</td><td data-k="Por quê">A equipe muda a página sem quebrar o layout e sem saber código.</td></tr>
+        <tr><td>Dados pessoais</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Versão do termo, CadÚnico mascarado, aviso na exportação</td><td data-k="Agora"><span class="verdict verdict--keep">Mantém</span> Igual, com o termo na tela de revisão</td><td data-k="Por quê">Já atendia à LGPD e ao projeto.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ======================= COLOURS ======================= -->
+<section class="cat cat--leaf" id="cores" aria-labelledby="cor-h">
+  <div class="wrap">
+    <div class="cat-head">
+      <h2 class="t-h1" id="cor-h">Cores</h2>
+      <p class="muted">Três cores de marca, cada uma com um trabalho. No tema escuro a Mata vira fundo de faixa e o Broto vira a cor de ação. Os números são o contraste do texto sobre a cor (mínimo 4,5:1 para texto e 3:1 para bordas e ícones).</p>
+    </div>
+    <table class="tbl-doc sw-table">
+      <thead><tr><th scope="col">Papel</th><th scope="col">Claro</th><th scope="col">Escuro</th><th scope="col">Uso e token</th></tr></thead>
+      <tbody>
+        <tr><td>Mata</td>
+          <td data-k="Claro"><span class="sw" style="background:#0E4D2C;color:#FFFFFF"><b>Aa 9,9:1</b>#0E4D2C</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#A8CF45;color:#16300A"><b>Aa 8,0:1</b>#A8CF45</span></td>
+          <td data-k="Uso">Botão principal, links, seleção, foco. <code>Primary</code></td></tr>
+        <tr><td>Broto</td>
+          <td data-k="Claro"><span class="sw" style="background:#A8CF45;color:#16300A"><b>Aa 8,0:1</b>#A8CF45</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#0E4D2C;color:#A8CF45"><b>Aa 5,5:1</b>#0E4D2C</span></td>
+          <td data-k="Uso">Faixa de abertura, “Inscrições abertas”, item ativo da navegação. Sempre fundo, nunca texto no claro. <code>Tertiary</code></td></tr>
+        <tr><td>Ipê</td>
+          <td data-k="Claro"><span class="sw" style="background:#F2C230;color:#2B2100"><b>Aa 9,5:1</b>#F2C230</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#F2C230;color:#2B2100"><b>Aa 9,5:1</b>#F2C230</span></td>
+          <td data-k="Uso">“Últimas vagas”, “Nova”, contadores. Pouco e raro. <code>Secondary</code></td></tr>
+        <tr><td>Aviso</td>
+          <td data-k="Claro"><span class="sw" style="background:#FFFFFF;color:#7A5A00"><b>Aa 6,4:1</b>#7A5A00</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#0F1A12;color:#F2C230"><b>Aa 10,6:1</b>#F2C230</span></td>
+          <td data-k="Uso">Título e ícone de avisos. Ocre no claro porque o ipê não tem contraste sobre branco. <code>Warning</code></td></tr>
+        <tr><td>Erro</td>
+          <td data-k="Claro"><span class="sw" style="background:#B3261E;color:#FFFFFF"><b>Aa 6,5:1</b>#B3261E</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#FFB4AB;color:#690005"><b>Aa 7,7:1</b>#FFB4AB</span></td>
+          <td data-k="Uso">Mensagens de erro, borda de campo inválido, excluir. <code>Error</code></td></tr>
+        <tr><td>Texto</td>
+          <td data-k="Claro"><span class="sw" style="background:#FFFFFF;color:#1B2A1F"><b>Aa 15:1</b>#1B2A1F</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#0F1A12;color:#E6EEDF"><b>Aa 15:1</b>#E6EEDF</span></td>
+          <td data-k="Uso">Texto principal. <code>TextPrimary</code></td></tr>
+        <tr><td>Texto de apoio</td>
+          <td data-k="Claro"><span class="sw" style="background:#FFFFFF;color:#4A5745"><b>Aa 7,7:1</b>#4A5745</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#0F1A12;color:#B4C2AC"><b>Aa 9,6:1</b>#B4C2AC</span></td>
+          <td data-k="Uso">Dicas, datas, legendas. <code>TextSecondary</code></td></tr>
+        <tr><td>Folha</td>
+          <td data-k="Claro"><span class="sw" style="background:#EEF5E0;color:#4A5745"><b>Aa 6,9:1</b>#EEF5E0</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#17241A;color:#B4C2AC"><b>Aa 8,6:1</b>#17241A</span></td>
+          <td data-k="Uso">Faixas de seção, menu lateral, grupos. Substitui a borda. <code>BackgroundGray</code>, <code>Surface</code> no escuro</td></tr>
+        <tr><td>Contorno de campo</td>
+          <td data-k="Claro"><span class="sw" style="background:#FFFFFF;color:#6B7564;border:2px solid #6B7564"><b>4,8:1</b>#6B7564</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#17241A;color:#8A9884;border:2px solid #8A9884"><b>5,3:1</b>#8A9884</span></td>
+          <td data-k="Uso">Borda de campos, caixas de marcação e botões contornados. <code>LinesInputs</code></td></tr>
+        <tr><td>Divisória</td>
+          <td data-k="Claro"><span class="sw" style="background:#C7D1BC;color:#1B2A1F"><b>Decorativa</b>#C7D1BC</span></td>
+          <td data-k="Escuro"><span class="sw" style="background:#3A4A3C;color:#E6EEDF"><b>Decorativa</b>#3A4A3C</span></td>
+          <td data-k="Uso">Só separa listas. Nada depende dela para ser entendido. <code>LinesDefault</code></td></tr>
+      </tbody>
+    </table>
+    <h3 class="t-h3 sub">Regras</h3>
+    <ul>
+      <li>O azul de informação saiu. Avisos neutros usam a cor Folha com ícone.</li>
+      <li>Sucesso é a própria Mata (Broto no escuro). Não existe um quarto verde.</li>
+      <li>Cor nunca é o único sinal: todo chip de situação tem ícone e texto.</li>
+      <li>Sombra só no que flutua: janela de diálogo, barra inferior, barra de salvar.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= TYPE ======================= -->
+<section class="cat" id="letras" aria-labelledby="let-h">
+  <div class="wrap">
+    <div class="cat-head">
+      <h2 class="t-h1" id="let-h">Letras</h2>
+      <p class="muted">Duas famílias com trabalhos diferentes. Bricolage Grotesque, pesada e fechada, só nos títulos grandes. Atkinson Hyperlegible Next em todo o resto, com texto base de 17 px. As duas sob licença SIL OFL e servidas pelo próprio site.</p>
+    </div>
+    <div class="spec-row"><div class="spec-meta"><strong>Display</strong>Bricolage 800, 48 a 100 px, entrelinha 0,9. Só na faixa de abertura.</div><div class="t-display" style="font-size:clamp(2.75rem,5vw + 1rem,4.5rem)">Tem vaga para você.</div></div>
+    <div class="spec-row"><div class="spec-meta"><strong>Título 1</strong>Bricolage 750, 32 a 44 px. <code>Typography.H1</code></div><div class="t-h1">Balé infantil</div></div>
+    <div class="spec-row"><div class="spec-meta"><strong>Título 2</strong>Bricolage 700, 28 px. <code>Typography.H2</code></div><div class="t-h2">Outros projetos com vagas</div></div>
+    <div class="spec-row"><div class="spec-meta"><strong>Título 3</strong>Atkinson 700, 20 px. <code>Typography.H3</code></div><div class="t-h3">Quando e onde</div></div>
+    <div class="spec-row"><div class="spec-meta"><strong>Texto</strong>Atkinson 400, 17 px, entrelinha 1,55. <code>Typography.Body1</code></div><div class="t-body" style="max-width:62ch">As aulas são gratuitas e acontecem na sede do PROAME. Traga a criança com roupa confortável e uma garrafa de água.</div></div>
+    <div class="spec-row"><div class="spec-meta"><strong>Texto menor</strong>Atkinson 400, 15 px. <code>Typography.Body2</code></div><div class="t-small">Publicado em 14 de março de 2026</div></div>
+    <div class="spec-row"><div class="spec-meta"><strong>Legenda</strong>Atkinson 400, 14 px. Menor tamanho permitido. <code>Typography.Caption</code></div><div class="t-caption">PDF, 320 KB</div></div>
+    <div class="spec-row"><div class="spec-meta"><strong>Legibilidade</strong>Formas que não se confundem: I maiúsculo, l minúsculo e 1; O e 0.</div><div class="glyphs" aria-label="Exemplo de letras: I l 1 O 0 rn m">Il1 O0 rn m</div></div>
+  </div>
+</section>
+
+<!-- ======================= SHAPE / SPACE / ELEVATION / MOTION ======================= -->
+<section class="cat cat--leaf" id="forma" aria-labelledby="for-h">
+  <div class="wrap">
+    <div class="cat-head">
+      <h2 class="t-h1" id="for-h">Forma, espaço, camadas e movimento</h2>
+    </div>
+    <h3 class="t-h3 sub" style="margin-top:0">Raios</h3>
+    <div class="shapes">
+      <div class="shape" style="border-radius:12px">12 px campos</div>
+      <div class="shape" style="border-radius:20px">20 px cartões</div>
+      <div class="shape" style="border-radius:32px">32 px faixas e janelas</div>
+      <div class="shape" style="border-radius:999px;justify-content:center;align-items:center;height:56px">Pílula: botões e chips</div>
+    </div>
+    <p class="muted" style="margin-top:12px"><code>LayoutProperties.DefaultBorderRadius = "12px"</code>; cartões e janelas por classe utilitária do tema.</p>
+
+    <h3 class="t-h3 sub">Espaço (passo de 4 px)</h3>
+    <div class="spacing">
+      <div><span style="width:4px"></span>4</div><div><span style="width:8px"></span>8</div><div><span style="width:12px"></span>12</div><div><span style="width:16px"></span>16 margem do celular</div><div><span style="width:24px"></span>24 margem do computador</div><div><span style="width:32px"></span>32</div><div><span style="width:48px"></span>48 alvo de toque</div><div><span style="width:72px"></span>72 entre seções</div>
+    </div>
+
+    <h3 class="t-h3 sub">Camadas</h3>
+    <div class="elev">
+      <div class="elev-flat"><strong>Plano</strong><br><span class="t-small">Cor de fundo diferente, sem sombra. Usado em quase tudo. <code>Elevation="0"</code></span></div>
+      <div class="elev-float"><strong>Flutuante</strong><br><span class="t-small">Sombra só para o que fica sobre o conteúdo. <code>Elevation="8"</code></span></div>
+    </div>
+
+    <h3 class="t-h3 sub">Movimento</h3>
+    <p style="max-width:68ch">200 ms com curva de desaceleração para o que responde a um toque: abrir, marcar, trocar de pergunta. Nenhuma animação automática além do carregamento. Com “reduzir movimento” ligado no aparelho, tudo fica instantâneo e o carregamento vira uma cor fixa.</p>
+  </div>
+</section>
+
+<!-- ======================= COMPONENTS ======================= -->
+<section class="cat" id="componentes" aria-labelledby="comp-h">
+  <div class="wrap">
+    <div class="cat-head">
+      <h2 class="t-h1" id="comp-h">Componentes</h2>
+      <p class="muted">Cada peça com seus estados e o componente MudBlazor que a implementa. Os nomes de parâmetros foram conferidos na documentação da versão 9 e serão conferidos de novo na 9.14 antes do código.</p>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Botões</h3><p>Pílula com 48 px de altura. Um botão cheio por tela. O texto diz o que acontece.</p><code>MudButton Variant.Filled | Outlined | Text, Color.Primary</code></div>
+      <div class="comp-demo">
+        <button class="btn btn--filled" type="button">Quero me inscrever</button>
+        <button class="btn btn--tonal" type="button">Salvar comprovante</button>
+        <button class="btn btn--outlined" type="button">Voltar</button>
+        <button class="btn btn--text" type="button">Ler o termo</button>
+        <button class="btn btn--filled" type="button" aria-busy="true"><span class="spin" aria-hidden="true"></span>Enviando…</button>
+        <button class="btn" type="button" disabled>Inscrições encerradas</button>
+        <button class="btn btn--danger" type="button">Excluir edital</button>
+        <button class="btn btn--icon btn--outlined" type="button" aria-label="Editar"><svg class="ico"><use href="#i-edit"/></svg></button>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Situação do projeto</h3><p>Ícone e texto, sempre. Não são clicáveis.</p><code>MudChip T="string" Color.Tertiary | Secondary, Variant.Outlined</code></div>
+      <div class="comp-demo">
+        <span class="chip chip--open"><svg class="ico"><use href="#i-check-c"/></svg>Inscrições abertas</span>
+        <span class="chip chip--last"><svg class="ico"><use href="#i-warn"/></svg>Últimas vagas</span>
+        <span class="chip chip--soon"><svg class="ico"><use href="#i-clock"/></svg>Em breve</span>
+        <span class="chip chip--closed"><svg class="ico"><use href="#i-lock"/></svg>Encerrado</span>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Campo de texto</h3><p>Rótulo sempre visível acima do campo. Erro diz o que falta e como corrigir.</p><code>MudTextField Variant.Outlined, ShrinkLabel, Mask, HelperText, Error, ErrorText</code></div>
+      <div class="comp-demo col">
+        <div class="field"><label for="c-nome">Nome completo</label><input class="input" id="c-nome" value="Maria Aparecida Souza"></div>
+        <div class="field"><label for="c-tel">Telefone com DDD</label><input class="input" id="c-tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="c-tel-e"><span class="err" id="c-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
+        <div class="field"><label for="c-cad">Número do CadÚnico <span class="opt-tag">(se tiver)</span></label><input class="input" id="c-cad" placeholder="000.00000.00-0" aria-describedby="c-cad-h"><span class="help" id="c-cad-h">Está no cartão do Bolsa Família ou no comprovante do CRAS.</span></div>
+        <div class="field"><label for="c-dis">Projeto</label><input class="input" id="c-dis" value="Balé infantil" disabled></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Escolha única curta</h3><p>Até quatro opções curtas. Mais que isso vira lista de opções.</p><code>MudToggleGroup T="string" SelectionMode.SingleSelection, CheckMark</code></div>
+      <div class="comp-demo">
+        <div class="seg" role="radiogroup" aria-label="Turno">
+          <button type="button" role="radio" aria-checked="false">Manhã</button>
+          <button type="button" role="radio" aria-checked="true"><svg class="ico"><use href="#i-check"/></svg>Tarde</button>
+          <button type="button" role="radio" aria-checked="false">Noite</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Caixa de marcação</h3><p>A linha inteira é o alvo de toque, com no mínimo 48 px.</p><code>MudCheckBox T="bool" Size.Large, Label</code></div>
+      <div class="comp-demo col">
+        <label class="check"><input type="checkbox" checked><span>Concordo que o PROAME use estes dados para a inscrição, conforme o termo (versão 2026-11).</span></label>
+        <label class="check"><input type="checkbox"><span>Quero receber avisos de novos projetos.</span></label>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Cartões de escolha</h3><p>Para a primeira decisão de um fluxo, como o tipo de ajuda em Colaborar.</p><code>MudToggleGroup com MudToggleItem de conteúdo próprio (ou MudRadioGroup)</code></div>
+      <div class="comp-demo col">
+        <div class="tiles" data-tiles>
+          <button class="tile" type="button" aria-pressed="false"><svg class="ico"><use href="#i-money"/></svg>Doação em dinheiro<small>Pix ou depósito</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
+          <button class="tile" type="button" aria-pressed="true"><svg class="ico"><use href="#i-basket"/></svg>Cesta básica<small>Entrega na sede</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Avisos</h3><p>Sem azul. Título curto e o que fazer.</p><code>MudAlert Severity.Normal | Success | Warning | Error, Variant.Text</code></div>
+      <div class="comp-demo col">
+        <div class="note" role="note"><svg class="ico"><use href="#i-info"/></svg><div><strong>Não sabe se tem CadÚnico?</strong>Procure o CRAS mais perto de casa. A inscrição pode ser feita sem ele.</div></div>
+        <div class="note note--ok" role="status"><svg class="ico"><use href="#i-check-c"/></svg><div><strong>Edital publicado</strong>Ele já aparece em Transparência.</div></div>
+        <div class="note note--warn"><svg class="ico"><use href="#i-warn"/></svg><div><strong>Arquivo grande</strong>Este PDF tem 6,2 MB. O limite configurado é 5 MB.</div></div>
+        <div class="note note--err" role="alert"><svg class="ico"><use href="#i-err"/></svg><div><strong>Não foi possível enviar</strong>Verifique a conexão e toque em “Enviar inscrição” de novo. Nada foi perdido.</div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Medidor de vagas</h3><p>Frase primeiro, barra depois. A barra sozinha não informa.</p><code>MudProgressLinear Value, Max, Rounded, Size.Large + MudText</code></div>
+      <div class="comp-demo col">
+        <div class="meter"><div class="meter-txt"><strong>Restam 8 vagas</strong><span class="muted">12 de 20 preenchidas</span></div><div class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="20" aria-valuenow="12" aria-label="Vagas preenchidas"><span style="width:60%"></span></div></div>
+        <div class="meter"><div class="meter-txt"><strong>Restam 2 vagas</strong><span class="muted">18 de 20 preenchidas</span></div><div class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="20" aria-valuenow="18" aria-label="Vagas preenchidas"><span style="width:90%"></span></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Carregando, vazio e erro</h3><p>Esqueleto do formato real. Vazio convida a agir. Erro diz o que fazer.</p><code>MudSkeleton SkeletonType.Rectangle | Text; componente ProameEmptyState</code></div>
+      <div class="comp-demo">
+        <div style="display:flex;flex-direction:column;gap:10px;width:260px" aria-label="Carregando projetos" role="status">
+          <div class="skel" style="height:140px;border-radius:20px"></div>
+          <div class="skel" style="height:22px;width:70%"></div>
+          <div class="skel" style="height:18px;width:50%"></div>
+        </div>
+        <div class="empty"><div class="empty-art" aria-hidden="true"></div><p class="t-h3" style="margin:0">Nenhuma inscrição nova</p><p class="muted" style="margin:0">Quando alguém se inscrever, ela aparece aqui.</p><button class="btn btn--tonal" type="button">Ver projetos</button></div>
+        <div class="empty"><p class="t-h3" style="margin:0">Não foi possível carregar os projetos</p><p class="muted" style="margin:0">Verifique a conexão com a internet e tente de novo.</p><button class="btn btn--filled" type="button">Tentar de novo</button></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Confirmação</h3><p>Pergunta no título, consequência no texto, a ação repete o verbo.</p><code>MudMessageBox (ou IDialogService.ShowMessageBoxAsync)</code></div>
+      <div class="comp-demo">
+        <div class="scrim">
+          <div class="dialog" role="dialog" aria-modal="false" aria-labelledby="dlg-h">
+            <p class="t-h2" id="dlg-h">Excluir o edital 03/2026?</p>
+            <p>O PDF sai da página Transparência. Quem já baixou continua com a cópia. Não dá para desfazer.</p>
+            <div class="dialog-actions"><button class="btn btn--text" type="button">Cancelar</button><button class="btn btn--danger" type="button">Excluir edital</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Barra de navegação inferior</h3><p>Só no celular, área pública. Quatro destinos com ícone e nome. Componente próprio, porque o MudBlazor não tem um.</p><code>ProameBottomNav: MudPaper Elevation="8" + MudButton (custom)</code></div>
+      <div class="comp-demo col">
+        <nav class="bnav bnav-float" aria-label="Exemplo de navegação">
+          <button type="button" aria-current="page"><span class="pill"><svg class="ico"><use href="#i-home"/></svg></span>Início</button>
+          <button type="button"><span class="pill"><svg class="ico"><use href="#i-apps"/></svg></span>Projetos</button>
+          <button type="button"><span class="pill"><svg class="ico"><use href="#i-heart"/></svg></span>Colaborar</button>
+          <button type="button"><span class="pill"><svg class="ico"><use href="#i-doc"/></svg></span>Transparência</button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- MudSnackbar -->
+    <div class="comp" id="c-snack">
+      <div class="comp-info"><h3 class="t-h3">Aviso rápido</h3><p>Confirma o que acabou de acontecer, com uma ação para desfazer quando faz sentido. Some sozinho depois de alguns segundos. No celular, fica acima da barra inferior.</p><code>ISnackbar.Add(..., Severity.Normal, c =&gt; c.Action = "Desfazer")</code></div>
+      <div class="comp-demo col">
+        <div class="snack snack--demo" role="status"><span class="msg">Edital publicado.</span><button class="btn btn--text" type="button">Desfazer</button></div>
+      </div>
+    </div>
+
+    <!-- MudFileUpload -->
+    <div class="comp" id="c-file">
+      <div class="comp-info"><h3 class="t-h3">Escolher arquivo PDF</h3><p>Botão que abre o seletor do aparelho. Depois de escolher, mostra o nome e o tamanho, com opção de remover. O limite vem das configurações.</p><code>MudFileUpload T="IBrowserFile" Accept=".pdf" + ActivatorContent</code></div>
+      <div class="comp-demo col">
+        <div class="file-pick">
+          <label class="btn btn--outlined"><svg class="ico"><use href="#i-doc"/></svg>Escolher PDF<input type="file" accept="application/pdf" class="vh"></label>
+          <span class="help">Só PDF, até 10 MB.</span>
+        </div>
+        <div class="file-chosen"><svg class="ico"><use href="#i-doc"/></svg><span class="txt">edital-03-2026.pdf<span>1,2 MB</span></span><button class="btn btn--icon" type="button" aria-label="Remover arquivo edital-03-2026.pdf"><svg class="ico"><use href="#i-close"/></svg></button></div>
+        <span class="err"><svg class="ico ico--s"><use href="#i-err"/></svg>O arquivo tem 14 MB. Escolha um PDF de até 10 MB.</span>
+      </div>
+    </div>
+
+    <!-- MudAppBar (public, desktop) -->
+    <div class="comp" id="c-pubtop">
+      <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os quatro destinos da área pública. Em telas de até 720 px ela some e a barra de navegação inferior assume.</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
+      <div class="comp-demo col">
+        <header class="pub-top"><div class="in">
+          <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+          <nav class="pub-nav" aria-label="Área pública (exemplo)"><a href="#c-pubtop">Início</a><a href="#c-pubtop">Projetos</a><a href="#c-pubtop">Colaborar</a><a href="#c-pubtop" aria-current="page">Transparência</a></nav>
+        </div></header>
+        <span class="help">Com a janela estreita, esta barra fica escondida, como no aplicativo.</span>
+      </div>
+    </div>
+
+    <!-- Public footer -->
+    <div class="comp" id="c-pubfoot">
+      <div class="comp-info"><h3 class="t-h3">Rodapé público</h3><p>Logo, onde fica o PROAME e os links de acessibilidade e privacidade. No celular, ganha espaço extra para não ficar atrás da barra inferior.</p><code>MudPaper Elevation="0" Class="pub-foot" + MudLink</code></div>
+      <div class="comp-demo col">
+        <footer class="pub-foot pub-foot--demo"><div class="in">
+          <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+          <p>PROAME · Gama, Distrito Federal</p>
+          <nav aria-label="Rodapé (exemplo)"><a href="#c-pubfoot">Acessibilidade</a><a href="#c-pubfoot">Termo de privacidade</a></nav>
+        </div></footer>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PUBLIC SCREENS ======================= -->
+<section class="cat cat--leaf" id="telas" aria-labelledby="tel-h">
+  <div class="wrap">
+    <div class="cat-head">
+      <h2 class="t-h1" id="tel-h">Telas do celular</h2>
+      <p class="muted">Como as páginas públicas ficam no celular, que é onde a maioria das famílias acessa. No computador, a barra inferior vira um menu no topo e o conteúdo ganha duas colunas.</p>
+    </div>
+    <div class="screens">
+
+      <!-- Home -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME"></div>
+          <div class="p-hero">
+            <p class="hero-h">Tem vaga para você.</p>
+            <p>Três projetos gratuitos com inscrições abertas em Gama. A inscrição é feita pelo celular.</p>
+            <button class="btn btn--filled" type="button">Ver projetos abertos</button>
+          </div>
+          <div class="p-body" style="padding-top:20px">
+            <div class="feat">
+              <div class="ph ph--a" role="img" aria-label="Foto do projeto Balé infantil"></div>
+              <span class="chip chip--open" style="align-self:flex-start"><svg class="ico"><use href="#i-check-c"/></svg>Inscrições abertas</span>
+              <p class="t-h2" style="margin:0">Balé infantil</p>
+              <ul class="facts">
+                <li><svg class="ico"><use href="#i-cal"/></svg><span>Terças e quintas, das 14h às 15h30</span></li>
+                <li><svg class="ico"><use href="#i-group"/></svg><span>Crianças de 6 a 12 anos</span></li>
+              </ul>
+              <div class="meter"><div class="meter-txt"><strong>Restam 8 vagas</strong><span class="muted">de 20</span></div><div class="meter-bar" aria-hidden="true"><span style="width:60%"></span></div></div>
+              <button class="btn btn--filled btn--block" type="button">Quero me inscrever</button>
+            </div>
+            <p class="t-h3" style="margin:8px 0 0">Outros projetos</p>
+            <ul class="rows">
+              <li><a class="row-link" href="#telas"><span class="ph ph--b thumb" aria-hidden="true"></span><span class="txt"><span class="ttl">Futebol de base</span><span class="chip chip--last" style="align-self:flex-start"><svg class="ico"><use href="#i-warn"/></svg>Últimas vagas</span></span><svg class="ico ico-end"><use href="#i-chev"/></svg></a></li>
+              <li><a class="row-link" href="#telas"><span class="ph ph--c thumb" aria-hidden="true"></span><span class="txt"><span class="ttl">Informática básica</span><span class="chip chip--open" style="align-self:flex-start"><svg class="ico"><use href="#i-check-c"/></svg>Inscrições abertas</span></span><svg class="ico ico-end"><use href="#i-chev"/></svg></a></li>
+              <li><a class="row-link" href="#telas"><span class="ph ph--d thumb" aria-hidden="true"></span><span class="txt"><span class="ttl">Costura criativa</span><span class="chip chip--soon" style="align-self:flex-start"><svg class="ico"><use href="#i-clock"/></svg>Em breve</span></span><svg class="ico ico-end"><use href="#i-chev"/></svg></a></li>
+            </ul>
+            <div class="mission">
+              <p class="t-h3">Quem somos</p>
+              <p>Uma organização social de Gama (DF). Oferecemos cursos, esporte e apoio às famílias da comunidade.</p>
+              <a href="#telas">Conheça o PROAME</a>
+            </div>
+          </div>
+          <nav class="bnav" aria-label="Navegação (exemplo)">
+            <button type="button" aria-current="page"><span class="pill"><svg class="ico"><use href="#i-home"/></svg></span>Início</button>
+            <button type="button"><span class="pill"><svg class="ico"><use href="#i-apps"/></svg></span>Projetos</button>
+            <button type="button"><span class="pill"><svg class="ico"><use href="#i-heart"/></svg></span>Colaborar</button>
+            <button type="button"><span class="pill"><svg class="ico"><use href="#i-doc"/></svg></span>Transparência</button>
+          </nav>
+        </div>
+        <figcaption><strong>Início</strong>A faixa verde do logo é o único elemento ousado. Vagas abertas vêm antes da missão; um projeto em destaque, os outros em lista.</figcaption>
+      </figure>
+
+      <!-- Project -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><button class="btn btn--icon" type="button" aria-label="Voltar"><svg class="ico"><use href="#i-back"/></svg></button><span class="grow">Projeto</span></div>
+          <div class="p-body">
+            <div class="ph ph--a" role="img" aria-label="Foto do projeto Balé infantil"></div>
+            <span class="chip chip--open" style="align-self:flex-start"><svg class="ico"><use href="#i-check-c"/></svg>Inscrições abertas</span>
+            <p class="t-h1" style="font-size:2.25rem;margin:0">Balé infantil</p>
+            <p style="margin:0">Aulas de balé clássico para crianças, com apresentação para as famílias no fim do semestre.</p>
+            <ul class="facts">
+              <li><svg class="ico"><use href="#i-cal"/></svg><span><span class="k">Quando</span>Terças e quintas, das 14h às 15h30</span></li>
+              <li><svg class="ico"><use href="#i-place"/></svg><span><span class="k">Onde</span>Sede do PROAME, Setor Leste, Gama</span></li>
+              <li><svg class="ico"><use href="#i-group"/></svg><span><span class="k">Para quem</span>Crianças de 6 a 12 anos</span></li>
+              <li><svg class="ico"><use href="#i-today"/></svg><span><span class="k">Inscrições até</span>20 de dezembro</span></li>
+            </ul>
+            <div class="meter"><div class="meter-txt"><strong>Restam 8 vagas</strong><span class="muted">12 de 20 preenchidas</span></div><div class="meter-bar" aria-hidden="true"><span style="width:60%"></span></div></div>
+            <div class="note" role="note"><svg class="ico"><use href="#i-info"/></svg><div>A inscrição leva uns 5 minutos. Tenha em mãos o CPF do responsável.</div></div>
+          </div>
+          <div class="p-sticky"><button class="btn btn--filled" type="button">Quero me inscrever</button></div>
+        </div>
+        <figcaption><strong>Página do projeto</strong>Uma linha por dado, com ícone. O botão fica preso no rodapé enquanto a pessoa lê.</figcaption>
+      </figure>
+
+      <!-- Signup question -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><button class="btn btn--icon" type="button" aria-label="Sair da inscrição"><svg class="ico"><use href="#i-close"/></svg></button><span class="grow">Inscrição: Balé infantil</span></div>
+          <div class="p-body">
+            <div class="progress-top"><span class="t-small muted">Pergunta 3 de 7</span><div class="meter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="3" aria-label="Progresso da inscrição"><span style="width:43%"></span></div></div>
+            <p class="q" style="margin:8px 0 0">Qual é o telefone para falar com você?</p>
+            <p class="muted" style="margin:0">Vamos usar só para avisar sobre a inscrição.</p>
+            <div class="field"><label for="s-tel">Telefone com DDD</label><input class="input" id="s-tel" inputmode="tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="s-tel-e"><span class="err" id="s-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
+            <button class="btn btn--text" type="button" style="align-self:flex-start">Não tenho telefone, prefiro e-mail</button>
+          </div>
+          <div class="p-sticky"><button class="btn btn--outlined" type="button">Voltar</button><button class="btn btn--filled" type="button">Continuar</button></div>
+        </div>
+        <figcaption><strong>Inscrição, uma pergunta por vez</strong>A pergunta é o título. O erro aparece ao sair do campo e some assim que o número fica certo.</figcaption>
+      </figure>
+
+      <!-- Review -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><button class="btn btn--icon" type="button" aria-label="Voltar"><svg class="ico"><use href="#i-back"/></svg></button><span class="grow">Inscrição: Balé infantil</span></div>
+          <div class="p-body">
+            <p class="q" style="margin:0">Confira antes de enviar</p>
+            <ul class="review">
+              <li><span class="txt"><span class="k">Nome da criança</span>Ana Clara Souza</span><button class="btn btn--icon" type="button" aria-label="Alterar nome da criança"><svg class="ico"><use href="#i-edit"/></svg></button></li>
+              <li><span class="txt"><span class="k">Responsável</span>Maria Aparecida Souza</span><button class="btn btn--icon" type="button" aria-label="Alterar responsável"><svg class="ico"><use href="#i-edit"/></svg></button></li>
+              <li><span class="txt"><span class="k">Telefone</span>(61) 9 8123-4567</span><button class="btn btn--icon" type="button" aria-label="Alterar telefone"><svg class="ico"><use href="#i-edit"/></svg></button></li>
+              <li><span class="txt"><span class="k">CadÚnico</span>Termina em 41-0</span><button class="btn btn--icon" type="button" aria-label="Alterar CadÚnico"><svg class="ico"><use href="#i-edit"/></svg></button></li>
+            </ul>
+            <label class="check"><input type="checkbox" checked><span>Concordo que o PROAME use estes dados só para esta inscrição, conforme o termo de privacidade (versão 2026-11).</span></label>
+            <button class="btn btn--text" type="button" style="align-self:flex-start">Ler o termo de privacidade</button>
+          </div>
+          <div class="p-sticky"><button class="btn btn--filled" type="button">Enviar inscrição</button></div>
+        </div>
+        <figcaption><strong>Revisão e consentimento</strong>Cada dado pode ser alterado sem recomeçar. O consentimento registra a versão do termo, como na v3.</figcaption>
+      </figure>
+
+      <!-- Confirmation -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-body" style="padding-top:28px">
+            <span class="done-mark" aria-hidden="true"><svg class="ico"><use href="#i-check"/></svg></span>
+            <p class="t-h1" style="font-size:2.5rem;margin:0">Inscrição enviada</p>
+            <div class="protocol"><span class="t-small muted">Número do protocolo</span><b>PRO-2026-0142</b></div>
+            <p class="t-h3" style="margin:4px 0 0">O que acontece agora</p>
+            <ol class="steps">
+              <li><span>A equipe confere os dados em até 5 dias úteis.</span></li>
+              <li><span>Você recebe uma mensagem no telefone (61) 9 8123-4567.</span></li>
+              <li><span>No primeiro dia, leve um documento com foto da criança.</span></li>
+            </ol>
+          </div>
+          <div class="p-sticky" style="flex-direction:column"><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-down"/></svg>Salvar comprovante</button><button class="btn btn--text" type="button">Voltar ao início</button></div>
+        </div>
+        <figcaption><strong>Confirmação</strong>Protocolo para guardar e os próximos passos, em ordem. A família sabe o que esperar.</figcaption>
+      </figure>
+
+      <!-- Colaborar -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME"></div>
+          <div class="p-body">
+            <p class="t-h1" style="font-size:2.25rem;margin:0">Como você quer ajudar?</p>
+            <div class="tiles" data-tiles>
+              <button class="tile" type="button" aria-pressed="false"><svg class="ico"><use href="#i-money"/></svg>Doação em dinheiro<small>Pix ou depósito</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
+              <button class="tile" type="button" aria-pressed="true"><svg class="ico"><use href="#i-basket"/></svg>Cesta básica<small>Entrega na sede</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
+              <button class="tile" type="button" aria-pressed="false"><svg class="ico"><use href="#i-tool"/></svg>Mão de obra ou serviço<small>Reparos, transporte</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
+              <button class="tile" type="button" aria-pressed="false"><svg class="ico"><use href="#i-school"/></svg>Dar uma formação<small>Aula ou oficina</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
+            </div>
+            <div class="field"><label for="k-nome">Seu nome</label><input class="input" id="k-nome"></div>
+            <div class="field"><label for="k-cont">Telefone ou e-mail</label><input class="input" id="k-cont" aria-describedby="k-cont-h"><span class="help" id="k-cont-h">Usamos só para combinar a entrega.</span></div>
+            <div class="field"><label for="k-obs">Observação <span class="opt-tag">(opcional)</span></label><textarea class="input" id="k-obs" placeholder="Quantas cestas, melhor dia para entregar"></textarea></div>
+          </div>
+          <div class="p-sticky"><button class="btn btn--filled" type="button">Enviar oferta</button></div>
+        </div>
+        <figcaption><strong>Colaborar</strong>Primeiro o tipo de ajuda, depois só três campos. O texto de privacidade fala apenas do contato, sem CadÚnico nem endereço.</figcaption>
+      </figure>
+
+      <!-- Transparência -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME"></div>
+          <div class="p-body">
+            <p class="t-h1" style="font-size:2.25rem;margin:0">Transparência</p>
+            <p class="muted" style="margin:0">Editais são os documentos públicos em que o PROAME anuncia parcerias, compras e seleções.</p>
+            <div class="year"><p class="t-h2" style="margin:0">2026</p><span class="t-small muted">3 editais</span></div>
+            <div>
+              <div class="doc"><div class="doc-head"><svg class="ico"><use href="#i-doc"/></svg><div><strong>Edital de chamamento 03/2026</strong><span class="t-small muted" style="display:block">Publicado em 14 de março</span></div></div><button class="btn btn--outlined" type="button" style="align-self:flex-start"><svg class="ico"><use href="#i-down"/></svg>Baixar PDF (320 KB)</button></div>
+              <div class="doc"><div class="doc-head"><svg class="ico"><use href="#i-doc"/></svg><div><strong>Prestação de contas 2025</strong><span class="t-small muted" style="display:block">Publicado em 28 de fevereiro</span></div></div><button class="btn btn--outlined" type="button" style="align-self:flex-start"><svg class="ico"><use href="#i-down"/></svg>Baixar PDF (1,4 MB)</button></div>
+            </div>
+            <button class="acc" type="button" aria-expanded="false">2025 (4 editais)<svg class="ico"><use href="#i-more"/></svg></button>
+          </div>
+          <nav class="bnav" aria-label="Navegação (exemplo)">
+            <button type="button"><span class="pill"><svg class="ico"><use href="#i-home"/></svg></span>Início</button>
+            <button type="button"><span class="pill"><svg class="ico"><use href="#i-apps"/></svg></span>Projetos</button>
+            <button type="button"><span class="pill"><svg class="ico"><use href="#i-heart"/></svg></span>Colaborar</button>
+            <button type="button" aria-current="page"><span class="pill"><svg class="ico"><use href="#i-doc"/></svg></span>Transparência</button>
+          </nav>
+        </div>
+        <figcaption><strong>Transparência</strong>Editais agrupados por ano, o mais recente aberto. O botão já diz o tamanho do arquivo. Um único estado por edital: publicado aparece, rascunho não.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= ADMIN ======================= -->
+<section class="cat" id="admin" aria-labelledby="adm-h">
+  <div class="wrap">
+    <div class="cat-head">
+      <h2 class="t-h1" id="adm-h">Administração</h2>
+      <p class="muted">A equipe do PROAME precisa resolver as coisas sozinha. O painel mostra o que fazer hoje, o editor mostra o resultado enquanto se edita, e as páginas são montadas com blocos. Reduza a janela para ver as versões de celular.</p>
+    </div>
+
+    <!-- Today -->
+    <figure class="wide-fig">
+      <div class="desk">
+        <div class="m-top"><img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME"><button class="btn btn--icon" type="button" aria-label="Abrir menu"><svg class="ico"><use href="#i-menu"/></svg></button></div>
+        <div class="shell">
+          <nav class="side" aria-label="Administração (exemplo)">
+            <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+            <a class="nav-i" href="#admin" aria-current="page"><svg class="ico"><use href="#i-today"/></svg>Hoje</a>
+            <p class="grp">Pessoas</p>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-inbox"/></svg>Inscrições<span class="badge">3</span></a>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-heart"/></svg>Ofertas<span class="badge">1</span></a>
+            <p class="grp">Conteúdo</p>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-apps"/></svg>Projetos</a>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-text"/></svg>Páginas</a>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-doc"/></svg>Editais</a>
+            <p class="grp">Sistema</p>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-person"/></svg>Administradores</a>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-gear"/></svg>Configurações</a>
+          </nav>
+          <div class="main">
+            <div class="main-top"><div><p class="t-h1" style="margin:0">Hoje</p><p class="muted" style="margin:0">Sexta-feira, 5 de dezembro</p></div><button class="btn btn--filled" type="button"><svg class="ico"><use href="#i-add"/></svg>Novo projeto</button></div>
+            <div class="today">
+              <div>
+                <p class="t-h3" style="margin:0 0 10px">Para fazer</p>
+                <ul class="tasks">
+                  <li><span class="dot dot--warn"><svg class="ico"><use href="#i-inbox"/></svg></span><span class="txt"><strong>3 inscrições para revisar</strong><span>Balé infantil, a mais antiga de 2 dias atrás</span></span><button class="btn btn--tonal" type="button">Revisar</button></li>
+                  <li><span class="dot dot--warn"><svg class="ico"><use href="#i-basket"/></svg></span><span class="txt"><strong>1 oferta de cesta básica sem resposta</strong><span>Recebida há 2 dias</span></span><button class="btn btn--tonal" type="button">Responder</button></li>
+                  <li><span class="dot"><svg class="ico"><use href="#i-doc"/></svg></span><span class="txt"><strong>Edital de março ainda é rascunho</strong><span>Não aparece em Transparência</span></span><button class="btn btn--tonal" type="button">Publicar</button></li>
+                  <li><span class="dot"><svg class="ico"><use href="#i-clock"/></svg></span><span class="txt"><strong>Inscrições do Futebol de base fecham em 3 dias</strong><span>Restam 2 vagas</span></span><button class="btn btn--text" type="button">Ver projeto</button></li>
+                </ul>
+              </div>
+              <div class="mini">
+                <p class="t-h3" style="margin:0">Vagas nos projetos abertos</p>
+                <div class="meter"><div class="meter-txt"><strong>Balé infantil</strong><span class="muted">12 de 20</span></div><div class="meter-bar" aria-hidden="true"><span style="width:60%"></span></div></div>
+                <div class="meter"><div class="meter-txt"><strong>Futebol de base</strong><span class="muted">18 de 20</span></div><div class="meter-bar" aria-hidden="true"><span style="width:90%"></span></div></div>
+                <div class="meter"><div class="meter-txt"><strong>Informática básica</strong><span class="muted">5 de 15</span></div><div class="meter-bar" aria-hidden="true"><span style="width:33%"></span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Painel “Hoje”</strong>Cada linha é uma tarefa com o botão que a resolve. Menu agrupado por assunto, como na v3, com contadores em ipê. No celular, o menu vai para o botão do topo. <code>MudNavMenu, MudNavGroup, MudNavLink, MudList, MudBadge</code></figcaption>
+    </figure>
+
+    <!-- Project editor -->
+    <figure class="wide-fig">
+      <div class="desk">
+        <div class="main">
+          <div class="main-top"><div><p class="t-h2" style="margin:0">Balé infantil</p><p class="muted" style="margin:0">Rascunho salvo há 1 minuto</p></div>
+            <div class="seg ed-toggle" role="group" aria-label="Modo do editor" data-edtoggle>
+              <button type="button" aria-pressed="true" data-view="edit"><svg class="ico"><use href="#i-check"/></svg>Editar</button>
+              <button type="button" aria-pressed="false" data-view="preview"><svg class="ico"><use href="#i-check"/></svg>Ver como fica</button>
+            </div>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Etapas do projeto">
+            <button type="button" role="tab" aria-selected="false">1. Sobre</button>
+            <button type="button" role="tab" aria-selected="false">2. Datas e vagas</button>
+            <button type="button" role="tab" aria-selected="true">3. Perguntas</button>
+            <button type="button" role="tab" aria-selected="false">4. Publicar</button>
+          </div>
+          <div class="editor" data-view="edit" data-editor>
+            <div class="ed-pane" style="display:flex;flex-direction:column;gap:16px;min-width:0">
+              <ul class="fields-list" aria-label="Perguntas do formulário">
+                <li class="f-row"><svg class="ico handle"><use href="#i-drag"/></svg><span class="txt"><strong>Nome da criança</strong><span>Texto curto, obrigatória</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Nome da criança"><svg class="ico"><use href="#i-edit"/></svg></button></li>
+                <li class="f-row"><svg class="ico handle"><use href="#i-drag"/></svg><span class="txt"><strong>Idade</strong><span>Número de 6 a 12, obrigatória</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Idade"><svg class="ico"><use href="#i-edit"/></svg></button></li>
+                <li class="f-row" aria-current="true"><svg class="ico handle"><use href="#i-drag"/></svg><span class="txt"><strong>Telefone para falar com você</strong><span>Telefone, obrigatória, aceita e-mail</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Telefone"><svg class="ico"><use href="#i-edit"/></svg></button></li>
+                <li class="f-row"><svg class="ico handle"><use href="#i-drag"/></svg><span class="txt"><strong>Turno preferido</strong><span>Escolha única: Manhã, Tarde</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Turno preferido"><svg class="ico"><use href="#i-edit"/></svg></button></li>
+              </ul>
+              <button class="btn btn--outlined" type="button" style="align-self:flex-start"><svg class="ico"><use href="#i-add"/></svg>Adicionar pergunta</button>
+              <div class="field"><label for="e-q">Pergunta</label><input class="input" id="e-q" value="Qual é o telefone para falar com você?"></div>
+              <div class="field"><label for="e-h">Explicação abaixo da pergunta <span class="opt-tag">(opcional)</span></label><input class="input" id="e-h" value="Vamos usar só para avisar sobre a inscrição."></div>
+              <label class="check"><input type="checkbox" checked><span>Permitir e-mail no lugar do telefone</span></label>
+            </div>
+            <div class="preview">
+              <span class="t-small muted">Como a família vê a pergunta 3</span>
+              <div class="phone" aria-label="Prévia">
+                <div class="p-body" style="padding-top:16px">
+                  <div class="meter-bar" aria-hidden="true"><span style="width:43%"></span></div>
+                  <p class="q" style="margin:4px 0 0;font-size:1.3rem">Qual é o telefone para falar com você?</p>
+                  <p class="muted t-small" style="margin:0">Vamos usar só para avisar sobre a inscrição.</p>
+                  <div class="field"><span class="lbl">Telefone com DDD</span><div class="input" style="display:flex;align-items:center" aria-hidden="true"></div></div>
+                  <span class="t-small" style="color:var(--mud-palette-primary);font-weight:700">Não tenho telefone, prefiro e-mail</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="savebar"><span><strong>Alterações não publicadas</strong><span class="t-small muted" style="display:block">A página pública continua como estava.</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--text" type="button">Descartar</button><button class="btn btn--filled" type="button">Salvar rascunho</button></span></div>
+        </div>
+      </div>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Editor de projeto com prévia</strong>Etapas numeradas porque são uma sequência. A prévia mostra a pergunta selecionada como a família verá. No celular, o botão “Ver como fica” troca entre editar e prévia (experimente com a janela estreita). A barra de salvar flutua e fica sempre visível. <code>MudTabs, MudDropContainer, MudToggleGroup, MudPaper Elevation="8"</code></figcaption>
+    </figure>
+
+    <!-- Inscriptions table -->
+    <figure class="wide-fig">
+      <div class="desk">
+        <div class="main">
+          <div class="main-top"><p class="t-h2" style="margin:0">Inscrições</p><button class="btn btn--outlined" type="button"><svg class="ico"><use href="#i-down"/></svg>Exportar planilha</button></div>
+          <div class="note note--warn"><svg class="ico"><use href="#i-lock"/></svg><div><strong>Dados pessoais</strong>A planilha tem nomes e telefones. Guarde em local protegido e apague quando não precisar mais.</div></div>
+          <table class="tbl">
+            <thead><tr><th scope="col">Nome</th><th scope="col">Projeto</th><th scope="col">Enviada em</th><th scope="col">Situação</th><th scope="col"><span class="vh">Ação</span></th></tr></thead>
+            <tbody>
+              <tr><td data-k="Nome"><strong>Ana Clara Souza</strong></td><td data-k="Projeto">Balé infantil</td><td data-k="Enviada em">3 de dezembro</td><td data-k="Situação"><span class="chip chip--new"><svg class="ico"><use href="#i-warn"/></svg>Nova</span></td><td><button class="btn btn--tonal" type="button">Abrir</button></td></tr>
+              <tr><td data-k="Nome"><strong>Pedro Henrique Lima</strong></td><td data-k="Projeto">Futebol de base</td><td data-k="Enviada em">1 de dezembro</td><td data-k="Situação"><span class="chip chip--ok"><svg class="ico"><use href="#i-check-c"/></svg>Aprovada</span></td><td><button class="btn btn--tonal" type="button">Abrir</button></td></tr>
+              <tr><td data-k="Nome"><strong>Joana Ribeiro</strong></td><td data-k="Projeto">Informática básica</td><td data-k="Enviada em">28 de novembro</td><td data-k="Situação"><span class="chip chip--soon"><svg class="ico"><use href="#i-clock"/></svg>Lista de espera</span></td><td><button class="btn btn--tonal" type="button">Abrir</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Lista de inscrições</strong>Tabela no computador, cartões com rótulos no celular. O aviso de dados pessoais na exportação continua. <code>MudTable Breakpoint="Breakpoint.Sm" + MudTd DataLabel</code></figcaption>
+    </figure>
+
+    <!-- Page blocks -->
+    <figure class="wide-fig">
+      <div class="desk">
+        <div class="main">
+          <div class="main-top"><div><p class="t-h2" style="margin:0">Página: Quem somos</p><p class="muted" style="margin:0">Publicada</p></div><button class="btn btn--outlined" type="button"><svg class="ico"><use href="#i-eye"/></svg>Ver página</button></div>
+          <div class="blocks">
+            <div class="block"><div><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Título</span><p class="t-h2" style="margin:0">Gente de Gama cuidando de Gama</p></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Título"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" aria-label="Descer bloco Título"><svg class="ico"><use href="#i-more"/></svg></button></div></div>
+            <div class="block" aria-current="true"><div class="field"><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Texto</span><label class="vh" for="b-t">Texto do bloco</label><textarea class="input" id="b-t">O PROAME nasceu da vontade de moradores de Gama de oferecer às crianças e às famílias um lugar para aprender, praticar esporte e se encontrar.</textarea></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Texto"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" aria-label="Descer bloco Texto"><svg class="ico"><use href="#i-more"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Texto"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
+            <div class="block"><div style="display:flex;flex-direction:column;gap:10px"><span class="block-kind" style="margin:0"><svg class="ico ico--s"><use href="#i-image"/></svg>Imagem</span><div class="ph ph--b" style="max-width:320px" role="img" aria-label="Imagem do bloco: sede do PROAME"></div><div class="field" style="max-width:420px"><label for="b-alt">Descrição da imagem para quem não enxerga</label><input class="input" id="b-alt" value="Crianças na quadra da sede do PROAME"></div></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Imagem"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" aria-label="Descer bloco Imagem"><svg class="ico"><use href="#i-more"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Imagem"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
+            <div class="add-block"><strong>Adicionar bloco:</strong><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-text"/></svg>Texto</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-image"/></svg>Imagem</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-add"/></svg>Botão</button></div>
+          </div>
+        </div>
+      </div>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Páginas em blocos</strong>Título, texto, imagem e botão, com setas para mudar a ordem (funciona sem arrastar, por teclado e leitor de tela). A descrição da imagem é pedida em linguagem simples. <code>MudStack + MudIconButton; blocos salvos como JSON na API</code></figcaption>
+    </figure>
+
+    <!-- Editais list (MudTable + MudChip + MudButton) -->
+    <figure class="wide-fig" id="a-editais">
+      <div class="desk">
+        <div class="shell">
+          <nav class="side" aria-label="Administração (exemplo de editais)">
+            <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+            <a class="nav-i" href="#a-editais"><svg class="ico"><use href="#i-today"/></svg>Hoje</a>
+            <p class="grp">Conteúdo</p>
+            <a class="nav-i" href="#a-editais"><svg class="ico"><use href="#i-apps"/></svg>Projetos</a>
+            <a class="nav-i" href="#a-editais" aria-current="page"><svg class="ico"><use href="#i-doc"/></svg>Editais</a>
+          </nav>
+          <div class="main">
+            <div class="main-top"><p class="t-h1" style="margin:0">Editais</p><button class="btn btn--filled" type="button"><svg class="ico"><use href="#i-add"/></svg>Novo edital</button></div>
+            <table class="tbl">
+              <thead><tr><th scope="col">Título</th><th scope="col">Situação</th><th scope="col">Publicado em</th><th scope="col">Arquivo</th><th scope="col"><span class="vh">Ações</span></th></tr></thead>
+              <tbody>
+                <tr><td data-k="Título"><strong>Edital 04/2026: Oficina de costura</strong></td><td data-k="Situação"><span class="chip chip--soon"><svg class="ico"><use href="#i-edit"/></svg>Rascunho</span></td><td data-k="Publicado em">Não publicado</td><td data-k="Arquivo">edital-04-2026.pdf, 0,8 MB</td><td><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--tonal" type="button">Publicar</button><button class="btn btn--icon" type="button" aria-label="Excluir edital 04/2026"><svg class="ico"><use href="#i-trash"/></svg></button></span></td></tr>
+                <tr><td data-k="Título"><strong>Edital 03/2026: Compra de cestas básicas</strong></td><td data-k="Situação"><span class="chip chip--ok"><svg class="ico"><use href="#i-check-c"/></svg>Publicado</span></td><td data-k="Publicado em">2 de dezembro</td><td data-k="Arquivo">edital-03-2026.pdf, 1,2 MB</td><td><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--text" type="button">Despublicar</button><button class="btn btn--icon" type="button" aria-label="Excluir edital 03/2026"><svg class="ico"><use href="#i-trash"/></svg></button></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Editais</strong>Rascunho fica só no painel; publicar coloca o PDF na página Transparência, sem mudar um byte do arquivo. Excluir pede confirmação. <code>MudTable + MudChip + MudButton / MudIconButton; MudFileUpload no formulário</code></figcaption>
+    </figure>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Proposta 2.0 “Cerrado”, 5 de dezembro de 2026. Substitui a proposta 1.2 deste arquivo; a identidade oficial (manual.html) só muda depois da aprovação.</p>
+    <p>Fontes: Bricolage Grotesque e Atkinson Hyperlegible Next, sob SIL Open Font License 1.1, servidas pelo próprio site. Ícones: Material Icons (Apache 2.0), os mesmos do MudBlazor. Fotos são ilustrações provisórias.</p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeBtn');
+    var ico = document.getElementById('themeIco').querySelector('use');
+    function paint() {
+      var dark = root.getAttribute('data-theme') === 'dark';
+      btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      btn.setAttribute('aria-label', dark ? 'Tema claro' : 'Tema escuro');
+      ico.setAttribute('href', dark ? '#i-sun' : '#i-moon');
+    }
+    btn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('proame-catalog2-theme', next); } catch (e) { /* storage blocked: theme still applies for this view */ }
+      paint();
+    });
+    paint();
+
+    // Choice tiles: single selection inside each group.
+    document.querySelectorAll('[data-tiles]').forEach(function (group) {
+      group.addEventListener('click', function (ev) {
+        var tile = ev.target.closest('.tile');
+        if (!tile) { return; }
+        group.querySelectorAll('.tile').forEach(function (t) { t.setAttribute('aria-pressed', t === tile ? 'true' : 'false'); });
+      });
+    });
+
+    // Segmented radios in the component demo.
+    document.querySelectorAll('.seg[role="radiogroup"]').forEach(function (group) {
+      group.addEventListener('click', function (ev) {
+        var b = ev.target.closest('button');
+        if (!b) { return; }
+        group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+      });
+    });
+
+    // Project editor: mobile "Editar / Ver como fica" toggle.
+    var toggle = document.querySelector('[data-edtoggle]');
+    var editor = document.querySelector('[data-editor]');
+    if (toggle && editor) {
+      toggle.addEventListener('click', function (ev) {
+        var b = ev.target.closest('button');
+        if (!b) { return; }
+        toggle.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        editor.setAttribute('data-view', b.getAttribute('data-view'));
+      });
+    }
+  })();
+</script>
+</body>
+</html>

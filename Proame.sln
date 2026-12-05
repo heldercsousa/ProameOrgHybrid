@@ -47,6 +47,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Management", "Management", 
 		Docs\Management\wise-wobbling-salamander-of-8b66e08e-e70f-4039-a019-b4536425f260.md = Docs\Management\wise-wobbling-salamander-of-8b66e08e-e70f-4039-a019-b4536425f260.md
 		Docs\Management\donate-or-pix-shortcuts-featur-memoized-biscuit-of-351978ba-da22-4108-a6e7-b20148530b17.md = Docs\Management\donate-or-pix-shortcuts-featur-memoized-biscuit-of-351978ba-da22-4108-a6e7-b20148530b17.md
 		Docs\Management\snoopy-kindling-harbor-of-d06bb3f4-23d5-40a7-b755-60dd352d7696.md = Docs\Management\snoopy-kindling-harbor-of-d06bb3f4-23d5-40a7-b755-60dd352d7696.md
+		Docs\Management\audit-https-heldercsousa-githu-noble-creek-of-ede8a572-bac1-4448-a6ca-9cdf81d0f1bf.md = Docs\Management\audit-https-heldercsousa-githu-noble-creek-of-ede8a572-bac1-4448-a6ca-9cdf81d0f1bf.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cross-cutting", "cross-cutting", "{5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}"
@@ -289,6 +290,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "identity", "identity", "{89
 	ProjectSection(SolutionItems) = preProject
 		Docs\Benchmark\prototype\identity\index.html = Docs\Benchmark\prototype\identity\index.html
 		Docs\Benchmark\prototype\identity\manual.html = Docs\Benchmark\prototype\identity\manual.html
+		Docs\Benchmark\prototype\identity\catalog.html = Docs\Benchmark\prototype\identity\catalog.html
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-redesign-parity-tool-guided", "prototype-v3-redesign-parity-tool-guided", "{0780C6AA-8347-540F-83D5-B66F74DE92F8}"
@@ -300,7 +302,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-redesign-parit
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "fonts", "fonts", "{46365433-0537-522A-A4F0-AF21C65AD0C0}"
 	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\assets\fonts\AtkinsonHyperlegibleNext-var-latin.woff2 = Docs\Benchmark\prototype\assets\fonts\AtkinsonHyperlegibleNext-var-latin.woff2
+		Docs\Benchmark\prototype\assets\fonts\BricolageGrotesque-var-latin.woff2 = Docs\Benchmark\prototype\assets\fonts\BricolageGrotesque-var-latin.woff2
 		Docs\Benchmark\prototype\assets\fonts\Fraunces-600-latin.woff2 = Docs\Benchmark\prototype\assets\fonts\Fraunces-600-latin.woff2
+		Docs\Benchmark\prototype\assets\fonts\OFL-AtkinsonHyperlegibleNext.txt = Docs\Benchmark\prototype\assets\fonts\OFL-AtkinsonHyperlegibleNext.txt
+		Docs\Benchmark\prototype\assets\fonts\OFL-BricolageGrotesque.txt = Docs\Benchmark\prototype\assets\fonts\OFL-BricolageGrotesque.txt
 		Docs\Benchmark\prototype\assets\fonts\OFL-Fraunces.txt = Docs\Benchmark\prototype\assets\fonts\OFL-Fraunces.txt
 		Docs\Benchmark\prototype\assets\fonts\OFL-SourceSans3.txt = Docs\Benchmark\prototype\assets\fonts\OFL-SourceSans3.txt
 		Docs\Benchmark\prototype\assets\fonts\OFL-SourceSerif4.txt = Docs\Benchmark\prototype\assets\fonts\OFL-SourceSerif4.txt
@@ -486,11 +492,54 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ux-review", "ux-review", "{
 		Docs\Benchmark\prototype\ux-review\03-opus-review.md = Docs\Benchmark\prototype\ux-review\03-opus-review.md
 		Docs\Benchmark\prototype\ux-review\04-claude-synthesis.md = Docs\Benchmark\prototype\ux-review\04-claude-synthesis.md
 		Docs\Benchmark\prototype\ux-review\05-v4-check.md = Docs\Benchmark\prototype\ux-review\05-v4-check.md
+		Docs\Benchmark\prototype\ux-review\06-design-system-audit.md = Docs\Benchmark\prototype\ux-review\06-design-system-audit.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v4-v3-identity-v2-strengths-guided-forms", "prototype-v4-v3-identity-v2-strengths-guided-forms", "{1A304B74-D74E-59DD-9458-9270E22F4C8A}"
 	ProjectSection(SolutionItems) = preProject
 		Docs\Management\cross-cutting\prototype-v4-v3-identity-v2-strengths-guided-forms\README.md = Docs\Management\cross-cutting\prototype-v4-v3-identity-v2-strengths-guided-forms\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "design-system-audit-of-prototype-v4-and-identity-verdict", "design-system-audit-of-prototype-v4-and-identity-verdict", "{B28D67A5-6681-5362-A4D8-6A1A988FBF09}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\design-system-audit-of-prototype-v4-and-identity-verdict\README.md = Docs\Management\cross-cutting\design-system-audit-of-prototype-v4-and-identity-verdict\README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v5-cerrado-catalog-pairwise-admin-public", "prototype-v5-cerrado-catalog-pairwise-admin-public", "{24E7E296-D518-540B-9BE4-E1E63A7EE393}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\README.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\README.md
+		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design.md
+		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-1.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-1.md
+		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\task-log.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\task-log.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v5", "v5", "{E42AB419-7AFE-5077-AA65-0807DEC33B3A}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\v5\assets\edital-exemplo.pdf = Docs\Benchmark\prototype\v5\assets\edital-exemplo.pdf
+		Docs\Benchmark\prototype\v5\index.html = Docs\Benchmark\prototype\v5\index.html
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "checks", "checks", "{CF3D6B81-20BD-59BE-84BC-7D2024D73C4A}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\v5\checks\pair1-checks.js = Docs\Benchmark\prototype\v5\checks\pair1-checks.js
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-59CE-A71B-8B4B859A42EB}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\v5\js\format.js = Docs\Benchmark\prototype\v5\js\format.js
+		Docs\Benchmark\prototype\v5\js\store.js = Docs\Benchmark\prototype\v5\js\store.js
+		Docs\Benchmark\prototype\v5\js\router.js = Docs\Benchmark\prototype\v5\js\router.js
+		Docs\Benchmark\prototype\v5\js\ui.js = Docs\Benchmark\prototype\v5\js\ui.js
+		Docs\Benchmark\prototype\v5\js\main.js = Docs\Benchmark\prototype\v5\js\main.js
+		Docs\Benchmark\prototype\v5\js\shell-admin.js = Docs\Benchmark\prototype\v5\js\shell-admin.js
+		Docs\Benchmark\prototype\v5\js\shell-public.js = Docs\Benchmark\prototype\v5\js\shell-public.js
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A-3AAC-5BD3-A403-0D726A7F4013}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\v5\js\pages\stub.js = Docs\Benchmark\prototype\v5\js\pages\stub.js
+		Docs\Benchmark\prototype\v5\js\pages\admin-editais.js = Docs\Benchmark\prototype\v5\js\pages\admin-editais.js
+		Docs\Benchmark\prototype\v5\js\pages\transparencia.js = Docs\Benchmark\prototype\v5\js\pages\transparencia.js
 	EndProjectSection
 EndProject
 Global
@@ -706,5 +755,11 @@ Global
 		{5F645B5B-B038-53F1-A008-74C140CFF385} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{88891615-9DF0-5B54-8C96-A1FEE6C27DB3} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 		{1A304B74-D74E-59DD-9458-9270E22F4C8A} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{B28D67A5-6681-5362-A4D8-6A1A988FBF09} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{24E7E296-D518-540B-9BE4-E1E63A7EE393} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{E42AB419-7AFE-5077-AA65-0807DEC33B3A} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
+		{CF3D6B81-20BD-59BE-84BC-7D2024D73C4A} = {E42AB419-7AFE-5077-AA65-0807DEC33B3A}
+		{D5729810-12D3-59CE-A71B-8B4B859A42EB} = {E42AB419-7AFE-5077-AA65-0807DEC33B3A}
+		{A7B54D9A-3AAC-5BD3-A403-0D726A7F4013} = {D5729810-12D3-59CE-A71B-8B4B859A42EB}
 	EndGlobalSection
 EndGlobal

@@ -36,6 +36,7 @@
 | 2026-12 | Logging and observability with personal-data redaction | 💡 Pending |
 | 2026-12 | Notification channels foundation (e-mail / push) | 💡 Pending |
 | 2026-12 | Prototype v4 (v3 identity + v2 strengths + guided forms) | 💡 Pending |
+| 2026-12 | Prototype v5 (Cerrado catalog, pairwise admin+public) | 🟡 In Progress |
 | 2026-12 | UI shell and shared components | 💡 Pending |
 | 2026-12 | Visual identity manual (brand guidelines) | 💡 Pending |
 | 2026-12 | Web head interactive render mode for admin | 💡 Pending |
