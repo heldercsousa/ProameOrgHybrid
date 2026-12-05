@@ -52,6 +52,9 @@
   --pro-focus: #0E4D2C;
   --pro-scrim: rgba(14, 30, 18, .52);
   --pro-shadow-float: 0 10px 28px rgba(14, 50, 28, .20), 0 2px 6px rgba(14, 50, 28, .12);
+  --pro-surface-inverse: #2B3A2E;          /* snackbar */
+  --pro-on-inverse: #EEF5E0;
+  --pro-inverse-primary: #A8CF45;          /* snackbar action ink */
 
   --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -80,6 +83,9 @@
   --pro-focus: #A8CF45;
   --pro-scrim: rgba(0, 0, 0, .62);
   --pro-shadow-float: 0 10px 28px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .35);
+  --pro-surface-inverse: #E6EEDF;
+  --pro-on-inverse: #1B2A1F;
+  --pro-inverse-primary: #0E4D2C;
   color-scheme: dark;
 }
 
@@ -386,6 +392,35 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .block[aria-current="true"] { border: 2px solid var(--mud-palette-primary); padding: 15px; }
 .add-block { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 16px; border-radius: var(--r-card); border: 1px dashed var(--mud-palette-lines-inputs); }
 
+/* snackbar (MudSnackbar) */
+.snack { position: fixed; inset-inline: 16px; bottom: 16px; z-index: 40; margin-inline: auto; max-width: 560px; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 16px; border-radius: var(--r-input); background: var(--pro-surface-inverse); color: var(--pro-on-inverse); box-shadow: var(--pro-shadow-float); font-size: 1rem; }
+.snack .msg { flex: 1; min-width: 0; }
+.snack .btn--text { color: var(--pro-inverse-primary); flex: none; }
+.snack--demo { position: static; margin: 0; width: 100%; }
+
+/* file picker (MudFileUpload + activator button) */
+.file-pick { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.file-pick label.btn:has(input:focus-visible) { outline: 3px solid var(--pro-focus); outline-offset: 2px; }
+.file-chosen { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 0 0 14px; border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-input); }
+.file-chosen .ico { color: var(--mud-palette-primary); flex: none; }
+.file-chosen .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.file-chosen .txt span { display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
+
+/* public top bar (MudAppBar) + footer */
+.pub-top { min-height: 64px; background: var(--mud-palette-surface); border-bottom: 1px solid var(--mud-palette-lines-default); }
+.pub-top .in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; max-width: 1200px; margin-inline: auto; padding: 0 24px; }
+.pub-top img { height: 36px; width: auto; }
+.pub-nav { display: flex; gap: 4px; flex-wrap: wrap; }
+.pub-nav a { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 12px; border-radius: var(--r-pill); color: var(--mud-palette-text-primary); text-decoration: none; font-weight: 700; }
+.pub-nav a:hover { background: var(--pro-tonal); }
+.pub-nav a[aria-current="page"] { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.pub-foot { background: var(--mud-palette-background-gray); padding: 32px 16px; }
+.pub-foot .in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; max-width: 1200px; margin-inline: auto; }
+.pub-foot img { height: 32px; width: auto; }
+.pub-foot p { margin: 0; color: var(--mud-palette-text-secondary); }
+.pub-foot nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.pub-foot a { display: inline-flex; align-items: center; min-height: 48px; padding-inline: 12px; font-weight: 700; }
+
 .foot { padding: 40px 0 56px; border-top: 1px solid var(--mud-palette-lines-default); font-size: .9375rem; color: var(--mud-palette-text-secondary); }
 
 /* ---------- responsive ---------- */
@@ -424,6 +459,9 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
   .block { grid-template-columns: 1fr; }
   .block-acts { flex-direction: row; }
   .elev > div { width: 100%; }
+  .snack:not(.snack--demo) { bottom: calc(80px + 8px); }
+  .pub-top { display: none; }
+  .pub-foot:not(.pub-foot--demo) { padding-bottom: calc(80px + 16px); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
@@ -775,6 +813,51 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         </nav>
       </div>
     </div>
+
+    <!-- MudSnackbar -->
+    <div class="comp" id="c-snack">
+      <div class="comp-info"><h3 class="t-h3">Aviso rápido</h3><p>Confirma o que acabou de acontecer, com uma ação para desfazer quando faz sentido. Some sozinho depois de alguns segundos. No celular, fica acima da barra inferior.</p><code>ISnackbar.Add(..., Severity.Normal, c =&gt; c.Action = "Desfazer")</code></div>
+      <div class="comp-demo col">
+        <div class="snack snack--demo" role="status"><span class="msg">Edital publicado.</span><button class="btn btn--text" type="button">Desfazer</button></div>
+      </div>
+    </div>
+
+    <!-- MudFileUpload -->
+    <div class="comp" id="c-file">
+      <div class="comp-info"><h3 class="t-h3">Escolher arquivo PDF</h3><p>Botão que abre o seletor do aparelho. Depois de escolher, mostra o nome e o tamanho, com opção de remover. O limite vem das configurações.</p><code>MudFileUpload T="IBrowserFile" Accept=".pdf" + ActivatorContent</code></div>
+      <div class="comp-demo col">
+        <div class="file-pick">
+          <label class="btn btn--outlined"><svg class="ico"><use href="#i-doc"/></svg>Escolher PDF<input type="file" accept="application/pdf" class="vh"></label>
+          <span class="help">Só PDF, até 10 MB.</span>
+        </div>
+        <div class="file-chosen"><svg class="ico"><use href="#i-doc"/></svg><span class="txt">edital-03-2026.pdf<span>1,2 MB</span></span><button class="btn btn--icon" type="button" aria-label="Remover arquivo edital-03-2026.pdf"><svg class="ico"><use href="#i-close"/></svg></button></div>
+        <span class="err"><svg class="ico ico--s"><use href="#i-err"/></svg>O arquivo tem 14 MB. Escolha um PDF de até 10 MB.</span>
+      </div>
+    </div>
+
+    <!-- MudAppBar (public, desktop) -->
+    <div class="comp" id="c-pubtop">
+      <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os quatro destinos da área pública. Em telas de até 720 px ela some e a barra de navegação inferior assume.</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
+      <div class="comp-demo col">
+        <header class="pub-top"><div class="in">
+          <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+          <nav class="pub-nav" aria-label="Área pública (exemplo)"><a href="#c-pubtop">Início</a><a href="#c-pubtop">Projetos</a><a href="#c-pubtop">Colaborar</a><a href="#c-pubtop" aria-current="page">Transparência</a></nav>
+        </div></header>
+        <span class="help">Com a janela estreita, esta barra fica escondida, como no aplicativo.</span>
+      </div>
+    </div>
+
+    <!-- Public footer -->
+    <div class="comp" id="c-pubfoot">
+      <div class="comp-info"><h3 class="t-h3">Rodapé público</h3><p>Logo, onde fica o PROAME e os links de acessibilidade e privacidade. No celular, ganha espaço extra para não ficar atrás da barra inferior.</p><code>MudPaper Elevation="0" Class="pub-foot" + MudLink</code></div>
+      <div class="comp-demo col">
+        <footer class="pub-foot pub-foot--demo"><div class="in">
+          <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+          <p>PROAME · Gama, Distrito Federal</p>
+          <nav aria-label="Rodapé (exemplo)"><a href="#c-pubfoot">Acessibilidade</a><a href="#c-pubfoot">Termo de privacidade</a></nav>
+        </div></footer>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1089,6 +1172,32 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         </div>
       </div>
       <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Páginas em blocos</strong>Título, texto, imagem e botão, com setas para mudar a ordem (funciona sem arrastar, por teclado e leitor de tela). A descrição da imagem é pedida em linguagem simples. <code>MudStack + MudIconButton; blocos salvos como JSON na API</code></figcaption>
+    </figure>
+
+    <!-- Editais list (MudTable + MudChip + MudButton) -->
+    <figure class="wide-fig" id="a-editais">
+      <div class="desk">
+        <div class="shell">
+          <nav class="side" aria-label="Administração (exemplo de editais)">
+            <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
+            <a class="nav-i" href="#a-editais"><svg class="ico"><use href="#i-today"/></svg>Hoje</a>
+            <p class="grp">Conteúdo</p>
+            <a class="nav-i" href="#a-editais"><svg class="ico"><use href="#i-apps"/></svg>Projetos</a>
+            <a class="nav-i" href="#a-editais" aria-current="page"><svg class="ico"><use href="#i-doc"/></svg>Editais</a>
+          </nav>
+          <div class="main">
+            <div class="main-top"><p class="t-h1" style="margin:0">Editais</p><button class="btn btn--filled" type="button"><svg class="ico"><use href="#i-add"/></svg>Novo edital</button></div>
+            <table class="tbl">
+              <thead><tr><th scope="col">Título</th><th scope="col">Situação</th><th scope="col">Publicado em</th><th scope="col">Arquivo</th><th scope="col"><span class="vh">Ações</span></th></tr></thead>
+              <tbody>
+                <tr><td data-k="Título"><strong>Edital 04/2026: Oficina de costura</strong></td><td data-k="Situação"><span class="chip chip--soon"><svg class="ico"><use href="#i-edit"/></svg>Rascunho</span></td><td data-k="Publicado em">Não publicado</td><td data-k="Arquivo">edital-04-2026.pdf, 0,8 MB</td><td><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--tonal" type="button">Publicar</button><button class="btn btn--icon" type="button" aria-label="Excluir edital 04/2026"><svg class="ico"><use href="#i-trash"/></svg></button></span></td></tr>
+                <tr><td data-k="Título"><strong>Edital 03/2026: Compra de cestas básicas</strong></td><td data-k="Situação"><span class="chip chip--ok"><svg class="ico"><use href="#i-check-c"/></svg>Publicado</span></td><td data-k="Publicado em">2 de dezembro</td><td data-k="Arquivo">edital-03-2026.pdf, 1,2 MB</td><td><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--text" type="button">Despublicar</button><button class="btn btn--icon" type="button" aria-label="Excluir edital 03/2026"><svg class="ico"><use href="#i-trash"/></svg></button></span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Editais</strong>Rascunho fica só no painel; publicar coloca o PDF na página Transparência, sem mudar um byte do arquivo. Excluir pede confirmação. <code>MudTable + MudChip + MudButton / MudIconButton; MudFileUpload no formulário</code></figcaption>
     </figure>
   </div>
 </section>

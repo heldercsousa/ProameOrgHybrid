@@ -512,6 +512,13 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v5-cerrado-catalo
 		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-1.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-1.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v5", "v5", "{E42AB419-7AFE-5077-AA65-0807DEC33B3A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "checks", "checks", "{CF3D6B81-20BD-59BE-84BC-7D2024D73C4A}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\v5\checks\pair1-checks.js = Docs\Benchmark\prototype\v5\checks\pair1-checks.js
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -727,5 +734,7 @@ Global
 		{1A304B74-D74E-59DD-9458-9270E22F4C8A} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{B28D67A5-6681-5362-A4D8-6A1A988FBF09} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{24E7E296-D518-540B-9BE4-E1E63A7EE393} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{E42AB419-7AFE-5077-AA65-0807DEC33B3A} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
+		{CF3D6B81-20BD-59BE-84BC-7D2024D73C4A} = {E42AB419-7AFE-5077-AA65-0807DEC33B3A}
 	EndGlobalSection
 EndGlobal
