@@ -29,7 +29,7 @@ Plan: `plan-pair-1.md`. Commits on `develop`: 7c6f8f1 (foundation), 9c69d38 (she
 
 ## Pair 2: admin Projetos + project editor + form builder → public Projetos + signup (In progress)
 
-Plan: `plan-pair-2.md`. Commits on `develop`: ed8203c (Task 1 foundation), f03c0b8 (Task 2 admin list + editor).
+Plan: `plan-pair-2.md`. Commits on `develop`: ed8203c (Task 1 foundation), f03c0b8 (Task 2 admin list + editor), Task 3 signup form builder (`feat(prototype): v5 signup form builder`).
 
 ### Changed files (Task 2)
 - `Docs/Benchmark/prototype/v5/js/pages/{admin-projetos,admin-projeto-editor,form-builder}.js` (new; `form-builder.js` is a stub until Task 3)
@@ -44,3 +44,16 @@ Plan: `plan-pair-2.md`. Commits on `develop`: ed8203c (Task 1 foundation), f03c0
 - Fixed bugs that the audit found:
   - Inactive roving tabs had no focus ring, because the global `[tabindex="-1"]:focus-visible{outline:none}` rule removed it.
   - `.switch` is a `<button>` and kept the browser's grey button background, so its label was 4.48:1 in dark mode.
+
+### Changed files (Task 3)
+- `Docs/Benchmark/prototype/v5/js/pages/form-builder.js` (full builder: the Receber inscrições switch, Vagas/prazo, Antes de começar, Depois do envio steps, question cards with option/age/number editors, Subir/Descer/Duplicar/Remover, the Adicionar pergunta dialog (full screen on phones), Copiar de outro projeto, the dismissible contact hint, the consent note)
+- `Docs/Benchmark/prototype/v5/js/ui.js` (`openDialog` `className` option ≈ MudDialog FullScreen)
+- `Docs/Benchmark/prototype/v5/index.html` (builder CSS; `.dialog--full` at ≤ 720 px)
+- `Docs/Benchmark/prototype/v5/checks/pair2-checks.js` (`builder` section)
+
+### Verification evidence (Task 3, 2026-12-05)
+- pair2 `builder`: 0 failures. Regression `data2`, `admin-list`, `editor`, `data`, `ui`, `shells`, `editais`, `transparencia`: 0 failures.
+- Audit at 1280/390 × light/dark, run twice: once on the Inscrição panel with an open card holding a 120-character option, once on the Adicionar pergunta dialog. All 8 runs pass. No console errors.
+- Fixed bugs that the checks and audit found:
+  - The Subir/Descer focus-restore selector had nothing to match, because the buttons carried no `data-act`.
+  - Builder inputs were missing the shared `.input` class, so they were 21 px tall, below the 48 px target.

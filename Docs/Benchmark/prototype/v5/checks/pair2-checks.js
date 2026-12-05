@@ -4,6 +4,7 @@
 //   ?checks=data2&hoje=2026-12-05   Task 1: questions.js, projects.js, store, router contract
 //   ?checks=admin-list&hoje=...     Task 2: admin Projetos list
 //   ?checks=editor&hoje=...         Task 2: project editor (save, publish summary, types, photos, quota, guard, unpublish)
+//   ?checks=builder&hoje=...        Task 3: Inscrição tab form builder
 // Returns { section, failures: string[] }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -362,6 +363,211 @@ async (page) => {
       }
       if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
       return { section: 'editor', failures };
+    });
+  }
+
+  // ---------- section: builder (Task 3: Inscrição tab form builder) ----------
+  if (section === 'builder') {
+    await installHelpers();
+    return await page.evaluate(async () => {
+      const { wait, txt, btn, dlg, snack, setVal } = window.__h;
+      const failures = [];
+      const errors = [];
+      const origError = console.error;
+      console.error = (...a) => { errors.push(a.join(' ')); origError(...a); };
+      const eq = (label, got, want) => {
+        const g = JSON.stringify(got); const w = JSON.stringify(want);
+        if (g !== w) failures.push(`${label}: got ${g}, want ${w}`);
+      };
+      const panel = () => document.querySelector('#panel-inscricao');
+      const cards = () => [...document.querySelectorAll('#f-questions .qcard')];
+      const openCard = () => document.querySelector('#f-questions .qcard--open');
+      const has = (t) => (panel()?.textContent ?? '').includes(t);
+      const tile = (label) => [...(dlg()?.querySelectorAll('.tile') ?? [])].find((b) => txt(b.querySelector('strong') ?? b) === label);
+      const hint = 'Este formulário não pede telefone nem e-mail. Como a equipe vai avisar a família?';
+      try {
+        const s = await import('/v5/js/store.js');
+        location.hash = '#/admin/projetos/costura';
+        await wait(300);
+        document.querySelector('#tab-inscricao').click();
+        await wait(150);
+
+        // Switch off → note, form hidden
+        const sw = () => panel().querySelector('[role=switch]');
+        eq('switch off', sw()?.getAttribute('aria-checked'), 'false');
+        eq('off note', has('O projeto aparece no site sem o botão de inscrição.'), true);
+        eq('off no vagas', !!panel().querySelector('#f-vacancies'), false);
+        eq('off no list', !!panel().querySelector('#f-questions .qcard, #f-questions .empty'), false);
+
+        // Switch on → settings + empty form + consent footer
+        sw().click();
+        await wait(100);
+        eq('switch on', sw()?.getAttribute('aria-checked'), 'true');
+        eq('switch keeps focus', document.activeElement === sw(), true);
+        eq('vagas label', txt(panel().querySelector('label[for="f-vacancies"]')), 'Vagas');
+        eq('deadline label', txt(panel().querySelector('label[for="f-deadline"]')), 'Inscrições até');
+        eq('before label', txt(panel().querySelector('label[for="f-before"]')), 'Antes de começar');
+        eq('after heading', has('Depois do envio'), true);
+        eq('empty title', has('Este formulário ainda não tem perguntas'), true);
+        eq('empty add', !!btn('Adicionar pergunta', panel()), true);
+        eq('empty copy', !!btn('Copiar de outro projeto', panel()), true);
+        eq('consent footer', txt(panel().querySelector('.fb-consent')), 'No fim, a família confirma os dados e aceita o termo de privacidade.');
+        eq('no hint when empty', has(hint), false);
+
+        // Publish blocked: signup on with 0 questions
+        btn('Publicar').click();
+        await wait(150);
+        const links = [...(document.querySelector('.note--err')?.querySelectorAll('a') ?? [])].map(txt);
+        eq('publish blocked msg', links.includes('Adicione pelo menos uma pergunta ou desligue as inscrições.'), true);
+        eq('inscricao badge', !!document.querySelector('#tab-inscricao .tab-badge'), true);
+        eq('still draft', s.getProjects().find((p) => p.id === 'costura').status, 'draft');
+
+        // Depois do envio steps: add two, remove one
+        btn('Adicionar passo', panel()).click();
+        await wait(80);
+        eq('step focus', document.activeElement?.id, 'f-after-0');
+        setVal('#f-after-0', 'A equipe liga em até 3 dias.');
+        btn('Adicionar passo', panel()).click();
+        await wait(80);
+        setVal('#f-after-1', 'Traga RG e comprovante.');
+        eq('2 steps', panel().querySelectorAll('.fb-steps li').length, 2);
+        btn('Remover passo 1', panel()).click();
+        await wait(80);
+        eq('1 step left', [...panel().querySelectorAll('.fb-steps input')].map((i) => i.value), ['Traga RG e comprovante.']);
+
+        // Add dialog: groups + tiles
+        btn('Adicionar pergunta', panel()).click();
+        await wait(120);
+        eq('add dialog', txt(dlg()?.querySelector('h2')), 'Adicionar pergunta');
+        eq('groups', [...(dlg()?.querySelectorAll('h3') ?? [])].map(txt), ['Prontas', 'Do seu jeito']);
+        eq('tile counts', [...(dlg()?.querySelectorAll('.grid2') ?? [])].map((g) => g.querySelectorAll('.tile').length), [7, 7]);
+        tile('Escolha uma opção').click();
+        await wait(150);
+        eq('dialog closed', !!dlg(), false);
+        eq('1 card', cards().length, 1);
+        eq('new card open', openCard() === cards()[0], true);
+        const q1 = s.getProjects().length && openCard()?.dataset.qid;
+        eq('focus pergunta', document.activeElement?.id, `q-${q1}-label`);
+        eq('pergunta label', txt(openCard()?.querySelector(`label[for="q-${q1}-label"]`)), 'Pergunta');
+        eq('options', [...openCard().querySelectorAll('.opt-row input')].map((i) => i.value), ['Opção 1', 'Opção 2']);
+        eq('add option btn', !!btn('Adicionar opção', openCard()), true);
+        eq('outro switch', !![...openCard().querySelectorAll('[role=switch]')].find((x) => txt(x).includes('Incluir “Outro” com espaço para escrever')), true);
+        btn('Adicionar opção', openCard()).click();
+        await wait(80);
+        eq('3 options', openCard().querySelectorAll('.opt-row').length, 3);
+        btn('Remover opção 3', openCard()).click();
+        await wait(80);
+        eq('2 options', openCard().querySelectorAll('.opt-row').length, 2);
+        setVal(`#q-${q1}-label`, 'Qual turno?');
+        eq('hint shown', has(hint), true);
+
+        // Birthdate card: age range; opening it closes the other card
+        btn('Adicionar pergunta', panel()).click();
+        await wait(120);
+        tile('Data de nascimento').click();
+        await wait(150);
+        eq('2 cards', cards().length, 2);
+        eq('one open', document.querySelectorAll('#f-questions .qcard--open').length, 1);
+        eq('first closed summary', txt(cards()[0].querySelector('.txt strong')), 'Qual turno?');
+        eq('age range', /Idade aceita:\s*de\s*a\s*anos/.test(txt(openCard().querySelector('.fb-age'))), true);
+        eq('age inputs', openCard().querySelectorAll('.fb-age input[type=number]').length, 2);
+
+        // Number card: Mínimo / Máximo
+        btn('Adicionar pergunta', panel()).click();
+        await wait(120);
+        tile('Número').click();
+        await wait(150);
+        const nq = openCard().dataset.qid;
+        eq('min label', txt(openCard().querySelector(`label[for="q-${nq}-min"]`)), 'Mínimo');
+        eq('max label', txt(openCard().querySelector(`label[for="q-${nq}-max"]`)), 'Máximo');
+
+        // Tap closed card → opens in place
+        cards()[0].querySelector('.qcard-head').click();
+        await wait(100);
+        eq('tap opens first', openCard() === cards()[0], true);
+
+        // Subir / Descer / Duplicar
+        const ids = () => cards().map((c) => c.dataset.qid);
+        const before = ids();
+        btn('Descer', openCard()).click();
+        await wait(100);
+        eq('descer', ids(), [before[1], before[0], before[2]]);
+        btn('Subir', openCard()).click();
+        await wait(100);
+        eq('subir', ids(), before);
+        btn('Duplicar', openCard()).click();
+        await wait(100);
+        eq('duplicar count', cards().length, 4);
+        eq('dup after orig', ids()[0] === before[0] && !before.includes(ids()[1]), true);
+        eq('dup label', txt(cards()[1].querySelector('.txt strong')) || openCard()?.querySelector('input')?.value, 'Qual turno?');
+        btn('Remover', openCard()).click();
+        await wait(100);
+        eq('remove confirm', txt(dlg()?.querySelector('h2')), 'Remover esta pergunta?');
+        btn('Remover', dlg()).click();
+        await wait(120);
+        eq('removed', cards().length, 3);
+
+        // Adding E-mail removes the hint; the hint can also be dismissed
+        btn('Adicionar pergunta', panel()).click();
+        await wait(120);
+        tile('E-mail').click();
+        await wait(150);
+        eq('hint gone with email', has(hint), false);
+
+        // Copiar de outro projeto → Balé, +5 with new ids
+        const n0 = cards().length;
+        btn('Copiar de outro projeto', panel()).click();
+        await wait(120);
+        eq('copy dialog', txt(dlg()?.querySelector('h2')), 'Copiar de outro projeto');
+        const radio = dlg().querySelector('input[type=radio][value="bale"]');
+        radio.click();
+        await wait(80);
+        eq('copy preview', [...dlg().querySelectorAll('.copy-preview li')].length, 5);
+        btn('Copiar perguntas', dlg()).click();
+        await wait(150);
+        eq('copied count', cards().length, n0 + 5);
+        const baleIds = s.getProjects().find((p) => p.id === 'bale').signup.questions.map((q) => q.id);
+        eq('copied new ids', cards().slice(n0).every((c) => !baleIds.includes(c.dataset.qid)), true);
+
+        // Save costura → stored
+        btn('Salvar').click();
+        await wait(250);
+        eq('saved snack', snack(), 'Projeto salvo');
+        eq('saved questions', s.getProjects().find((p) => p.id === 'costura').signup.questions.length, n0 + 5);
+        eq('saved after steps', s.getProjects().find((p) => p.id === 'costura').signup.after, ['Traga RG e comprovante.']);
+
+        // Balé: remove Telefone → answered warning; answers survive save
+        location.hash = '#/admin/projetos/bale';
+        await wait(300);
+        document.querySelector('#tab-inscricao').click();
+        await wait(150);
+        const tel = cards().find((c) => c.dataset.qid === 'q-bale-tel');
+        tel.querySelector('.qcard-head').click();
+        await wait(100);
+        eq('hint absent on bale', has(hint), false);
+        btn('Remover', openCard()).click();
+        await wait(100);
+        eq('answered warning', txt(dlg()?.querySelector('.dialog-body')), '12 inscrições já responderam esta pergunta. As respostas continuam na lista de inscrições.');
+        btn('Remover', dlg()).click();
+        await wait(120);
+        eq('bale 4 cards', cards().length, 4);
+        eq('hint after tel removed', has(hint), true);
+        btn('Dispensar aviso', panel()).click();
+        await wait(80);
+        eq('hint dismissed', has(hint), false);
+        btn('Salvar e atualizar o site').click();
+        await wait(250);
+        eq('bale saved qs', s.getProjects().find((p) => p.id === 'bale').signup.questions.length, 4);
+        const sg = s.getSignups('bale');
+        eq('signups kept', sg.length, 12);
+        eq('answers kept', sg.every((x) => x.answers && x.answers['q-bale-tel'] !== undefined), true);
+      } catch (e) {
+        failures.push(`exception: ${e.message}`);
+      } finally {
+        console.error = origError;
+      }
+      if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
+      return { section: 'builder', failures };
     });
   }
 

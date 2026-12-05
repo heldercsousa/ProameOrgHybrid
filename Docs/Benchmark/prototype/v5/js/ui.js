@@ -15,15 +15,15 @@ const VARIANT_CLASS = { filled: 'btn btn--filled', text: 'btn btn--text', danger
  * Modal dialog. Focus moves inside and is trapped; Esc closes; focus returns to the opener.
  * An action whose onClick returns false keeps the dialog open.
  */
-export function openDialog({ title, body, actions = [], onClose }) {
+export function openDialog({ title, body, actions = [], onClose, className = '' }) {
   const opener = document.activeElement;
   const id = `dlg-t-${++dialogSeq}`;
 
-  // <!-- MudDialog (MudDialogProvider overlay) -->
+  // <!-- MudDialog (MudDialogProvider overlay); className "dialog--full" ≈ DialogOptions FullScreen on phones -->
   const scrim = document.createElement('div');
   scrim.className = 'scrim';
   const dlg = document.createElement('div');
-  dlg.className = 'dialog';
+  dlg.className = className ? `dialog ${className}` : 'dialog';
   dlg.setAttribute('role', 'dialog');
   dlg.setAttribute('aria-modal', 'true');
   dlg.setAttribute('aria-labelledby', id);
