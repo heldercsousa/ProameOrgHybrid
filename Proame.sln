@@ -302,7 +302,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-redesign-parit
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "fonts", "fonts", "{46365433-0537-522A-A4F0-AF21C65AD0C0}"
 	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\assets\fonts\AtkinsonHyperlegibleNext-var-latin.woff2 = Docs\Benchmark\prototype\assets\fonts\AtkinsonHyperlegibleNext-var-latin.woff2
+		Docs\Benchmark\prototype\assets\fonts\BricolageGrotesque-var-latin.woff2 = Docs\Benchmark\prototype\assets\fonts\BricolageGrotesque-var-latin.woff2
 		Docs\Benchmark\prototype\assets\fonts\Fraunces-600-latin.woff2 = Docs\Benchmark\prototype\assets\fonts\Fraunces-600-latin.woff2
+		Docs\Benchmark\prototype\assets\fonts\OFL-AtkinsonHyperlegibleNext.txt = Docs\Benchmark\prototype\assets\fonts\OFL-AtkinsonHyperlegibleNext.txt
+		Docs\Benchmark\prototype\assets\fonts\OFL-BricolageGrotesque.txt = Docs\Benchmark\prototype\assets\fonts\OFL-BricolageGrotesque.txt
 		Docs\Benchmark\prototype\assets\fonts\OFL-Fraunces.txt = Docs\Benchmark\prototype\assets\fonts\OFL-Fraunces.txt
 		Docs\Benchmark\prototype\assets\fonts\OFL-SourceSans3.txt = Docs\Benchmark\prototype\assets\fonts\OFL-SourceSans3.txt
 		Docs\Benchmark\prototype\assets\fonts\OFL-SourceSerif4.txt = Docs\Benchmark\prototype\assets\fonts\OFL-SourceSerif4.txt

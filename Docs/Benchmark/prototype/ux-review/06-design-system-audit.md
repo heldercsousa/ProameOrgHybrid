@@ -2,6 +2,8 @@
 
 Item: `design-system-audit-of-prototype-v4-and-identity-verdict`. Scope: `Docs/Benchmark/prototype/v4/` and the identity board (`identity/manual.html`, brand board v1.1). `comparisonShots/` was deliberately ignored. Companion page: `identity/catalog.html`, which shows the proposed system in real PROAME cases.
 
+> **Superseded in part (2026-12-05):** Helder opened the identity to full redefinition. The v1.2 "fix and enhance" proposal (§ 2–3, § 10 items 1–4) is replaced by **Identity 2.0 "Cerrado"**, see the addendum at the end of this file. The findings (§ 4–7) still stand; 2.0 is the answer to them.
+
 Method: Playwright on the Pages build, 18 routes × light/dark × 1280/390. Computed styles were read with `browser_evaluate`, contrast was computed (WCAG 2.x formula), and `v4/styles.css` got a static pass. MudBlazor mapping used the MudBlazor MCP. **Version note:** the MCP serves MudBlazor **9.5.0** while `Directory.Packages.props` pins **9.14.0**. The mapping uses only long-standing components and parameters, but each one must be re-checked against 9.14 before coding.
 
 ## 1. Summary
@@ -175,3 +177,31 @@ Checked with Playwright on the GitHub Pages build (commit e457b55), 2026-12-04.
 - **Ruled out as measurement artefacts:**
   - early contrast readings of about 1.2:1 came from the script misparsing `color(srgb …)` values; fixed by normalising colours through a canvas;
   - dark-theme readings of about 3.3:1 taken right after the theme toggle came from the colour transition still running; a re-run gave 0 failures.
+
+## Addendum: Identity 2.0 "Cerrado" (2026-12-05)
+
+Helder authorised dropping, replacing or recreating anything that would work better. With that freedom, v1.2's "fix, don't replace" verdict was too timid: it kept a cream-and-serif look that reads as a generic generated site, and it kept five greens. `identity/catalog.html` now shows **2.0** instead of v1.2. `identity/manual.html` and the v4 prototype stay unchanged until Helder approves.
+
+**Concept.** The Cerrado around Gama: deep forest green (Mata), the logo's lime (Broto), the yellow ipê flower (Ipê). One job per colour.
+
+| Area | Verdict | 2.0 decision | Why |
+|---|---|---|---|
+| Colour roles | Replace | Light: Primary Mata `#0E4D2C` (9.9:1 on white); Secondary Ipê `#F2C230` with ink `#2B2100`; Tertiary Broto `#A8CF45` with ink `#16300A`, used as a fill. Dark: Primary Broto, Warning Ipê. The info blue and blue-violet accent are dropped. | Fixes the overlap of the five greens (§ 2). The logo green finally shows at scale, as a fill with dark ink (CLAUDE.md rule). Ipê gives the warm counterweight the audit found missing. |
+| Surfaces | Replace | White background; `#EEF5E0` leaf bands; groups separated by space, not borders | Removes the "border on every card" look (9–13 boxes per page). |
+| Type | Replace | Bricolage Grotesque (titles, 500–800) + Atkinson Hyperlegible Next (body, 400–700), self-hosted variable WOFF2, OFL | Atkinson was designed for low vision (I/l/1 distinct, no slashed zero). Bricolage carries the voice without a serif. Fixes the collapsed heading scale with a real ramp. |
+| Shape | Replace | Radii 12 fields / 20 cards / 32 bands and dialogs / pill buttons | The radius now signals size and importance. |
+| Mobile nav | Replace | Bottom navigation (Início, Projetos, Colaborar, Transparência) | All four destinations are visible and within thumb reach. |
+| Home | Recreate | Open signups first, one featured project, the rest as a list | Visitors come to find a place on a project. |
+| Signup (mobile) | Recreate | One question per screen, then review with the LGPD consent version, then a protocol number | The form used to start about 2,500 px down the page. |
+| Admin dashboard | Recreate | "Hoje": to-do list with the action button on each row | Shows what to do next instead of counts. |
+| Project editor | Enhance | Live preview of the form; on mobile, an "Editar / Ver como fica" toggle | The admin sees the question as the family will. |
+| Pages editor | Replace | Blocks (title, text, image, button) instead of a textarea | The team can change pages without breaking the layout. |
+| Kept | Keep | Logo, CadÚnico/CRAS guidance, masks, specific errors, phone or e-mail, LGPD handling (consent version, masked CadÚnico, export warning), grouped admin sidebar, focus ring, AA in both themes, 48 px targets | Already worked (`04-claude-synthesis.md`). |
+
+**MudBlazor fit.** Every catalog component names its MudBlazor component (MudButton, MudChip, MudTextField, MudToggleGroup, MudCheckBox, MudAlert, MudProgressLinear, MudSkeleton, MudDialog, MudTable with breakpoint cards, MudNavMenu, plus a custom bottom bar built from MudPaper + MudButton). The tokens are named after MudTheme palette slots, so they map 1:1 to `PaletteLight` / `PaletteDark` in `ProameTheme.cs`. Same 9.5 vs 9.14 caveat as above.
+
+**Open decisions for Helder (replace § 10 items 1–4):**
+1. Approve 2.0 as the direction for a v5 prototype, or ask for changes.
+2. Bottom navigation on mobile for the public area (admin keeps the drawer).
+3. One question per screen for the signup form on mobile (desktop keeps the full form).
+4. Once approved: promote 2.0 into `identity/manual.html`, then a new CLAUDE.md palette reference. This changes the "palette reference" line, so it needs an `amend:` commit.
