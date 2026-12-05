@@ -46,6 +46,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Management", "Management", 
 		Docs\Management\handoff.md = Docs\Management\handoff.md
 		Docs\Management\wise-wobbling-salamander-of-8b66e08e-e70f-4039-a019-b4536425f260.md = Docs\Management\wise-wobbling-salamander-of-8b66e08e-e70f-4039-a019-b4536425f260.md
 		Docs\Management\donate-or-pix-shortcuts-featur-memoized-biscuit-of-351978ba-da22-4108-a6e7-b20148530b17.md = Docs\Management\donate-or-pix-shortcuts-featur-memoized-biscuit-of-351978ba-da22-4108-a6e7-b20148530b17.md
+		Docs\Management\snoopy-kindling-harbor-of-d06bb3f4-23d5-40a7-b755-60dd352d7696.md = Docs\Management\snoopy-kindling-harbor-of-d06bb3f4-23d5-40a7-b755-60dd352d7696.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "cross-cutting", "cross-cutting", "{5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}"
@@ -388,6 +389,29 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v3", "v3", "{084803CC-DBD2-
 		Docs\Benchmark\prototype\v3\styles.css = Docs\Benchmark\prototype\v3\styles.css
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v4", "v4", "{FA1234BC-0001-4000-8000-000000000001}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\v4\BUILD-TASKS.md = Docs\Benchmark\prototype\v4\BUILD-TASKS.md
+		Docs\Benchmark\prototype\v4\DESIGN.md = Docs\Benchmark\prototype\v4\DESIGN.md
+		Docs\Benchmark\prototype\v4\HANDOFF.md = Docs\Benchmark\prototype\v4\HANDOFF.md
+		Docs\Benchmark\prototype\v4\admin-shell.js = Docs\Benchmark\prototype\v4\admin-shell.js
+		Docs\Benchmark\prototype\v4\admin.html = Docs\Benchmark\prototype\v4\admin.html
+		Docs\Benchmark\prototype\v4\app.js = Docs\Benchmark\prototype\v4\app.js
+		Docs\Benchmark\prototype\v4\data.js = Docs\Benchmark\prototype\v4\data.js
+		Docs\Benchmark\prototype\v4\field-rules.js = Docs\Benchmark\prototype\v4\field-rules.js
+		Docs\Benchmark\prototype\v4\forms.js = Docs\Benchmark\prototype\v4\forms.js
+		Docs\Benchmark\prototype\v4\index.html = Docs\Benchmark\prototype\v4\index.html
+		Docs\Benchmark\prototype\v4\pages-a11y.js = Docs\Benchmark\prototype\v4\pages-a11y.js
+		Docs\Benchmark\prototype\v4\pages-admin-inbox.js = Docs\Benchmark\prototype\v4\pages-admin-inbox.js
+		Docs\Benchmark\prototype\v4\pages-admin-projects.js = Docs\Benchmark\prototype\v4\pages-admin-projects.js
+		Docs\Benchmark\prototype\v4\pages-admin-system.js = Docs\Benchmark\prototype\v4\pages-admin-system.js
+		Docs\Benchmark\prototype\v4\pages-admin.js = Docs\Benchmark\prototype\v4\pages-admin.js
+		Docs\Benchmark\prototype\v4\pages-public.js = Docs\Benchmark\prototype\v4\pages-public.js
+		Docs\Benchmark\prototype\v4\projeto.html = Docs\Benchmark\prototype\v4\projeto.html
+		Docs\Benchmark\prototype\v4\router.js = Docs\Benchmark\prototype\v4\router.js
+		Docs\Benchmark\prototype\v4\styles.css = Docs\Benchmark\prototype\v4\styles.css
+	EndProjectSection
+EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "2026-12-02-deep-review-decisions", "2026-12-02-deep-review-decisions", "{5974522F-F7BB-54FA-9714-7CC1EC6B7795}"
 	ProjectSection(SolutionItems) = preProject
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\changes\2026-12-02-deep-review-decisions\README.md = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\changes\2026-12-02-deep-review-decisions\README.md
@@ -453,6 +477,20 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v3-home-design-cr
 		Docs\Management\cross-cutting\prototype-v3-home-design-critique\findings.md = Docs\Management\cross-cutting\prototype-v3-home-design-critique\findings.md
 		Docs\Management\cross-cutting\prototype-v3-home-design-critique\tasks.md = Docs\Management\cross-cutting\prototype-v3-home-design-critique\tasks.md
 		Docs\Management\cross-cutting\prototype-v3-home-design-critique\task-log.md = Docs\Management\cross-cutting\prototype-v3-home-design-critique\task-log.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ux-review", "ux-review", "{88891615-9DF0-5B54-8C96-A1FEE6C27DB3}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\ux-review\01-v2-review.md = Docs\Benchmark\prototype\ux-review\01-v2-review.md
+		Docs\Benchmark\prototype\ux-review\02-v3-review.md = Docs\Benchmark\prototype\ux-review\02-v3-review.md
+		Docs\Benchmark\prototype\ux-review\03-opus-review.md = Docs\Benchmark\prototype\ux-review\03-opus-review.md
+		Docs\Benchmark\prototype\ux-review\04-claude-synthesis.md = Docs\Benchmark\prototype\ux-review\04-claude-synthesis.md
+		Docs\Benchmark\prototype\ux-review\05-v4-check.md = Docs\Benchmark\prototype\ux-review\05-v4-check.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v4-v3-identity-v2-strengths-guided-forms", "prototype-v4-v3-identity-v2-strengths-guided-forms", "{1A304B74-D74E-59DD-9458-9270E22F4C8A}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v4-v3-identity-v2-strengths-guided-forms\README.md = Docs\Management\cross-cutting\prototype-v4-v3-identity-v2-strengths-guided-forms\README.md
 	EndProjectSection
 EndProject
 Global
@@ -651,6 +689,7 @@ Global
 		{12210651-E4E6-5DC3-A10D-685591FFEA3F} = {C1B6ED21-C246-5F2D-ADD0-044BC0A5F7B7}
 		{90BA3466-C03C-5BA0-B839-EB40F11405DA} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{084803CC-DBD2-548A-AB6F-CCE1B56923B9} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
+		{FA1234BC-0001-4000-8000-000000000001} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 		{5974522F-F7BB-54FA-9714-7CC1EC6B7795} = {BF2B0C10-49FB-5D1C-919C-2503D09B2385}
 		{2C6F077F-44B9-5C8C-8AEB-84B6E5D458DD} = {9101AE0E-6FE9-5E94-93A5-0A8B46B48861}
 		{63937C9C-07A5-5CFC-970F-00531F62E671} = {2C6F077F-44B9-5C8C-8AEB-84B6E5D458DD}
@@ -665,5 +704,7 @@ Global
 		{664F835B-B334-51C8-8678-203E1C88682C} = {48C92477-B5D8-5457-A844-F74A2578B5DF}
 		{2969771F-F9A7-58EF-B587-D10956586356} = {48C92477-B5D8-5457-A844-F74A2578B5DF}
 		{5F645B5B-B038-53F1-A008-74C140CFF385} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{88891615-9DF0-5B54-8C96-A1FEE6C27DB3} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
+		{1A304B74-D74E-59DD-9458-9270E22F4C8A} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 	EndGlobalSection
 EndGlobal
