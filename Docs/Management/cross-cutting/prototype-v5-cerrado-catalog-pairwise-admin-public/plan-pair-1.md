@@ -35,6 +35,8 @@
   - Edital size cap: `settings.editalMaxMb`, seed value `10`.
   - Edital records keep name, size and SHA-256, not the bytes. Downloads serve `v5/assets/edital-exemplo.pdf`.
   - The admin area is open (no login) until pair 6.
+- **Checks are durable:** every Playwright check lives in `Docs/Benchmark/prototype/v5/checks/pair1-checks.js` (one exported async function per section, run through `browser_run_code_unsafe`), committed and `.sln`-registered, so the task-log evidence can be re-run.
+- **`.sln` registration step (every task that creates files):** after creating files, run `grep -c "<relative path>" Proame.sln` for each one. The PostToolUse hook only covers files made with `Write`; add any missing line (e.g. the generated PDF) by hand to the solution folder that already holds the other `Docs\Benchmark\prototype` items.
 - **Serve path:** `python -m http.server 8765 --bind 127.0.0.1`, run from `Docs/Benchmark/prototype`. URL: `http://127.0.0.1:8765/v5/`.
 - **Commits**
   - Trailer: `Item: prototype-v5-cerrado-catalog-pairwise-admin-public`.
@@ -42,11 +44,11 @@
 
 ## Review Focus
 
-1. **Bad file chosen.** A non-PDF, a 0-byte file, or a file over the cap. Expect an inline error under the field naming the problem and the limit ("O arquivo tem 12,3 MB. O limite é 10 MB."). Nothing is saved. A file exactly at the cap is accepted. *(Task 4, step 2.)*
-2. **Same PDF uploaded twice** (same SHA-256). Expect a warning note naming the existing edital, which does not block saving. *(Task 4, step 2.)*
-3. **No published editais.** Expect an empty state on Transparência ("Nenhum edital publicado ainda"), not a blank page or an empty year header. *(Task 5, step 2.)*
+1. **Bad file chosen.** A non-PDF, a 0-byte file, or a file over the cap. Expect an inline error under the field naming the problem and the limit ("O arquivo tem 12,3 MB. O limite é 10 MB."). Nothing is saved. A file exactly at the cap is accepted. *(Task 5, step 1.)*
+2. **Same PDF uploaded twice** (same SHA-256). Expect a warning note naming the existing edital, which does not block saving. Editing an edital never warns about its own file. *(Task 5, step 1.)*
+3. **No published editais.** Expect an empty state on Transparência ("Nenhum edital publicado ainda"), not a blank page or an empty year header. *(Task 6, step 1.)*
 4. **Corrupted or missing `localStorage`** (invalid JSON, or a key deleted by hand). Expect the app to fall back to the seed with no console error. **Invalid `?hoje=`** (e.g. `2026-13-40`). Expect the real clock. *(Task 2, step 2.)*
-5. **A long title** (120 characters, no spaces) at 390 px. Expect it to wrap in the admin card and the public list, with no horizontal overflow. *(Tasks 4 and 5, check step.)*
+5. **A long title** (120 characters, no spaces) at 390 px. Expect it to wrap in the admin card and the public list, with no horizontal overflow. *(Tasks 5 and 6, step 1.)*
 
 ---
 
@@ -61,7 +63,7 @@ The catalog has no snackbar, no file picker, no public desktop top bar or footer
   - Screen demo: add to `#admin` (starts line 960).
 
 **Interfaces:**
-- **Produces CSS classes** (copied verbatim into v5 by Task 2):
+- **Produces CSS classes** (copied verbatim into v5 by Task 3):
   - Snackbar: `.snack`, `.snack .btn--text`.
   - File picker: `.file-pick`, `.file-pick input[type=file]` (visually hidden but focusable through its label), `.file-chosen`.
   - Public top bar: `.pub-top`, `.pub-nav a[aria-current="page"]`.
@@ -88,20 +90,24 @@ The catalog has no snackbar, no file picker, no public desktop top bar or footer
   - A `.tbl` with columns Título · Situação · Publicado em · Arquivo · actions.
   - One draft row with a tonal "Publicar" button and one published row with a text "Despublicar" button. Both rows also get a `.btn--icon` delete button (`aria-label="Excluir edital …"`).
 
-- [ ] **Step 1: Add the CSS and the demos above.** Every value comes from existing tokens. Each demo gets a figcaption explaining the rule, in the catalog's voice.
-- [ ] **Step 2: Check the catalog.** Open `http://127.0.0.1:8765/identity/catalog.html` in Playwright at 1280 and 390, light and dark. Run the §7 contrast/overflow/target script (Task 6, step 1) on the new demos only.
-  - Expected: `scrollWidth === clientWidth`, every new text pair ≥ 4.5:1, every new control ≥ 48 px tall.
-- [ ] **Step 3: Commit.** `docs(design): catalog adds snackbar, PDF picker, public top bar + footer, admin editais rows`, with the Item trailer.
+**Values pinned (all from existing tokens; spacing, radius and type use the catalog's existing scale variables):**
+- `.snack`: `position: fixed; inset-inline: 16px; bottom: 16px` (at ≤ 720 px `bottom` clears `.bnav` height + 8 px); `margin-inline: auto; max-width: 560px; min-height: 48px`; display flex, gap 8 px, padding 6 px 8px 6px 16px; radius = the catalog's small radius; elevation = the dialog shadow token; text body size. Its `.btn--text` uses the inverse-primary token for ink.
+- `.file-pick`: column flex, gap 8 px; `input[type=file]` uses the catalog's visually-hidden pattern, and focus on it draws the focus ring on its `label.btn`. `.file-chosen`: row, `min-height: 48px`, 1 px outline-variant border, `overflow-wrap: anywhere` on the name.
+- `.pub-top`: `min-height: 64px`, surface background, bottom 1 px outline-variant border, content max width = the catalog page width; `.pub-nav a` 48 px tall, padding-inline 12 px; current link gets the secondary-container fill (as `.nav-i[aria-current]`). Hidden at ≤ 720 px.
+- `.pub-foot`: surface-container background, padding 32 px 16px; links 48 px tall. At ≤ 720 px bottom padding clears `.bnav`.
 
-### Task 2: v5 foundation (page, tokens, store, router, UI helpers, sample PDF)
+- [ ] **Step 1: Create the check harness** `Docs/Benchmark/prototype/v5/checks/pair1-checks.js` with its `audit(page, routes)` section. It runs, per route: `scrollWidth === clientWidth`; contrast of every visible text node against its effective background ≥ 4.5:1 (no large-text relaxation, per design §7); non-text control borders and icons ≥ 3:1; every visible `button, a, input, label.btn, [role=button]` ≥ 48 × 48 (no exemptions, per design §7, so pair 1 keeps no inline text links); Tab through the page and assert each focused element has a non-`none` outline or box-shadow. Returns `{ route, failures: string[] }`.
+- [ ] **Step 2: Add the CSS and the demos above.** Each demo gets a figcaption explaining the rule, in the catalog's voice, plus its MudBlazor mapping comment.
+- [ ] **Step 3: Check the catalog.** Open `http://127.0.0.1:8765/identity/catalog.html` in Playwright at 1280 and 390, light and dark, and run `audit` scoped to the new demos.
+  - Expected: 0 failures, console clean.
+- [ ] **Step 4: Register** `pair1-checks.js` in `.sln` (Global Constraints step).
+- [ ] **Step 5: Commit.** `docs(design): catalog adds snackbar, PDF picker, public top bar + footer, admin editais rows`, with the Item trailer.
+
+### Task 2: v5 foundation data (format, store, seed, sample PDF)
 
 **Files:**
-- Create:
-  - `Docs/Benchmark/prototype/v5/index.html`
-  - `v5/js/main.js` (imports every page module, handles `?reset=1`, calls `startRouter()`)
-  - `v5/js/store.js`, `v5/js/router.js`, `v5/js/ui.js`, `v5/js/format.js`
-  - `v5/assets/edital-exemplo.pdf`
-- Modify: `Proame.sln` (register the new files in the v5 solution folder near lines 508–511; check the hook did it).
+- Create: `Docs/Benchmark/prototype/v5/js/format.js`, `v5/js/store.js`, `v5/assets/edital-exemplo.pdf`.
+- Modify: `v5/checks/pair1-checks.js` (section `data`), `Proame.sln` (Global Constraints step; the PDF is added by hand).
 
 **Interfaces:**
 - **`format.js`**
@@ -118,6 +124,35 @@ The catalog has no snackbar, no file picker, no public desktop top bar or footer
   - `Edital = { id: string, title: string, fileName: string, size: number, sha256: string, status: 'draft' | 'published', publishedOn: string | null, createdOn: string }`.
   - Keys: `proame-v5-editais`, `proame-v5-settings`.
   - Invalid JSON or a missing key is replaced by the seed.
+
+**Seed:**
+- `settings.editalMaxMb = 10`.
+- 7 editais, all with the real SHA-256 and size of `edital-exemplo.pdf`.
+  - **2026:** "Edital de chamamento 03/2026" (published 2026-03-14) · "Prestação de contas 2025" (published 2026-02-28) · "Edital de chamamento 04/2026" (draft).
+  - **2025:** 4 published titles across the year, e.g. "Seleção de oficineiros 2025", "Edital de chamamento 02/2025", "Relatório de atividades 2024", "Compra de material esportivo".
+
+- [ ] **Step 1: Create `edital-exemplo.pdf`.** A one-page valid PDF reading "Edital de exemplo: protótipo PROAME", generated by a short Python script kept in the scratchpad (not committed). Get its size and SHA-256 with `python -c` / `certutil -hashfile … SHA256` and put both into the seed.
+  - Expected: the file opens in the browser's PDF viewer.
+- [ ] **Step 2: Write section `data` of `pair1-checks.js`.** Inside `page.evaluate` on `http://127.0.0.1:8765/v5/` (the server's directory listing is enough before `index.html` exists), it loads the modules with dynamic `import()` and asserts:
+  - `formatBytes(327680) === "320 KB"`, `formatBytes(1468006) === "1,4 MB"`, `formatBytes(10485760) === "10 MB"`, `formatDayMonth("2026-03-14") === "14 de março"`, `formatFullDate("2026-03-14") === "14 de março de 2026"`.
+  - With `?hoje=2026-12-05`, `today() === "2026-12-05"`. With `?hoje=2026-13-40`, `today()` is the real local date.
+  - After `localStorage.setItem('proame-v5-editais','{bad')`, `getEditais().length === 7`, with no console error.
+  - After `localStorage.removeItem('proame-v5-settings')`, `getSettings().editalMaxMb === 10`.
+  - `resetToSeed()` restores the 7 seed editais and fires `onChange` once.
+- [ ] **Step 3: Run it.** Expected: FAIL, because the modules don't exist yet.
+- [ ] **Step 4: Implement `format.js` and `store.js`** to the interfaces above.
+- [ ] **Step 5: Run it again.** Expected: PASS, console clean.
+- [ ] **Step 6: Register** `format.js`, `store.js` and the PDF in `.sln`.
+- [ ] **Step 7: Commit.** `docs(design): v5 foundation data: format, store, seed, sample PDF`.
+
+### Task 3: v5 foundation UI (page, router, dialogs, snackbar)
+
+**Files:**
+- Create: `v5/index.html`, `v5/js/main.js` (handles `?reset=1`, calls `startRouter()`; each later task adds its own page import here), `v5/js/router.js`, `v5/js/ui.js`.
+- Modify: `v5/checks/pair1-checks.js` (section `ui`), `Proame.sln`.
+
+**Interfaces:**
+- **Consumes:** `resetToSeed` (Task 2).
 - **`router.js`**
   - `addRoute(hash: string, render: (outlet: HTMLElement) => void, shell: 'admin' | 'public'): void`. `hash` looks like `'#/admin/editais'`.
   - `startRouter(): void`. An unknown hash, or none, goes to `#/transparencia`. (Início replaces this default in pair 5.)
@@ -128,38 +163,32 @@ The catalog has no snackbar, no file picker, no public desktop top bar or footer
     - Focus is trapped inside, Esc closes, and focus returns to the opener.
     - Returning `false` from an action's `onClick` keeps the dialog open (used for validation).
   - `confirmDialog({ title, body, confirmLabel, danger?: boolean }): Promise<boolean>`. Built on `openDialog`; Cancelar is always the first action.
-  - `toast(message: string): void`. Snackbar in a single `aria-live="polite"` region, 4 s; a new toast replaces the current one.
+  - `toast(message: string, action?: { label: string, href: string }): void`. Snackbar (`.snack`) in a single `aria-live="polite"` region; 4 s without an action, 8 s with one (pauses while hovered or focused); a new toast replaces the current one. The action renders as a `.btn--text` link.
   - `icon(name: string): string`. Returns `<svg class="ico" aria-hidden="true"><use href="#i-<name>"/></svg>`.
 - **`index.html`**
-  - Theme bootstrap script, copied from catalog lines ~12–20: `data-theme` from storage key `proame-v5-theme`, otherwise `prefers-color-scheme`.
+  - Theme bootstrap script, copied from catalog lines 11–19 (key renamed): `data-theme` from storage key `proame-v5-theme`, otherwise `prefers-color-scheme`.
   - `@font-face` rules pointing at `../assets/fonts/`.
   - The token blocks and component CSS from the catalog, plus Task 1's additions.
   - The catalog's SVG sprite (lines 436–473).
   - `<div id="app">`, a polite live region, and `<script type="module" src="js/main.js">`.
   - `main.js` handles `?reset=1`: it calls `resetToSeed()` and strips the parameter with `history.replaceState`.
 
-**Seed:**
-- `settings.editalMaxMb = 10`.
-- 7 editais, all with the real SHA-256 and size of `edital-exemplo.pdf`.
-  - **2026:** "Edital de chamamento 03/2026" (published 2026-03-14) · "Prestação de contas 2025" (published 2026-02-28) · "Edital de chamamento 04/2026" (draft).
-  - **2025:** 4 published titles across the year, e.g. "Seleção de oficineiros 2025", "Edital de chamamento 02/2025", "Relatório de atividades 2024", "Compra de material esportivo".
-
-- [ ] **Step 1: Create `edital-exemplo.pdf`.** A one-page valid PDF reading "Edital de exemplo: protótipo PROAME", generated by a short Python script kept in the scratchpad (not committed). Get its size and SHA-256 with `python -c` / `certutil -hashfile … SHA256` and put both into the seed.
-  - Expected: the file opens in the browser's PDF viewer.
-- [ ] **Step 2: Write the store/format checks as a Playwright evaluate script** (scratchpad `pair1-checks.js`, section `foundation`). It imports the modules on the served page and asserts:
-  - `formatBytes(327680) === "320 KB"`, `formatBytes(1468006) === "1,4 MB"`, `formatDayMonth("2026-03-14") === "14 de março"`.
-  - With `?hoje=2026-12-05`, `today() === "2026-12-05"`. With `?hoje=2026-13-40`, `today()` is the real local date.
-  - After `localStorage.setItem('proame-v5-editais','{bad')` and a reload, `getEditais().length === 7` and the console has no errors.
+- [ ] **Step 1: Write section `ui` of `pair1-checks.js`.** On `http://127.0.0.1:8765/v5/` with a test route registered through `page.evaluate`, assert:
   - After `?reset=1`, the edital list equals the seed and the URL no longer has `reset`.
-- [ ] **Step 3: Run it.** Expected: it fails, because the modules don't exist yet.
-- [ ] **Step 4: Implement `index.html`, `main.js`, `format.js`, `store.js`, `router.js` and `ui.js`** to the interfaces above.
-- [ ] **Step 5: Run the checks again.** Expected: every assertion passes and the console is clean.
-- [ ] **Step 6: Commit.** `docs(design): v5 foundation: tokens, store, router, dialogs, snackbar, sample PDF`.
+  - `openDialog` sets `role="dialog"`, `aria-modal`, `aria-labelledby`; Tab cycles inside it; Esc closes it and focus returns to the opener; an action returning `false` keeps it open.
+  - `toast("A")` then `toast("B", {label:"Ver", href:"#/x"})` leaves one snackbar reading "B" with a "Ver" link, inside the polite region.
+  - An unknown hash lands on `#/transparencia`; after navigation `document.activeElement` is the page `h1`.
+- [ ] **Step 2: Run it.** Expected: FAIL.
+- [ ] **Step 3: Implement `index.html`, `main.js`, `router.js` and `ui.js`** to the interfaces above. `index.html` copies Task 1's CSS verbatim.
+- [ ] **Step 4: Run it.** Expected: PASS, console clean.
+- [ ] **Step 5: Register** the four files in `.sln`.
+- [ ] **Step 6: Commit.** `docs(design): v5 foundation UI: tokens, router, dialogs, snackbar`.
 
-### Task 3: Admin shell and public shell
+### Task 4: Admin shell and public shell
 
 **Files:**
 - Create: `v5/js/shell-admin.js`, `v5/js/shell-public.js`, `v5/js/pages/stub.js`.
+- Modify: `v5/js/main.js` (import `stub.js`, which registers the stub routes), `v5/checks/pair1-checks.js` (section `shells`), `Proame.sln`.
 
 **Interfaces:**
 - **Consumes:** `addRoute`, `icon`, `confirmDialog`, `toast`, `resetToSeed`.
@@ -175,10 +204,11 @@ The catalog has no snackbar, no file picker, no public desktop top bar or footer
   - `#/admin/administradores`, `#/admin/configuracoes`
   - Badges are left out until the pairs that own their counts.
 - **Below the groups:**
-  - A text button "Ver site" → `#/transparencia`.
   - A text button "Restaurar dados de exemplo". It asks for confirmation first: title "Restaurar dados de exemplo?", body "Tudo o que foi criado ou alterado no protótipo volta ao início.", action "Restaurar". Then it shows the toast "Dados de exemplo restaurados".
-  - A theme toggle icon button (`aria-label` "Usar tema escuro" / "Usar tema claro").
-- **At ≤ 720 px:** the `.m-top` bar shows the menu button (`aria-expanded`), which opens the same nav as a drawer (`MudDrawer` Temporary) with a scrim. Esc and the scrim close it; focus returns to the button.
+- **"Ver site"** → `#/transparencia` (top bar on desktop, drawer on mobile).
+- **Theme toggle** icon button (`aria-label` "Usar tema escuro" / "Usar tema claro"), saved under `proame-v5-theme`.
+- **At ≥ 721 px, top bar** (`MudAppBar` Dense, surface fill, bottom 1 px outline-variant border, 64 px tall) above `.main`: the current section name on the left (e.g. "Conteúdo · Editais", muted group then page), and on the right the "Ver site" text button and the theme toggle. Then the side nav keeps only the groups plus "Restaurar dados de exemplo".
+- **At ≤ 720 px:** the `.m-top` bar shows the menu button (`aria-expanded`), the logo, and the theme toggle. The menu button opens the same nav as a drawer (`MudDrawer` Temporary) with a scrim, and the drawer also holds "Ver site". Esc and the scrim close it; focus returns to the button.
 
 **Public shell:**
 - `.pub-top` with the 4 destinations: `#/inicio`, `#/projetos`, `#/colaborar`, `#/transparencia`.
@@ -187,23 +217,27 @@ The catalog has no snackbar, no file picker, no public desktop top bar or footer
 - A theme toggle in `.pub-top` and `.p-bar`.
 - A skip link "Pular para o conteúdo" as the first focusable element in both shells.
 
-**Stubs:** every route the nav names, except Editais and Transparência, renders `renderStub` inside its own shell.
+**Stubs:** every route the navs and the footer name, except Editais and Transparência, renders `renderStub` inside its own shell. That includes `#/acessibilidade` and `#/termo` (public).
 
-- [ ] **Step 1: Add the `shells` section to `pair1-checks.js`.** It asserts:
-  - At 1280, `#/admin/editais` shows `.side` with 8 `.nav-i` links, and Editais has `aria-current="page"`.
-  - At 390, `.side` is hidden; the menu button opens a drawer with the same 8 links; Esc closes it and focus is back on the button.
-  - `#/transparencia` at 390 shows `.bnav` with 4 buttons, Transparência current; at 1280 `.bnav` is hidden and `.pub-top` is shown.
+- [ ] **Step 1: Add the `shells` section to `pair1-checks.js`.** Until Task 5 and Task 6 land, it uses the stub routes `#/admin/hoje` and `#/inicio`. It asserts:
+  - At 1280, the admin route shows `.side` with 8 `.nav-i` links, the current one with `aria-current="page"`, and the top bar with "Ver site" and the theme toggle.
+  - At 390, `.side` and the top bar are hidden; the menu button opens a drawer with the same 8 links plus "Ver site"; Esc closes it and focus is back on the button.
+  - The public route at 390 shows `.bnav` with 4 links, the current one marked; at 1280 `.bnav` is hidden and `.pub-top` is shown.
+  - `#/acessibilidade` and `#/termo` render the stub inside the public shell.
+  - The theme toggle flips `data-theme`, and the choice survives a reload.
   - The first Tab press focuses the skip link.
   - "Restaurar dados de exemplo" → Restaurar puts the seed back and shows the toast.
 - [ ] **Step 2: Run it.** Expected: FAIL.
 - [ ] **Step 3: Implement the two shells and the stub page.**
 - [ ] **Step 4: Run it.** Expected: PASS, console clean.
-- [ ] **Step 5: Commit.** `docs(design): v5 admin and public shells`.
+- [ ] **Step 5: Register** the three files in `.sln`.
+- [ ] **Step 6: Commit.** `docs(design): v5 admin and public shells`.
 
-### Task 4: Admin Editais page
+### Task 5: Admin Editais page
 
 **Files:**
 - Create: `v5/js/pages/admin-editais.js` (registers `#/admin/editais`).
+- Modify: `v5/js/main.js` (import it), `v5/checks/pair1-checks.js` (section `editais`), `Proame.sln`.
 
 **Interfaces:**
 - **Consumes:** `renderAdminShell`, `getEditais`, `saveEditais`, `getSettings`, `today`, `formatBytes`, `formatFullDate`, `openDialog`, `confirmDialog`, `toast`, `icon`.
@@ -228,14 +262,14 @@ The catalog has no snackbar, no file picker, no public desktop top bar or footer
   - "Título do edital" (required).
   - The file picker (required for a new edital; optional when editing, and it then shows the current file).
   - Help line built from the cap: "Só PDF, até {editalMaxMb} MB."
-- **Actions:** Cancelar · Salvar como rascunho (filled).
+- **Actions:** Cancelar · "Salvar como rascunho" (filled) for a new edital; Cancelar · "Salvar" (filled) when editing.
 - **Validation runs on save.** The first invalid field gets focus and `aria-invalid="true"`, with its error in `.err` linked by `aria-describedby`:
   - Empty title → "Escreva o título do edital."
   - No file → "Escolha um arquivo PDF."
   - Not a PDF (type not `application/pdf` and no `.pdf` ending) → "Este arquivo não é PDF. Escolha um arquivo .pdf."
   - 0 bytes → "Este arquivo está vazio. Escolha outro PDF."
   - `size > maxMb*1048576` → "O arquivo tem {formatBytes(size)}. O limite é {maxMb} MB."
-- **Duplicate SHA-256:** when the SHA-256 matches another edital, a `.note--warn` appears: "Este PDF já foi enviado como "{título}"." Saving is still allowed.
+- **Duplicate SHA-256:** when the chosen file's SHA-256 matches a *different* edital (the one being edited is excluded), a `.note--warn` appears: "Este PDF já foi enviado como "{título}"." Saving is still allowed.
 - **On save:**
   - New: create with `status: 'draft'`, `createdOn: today()`. Toast "Edital salvo como rascunho".
   - Edit: keep the status. Toast "Edital atualizado".
@@ -264,17 +298,20 @@ The catalog has no snackbar, no file picker, no public desktop top bar or footer
   - Saving with an empty title focuses the title field, which has `aria-invalid="true"`.
   - Publicar on "Edital teste" → "Publicado" chip, date = `formatFullDate(today())` under `?hoje=2026-12-05`.
   - Despublicar → confirm → "Rascunho". Excluir → confirm → 7 rows.
+  - Editar on a seed edital → the action reads "Salvar"; re-choosing the sample PDF (its own file) shows no duplicate warning; save keeps its status; toast "Edital atualizado".
   - Esc in a dialog closes it and focus is back on the button that opened it.
   - A 120-character title without spaces at 390 → `scrollWidth === clientWidth`.
 - [ ] **Step 2: Run it.** Expected: FAIL.
 - [ ] **Step 3: Implement `admin-editais.js`.**
 - [ ] **Step 4: Run it.** Expected: PASS, console clean.
-- [ ] **Step 5: Commit.** `docs(design): v5 admin Editais page`.
+- [ ] **Step 5: Register** the file in `.sln`.
+- [ ] **Step 6: Commit.** `docs(design): v5 admin Editais page`.
 
-### Task 5: Public Transparência page
+### Task 6: Public Transparência page
 
 **Files:**
 - Create: `v5/js/pages/transparencia.js` (registers `#/transparencia`).
+- Modify: `v5/js/main.js` (import it), `v5/checks/pair1-checks.js` (section `transparencia`), `Proame.sln`.
 
 **Interfaces:**
 - **Consumes:** `renderPublicShell`, `getEditais`, `formatBytes`, `formatDayMonth`, `icon`.
@@ -301,20 +338,17 @@ The catalog has no snackbar, no file picker, no public desktop top bar or footer
 - [ ] **Step 2: Run it.** Expected: FAIL.
 - [ ] **Step 3: Implement `transparencia.js`.**
 - [ ] **Step 4: Run it.** Expected: PASS, console clean.
-- [ ] **Step 5: Commit.** `docs(design): v5 public Transparência page`.
+- [ ] **Step 5: Register** the file in `.sln`.
+- [ ] **Step 6: Commit.** `docs(design): v5 public Transparência page`.
 
-### Task 6: §7 verification, task-log, push
+### Task 7: §7 verification, task-log, push
 
 **Files:**
 - Create: `Docs/Management/cross-cutting/prototype-v5-cerrado-catalog-pairwise-admin-public/task-log.md` (register it in `.sln`).
+- Modify: `v5/checks/pair1-checks.js` (extend `audit`'s route list).
 
-- [ ] **Step 1: Add the `audit` section to `pair1-checks.js`.**
-  - **Routes:** `#/admin/editais` (dialog closed and open), `#/transparencia` (2025 open), and the drawer open at 390.
-  - **Measurements on each route:**
-    - `document.documentElement.scrollWidth === clientWidth`.
-    - Contrast for every visible text node against its effective background: ≥ 4.5:1, or ≥ 3:1 for text ≥ 24 px / bold ≥ 18.66 px. Non-text borders and icons in controls: ≥ 3:1.
-    - Every visible `button, a, input, [role=button]` measures ≥ 48 × 48. Inline text links in paragraphs are exempt (WCAG 2.5.8 exception).
-    - Tab through the page: each focused element has a non-`none` outline or box-shadow.
+- [ ] **Step 1: Extend the Task 1 `audit` section** (same strict thresholds: 4.5:1 for all text, 48 × 48 for all targets, no exemptions).
+  - **Routes:** `#/admin/editais` (dialog closed and open, and the error state), `#/transparencia` (2025 open, and the empty state), a toast with its action showing, and the drawer open at 390.
   - **Run** at 1280/390 × light/dark.
   - **Afterwards:** `browser_console_messages` has 0 errors, and `browser_network_requests` lists only `127.0.0.1:8765` URLs.
 - [ ] **Step 2: Run the whole `pair1-checks.js`** (every section, all 4 viewport/theme combinations). Expected: 0 failures. Fix any failure in the production module, never in the check, then re-run.
