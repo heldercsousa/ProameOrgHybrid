@@ -365,19 +365,33 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .tasks .txt span { display: block; font-size: .9375rem; color: var(--mud-palette-text-secondary); }
 .mini { display: flex; flex-direction: column; gap: 18px; }
 
-.editor { display: grid; grid-template-columns: 1fr 320px; gap: 28px; align-items: start; }
-.ed-toggle { display: none; }
 .tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--mud-palette-lines-default); }
 .tabs button { min-height: 48px; padding: 0 14px; border: 0; background: transparent; cursor: pointer; font-weight: 700; color: var(--mud-palette-text-secondary); border-bottom: 3px solid transparent; margin-bottom: -1px; }
 .tabs button[aria-selected="true"] { color: var(--mud-palette-text-primary); border-bottom-color: var(--mud-palette-primary); }
+.tabs [role="tab"]:focus-visible { outline: 3px solid var(--pro-focus); outline-offset: -3px; }
 .fields-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .f-row { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 4px; border-radius: var(--r-input); background: var(--mud-palette-background-gray); }
 .f-row .handle { color: var(--mud-palette-text-secondary); }
 .f-row .txt { flex: 1; min-width: 0; }
 .f-row .txt span { display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
 .f-row[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--mud-palette-primary); }
-.preview { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 10px; }
-.preview .phone { max-width: 320px; }
+.ed-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ed-head .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+.qcard { border-radius: var(--r-card); background: var(--mud-palette-background-gray); padding: 8px 8px 8px 16px; display: flex; align-items: center; gap: 8px; }
+.qcard .txt { flex: 1; min-width: 0; }
+.qcard .txt span { display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
+.qcard--open { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; background: var(--mud-palette-surface); box-shadow: inset 0 0 0 2px var(--mud-palette-primary); }
+.qcard .q-acts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font: inherit; font-weight: 700; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; text-align: start; }
+.switch .track { position: relative; flex: none; width: 52px; height: 32px; border-radius: var(--r-pill); background: var(--mud-palette-primary); }
+.switch .track::after { content: ""; position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--mud-palette-primary-text); }
+.switch .track[aria-checked="false"] { background: var(--mud-palette-surface); box-shadow: inset 0 0 0 2px var(--mud-palette-lines-inputs); }
+.switch .track[aria-checked="false"]::after { right: auto; left: 8px; top: 8px; width: 16px; height: 16px; background: var(--mud-palette-lines-inputs); }
+.sheet { background: var(--pro-surface-2); border-radius: var(--r-sheet); padding: 20px; box-shadow: var(--pro-shadow-float); display: flex; flex-direction: column; gap: 12px; }
+.sheet .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sheet .tile { min-height: 72px; padding: 12px; gap: 6px; }
+.sheet .tile .ico { width: 24px; height: 24px; }
 .savebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--r-card); background: var(--pro-surface-2); box-shadow: var(--pro-shadow-float); }
 
 .tbl { width: 100%; border-collapse: collapse; }
@@ -427,8 +441,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 @media (max-width: 960px) {
   .comp { grid-template-columns: 1fr; gap: 16px; }
   .today { grid-template-columns: 1fr; }
-  .editor { grid-template-columns: 1fr; }
-  .preview { position: static; }
+  .ed-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }
@@ -447,9 +460,6 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
   .side { display: none; }
   .m-top { display: flex; }
   .main { padding: 20px 16px 24px; }
-  .ed-toggle { display: inline-flex; }
-  .editor[data-view="edit"] .preview { display: none; }
-  .editor[data-view="preview"] .ed-pane { display: none; }
   .tbl thead { display: none; }
   .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
   .tbl tr { padding: 14px 16px; margin-bottom: 10px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
@@ -566,9 +576,9 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Navegação no celular</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Menu escondido no ícone de três linhas</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Barra inferior: Início, Projetos, Colaborar, Transparência</td><td data-k="Por quê">Os quatro destinos ficam à vista e ao alcance do polegar.</td></tr>
         <tr><td>Início</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Missão primeiro, projetos em grade de cartões iguais</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Inscrições abertas primeiro, um projeto em destaque e os outros em lista</td><td data-k="Por quê">Quem chega quer saber se tem vaga. A missão vem logo depois.</td></tr>
         <tr><td>Projeto</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Dados em uma linha só, separados por pontos</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Uma linha por dado, com ícone, e medidor de vagas</td><td data-k="Por quê">Quando, onde e para quem ficam fáceis de achar. “Restam 8 vagas” é mais claro que um número solto.</td></tr>
-        <tr><td>Inscrição</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Orientação de CadÚnico e CRAS, máscaras, erros específicos, telefone ou e-mail</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> No celular, uma pergunta por vez, revisão e protocolo no fim</td><td data-k="Por quê">O formulário longo começava a 2.500 px da tela. Uma pergunta por vez cabe na tela e mostra o progresso.</td></tr>
+        <tr><td>Inscrição</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Orientação de CadÚnico e CRAS, máscaras, erros específicos</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> No celular, uma pergunta por vez, revisão e protocolo no fim</td><td data-k="Por quê">O formulário longo começava a 2.500 px da tela. Uma pergunta por vez cabe na tela e mostra o progresso.</td></tr>
         <tr><td>Painel admin</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Cartões de números</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> “Hoje”: lista do que precisa ser feito, com o botão da ação</td><td data-k="Por quê">A equipe quer saber o que fazer, não quantos registros existem.</td></tr>
-        <tr><td>Editor de projeto</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Etapas e regras em “Avançado”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Prévia ao vivo do formulário; no celular, botão “Ver como fica”</td><td data-k="Por quê">Quem cria a pergunta vê na hora como ela aparece para a família.</td></tr>
+        <tr><td>Editor de projeto</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Etapas com Anterior/Próximo, campos travados, regra “telefone ou e-mail”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Duas abas (Projeto, Inscrição), cartões de pergunta, “Adicionar pergunta” com Prontas e Do seu jeito, botão “Ver como a família vê”</td><td data-k="Por quê">A equipe monta qualquer formulário, sem campo obrigatório imposto, e confere como a família vai ver antes de publicar.</td></tr>
         <tr><td>Páginas</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Caixa de texto grande</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Blocos: título, texto, imagem, botão</td><td data-k="Por quê">A equipe muda a página sem quebrar o layout e sem saber código.</td></tr>
         <tr><td>Dados pessoais</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Versão do termo, CadÚnico mascarado, aviso na exportação</td><td data-k="Agora"><span class="verdict verdict--keep">Mantém</span> Igual, com o termo na tela de revisão</td><td data-k="Por quê">Já atendia à LGPD e ao projeto.</td></tr>
       </tbody>
@@ -943,13 +953,13 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
           <div class="p-body">
             <div class="progress-top"><span class="t-small muted">Pergunta 3 de 7</span><div class="meter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="3" aria-label="Progresso da inscrição"><span style="width:43%"></span></div></div>
             <p class="q" style="margin:8px 0 0">Qual é o telefone para falar com você?</p>
-            <p class="muted" style="margin:0">Vamos usar só para avisar sobre a inscrição.</p>
-            <div class="field"><label for="s-tel">Telefone com DDD</label><input class="input" id="s-tel" inputmode="tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="s-tel-e"><span class="err" id="s-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
-            <button class="btn btn--text" type="button" style="align-self:flex-start">Não tenho telefone, prefiro e-mail</button>
+            <p class="muted" style="margin:0">Vamos usar só para avisar sobre a inscrição. Se não quiser informar, pule esta pergunta.</p>
+            <div class="field"><label for="s-tel">Telefone com DDD (opcional)</label><input class="input" id="s-tel" inputmode="tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="s-tel-e"><span class="err" id="s-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
+            <button class="btn btn--text" type="button" style="align-self:flex-start">Pular</button>
           </div>
           <div class="p-sticky"><button class="btn btn--outlined" type="button">Voltar</button><button class="btn btn--filled" type="button">Continuar</button></div>
         </div>
-        <figcaption><strong>Inscrição, uma pergunta por vez</strong>A pergunta é o título. O erro aparece ao sair do campo e some assim que o número fica certo.</figcaption>
+        <figcaption><strong>Inscrição, uma pergunta por vez</strong>A pergunta é o título. O erro aparece ao sair do campo e some assim que o número fica certo. Pergunta opcional mostra “Pular”; a equipe decide no editor quais perguntas são obrigatórias.</figcaption>
       </figure>
 
       <!-- Review -->
@@ -982,13 +992,13 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
             <p class="t-h3" style="margin:4px 0 0">O que acontece agora</p>
             <ol class="steps">
               <li><span>A equipe confere os dados em até 5 dias úteis.</span></li>
-              <li><span>Você recebe uma mensagem no telefone (61) 9 8123-4567.</span></li>
+              <li><span>A equipe avisa pelo contato que você informou.</span></li>
               <li><span>No primeiro dia, leve um documento com foto da criança.</span></li>
             </ol>
           </div>
           <div class="p-sticky" style="flex-direction:column"><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-down"/></svg>Salvar comprovante</button><button class="btn btn--text" type="button">Voltar ao início</button></div>
         </div>
-        <figcaption><strong>Confirmação</strong>Protocolo para guardar e os próximos passos, em ordem. A família sabe o que esperar.</figcaption>
+        <figcaption><strong>Confirmação</strong>Protocolo para guardar e os próximos passos, em ordem. A família sabe o que esperar. Os passos são escritos pela equipe no editor do projeto.</figcaption>
       </figure>
 
       <!-- Colaborar -->
@@ -1095,50 +1105,102 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     <figure class="wide-fig">
       <div class="desk">
         <div class="main">
-          <div class="main-top"><div><p class="t-h2" style="margin:0">Balé infantil</p><p class="muted" style="margin:0">Rascunho salvo há 1 minuto</p></div>
-            <div class="seg ed-toggle" role="group" aria-label="Modo do editor" data-edtoggle>
-              <button type="button" aria-pressed="true" data-view="edit"><svg class="ico"><use href="#i-check"/></svg>Editar</button>
-              <button type="button" aria-pressed="false" data-view="preview"><svg class="ico"><use href="#i-check"/></svg>Ver como fica</button>
+          <!-- MudStack Row: MudButton Variant.Text StartIcon=ArrowBack; MudText Typo.h2; MudChip; MudButton Outlined/Filled -->
+          <div class="ed-head">
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+              <button class="btn btn--text" type="button" style="align-self:flex-start;margin-left:-12px"><svg class="ico"><use href="#i-back"/></svg>Projetos</button>
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><p class="t-h2" style="margin:0">Balé infantil</p><span class="chip chip--soon">Rascunho</span></div>
+            </div>
+            <div class="acts">
+              <button class="btn btn--text" type="button"><svg class="ico"><use href="#i-eye"/></svg>Ver como a família vê</button>
+              <button class="btn btn--outlined" type="button">Salvar</button>
+              <button class="btn btn--filled" type="button">Publicar</button>
             </div>
           </div>
-          <div class="tabs" role="tablist" aria-label="Etapas do projeto">
-            <button type="button" role="tab" aria-selected="false">1. Sobre</button>
-            <button type="button" role="tab" aria-selected="false">2. Datas e vagas</button>
-            <button type="button" role="tab" aria-selected="true">3. Perguntas</button>
-            <button type="button" role="tab" aria-selected="false">4. Publicar</button>
+          <!-- MudTabs: MudTabPanel "Projeto", MudTabPanel "Inscrição" -->
+          <div class="tabs" role="tablist" aria-label="Partes do projeto">
+            <button type="button" role="tab" aria-selected="false">Projeto</button>
+            <button type="button" role="tab" aria-selected="true">Inscrição</button>
           </div>
-          <div class="editor" data-view="edit" data-editor>
-            <div class="ed-pane" style="display:flex;flex-direction:column;gap:16px;min-width:0">
-              <ul class="fields-list" aria-label="Perguntas do formulário">
-                <li class="f-row"><svg class="ico handle"><use href="#i-drag"/></svg><span class="txt"><strong>Nome da criança</strong><span>Texto curto, obrigatória</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Nome da criança"><svg class="ico"><use href="#i-edit"/></svg></button></li>
-                <li class="f-row"><svg class="ico handle"><use href="#i-drag"/></svg><span class="txt"><strong>Idade</strong><span>Número de 6 a 12, obrigatória</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Idade"><svg class="ico"><use href="#i-edit"/></svg></button></li>
-                <li class="f-row" aria-current="true"><svg class="ico handle"><use href="#i-drag"/></svg><span class="txt"><strong>Telefone para falar com você</strong><span>Telefone, obrigatória, aceita e-mail</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Telefone"><svg class="ico"><use href="#i-edit"/></svg></button></li>
-                <li class="f-row"><svg class="ico handle"><use href="#i-drag"/></svg><span class="txt"><strong>Turno preferido</strong><span>Escolha única: Manhã, Tarde</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Turno preferido"><svg class="ico"><use href="#i-edit"/></svg></button></li>
-              </ul>
-              <button class="btn btn--outlined" type="button" style="align-self:flex-start"><svg class="ico"><use href="#i-add"/></svg>Adicionar pergunta</button>
-              <div class="field"><label for="e-q">Pergunta</label><input class="input" id="e-q" value="Qual é o telefone para falar com você?"></div>
-              <div class="field"><label for="e-h">Explicação abaixo da pergunta <span class="opt-tag">(opcional)</span></label><input class="input" id="e-h" value="Vamos usar só para avisar sobre a inscrição."></div>
-              <label class="check"><input type="checkbox" checked><span>Permitir e-mail no lugar do telefone</span></label>
-            </div>
-            <div class="preview">
-              <span class="t-small muted">Como a família vê a pergunta 3</span>
-              <div class="phone" aria-label="Prévia">
-                <div class="p-body" style="padding-top:16px">
-                  <div class="meter-bar" aria-hidden="true"><span style="width:43%"></span></div>
-                  <p class="q" style="margin:4px 0 0;font-size:1.3rem">Qual é o telefone para falar com você?</p>
-                  <p class="muted t-small" style="margin:0">Vamos usar só para avisar sobre a inscrição.</p>
-                  <div class="field"><span class="lbl">Telefone com DDD</span><div class="input" style="display:flex;align-items:center" aria-hidden="true"></div></div>
-                  <span class="t-small" style="color:var(--mud-palette-primary);font-weight:700">Não tenho telefone, prefiro e-mail</span>
+          <div class="ed-grid">
+            <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+              <!-- MudSwitch Color.Primary -->
+              <div class="switch"><span>Receber inscrições</span><span class="track" role="switch" aria-checked="true" aria-label="Receber inscrições" tabindex="0"></span></div>
+              <!-- MudPaper Elevation=0 per question; MudIconButton actions -->
+              <div class="qcard"><span class="txt"><strong>Nome da criança</strong><span>Resposta curta · Obrigatória</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Nome da criança"><svg class="ico"><use href="#i-edit"/></svg></button></div>
+              <div class="qcard qcard--open">
+                <div class="field"><label for="e-q">Pergunta</label><input class="input" id="e-q" value="Qual é o telefone para falar com você?"></div>
+                <div class="field"><label for="e-h">Explicação <span class="opt-tag">(opcional)</span></label><input class="input" id="e-h" value="Vamos usar só para avisar sobre a inscrição."></div>
+                <div class="switch"><span>Obrigatória</span><span class="track" role="switch" aria-checked="false" aria-label="Obrigatória" tabindex="0"></span></div>
+                <div class="q-acts">
+                  <button class="btn btn--icon" type="button" aria-label="Subir pergunta"><svg class="ico"><use href="#i-up"/></svg></button>
+                  <button class="btn btn--icon" type="button" aria-label="Descer pergunta"><svg class="ico" style="transform:rotate(180deg)"><use href="#i-up"/></svg></button>
+                  <button class="btn btn--icon" type="button" aria-label="Duplicar pergunta"><svg class="ico"><use href="#i-add"/></svg></button>
+                  <button class="btn btn--icon" type="button" aria-label="Remover pergunta"><svg class="ico"><use href="#i-trash"/></svg></button>
                 </div>
+              </div>
+              <div class="qcard"><span class="txt"><strong>Turno preferido</strong><span>Escolha uma opção · Manhã, Tarde</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Turno preferido"><svg class="ico"><use href="#i-edit"/></svg></button></div>
+              <button class="btn btn--outlined" type="button" style="align-self:flex-start"><svg class="ico"><use href="#i-add"/></svg>Adicionar pergunta</button>
+            </div>
+            <!-- MudDialog (FullScreen on phone): "Adicionar pergunta" -->
+            <div class="sheet" role="group" aria-label="Adicionar pergunta (exemplo)">
+              <p class="t-h3" style="margin:0">Adicionar pergunta</p>
+              <span class="t-small muted">Prontas</span>
+              <div class="grid2">
+                <button class="tile" type="button"><svg class="ico"><use href="#i-person"/></svg>Nome completo</button>
+                <button class="tile" type="button"><svg class="ico"><use href="#i-info"/></svg>Telefone</button>
+                <button class="tile" type="button"><svg class="ico"><use href="#i-text"/></svg>E-mail</button>
+                <button class="tile" type="button"><svg class="ico"><use href="#i-cal"/></svg>Data de nascimento</button>
+              </div>
+              <span class="t-small muted">Do seu jeito</span>
+              <div class="grid2">
+                <button class="tile" type="button"><svg class="ico"><use href="#i-text"/></svg>Resposta curta</button>
+                <button class="tile" type="button"><svg class="ico"><use href="#i-check-c"/></svg>Escolha uma opção</button>
+                <button class="tile" type="button"><svg class="ico"><use href="#i-check"/></svg>Várias opções</button>
+                <button class="tile" type="button"><svg class="ico"><use href="#i-cal"/></svg>Data</button>
               </div>
             </div>
           </div>
-          <div class="savebar"><span><strong>Alterações não publicadas</strong><span class="t-small muted" style="display:block">A página pública continua como estava.</span></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn--text" type="button">Descartar</button><button class="btn btn--filled" type="button">Salvar rascunho</button></span></div>
         </div>
       </div>
-      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Editor de projeto com prévia</strong>Etapas numeradas porque são uma sequência. A prévia mostra a pergunta selecionada como a família verá. No celular, o botão “Ver como fica” troca entre editar e prévia (experimente com a janela estreita). A barra de salvar flutua e fica sempre visível. <code>MudTabs, MudDropContainer, MudToggleGroup, MudPaper Elevation="8"</code></figcaption>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Editor de projeto</strong>Duas abas, sem ordem obrigatória: Projeto (textos e fotos) e Inscrição (formulário). Cada pergunta é um cartão; o aberto mostra Pergunta, Explicação e Obrigatória. Nenhuma pergunta é travada: a equipe decide tudo. “Adicionar pergunta” oferece Prontas (já com o tipo certo) e Do seu jeito. “Ver como a família vê” abre a inscrição sem salvar nada. <code>MudTabs, MudSwitch, MudPaper, MudIconButton, MudChip, MudDialog</code></figcaption>
     </figure>
 
+    <div class="screens" style="margin-bottom:48px">
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><button class="btn btn--icon" type="button" aria-label="Voltar para Projetos"><svg class="ico"><use href="#i-back"/></svg></button><span class="grow">Balé infantil</span><span class="chip chip--soon">Rascunho</span></div>
+          <div class="p-body">
+            <div class="tabs" role="tablist" aria-label="Partes do projeto"><button type="button" role="tab" aria-selected="false">Projeto</button><button type="button" role="tab" aria-selected="true">Inscrição</button></div>
+            <div class="qcard"><span class="txt"><strong>Nome da criança</strong><span>Resposta curta · Obrigatória</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Nome da criança"><svg class="ico"><use href="#i-edit"/></svg></button></div>
+            <div class="qcard"><span class="txt"><strong>Telefone</strong><span>Telefone · Opcional</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Telefone"><svg class="ico"><use href="#i-edit"/></svg></button></div>
+            <button class="btn btn--outlined" type="button" style="align-self:flex-start"><svg class="ico"><use href="#i-add"/></svg>Adicionar pergunta</button>
+          </div>
+          <div class="p-sticky"><button class="btn btn--outlined" type="button">Salvar</button><button class="btn btn--filled" type="button">Publicar</button></div>
+        </div>
+        <figcaption><strong>Editor no celular</strong>Salvar e Publicar descem para a barra fixa no rodapé, sempre ao alcance do polegar.</figcaption>
+      </figure>
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><button class="btn btn--icon" type="button" aria-label="Fechar"><svg class="ico"><use href="#i-close"/></svg></button><span class="grow">Adicionar pergunta</span></div>
+          <div class="p-body">
+            <span class="t-small muted">Prontas</span>
+            <div class="sheet" style="padding:0;background:none;box-shadow:none"><div class="grid2">
+              <button class="tile" type="button"><svg class="ico"><use href="#i-person"/></svg>Nome completo</button>
+              <button class="tile" type="button"><svg class="ico"><use href="#i-info"/></svg>Telefone</button>
+              <button class="tile" type="button"><svg class="ico"><use href="#i-lock"/></svg>NIS/CadÚnico</button>
+              <button class="tile" type="button"><svg class="ico"><use href="#i-place"/></svg>CEP e endereço</button>
+            </div></div>
+            <span class="t-small muted">Do seu jeito</span>
+            <div class="sheet" style="padding:0;background:none;box-shadow:none"><div class="grid2">
+              <button class="tile" type="button"><svg class="ico"><use href="#i-text"/></svg>Resposta longa</button>
+              <button class="tile" type="button"><svg class="ico"><use href="#i-check-c"/></svg>Sim ou não</button>
+            </div></div>
+          </div>
+        </div>
+        <figcaption><strong>Adicionar pergunta no celular</strong>A janela ocupa a tela inteira. A pergunta nova entra no fim, já aberta para editar. <code>MudDialog FullScreen</code></figcaption>
+      </figure>
+    </div>
     <!-- Inscriptions table -->
     <figure class="wide-fig">
       <div class="desk">
@@ -1247,18 +1309,6 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
       });
     });
-
-    // Project editor: mobile "Editar / Ver como fica" toggle.
-    var toggle = document.querySelector('[data-edtoggle]');
-    var editor = document.querySelector('[data-editor]');
-    if (toggle && editor) {
-      toggle.addEventListener('click', function (ev) {
-        var b = ev.target.closest('button');
-        if (!b) { return; }
-        toggle.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        editor.setAttribute('data-view', b.getAttribute('data-view'));
-      });
-    }
   })();
 </script>
 </body>

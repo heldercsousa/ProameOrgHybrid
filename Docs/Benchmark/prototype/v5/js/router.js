@@ -1,32 +1,73 @@
 // Hash router for prototype v5. Stands in for Blazor @page routing + MainLayout / AdminLayout.
+// Routes match the hash path (anything after "?" is ignored); ":name" segments become params.
 
 const DEFAULT_HASH = '#/transparencia';
-const routes = new Map();
+const routes = [];
 const shells = new Map();
 let started = false;
+let leaveGuard = null;
+let currentHash = null;
+let seq = 0;
+let currentIdx = 0; // history position of the rendered entry (history.state.pIdx)
+
+const pathOf = (hash) => hash.split('?')[0];
 
 /** Registers a page. `shell` names the layout ('admin' | 'public') the page renders inside. */
 export function addRoute(hash, render, shell) {
-  routes.set(hash, { render, shell });
-  if (started && location.hash === hash) renderCurrent();
+  const names = [];
+  const source = hash.split('/').map((seg) => {
+    if (seg.startsWith(':')) { names.push(seg.slice(1)); return '([^/]+)'; }
+    return seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }).join('/');
+  routes.push({ hash, pattern: new RegExp(`^${source}$`), names, render, shell });
+  if (started && match(location.hash)) renderCurrent();
 }
 
-/** Registers a layout: `fn(app, hash)` builds the chrome and returns the element the page renders into. */
+/** Registers a layout: `fn(app, path)` builds the chrome and returns the element the page renders into. */
 export function registerShell(name, fn) {
   shells.set(name, fn);
 }
 
+/** `fn()` → boolean | Promise<boolean>; false keeps the user on the current page. null clears it. */
+export function setLeaveGuard(fn) {
+  leaveGuard = fn;
+}
+
+function match(hash) {
+  const path = pathOf(hash);
+  for (const route of routes) {
+    const m = route.pattern.exec(path);
+    if (m) {
+      const params = {};
+      route.names.forEach((n, i) => { params[n] = decodeURIComponent(m[i + 1]); });
+      return { route, params, path };
+    }
+  }
+  return null;
+}
+
+/** The nearest static route at or above `path`, so `#/admin/projetos/bale` marks "Projetos" in the nav. */
+function navPath(path) {
+  let p = path;
+  while (p.lastIndexOf('/') > 1 && !routes.some((r) => r.names.length === 0 && r.hash === p)) p = p.slice(0, p.lastIndexOf('/'));
+  return p;
+}
+
 function renderCurrent() {
-  const route = routes.get(location.hash);
-  if (!route) {
+  const found = match(location.hash);
+  if (!found) {
     if (location.hash !== DEFAULT_HASH) location.replace(DEFAULT_HASH);
     return; // fallback not registered yet: it renders once addRoute() adds it
   }
+  leaveGuard = null; // a guard belongs to the page that set it
+  currentHash = location.hash;
+  if (typeof history.state?.pIdx !== 'number') history.replaceState({ pIdx: Date.now() * 1000 + (++seq) }, '');
+  currentIdx = history.state.pIdx;
   const app = document.getElementById('app');
   app.replaceChildren();
-  const shellFn = shells.get(route.shell);
-  const outlet = shellFn ? shellFn(app, location.hash) : app;
-  route.render(outlet);
+  const shellFn = shells.get(found.route.shell);
+  const outlet = shellFn ? shellFn(app, navPath(found.path)) : app;
+  found.route.render(outlet, found.params);
   window.scrollTo(0, 0);
   const h1 = app.querySelector('h1');
   if (h1) {
@@ -36,15 +77,46 @@ function renderCurrent() {
   }
 }
 
+async function onHashChange() {
+  if (location.hash === currentHash) return; // the revert of a refused navigation
+  if (leaveGuard && currentHash !== null && location.hash !== currentHash) {
+    const target = location.hash;
+    let allowed;
+    try { allowed = await leaveGuard(); } catch { allowed = false; }
+    if (!allowed) {
+      // Undo the move so the history stack stays intact: a back press (older entry) goes forward again,
+      // a link or forward press goes back. The resulting hashchange matches currentHash and is ignored.
+      const st = history.state;
+      if (typeof st?.pIdx === 'number' && st.pIdx < currentIdx) history.forward(); else history.back();
+      return;
+    }
+    if (location.hash !== target) return;
+  }
+  renderCurrent();
+}
+
 /** Renders the current hash and follows hash changes. Unknown or empty hash → #/transparencia. */
 export function startRouter() {
   if (started) return;
   started = true;
-  window.addEventListener('hashchange', renderCurrent);
+  window.addEventListener('hashchange', onHashChange);
   renderCurrent();
 }
 
 /** Re-renders the current route (used after store changes). */
 export function rerender() {
   if (started) renderCurrent();
+}
+
+/** Navigates without the leave guard (used after a save or a confirmed discard). */
+export function go(hash) {
+  leaveGuard = null;
+  if (location.hash === hash) renderCurrent(); else location.hash = hash;
+}
+
+/** Swaps the current entry's hash without the guard or a new history entry (new project → its id). */
+export function replace(hash) {
+  leaveGuard = null;
+  history.replaceState(history.state, '', hash);
+  renderCurrent();
 }

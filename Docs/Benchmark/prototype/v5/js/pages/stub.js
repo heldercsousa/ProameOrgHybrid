@@ -13,7 +13,6 @@ const ADMIN = [
   ['#/admin/hoje', 'Hoje'],
   ['#/admin/inscricoes', 'Inscrições'],
   ['#/admin/ofertas', 'Ofertas'],
-  ['#/admin/projetos', 'Projetos'],
   ['#/admin/paginas', 'Páginas'],
   ['#/admin/administradores', 'Administradores'],
   ['#/admin/configuracoes', 'Configurações'],
