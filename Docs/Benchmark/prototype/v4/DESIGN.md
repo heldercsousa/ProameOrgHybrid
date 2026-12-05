@@ -969,3 +969,18 @@ Source: `Docs/Management/cross-cutting/prototype-v3-deep-review/design.md` §7. 
 | D22 | Rounds 1–2 process gaps accepted as historic | — |
 | D23 | Pre-release gate in the real build: NVDA + VoiceOver + TalkBack pass on the public forms and the admin inbox | `HANDOFF.md`, `BUILD-TASKS.md` |
 | D24 | W4/W6 partial skill reads accepted | — |
+
+## 14. v4 (2026-12-04): what changed from v3
+
+> **Spec updated [2026-12-04]:** v4 is a copy of v3 with the decisions below. v3 stays frozen for comparison.
+
+- **Steps:** the admin project editor is guided in steps (Anterior / Próximo / Salvar), each step validated before moving on. The public subscribe form is a short guided flow with back navigation and the consent step last.
+- **Picker:** single-choice fields use a segmented control (keyboard arrows, one tab stop), replacing the radio list.
+- **Hero band (F):** full-width band filled with the `--primary` token (`#166E00`, white ink, about 6.4:1 AA). The heading uses Source Serif 4 in the band only. Lime stays a fill with dark ink (`--on-lime`), never text.
+- **Green-only accent:** the blue tertiary is removed; `--tertiary` is the green-derived `#4A7A1A` (white ink, 5.1:1 AA). Semantic info notices keep `--info`. These are not brand accents.
+- **Editais:** the upload form is one card. The fingerprint line now reads "Código de verificação (SHA-256)".
+- **Copy:** fill rules sit under "Avançado". Other admin labels were checked for jargon; "Status" stays because it is common pt-BR admin usage.
+- **Reviewer chrome:** the Protótipo pill, restore-sample control and login notes show only with `?revisao=1`. The flag persists in sessionStorage (`proame-v4-revisao`) for the tab session.
+- **Storage keys:** all prototype keys carry the `proame-v4-` prefix (theme, font, signups, offers, projects, frame, session, revisao) so they never collide with v3 data.
+- **Targets:** footer contact links are at least 44 px tall.
+- **Verification:** see `Docs/Benchmark/prototype/ux-review/05-v4-check.md`.

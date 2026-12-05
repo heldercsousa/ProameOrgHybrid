@@ -163,3 +163,13 @@ What changed, where (all in `v3/`):
 - Organisation data (name, contacts, address) read from `S.org` / `S.contact` in `data.js` only; see DESIGN.md 10.7 for the two allowed raw hex groups.
 
 Open item for Helder: the "Protótipo" pill overlaps content while scrolling. R2-B3 placement is kept as specified (bottom-left, 16 px from the edges); decide whether to hide it on scroll or move it.
+
+## 10. v4 deltas (2026-12-04)
+- **Tokens:** `--tertiary` is green-derived (`#4A7A1A`, white ink). The blue accent is gone. `--info` remains only for semantic info notices.
+- **Hero band:** `.hero-band` fills with `--primary` and uses `--on-primary` ink. Its h1 is Source Serif 4 (`font-family` set directly, not through `--font-head`). Lime is a fill with `--on-lime` ink only.
+- **Picker:** segmented single-choice control. Arrow keys move the selection, Tab leaves the group.
+- **Signup:** guided steps with Anterior / Próximo. Consent is the last step. Blur validation shows the error at once and clears it when the value becomes valid.
+- **Reviewer chrome:** gated by `?revisao=1` (sessionStorage `proame-v4-revisao`). Never ship it in the build.
+- **Storage keys:** every prototype key uses the `proame-v4-` prefix.
+- **Dialogs:** a dialog or drawer closes on hash change (regression check from the Opus review).
+- **Targets:** 44 px minimum, including footer contact links.

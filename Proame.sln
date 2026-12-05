@@ -485,6 +485,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ux-review", "ux-review", "{
 		Docs\Benchmark\prototype\ux-review\02-v3-review.md = Docs\Benchmark\prototype\ux-review\02-v3-review.md
 		Docs\Benchmark\prototype\ux-review\03-opus-review.md = Docs\Benchmark\prototype\ux-review\03-opus-review.md
 		Docs\Benchmark\prototype\ux-review\04-claude-synthesis.md = Docs\Benchmark\prototype\ux-review\04-claude-synthesis.md
+		Docs\Benchmark\prototype\ux-review\05-v4-check.md = Docs\Benchmark\prototype\ux-review\05-v4-check.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v4-v3-identity-v2-strengths-guided-forms", "prototype-v4-v3-identity-v2-strengths-guided-forms", "{1A304B74-D74E-59DD-9458-9270E22F4C8A}"

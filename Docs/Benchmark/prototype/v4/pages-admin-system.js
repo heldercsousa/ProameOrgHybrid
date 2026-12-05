@@ -161,7 +161,7 @@
   function showHash(hex) {
     var line = document.getElementById('ed-hash');
     if (!line) { return; }
-    line.textContent = hex ? 'Impressão digital (SHA-256): ' + hex.slice(0, 12) + '…' : '';
+    line.textContent = hex ? 'Código de verificação (SHA-256): ' + hex.slice(0, 12) + '…' : '';
     line.hidden = !hex;
   }
   /* F7 step 2: wrong type -> inline error; over the cap -> dialog, and the file is not kept. */

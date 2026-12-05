@@ -314,6 +314,8 @@ a:hover { text-decoration-thickness: 2px; }
 .footer-grid li a { display: inline-flex; align-items: center; min-height: var(--target); min-width: var(--target); }
 /* meta items stack under the logo in the brand column */
 .footer-meta { list-style: none; padding: 0; margin: var(--s4) 0 0; display: grid; gap: 0; }
+/* F: footer contact links meet the 44 px target (were 26 px tall) */
+.footer-meta a { display: inline-flex; align-items: center; min-height: var(--target); }
 .footer-meta li { display: flex; align-items: center; min-height: var(--target); }
 .footer-meta a { display: inline-flex; align-items: center; min-height: var(--target); }
 
@@ -368,6 +370,13 @@ textarea.input { min-height: 96px; resize: vertical; }
 .hero h1 { text-wrap: balance; }
 .hero h1 + .lead { margin-top: var(--s3); }
 .hero-cta { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s5); }
+/* F: bolder hero band. Fill = primary token (AA with on-primary ink); lime stays a CTA fill with dark ink.
+   Heading uses Source Serif 4 (display face for the band only); no slashed zero. */
+.hero-band { background: var(--primary); color: var(--on-primary); }
+.hero-band .hero { color: var(--on-primary); }
+.hero-band h1 { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem); line-height: 1.1; color: var(--on-primary); }
+.hero-band .lead { color: var(--on-primary); }
+.hero-band .card { color: var(--ink); }
 .section { padding-top: var(--s7); }
 /* W6-05: one h1-to-first-block gap (--s4) on public sibling pages */
 .section > h1 { margin-bottom: var(--s4); }

@@ -96,7 +96,8 @@ var HOME_PROJECTS = 3;
     var pubs = sortProjects(listedProjects()); /* v4: same order as /projetos (open, running, closed) */
     var services = listedServices();
     main.innerHTML =
-      '<section class="wrap hero" aria-labelledby="hero-title">' +
+      '<section class="hero-band" aria-labelledby="hero-title">' +
+      '<div class="wrap hero">' +
         '<div>' +
           '<h1 id="hero-title">' + esc(h.heroTitle) + '</h1>' +
           '<p class="lead">' + esc(h.heroText) + '</p>' +
@@ -109,6 +110,7 @@ var HOME_PROJECTS = 3;
           '<h2 id="mission-title">Nossa missão</h2>' +
           '<p class="mt-3">' + esc(h.missionText) + '</p>' +
         '</section>' +
+      '</div>' +
       '</section>' +
       '<section class="wrap section" aria-labelledby="services-title">' +
         '<div class="section-head"><h2 id="services-title">O que realizamos</h2>' +

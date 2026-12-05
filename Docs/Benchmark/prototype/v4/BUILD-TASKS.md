@@ -190,3 +190,16 @@ Carried to the real build (first `src/` tasks, not this prototype):
 - D23: pre-release gate. NVDA + VoiceOver + TalkBack pass on the public forms and the admin inbox (`HANDOFF.md` §7).
 - D17: PROAME's lawyer confirms the consent wording before release.
 - Lawyer warning: render the copy-table 'Lawyer warning' text (MudAlert Severity.Warning) on the consent block, term dialog, admin term editor, CSV export and privacy policy link until item `lawyer-review-consent-legal-texts` is ✅; production launch is blocked until then.
+
+## 5g. v4 build notes (2026-12-04)
+- [x] Admin project editor in guided steps (Anterior / Próximo / Salvar), validated per step.
+- [x] Segmented single-choice picker replaces the radio list (keyboard operable).
+- [x] Public subscribe form as a short guided flow with back navigation and consent last.
+- [x] Hero band in `--primary` with Source Serif 4 heading; lime as fill only.
+- [x] Editais upload form as one card; "Código de verificação (SHA-256)" line.
+- [x] Copy pass over admin labels (fill rules under "Avançado").
+- [x] Green-only accent; blue tertiary removed.
+- [x] `?revisao=1` gates reviewer chrome; `proame-v4-` storage keys.
+- [x] Footer contact links at 44 px.
+- [ ] Open for Helder: info notices (`--info` blue) kept as semantic colour; confirm or switch to a neutral style.
+- [ ] Open for Helder: "Status" label kept; confirm copy preference.
