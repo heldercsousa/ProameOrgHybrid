@@ -173,3 +173,12 @@ Open item for Helder: the "Protótipo" pill overlaps content while scrolling. R2
 - **Storage keys:** every prototype key uses the `proame-v4-` prefix.
 - **Dialogs:** a dialog or drawer closes on hash change (regression check from the Opus review).
 - **Targets:** 44 px minimum, including footer contact links.
+
+## 11. LGPD review note (2026-12-04)
+
+> **A revisar com o stakeholder e advogado.** The items below are placeholders. Consent bodies, the CadÚnico collection rule, retention periods and all legal texts must be defined by Helder (stakeholder) and the PROAME lawyer before any build. The prototype does not change consent wording.
+
+- **Consent bodies:** the project signup and the collaborator offer each show a consent text. Their final wording and version are open. The v4 prototype keeps the existing texts unchanged.
+- **CadÚnico collection vs Colaborar consent:** CadÚnico is collected only on the project signup (beneficiary data). The Colaborar offer must not collect CadÚnico or home address. Whether that split is sufficient is for the lawyer to confirm.
+- **Retention:** how long signups, offers and audit entries are kept, and how they are deleted on request, is not defined. Placeholder only.
+- **Term texts:** the Transparência, privacy and terms pages carry placeholder copy. Final texts come from the lawyer.

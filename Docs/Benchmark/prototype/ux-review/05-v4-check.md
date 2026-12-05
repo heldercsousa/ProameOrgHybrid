@@ -30,3 +30,27 @@ Method: local static server on the prototype root (`python -m http.server`, port
 3. Admin checks ran with a session written to sessionStorage (`proame-v4-session`), not through the login form. The login form itself was not exercised in this pass.
 4. Screenshot evidence was not captured (the MCP output directory restricts paths). Visual review of the hero band still needs a human look at 1280 and 390.
 5. Keyboard-only walk of the segmented picker and the guided steps (D, C) was not re-run in this step.
+
+## Round 2 (2026-12-04)
+
+Scope: `v4/` only. Item: `prototype-v4-v3-identity-v2-strengths-guided-forms`. v2 was compared on Projetos at 1280 and 390 and reviewed from the v2 pros in `01-v2-review.md` and `03-opus-review.md § 5, § 6`.
+
+### Visibly different from v3 (after round 2)
+| Where | v3 | v4 round 2 |
+|-------|----|------------|
+| Quem somos, O que realizamos, O que temos, Projeto, Como posso colaborar, Transparência | Plain H1 on the page background | Full-width green band (`.page-band`, `--primary` fill, `--on-primary` ink, Source Serif 4 H1), same treatment as the Home hero band |
+| Project cards (Home and O que temos) | Text-only date line | Ink-outlined day and short-month tile (`.date-tile`) at the top of each card; text dates kept |
+| Project page title | H1 inside the article column | H1 in the band above the back link |
+| Colaborar header | H1 next to the help button | H1 in the band; help button moves to the section head |
+| LGPD | none | `HANDOFF.md § 11` and `DESIGN.md § 14` carry the "A revisar com o stakeholder e advogado" notice (docs only, not visible in the prototype) |
+
+Band colour follows the theme tokens: light `#166E00` with white ink, dark `#67BF4D` with black ink (AA). Lime is not used for any text.
+
+### Checked
+- Overflow at 1280 and 390: 0 px on every route tested (21 hash routes: 9 public incl. three project pages, 11 admin with a session set in `sessionStorage`, plus the 390 check). The brief named 22 routes; the one not listed here is the admin login, which the guard redirects to when no session is set.
+- Admin tables (Projetos, Editais, Inscrições, Ofertas, Administradores): no row shows the same status label as a second interactive control. Editais keeps only the Situação select. Projetos and Inscrições/Ofertas show a read-only chip with no row control. Administradores shows an "Ativo"/"Inativo" chip next to a "Desativar"/"Reativar" button. The labels differ, so it was left as is (Open item for Helder).
+- v3 folder: unchanged by this round (`git diff -- Docs/Benchmark/prototype/v3` empty).
+
+### Open items (Round 2)
+1. Administradores: chip "Ativo" next to "Desativar". Keep, or drop the chip and let the button carry the state?
+2. Band text on dark is black ink on `#67BF4D`. Confirm that the lighter dark-theme green is the intended band fill, or use `#166E00` in dark too.

@@ -984,3 +984,7 @@ Source: `Docs/Management/cross-cutting/prototype-v3-deep-review/design.md` §7. 
 - **Storage keys:** all prototype keys carry the `proame-v4-` prefix (theme, font, signups, offers, projects, frame, session, revisao) so they never collide with v3 data.
 - **Targets:** footer contact links are at least 44 px tall.
 - **Verification:** see `Docs/Benchmark/prototype/ux-review/05-v4-check.md`.
+
+## 14. LGPD review note (2026-12-04)
+
+> **A revisar com o stakeholder e advogado.** Consent bodies, the CadÚnico collection rule (signup only, never Colaborar), retention periods and the term texts are placeholders. Helder (stakeholder) and the PROAME lawyer define them before build. No consent wording changed in this round. See `HANDOFF.md § 11`.

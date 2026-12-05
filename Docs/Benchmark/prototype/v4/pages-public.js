@@ -74,8 +74,12 @@ var HOME_PROJECTS = 3;
     var h = level === 2 ? 'h2' : 'h3';
     // Signup flag AND dates must agree: a finished project never reads as open (same rule as the filter).
     var open = p.signupOpen && projectSituation(p, new Date()) !== 'closed';
+    /* Round 2: v2 date tile (day + short month) leads each card; the text dates below stay for screen readers. */
+    var iso = String(p.startsAt);
+    var mon = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][parseInt(iso.slice(5, 7), 10) - 1] || '';
+    var tile = '<div class="date-tile" aria-hidden="true"><span class="d">' + esc(iso.slice(8, 10)) + '</span><span class="m">' + esc(mon) + '</span></div>';
     return '<article class="card project-card">' +
-      '<div class="meta"><span class="chip">' + esc(U().typeName(p)) + '</span>' + (badge ? '<span class="badge-lime">Novo</span>' : '') + '</div>' +
+      '<div class="meta">' + tile + '<span class="chip">' + esc(U().typeName(p)) + '</span>' + (badge ? '<span class="badge-lime">Novo</span>' : '') + '</div>' +
       '<' + h + ' class="card-title">' + esc(p.title) + '</' + h + '>' +
       '<p class="caption">' + esc(U().fmtDate(p.startsAt)) + ' a ' + esc(U().fmtDate(p.endsAt)) + '</p>' +
       '<p class="caption">' + esc(p.location) + '</p>' +
@@ -136,9 +140,9 @@ var HOME_PROJECTS = 3;
   /* ---------- S02 Quem somos ---------- */
   function renderQuemSomos(main) {
     var c = S.contact;
-    main.innerHTML = '<section class="wrap section">' +
-      '<h1>Quem somos</h1>' +
-      '<div class="mt-4 col-read">' + paragraphs(S.pages.quemSomos.body) + '</div>' +
+    main.innerHTML = '<header class="page-band"><div class="wrap"><h1>Quem somos</h1></div></header>' +
+      '<section class="wrap section">' +
+      '<div class="col-read">' + paragraphs(S.pages.quemSomos.body) + '</div>' +
       '<dl class="facts mt-5"><div><dt>Endereço</dt><dd>' + esc(c.address) + '</dd></div></dl>' +
       '<p class="mt-4"><a href="' + esc(mapsLink(c.address)) + '" target="_blank" rel="noopener">Como chegar' +
         '<span class="sr-only"> (abre em nova aba)</span></a></p>' +
@@ -162,9 +166,9 @@ var HOME_PROJECTS = 3;
   }
   function renderServicos(main) {
     var intro = S.pages.servicos ? S.pages.servicos.intro : '';
-    main.innerHTML = '<section class="wrap section">' +
-      '<h1>O que realizamos</h1>' +
-      (intro ? '<div class="mt-3 col-read">' + paragraphs(intro) + '</div>' : '') +
+    main.innerHTML = '<header class="page-band"><div class="wrap"><h1>O que realizamos</h1></div></header>' +
+      '<section class="wrap section">' +
+      (intro ? '<div class="col-read">' + paragraphs(intro) + '</div>' : '') +
       (listedServices().length
         ? '<ul class="service-list mt-5">' + listedServices().map(serviceItem).join('') + '</ul>'
         : '<div class="mt-5">' + U().emptyState('Ainda não há serviços publicados.', colaborarLink()) + '</div>') +
@@ -277,9 +281,9 @@ var HOME_PROJECTS = 3;
       var valid = presentValues(published, g.group).some(function (o) { return o[0] === filters[g.group]; });
       if (!shown || !valid) { filters[g.group] = 'all'; }
     });
-    main.innerHTML = '<section class="wrap section">' +
-      '<h1 id="page-title">O que temos</h1>' +
-      '<p class="mt-3">Cursos, esportes e outras atividades do ' + esc(S.org.name) + '. Veja as datas e faça a sua inscrição.</p>' +
+    main.innerHTML = '<header class="page-band"><div class="wrap"><h1 id="page-title">O que temos</h1>' +
+      '<p class="lead mt-3">Cursos, esportes e outras atividades do ' + esc(S.org.name) + '. Veja as datas e faça a sua inscrição.</p></div></header>' +
+      '<section class="wrap section">' +
       (groups.length ? '<div class="filter-block">' + groups.map(function (g) { return chipGroupHtml(g, published); }).join('') + '</div>' : '') +
       '<p class="count" id="project-count" role="status" aria-live="polite"></p>' +
       '<div id="project-list"></div>' +
@@ -436,13 +440,13 @@ var HOME_PROJECTS = 3;
     /* Plan v4 § E: on phones the signup starts ~2540 px down, so a sticky bar at the top opens it. */
     var bar = p.signupOpen ? '<div class="signup-bar"><p><strong>Inscrições abertas</strong></p>' +
       '<a class="btn btn-primary" href="#form-area" data-scroll-form>Inscrever-se</a></div>' : '';
-    main.innerHTML = '<div class="wrap">' +
+    main.innerHTML = '<header class="page-band"><div class="wrap"><h1>' + esc(p.title) + '</h1></div></header>' +
+      '<div class="wrap">' +
       '<div class="pt-4"><a class="btn-text" href="index.html#/projetos">Voltar aos projetos</a></div>' +
       bar +
       '<div class="project-layout">' +
         '<article>' +
           '<span class="chip">' + esc(U().typeName(p)) + '</span>' +
-          '<h1 class="mt-3">' + esc(p.title) + '</h1>' +
           facts +
           '<div class="prose">' + paragraphs(p.description) + '</div>' +
           photos +
@@ -495,8 +499,9 @@ var HOME_PROJECTS = 3;
   function renderColaborar(main) {
     var fh = {};
     COLLAB_FIELDS.forEach(function (f) { fh[f.key] = F().fieldHtml(f); });
-    main.innerHTML = '<section class="wrap section">' +
-      '<div class="section-head"><h1>Como posso colaborar?</h1>' + F().helpButton('/colaborar') + '</div>' +
+    main.innerHTML = '<header class="page-band"><div class="wrap"><h1>Como posso colaborar?</h1></div></header>' +
+      '<section class="wrap section">' +
+      '<div class="section-head">' + F().helpButton('/colaborar') + '</div>' +
       '<p class="col-read">Empresas, professores, monitores e seguranças podem apoiar nossos projetos. Preencha o formulário e nossa equipe responde pelo telefone ou e-mail que você informar.</p>' +
       '<section class="form-card mt-6" id="form-area" aria-labelledby="offer-title">' +
         '<h2 id="offer-title" class="sub-heading">Como você quer colaborar</h2>' +
@@ -559,9 +564,9 @@ var HOME_PROJECTS = 3;
   function renderTransparencia(main) {
     var list = (U().emptyWanted() ? [] : S.editais.filter(function (e) { return e.status === 'published'; }))
       .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
-    main.innerHTML = '<section class="wrap section">' +
-      '<h1>Transparência</h1>' +
-      '<p class="mt-3 col-read">Aqui ficam os editais do ' + S.org.name + '. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
+    main.innerHTML = '<header class="page-band"><div class="wrap"><h1>Transparência</h1></div></header>' +
+      '<section class="wrap section">' +
+      '<p class="col-read">Aqui ficam os editais do ' + S.org.name + '. Edital é um documento público com as regras de um projeto ou de uma seleção.</p>' +
       (list.length
         ? '<ul class="ruled mt-5">' + list.map(editalRow).join('') + '</ul>'
         : '<div class="mt-5">' + U().emptyState('Nenhum edital publicado no momento. Volte em breve.', '<a href="index.html#/projetos">Veja os projetos</a>') + '</div>') +

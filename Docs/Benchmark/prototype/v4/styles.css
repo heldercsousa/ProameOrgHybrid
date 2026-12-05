@@ -377,6 +377,14 @@ textarea.input { min-height: 96px; resize: vertical; }
 .hero-band h1 { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem); line-height: 1.1; color: var(--on-primary); }
 .hero-band .lead { color: var(--on-primary); }
 .hero-band .card { color: var(--ink); }
+/* Round 2 (2026-12-04): full-bleed green page band on every public page, same tokens as .hero-band (v2 strength: bold display H1) */
+.page-band { background: var(--primary); color: var(--on-primary); padding: var(--s7) 0 var(--s6); }
+.page-band h1 { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; font-size: clamp(2rem, 1.2rem + 3vw, 3.25rem); line-height: 1.1; color: var(--on-primary); margin: 0; }
+.page-band .lead { color: var(--on-primary); }
+/* Round 2: v2 date tile on project cards (ink outline, no fill; text uses token colours only) */
+.date-tile { display: inline-flex; flex-direction: column; align-items: center; min-width: 4rem; padding: var(--s2) var(--s3); border: 2px solid var(--ink); border-radius: 0.5rem; color: var(--ink); line-height: 1.1; font-variant-numeric: lining-nums; }
+.date-tile .d { font-size: 1.5rem; font-weight: 700; }
+.date-tile .m { font-size: 0.875rem; font-weight: 600; }
 .section { padding-top: var(--s7); }
 /* W6-05: one h1-to-first-block gap (--s4) on public sibling pages */
 .section > h1 { margin-bottom: var(--s4); }
