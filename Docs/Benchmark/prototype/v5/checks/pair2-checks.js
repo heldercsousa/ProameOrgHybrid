@@ -2,6 +2,8 @@
 // Load: eval(await (await page.request.get(base + '/v5/checks/pair2-checks.js')).text())
 // One function expression; `?checks=<section>` selects. Every section starts from the seed (?reset=1).
 //   ?checks=data2&hoje=2026-12-05   Task 1: questions.js, projects.js, store, router contract
+//   ?checks=admin-list&hoje=...     Task 2: admin Projetos list
+//   ?checks=editor&hoje=...         Task 2: project editor (save, publish summary, types, photos, quota, guard, unpublish)
 // Returns { section, failures: string[] }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -137,6 +139,229 @@ async (page) => {
       }
       if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
       return { section: 'data2', failures };
+    });
+  }
+
+  // ---------- shared helpers for the UI sections (installed on window) ----------
+  const installHelpers = () => page.evaluate(() => {
+    window.__h = {
+      wait: (ms) => new Promise((res) => setTimeout(res, ms)),
+      txt: (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null),
+      btn: (label, root = document) => [...root.querySelectorAll('button, a.btn, [role="menuitem"]')].find((b) => (b.textContent.replace(/\s+/g, ' ').trim() === label || b.getAttribute('aria-label') === label) && b.offsetParent !== null),
+      dlg: () => document.querySelector('.dialog'),
+      snack: () => { const m = document.querySelector('#snackbar .msg'); return m ? m.textContent : null; },
+      setVal: (sel, v) => { const n = document.querySelector(sel); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); },
+      upload: async (names) => {
+        const files = [];
+        for (const n of names) {
+          const b = await (await fetch(`/v5/assets/samples/${n}`)).blob();
+          files.push(new File([b], n, { type: 'image/jpeg' }));
+        }
+        const input = document.querySelector('#f-photos');
+        const dt = new DataTransfer();
+        files.forEach((f) => dt.items.add(f));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+        await new Promise((res) => setTimeout(res, 400));
+      },
+    };
+  });
+
+  // ---------- section: admin-list ----------
+  if (section === 'admin-list') {
+    await installHelpers();
+    return await page.evaluate(async () => {
+      const { wait, txt, btn } = window.__h;
+      const failures = [];
+      const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) failures.push(`${label}: got ${g}, want ${w}`); };
+      try {
+        location.hash = '#/admin/projetos';
+        await wait(300);
+        eq('h1', txt(document.querySelector('h1')), 'Projetos');
+        const rows = [...document.querySelectorAll('.tbl tbody tr')];
+        eq('row count', rows.length, 5);
+        const row = (title) => rows.find((r) => txt(r.querySelector('[data-k="Projeto"]'))?.startsWith(title));
+        const bale = row('Balé infantil');
+        eq('bale tipo', txt(bale?.querySelector('[data-k="Tipo"]')), 'Dança');
+        eq('bale chip', txt(bale?.querySelector('[data-k="Situação"] .chip')), 'No site, inscrições abertas');
+        eq('bale inscricoes', txt(bale?.querySelector('[data-k="Inscrições"]')), '12 inscrições');
+        eq('costura chip', txt(row('Oficina de costura')?.querySelector('.chip')), 'Rascunho');
+        eq('informatica chip', txt(row('Informática básica')?.querySelector('.chip')), 'No site, inscrições encerradas');
+        eq('futsal inscricoes', txt(row('Futsal na quadra')?.querySelector('[data-k="Inscrições"]')), 'Nenhuma inscrição');
+        eq('every row has a chip', rows.every((r) => r.querySelector('.chip')), true);
+        eq('nav current', txt(document.querySelector('.nav-i[aria-current="page"]')), 'Projetos');
+        const edit = bale?.querySelector('a.btn');
+        eq('bale edit href', edit?.getAttribute('href'), '#/admin/projetos/bale');
+        const add = btn('Novo projeto');
+        eq('novo href', add?.getAttribute('href'), '#/admin/projetos/novo');
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return { section: 'admin-list', failures };
+    });
+  }
+
+  // ---------- section: editor ----------
+  if (section === 'editor') {
+    await installHelpers();
+    return await page.evaluate(async () => {
+      const { wait, txt, btn, dlg, snack, setVal, upload } = window.__h;
+      const failures = [];
+      const errors = [];
+      const origError = console.error;
+      console.error = (...a) => { errors.push(a.join(' ')); origError(...a); };
+      const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) failures.push(`${label}: got ${g}, want ${w}`); };
+      const projects = () => JSON.parse(localStorage.getItem('proame-v5-projects'));
+      try {
+        // New project: Projeto tab first, next-step hint
+        location.hash = '#/admin/projetos/novo';
+        await wait(300);
+        eq('new h1', txt(document.querySelector('h1')), 'Novo projeto');
+        eq('projeto tab selected', document.querySelector('#tab-projeto')?.getAttribute('aria-selected'), 'true');
+        eq('hint', !!txt(document.querySelector('.ed'))?.includes('Próximo: monte o formulário de inscrição'), true);
+
+        // Salvar with empty title → inline error, nothing saved
+        const before = projects().length;
+        btn('Salvar').click();
+        await wait(150);
+        eq('title err', txt(document.querySelector('#f-title-err')), 'Dê um título ao projeto.');
+        eq('title invalid', document.querySelector('#f-title').getAttribute('aria-invalid'), 'true');
+        eq('nothing saved', projects().length, before);
+
+        // End date before start
+        setVal('#f-title', 'Capoeira para jovens');
+        setVal('#f-start', '2027-03-01');
+        setVal('#f-end', '2027-02-01');
+        btn('Salvar').click();
+        await wait(150);
+        eq('end err', txt(document.querySelector('#f-end-err')), 'A data de término vem depois do início.');
+        eq('still nothing saved', projects().length, before);
+        setVal('#f-end', '2027-12-01');
+
+        // Salvar with a title → saved as draft, URL gets the id
+        btn('Salvar').click();
+        await wait(300);
+        eq('saved count', projects().length, before + 1);
+        eq('snack saved', snack(), 'Projeto salvo');
+        const created = projects().at(-1);
+        eq('created status', created.status, 'draft');
+        eq('url has id', location.hash, `#/admin/projetos/${created.id}`);
+        eq('h1 after save', txt(document.querySelector('h1')), 'Capoeira para jovens');
+        eq('chip after save', txt(document.querySelector('.ed-head .chip')), 'Rascunho');
+
+        // Publicar on the draft → error summary (Tipo + Foto de capa), badge counts
+        btn('Publicar').click();
+        await wait(150);
+        const sum = document.querySelector('.note--err');
+        eq('summary links', [...(sum?.querySelectorAll('a') ?? [])].map(txt), ['Escolha um Tipo para o projeto.', 'Adicione uma foto de capa.']);
+        eq('projeto badge', txt(document.querySelector('#tab-projeto .tab-badge')), '2');
+        eq('still draft', projects().at(-1).status, 'draft');
+        sum.querySelectorAll('a')[0].click();
+        await wait(100);
+        eq('link focuses type', document.activeElement?.id, 'f-type');
+
+        // Summary link to the other tab switches tab (via signup with no questions)
+        document.querySelector('#tab-inscricao').click();
+        await wait(100);
+        eq('inscricao tab selected', document.querySelector('#tab-inscricao')?.getAttribute('aria-selected'), 'true');
+        document.querySelector('#tab-projeto').click();
+        await wait(100);
+
+        // Novo tipo dialog → adds and selects
+        btn('Novo tipo').click();
+        await wait(100);
+        eq('type dialog', txt(dlg()?.querySelector('h2')), 'Novo tipo');
+        setVal('#f-newtype', 'Capoeira');
+        btn('Adicionar', dlg()).click();
+        await wait(150);
+        eq('type selected', document.querySelector('#f-type').value, 'Capoeira');
+        eq('type stored', JSON.parse(localStorage.getItem('proame-v5-types')).includes('Capoeira'), true);
+
+        // Photos: upload, cover label, alt field, reorder, remove w/ confirm, limit 6
+        await upload(['futsal-1.jpg']);
+        let cards = [...document.querySelectorAll('.photo-card')];
+        eq('1 card', cards.length, 1);
+        eq('card img', !!cards[0]?.querySelector('img[src^="data:image/"]'), true);
+        eq('cover label', txt(cards[0]?.querySelector('.photo-cover')), 'Capa');
+        eq('alt field', !!cards[0]?.querySelector('#f-photo-0'), true);
+        eq('alt label', txt(cards[0]?.querySelector('label[for="f-photo-0"]')), 'Descreva a foto');
+        await upload(['bale-1.jpg', 'bale-2.jpg']);
+        cards = [...document.querySelectorAll('.photo-card')];
+        eq('3 cards', cards.length, 3);
+        const srcs = () => [...document.querySelectorAll('.photo-card img')].map((i) => i.getAttribute('src').slice(-24));
+        const s0 = srcs();
+        btn('Mover foto 2 para a esquerda').click();
+        await wait(100);
+        const s1 = srcs();
+        eq('reorder', [s1[0], s1[1]], [s0[1], s0[0]]);
+        eq('cover moved', !!document.querySelectorAll('.photo-card')[0].querySelector('.photo-cover'), true);
+        btn('Remover foto 3').click();
+        await wait(100);
+        eq('remove confirm', txt(dlg()?.querySelector('h2')), 'Remover esta foto?');
+        btn('Remover', dlg()).click();
+        await wait(100);
+        eq('2 cards', document.querySelectorAll('.photo-card').length, 2);
+        await upload(['costura-1.jpg', 'informatica-1.jpg', 'reforco-1.jpg', 'futsal-1.jpg']);
+        eq('6 cards', document.querySelectorAll('.photo-card').length, 6);
+        await upload(['bale-1.jpg']);
+        eq('limit 6', document.querySelectorAll('.photo-card').length, 6);
+        eq('limit err', txt(document.querySelector('#f-photos-err')), 'Até 6 fotos por projeto.');
+
+        // Quota: setItem throws → snackbar, still dirty, stored list unchanged
+        const storedBefore = localStorage.getItem('proame-v5-projects');
+        const origSet = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (k, v) { if (k === 'proame-v5-projects') throw new DOMException('full', 'QuotaExceededError'); return origSet.call(this, k, v); };
+        btn('Salvar').click();
+        await wait(200);
+        Storage.prototype.setItem = origSet;
+        eq('quota snack', snack(), 'Não foi possível salvar: o navegador ficou sem espaço. Use uma foto menor.');
+        eq('quota unchanged', localStorage.getItem('proame-v5-projects'), storedBefore);
+
+        // Dirty guard: nav link → dialog; Continuar editando stays
+        document.querySelector('.nav-i[href="#/admin/projetos"]').click();
+        await wait(200);
+        eq('guard title', txt(dlg()?.querySelector('h2')), 'Sair sem salvar?');
+        eq('guard actions', [...(dlg()?.querySelectorAll('.dialog-actions button') ?? [])].map(txt), ['Continuar editando', 'Sair sem salvar']);
+        btn('Continuar editando', dlg()).click();
+        await wait(200);
+        eq('stayed', location.hash, `#/admin/projetos/${created.id}`);
+        // Browser back → dialog; Sair sem salvar leaves
+        history.back();
+        await wait(300);
+        eq('guard on back', txt(dlg()?.querySelector('h2')), 'Sair sem salvar?');
+        btn('Sair sem salvar', dlg()).click();
+        await wait(300);
+        eq('left editor', location.hash !== `#/admin/projetos/${created.id}`, true);
+        eq('draft photos not saved', projects().find((p) => p.id === created.id).photos.length, 0);
+
+        // Published project: primary label, Tirar do site via menu
+        location.hash = '#/admin/projetos/bale';
+        await wait(300);
+        eq('bale h1', txt(document.querySelector('h1')), 'Balé infantil');
+        eq('bale primary', !!btn('Salvar e atualizar o site'), true);
+        eq('bale no publicar', !!btn('Publicar'), false);
+        btn('Mais ações').click();
+        await wait(100);
+        btn('Tirar do site').click();
+        await wait(100);
+        eq('unpublish confirm', txt(dlg()?.querySelector('h2')), 'Tirar o projeto do site?');
+        btn('Tirar do site', dlg()).click();
+        await wait(300);
+        eq('bale draft', projects().find((p) => p.id === 'bale').status, 'draft');
+        eq('bale chip', txt(document.querySelector('.ed-head .chip')), 'Rascunho');
+        eq('unpublish snack', snack(), 'Projeto tirado do site');
+
+        // Publish success on bale (complete) → snackbar with Ver no site
+        btn('Publicar').click();
+        await wait(300);
+        eq('publish snack', snack(), 'Projeto publicado');
+        eq('publish action', document.querySelector('#snackbar a')?.getAttribute('href'), '#/projetos/bale');
+        eq('bale published', projects().find((p) => p.id === 'bale').status, 'published');
+      } catch (e) {
+        failures.push(`exception: ${e.message}`);
+      } finally {
+        console.error = origError;
+      }
+      if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
+      return { section: 'editor', failures };
     });
   }
 

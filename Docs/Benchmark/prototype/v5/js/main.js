@@ -7,6 +7,8 @@ import './pages/stub.js';
 // Page modules register their routes here (Tasks 5–6).
 import './pages/admin-editais.js';
 import './pages/transparencia.js';
+import './pages/admin-projetos.js';
+import './pages/admin-projeto-editor.js';
 
 const url = new URL(location.href);
 if (url.searchParams.has('reset')) {

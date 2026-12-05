@@ -7,6 +7,8 @@ const shells = new Map();
 let started = false;
 let leaveGuard = null;
 let currentHash = null;
+let seq = 0;
+let currentIdx = 0; // history position of the rendered entry (history.state.pIdx)
 
 const pathOf = (hash) => hash.split('?')[0];
 
@@ -59,6 +61,8 @@ function renderCurrent() {
   }
   leaveGuard = null; // a guard belongs to the page that set it
   currentHash = location.hash;
+  if (typeof history.state?.pIdx !== 'number') history.replaceState({ pIdx: Date.now() * 1000 + (++seq) }, '');
+  currentIdx = history.state.pIdx;
   const app = document.getElementById('app');
   app.replaceChildren();
   const shellFn = shells.get(found.route.shell);
@@ -74,12 +78,16 @@ function renderCurrent() {
 }
 
 async function onHashChange() {
+  if (location.hash === currentHash) return; // the revert of a refused navigation
   if (leaveGuard && currentHash !== null && location.hash !== currentHash) {
     const target = location.hash;
     let allowed;
     try { allowed = await leaveGuard(); } catch { allowed = false; }
     if (!allowed) {
-      history.replaceState(history.state, '', currentHash); // no hashchange, no re-render
+      // Undo the move so the history stack stays intact: a back press (older entry) goes forward again,
+      // a link or forward press goes back. The resulting hashchange matches currentHash and is ignored.
+      const st = history.state;
+      if (typeof st?.pIdx === 'number' && st.pIdx < currentIdx) history.forward(); else history.back();
       return;
     }
     if (location.hash !== target) return;
@@ -104,4 +112,11 @@ export function rerender() {
 export function go(hash) {
   leaveGuard = null;
   if (location.hash === hash) renderCurrent(); else location.hash = hash;
+}
+
+/** Swaps the current entry's hash without the guard or a new history entry (new project → its id). */
+export function replace(hash) {
+  leaveGuard = null;
+  history.replaceState(history.state, '', hash);
+  renderCurrent();
 }
