@@ -293,20 +293,106 @@ var HOME_PROJECTS = 3;
   }
 
   /* ---------- S05 Projeto + inscrição ---------- */
+  /* Plan v4 § E: three steps inside one form. Hidden steps keep their answers in the DOM. Step 1 = identity
+     (nome, telefone/e-mail), step 2 = address, CadÚnico and the project's custom fields, step 3 = summary, consent, submit. */
+  var SIGNUP_STEPS = ['Quem é você', 'Sobre você', 'Confirmar'];
+  var IDENTITY_KEYS = ['nome', 'telefone', 'email'];
+  var STEP_HEADING = 'Confira os campos marcados antes de continuar.';
+
+  function splitSignupFields(p) {
+    return {
+      first: p.fields.filter(function (f) { return IDENTITY_KEYS.indexOf(f.key) >= 0; }),
+      rest: p.fields.filter(function (f) { return IDENTITY_KEYS.indexOf(f.key) < 0; })
+    };
+  }
+
   function signupBlock(p) {
+    var parts = splitSignupFields(p);
+    var stepTitle = function (n) { return '<h3 class="step-title" id="step-title-' + n + '" tabindex="-1">' + SIGNUP_STEPS[n - 1] + '</h3>'; };
     return '<section class="form-card" id="form-area" aria-labelledby="signup-title">' +
       '<div class="section-head"><h2 id="signup-title">Inscrição</h2>' + F().helpButton('/projeto') + '</div>' +
+      '<p class="step-count" id="signup-progress" aria-live="polite">Passo 1 de 3 · ' + SIGNUP_STEPS[0] + '</p>' +
       '<p class="caption mb-4">Campos com * são obrigatórios.</p>' +
       '<div id="form-summary" class="summary-error" tabindex="-1" hidden></div>' +
       '<form id="signup" novalidate>' +
-        p.fields.map(function (f) { return F().fieldHtml(f); }).join('') +
-        F().consentBlock() +
-        F().turnstileBlock() +
-        '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
-        '<span>Depois de enviar, a equipe do ' + esc(S.org.name) + ' entra em contato pelo telefone ou pelo e-mail que você informar.</span></p>' +
-        '<button type="submit" class="btn btn-primary btn-block">Enviar inscrição</button>' +
+        '<section class="signup-step" data-step="1" aria-labelledby="step-title-1">' + stepTitle(1) +
+          parts.first.map(function (f) { return F().fieldHtml(f); }).join('') +
+          '<div class="step-actions"><button type="button" class="btn btn-primary" data-next>Continuar</button></div></section>' +
+        '<section class="signup-step" data-step="2" aria-labelledby="step-title-2" hidden>' + stepTitle(2) +
+          parts.rest.map(function (f) { return F().fieldHtml(f); }).join('') +
+          '<div class="step-actions"><button type="button" class="btn btn-outline" data-back>Voltar</button>' +
+          '<button type="button" class="btn btn-primary" data-next>Continuar</button></div></section>' +
+        '<section class="signup-step" data-step="3" aria-labelledby="step-title-3" hidden>' + stepTitle(3) +
+          '<div id="signup-review"></div>' +
+          F().consentBlock() +
+          F().turnstileBlock() +
+          '<p class="alert-info"><span class="alert-icon" aria-hidden="true">i</span>' +
+          '<span>Depois de enviar, a equipe do ' + esc(S.org.name) + ' entra em contato pelo telefone ou pelo e-mail que você informar.</span></p>' +
+          '<div class="step-actions"><button type="button" class="btn btn-outline" data-back>Voltar</button>' +
+          '<button type="submit" class="btn btn-primary">Enviar inscrição</button></div></section>' +
       '</form>' +
       '</section>';
+  }
+
+  /* Step 3 summary: one block per step with an "Editar" link back to it. */
+  function reviewHtml(parts, form) {
+    var block = function (n, title, fields) {
+      var rows = F().answersFor(fields, form).map(function (a) {
+        return '<div class="review-row"><dt>' + esc(a.label) + '</dt><dd>' + (a.value === '' || a.value == null ? '—' : esc(a.value)) + '</dd></div>';
+      }).join('');
+      return '<div class="review-block"><h4 class="review-head">' + esc(title) + ' <button type="button" class="btn-text" data-goto="' + n + '">Editar</button></h4>' +
+        '<dl class="review-list">' + rows + '</dl></div>';
+    };
+    return block(1, SIGNUP_STEPS[0], parts.first) + block(2, SIGNUP_STEPS[1], parts.rest);
+  }
+
+  /* Step navigation: Continuar validates the current step's fields, Voltar and Editar never validate. */
+  function bindSignupSteps(p) {
+    var form = document.getElementById('signup');
+    var summary = document.getElementById('form-summary');
+    var progress = document.getElementById('signup-progress');
+    var parts = splitSignupFields(p);
+    var current = 1;
+    function show(n, moveFocus) {
+      current = n;
+      form.querySelectorAll('[data-step]').forEach(function (s) { s.hidden = Number(s.getAttribute('data-step')) !== n; });
+      progress.textContent = 'Passo ' + n + ' de 3 · ' + SIGNUP_STEPS[n - 1];
+      if (n === 3) { document.getElementById('signup-review').innerHTML = reviewHtml(parts, form); }
+      U().errorSummary(summary, []);
+      if (moveFocus) { document.getElementById('step-title-' + n).focus(); }
+    }
+    function fieldsOf(n) { return n === 1 ? parts.first : parts.rest; }
+    function goNext() {
+      var errors = F().validateFields(fieldsOf(current), form);
+      if (errors.length) { U().errorSummary(summary, errors, STEP_HEADING); return; }
+      show(current + 1, true);
+    }
+    form.addEventListener('click', function (ev) {
+      var t = ev.target.closest('[data-next],[data-back],[data-goto]');
+      if (!t) { return; }
+      if (t.hasAttribute('data-next')) { goNext(); }
+      else if (t.hasAttribute('data-back')) { show(current - 1, true); }
+      else { show(Number(t.getAttribute('data-goto')), true); }
+    });
+    /* Enter in a field of an earlier step moves on instead of submitting the hidden final step. */
+    form.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' || current === 3 || ev.target.tagName === 'TEXTAREA' || ev.target.type === 'button') { return; }
+      ev.preventDefault();
+      goNext();
+    });
+    /* Capture-phase guard: a submit with an invalid earlier step opens that step (its fields are hidden otherwise). */
+    form.addEventListener('submit', function (ev) {
+      [1, 2].some(function (n) {
+        var errors = F().validateFields(fieldsOf(n), form);
+        if (!errors.length) { return false; }
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        show(n, true);
+        U().errorSummary(summary, errors, STEP_HEADING);
+        return true;
+      });
+    }, true);
+    show(1, false);
   }
 
   function closedBlock() {
@@ -345,8 +431,12 @@ var HOME_PROJECTS = 3;
       return '<figure class="photo"><div class="ph-block" role="img" aria-label="' + esc(ph.caption) + '">' + esc(ph.caption) + '</div>' +
         '<figcaption>' + esc(ph.caption) + '</figcaption></figure>';
     }).join('') + '</div>' : '';
+    /* Plan v4 § E: on phones the signup starts ~2540 px down, so a sticky bar at the top opens it. */
+    var bar = p.signupOpen ? '<div class="signup-bar"><p><strong>Inscrições abertas</strong></p>' +
+      '<a class="btn btn-primary" href="#form-area" data-scroll-form>Inscrever-se</a></div>' : '';
     main.innerHTML = '<div class="wrap">' +
       '<div class="pt-4"><a class="btn-text" href="index.html#/projetos">Voltar aos projetos</a></div>' +
+      bar +
       '<div class="project-layout">' +
         '<article>' +
           '<span class="chip">' + esc(U().typeName(p)) + '</span>' +
@@ -358,7 +448,16 @@ var HOME_PROJECTS = 3;
         '<div class="sticky">' + (p.signupOpen ? signupBlock(p) : closedBlock()) + '</div>' +
       '</div></div>';
     if (p.signupOpen) {
+      bindSignupSteps(p);
       F().bindSubmit(document.getElementById('signup'), p.fields, function (answers) { finishSignup(p, answers); }, 'Não conseguimos enviar sua inscrição. Confira os campos marcados e tente de novo.');
+      var barLink = main.querySelector('[data-scroll-form]');
+      if (barLink) {
+        barLink.addEventListener('click', function (ev) {
+          ev.preventDefault(); /* keep the hash route; the link only scrolls to the form */
+          document.getElementById('form-area').scrollIntoView({ block: 'start' });
+          document.getElementById('step-title-1').focus({ preventScroll: true });
+        });
+      }
     }
   }
 

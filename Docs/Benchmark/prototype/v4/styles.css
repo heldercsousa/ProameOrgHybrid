@@ -401,7 +401,29 @@ textarea.input { min-height: 96px; resize: vertical; }
 .project-layout { display: grid; gap: var(--s6); padding-top: var(--s5); padding-bottom: var(--s6); }
 /* Wide: text and the signup form share the row evenly; photos stack under the text so the left column fills. */
 @media (min-width: 900px) { .project-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); padding-top: var(--s6); padding-bottom: var(--s7); align-items: start; } }
-.project-layout .sticky { position: sticky; top: var(--s4); }
+/* Plan v4 § E: the signup card is sticky beside the project on desktop only; on phones the sticky "Inscrever-se" bar opens it. */
+.project-layout .sticky { position: static; }
+@media (min-width: 900px) { .project-layout .sticky { position: sticky; top: var(--s4); } }
+#form-area { scroll-margin-top: var(--s4); }
+.signup-bar { position: sticky; top: 0; z-index: var(--z-badge); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s3); padding: var(--s3) var(--s4); margin-top: var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-overlay); }
+.signup-bar p { margin: 0; }
+.signup-bar .btn { min-height: var(--target); }
+@media (min-width: 900px) { .signup-bar { display: none; } }
+.step-count { margin: 0 0 var(--s3); font-weight: 600; color: var(--primary); }
+.step-title { margin: 0 0 var(--s4); font-size: var(--fs-h4); outline: none; }
+.signup-step { display: grid; gap: var(--s4); }
+.step-actions { display: flex; flex-wrap: wrap; gap: var(--s3); justify-content: space-between; align-items: center; margin-top: var(--s2); }
+.step-actions .btn { min-height: var(--target); }
+.review-block { border-top: 1px solid var(--line); padding-top: var(--s3); }
+.review-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); margin: 0 0 var(--s2); font-size: var(--fs-subtitle2); }
+.review-head .btn-text { min-height: var(--target); }
+.review-list { margin: 0; display: grid; gap: var(--s2); }
+.review-row { display: grid; gap: 0; }
+.review-row dt { color: var(--ink-2); font-size: var(--fs-caption); }
+.review-row dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+/* Plan v4 § B6: checkbox and radio labels are the tap target (the 24 px control sits inside a --target row). */
+.check label, .radio-row, .opt-check, .opt-radio { min-height: var(--target); display: flex; align-items: center; cursor: pointer; }
+.check label { flex: 1 1 auto; }
 .facts { display: grid; gap: var(--s2); margin: var(--s4) 0; }
 .facts div { display: grid; gap: 0; grid-template-columns: 1fr; }
 .facts dt { font-weight: 600; font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--ink-2); }
@@ -569,6 +591,13 @@ html[data-theme="dark"] .footer-logo-light { display: block; }
 .field-pair { display: grid; gap: var(--s4); }
 /* Single-choice lists (R3-1): plain radio group, and the Outro item that holds its "Qual?" field. */
 .radio-group { display: grid; gap: var(--s2); }
+/* Segmented chips (plan v4 § D): 2–4 short single-choice options; wrap on narrow screens, 44 px+ targets. The radio is visually hidden but stays focusable and keeps native arrow-key moves. */
+.segmented { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.seg-item { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: var(--target); min-width: var(--target); padding: var(--s2) var(--s4); border: 1px solid var(--outline); border-radius: var(--r-chip); background: var(--surface); color: var(--ink); font-weight: 600; cursor: pointer; }
+.seg-item input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.seg-item:has(input:checked) { border: 2px solid var(--primary); padding: calc(var(--s2) - 1px) calc(var(--s4) - 1px); background: var(--primary-container); color: var(--on-primary-container); }
+.seg-item:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.seg-item:has(input:disabled) { opacity: 0.6; cursor: not-allowed; }
 .radio-row { display: flex; align-items: center; gap: var(--s2); min-height: var(--target); color: var(--ink); }
 .radio-row input { width: 24px; height: 24px; margin: 0; flex: 0 0 24px; accent-color: var(--primary); }
 .choice-item, .radio-item { display: grid; gap: var(--s2); align-content: start; }

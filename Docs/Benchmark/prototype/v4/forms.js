@@ -17,8 +17,13 @@
     email: 'Informe um e-mail válido, como nome@exemplo.com.',
     consent: 'Marque para concordar com o uso dos seus dados.',
     other: 'Informe qual.',
-    phoneIntl: 'Telefone internacional incompleto. Use + código do país e o número.'
+    phoneIntl: 'Telefone internacional incompleto. Use + código do país e o número.',
+    nameMin: 'Informe o nome completo, com pelo menos 3 letras.',
+    addressMin: 'Informe rua, número e bairro, com pelo menos 5 caracteres.'
   };
+  /* Plan v4 § E: minimum lengths that reject junk values (e.g. "a", "--"). */
+  var NAME_MIN = 3;
+  var ADDRESS_MIN = 5;
 
   /* R3-3: one help line for every Telefone field. */
   var PHONE_HELP = 'Com DDD. Do exterior? Comece com +.';
@@ -180,14 +185,16 @@
       '<p class="error-msg" id="e-' + f.key + '_outro" hidden></p></div>';
   }
 
-  /* R3-1 table: ≤ 6 options → radio group (radio cards when options have descriptions); > 6 → dropdown whose
-     selected description is helper text. The count is computed at render time, so an admin list that grows switches. */
+  /* Single-choice picker (plan v4 § D): 5+ options → dropdown whose selected description is helper text;
+     2–4 short options → segmented chips; options with descriptions → choice-card grid. The count is computed at
+     render time, so an admin list that grows switches. Admin "Exibição": Lista = dropdown, Botões = chips (cards
+     when descriptions exist), Automática = the rules above. */
+  var DROPDOWN_FROM = 5;
   function choiceHtml(f, req, helpHtml, err, reqAttr) {
     var id = 'f-' + f.key;
     var opts = normalizeOptions(f);
     var describe = (f.help ? 'h-' + f.key + ' ' : '') + 'e-' + f.key;
-    /* §2 Exibição: "Lista suspensa" forces a dropdown, "Botões de opção" forces radios, "Automática" (default) uses R3-1. */
-    if (f.display === 'select' || (f.display !== 'radios' && opts.length > 6)) {
+    if (f.display === 'select' || (f.display !== 'radios' && opts.length >= DROPDOWN_FROM)) {
       return '<div class="field"><label for="' + id + '">' + esc(f.label) + req + '</label>' + helpHtml +
         '<select class="input" id="' + id + '" name="' + f.key + '" data-choice="' + f.key + '" aria-describedby="sh-' + f.key + ' ' + describe + '"' + reqAttr + '>' +
         '<option value="">Escolha uma opção</option>' +
@@ -208,13 +215,14 @@
           '<span class="choice-text" id="' + cid + '">' + esc(o.text) + '</span></span></label>';
         return isOther ? '<div class="choice-item">' + card + otherFieldHtml(f) + '</div>' : card;
       }
-      var row = '<label class="radio-row">' + input + '><span>' + esc(o.value) + '</span></label>';
-      return isOther ? '<div class="radio-item">' + row + otherFieldHtml(f) + '</div>' : row;
+      /* Segmented chip (plan v4 § D): the native radio stays in the tab and arrow-key order; the label is the 44 px+ target. */
+      return '<label class="seg-item">' + input + '><span>' + esc(o.value) + '</span></label>';
     }).join('');
-    var container = cards ? 'choice-grid' : 'radio-group';
+    var otherHtml = !cards && hasOtherOption(opts) ? otherFieldHtml(f) : '';
+    var container = cards ? 'choice-grid' : 'segmented';
     return '<div class="field"><p class="field-label" id="lbl-' + f.key + '">' + esc(f.label) + req + '</p>' + helpHtml +
       '<div class="' + container + '" role="radiogroup" aria-labelledby="lbl-' + f.key + '" aria-describedby="' + describe + '"' + reqAttr + '>' +
-      items + '</div>' + err + '</div>';
+      items + '</div>' + otherHtml + err + '</div>';
   }
 
   function hasOtherOption(opts) { return opts.some(function (o) { return o.value === OTHER; }); }
@@ -348,6 +356,9 @@
     else if (f.required && !v) { msg = f.type === 'select' || f.type === 'choice-cards' ? MSG.choose : (f.requiredMessage || MSG.required); }
     /* §4 runtime order: an empty optional field skips the checks below. */
     else if (!v) { msg = ''; }
+    /* Plan v4 § E: no junk values — a name and an address need real length. */
+    else if (f.key === 'nome' && String(v).trim().length < NAME_MIN) { msg = MSG.nameMin; }
+    else if (f.key === 'endereco' && String(v).trim().length < ADDRESS_MIN) { msg = MSG.addressMin; }
     /* Steps 2-4 for number, money, text and texto longo come from field-rules (one comparator per kind). */
     else if (NUMERIC[f.type]) { msg = R.validateValue(f, R.parseNumber(v, R.isDecimalKind(f))) || ''; }
     else if (f.type === 'text' || f.type === 'textarea') { msg = R.validateValue(f, v) || ''; }
@@ -408,8 +419,8 @@
     return out;
   }
 
-  /* Validates all fields in order, then consent. Returns [{ id, message }] for the error summary ("{Rótulo}: {mensagem}"). */
-  function validateAll(fields, form) {
+  /* Validates the given fields in order (no consent). Returns [{ id, message }] for the error summary ("{Rótulo}: {mensagem}"). */
+  function validateFields(fields, form) {
     var errors = [];
     var contact = contactErrors(fields, form);
     fields.forEach(function (f) {
@@ -419,6 +430,12 @@
       var other = validateOther(f, form);
       if (other) { errors.push({ id: 'f-' + f.key + '_outro', message: 'Qual?: ' + other }); }
     });
+    return errors;
+  }
+
+  /* Validates all fields in order, then consent. Returns [{ id, message }] for the error summary. */
+  function validateAll(fields, form) {
+    var errors = validateFields(fields, form);
     var cmsg = validateConsent(form);
     if (cmsg) { errors.push({ id: 'f-consent', message: 'Consentimento: ' + cmsg }); }
     return errors;
@@ -587,6 +604,7 @@
     fieldHtml: fieldHtml,
     applyMask: applyMask,
     validateAll: validateAll,
+    validateFields: validateFields,
     answersFor: answersFor,
     consentBlock: consentBlock,
     legalNote: legalNote,
