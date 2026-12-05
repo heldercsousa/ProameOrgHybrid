@@ -7,6 +7,7 @@
 //   ?checks=data   Task 2: format.js + store.js contract (run on /v5/)
 //   ?checks=ui     Task 3: reset, dialogs, toast, router (run on /v5/)
 //   ?checks=shells Task 4: admin + public shells, stubs, theme, skip link, restore
+//   ?checks=editais&hoje=2026-12-05  Task 5: admin Editais page
 async (page) => {
   // The runner sandbox has no URL global; read the query in the page instead.
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || 'audit');
@@ -308,6 +309,213 @@ async (page) => {
 
     if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
     return { section: 'shells', failures };
+  }
+
+  // ---------- section: editais ----------
+  // Task 5: admin Editais page: validation, SHA-256 duplicate warning, publish cycle, delete, edit.
+  if (section === 'editais') {
+    const failures = [];
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(e.message));
+    const origin = await page.evaluate(() => location.origin);
+    const hoje = await page.evaluate(() => new URLSearchParams(location.search).get('hoje') || '');
+    const go = async (w, reset) => {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.goto(`${origin}/v5/?checks=editais&hoje=${hoje}${reset ? '&reset=1' : ''}#/admin/editais`);
+      await page.waitForTimeout(250);
+    };
+    const eq = (label, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) failures.push(`${label}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); };
+    const rows = () => page.evaluate(() => [...document.querySelectorAll('.tbl tbody tr')].map((r) => ({
+      title: (r.querySelector('td[data-k="Título"]') || {}).textContent?.trim(),
+      chip: (r.querySelector('.chip') || {}).textContent?.trim(),
+      date: (r.querySelector('td[data-k="Publicado em"]') || {}).textContent?.trim(),
+    })));
+    const toastText = () => page.evaluate(() => (document.querySelector('#snackbar .msg') || {}).textContent);
+    const dlg = '[role="dialog"]';
+    const pick = (spec) => page.evaluate(async (s) => {
+      const inp = document.querySelector('[role="dialog"] input[type="file"]');
+      let file;
+      if (s.sample) {
+        const b = await (await fetch('/v5/assets/edital-exemplo.pdf')).blob();
+        file = new File([b], 'edital-exemplo.pdf', { type: 'application/pdf' });
+      } else file = new File([new Uint8Array(s.size)], s.name, { type: s.type });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      inp.files = dt.files;
+      inp.dispatchEvent(new Event('change', { bubbles: true }));
+    }, spec);
+
+    await go(1280, true);
+
+    // Pure helpers
+    const h = await page.evaluate(async () => {
+      const m = await import('/v5/js/pages/admin-editais.js');
+      const f = (name, type, size) => new File([new Uint8Array(size)], name, { type });
+      const b = await (await fetch('/v5/assets/edital-exemplo.pdf')).blob();
+      return {
+        none: m.validatePdf(null, 10),
+        txt: m.validatePdf(f('a.txt', 'text/plain', 10), 10),
+        empty: m.validatePdf(f('a.pdf', 'application/pdf', 0), 10),
+        big: m.validatePdf(f('a.pdf', 'application/pdf', 12.5 * 1024 * 1024), 10),
+        edge: m.validatePdf(f('a.pdf', 'application/pdf', 10 * 1024 * 1024), 10),
+        upper: m.validatePdf(f('A.PDF', '', 10), 10),
+        hash: await m.sha256Hex(new File([b], 'x.pdf')),
+      };
+    });
+    eq('validate none', h.none, 'Escolha um arquivo PDF.');
+    eq('validate txt', h.txt, 'Este arquivo não é PDF. Escolha um arquivo .pdf.');
+    eq('validate empty', h.empty, 'Este arquivo está vazio. Escolha outro PDF.');
+    eq('validate big', h.big, 'O arquivo tem 12,5 MB. Escolha um PDF de até 10 MB.');
+    eq('validate 10 MB exactly', h.edge, null);
+    eq('validate .PDF no mime', h.upper, null);
+    eq('sha256 sample', h.hash, '4ce1003b2501471bf7185ac12019439350af86fbff246cf2422e11a7ffb04ed6');
+
+    // List
+    const r0 = await rows();
+    eq('rows', r0.length, 7);
+    eq('first row is the draft', r0[0] && [r0[0].title, r0[0].chip, r0[0].date], ['Edital de chamamento 04/2026', 'Rascunho', '—']);
+    eq('h1', await page.evaluate(() => document.querySelector('main h1')?.textContent), 'Editais');
+
+    // New edital: empty title → focus + aria-invalid
+    const opener = page.locator('.main-top button', { hasText: 'Novo edital' });
+    await opener.click();
+    await page.waitForTimeout(100);
+    await page.locator(`${dlg} button`, { hasText: 'Salvar como rascunho' }).click();
+    await page.waitForTimeout(100);
+    const v1 = await page.evaluate(() => {
+      const a = document.activeElement;
+      const desc = a && a.getAttribute('aria-describedby');
+      const errs = desc ? desc.split(' ').map((id) => document.getElementById(id)?.textContent?.trim()) : [];
+      return { label: a && a.labels && a.labels[0]?.textContent?.trim(), invalid: a && a.getAttribute('aria-invalid'), errs, open: !!document.querySelector('[role="dialog"]') };
+    });
+    eq('empty title focus', v1.label, 'Título do edital');
+    eq('empty title invalid', v1.invalid, 'true');
+    if (!v1.errs.includes('Escreva o título do edital.')) failures.push(`empty title error: ${JSON.stringify(v1.errs)}`);
+    eq('dialog stays open', v1.open, true);
+
+    // Title ok, no file → file error
+    await page.locator(`${dlg} input[type="text"]`).fill('Edital teste');
+    await page.locator(`${dlg} button`, { hasText: 'Salvar como rascunho' }).click();
+    await page.waitForTimeout(100);
+    const v2 = await page.evaluate(() => (document.querySelector('[role="dialog"] .err') || {}).textContent?.trim());
+    eq('no file error', v2, 'Escolha um arquivo PDF.');
+
+    // Wrong type, then sample PDF → duplicate warning
+    await pick({ name: 'foto.png', type: 'image/png', size: 100 });
+    await page.waitForTimeout(100);
+    eq('png error', await page.evaluate(() => (document.querySelector('[role="dialog"] .err') || {}).textContent?.trim()), 'Este arquivo não é PDF. Escolha um arquivo .pdf.');
+    await pick({ sample: true });
+    await page.waitForTimeout(200);
+    const v3 = await page.evaluate(() => ({
+      chosen: document.querySelector('[role="dialog"] .file-chosen .txt')?.textContent?.trim(),
+      warn: document.querySelector('[role="dialog"] .note--warn')?.textContent?.trim(),
+      err: !!document.querySelector('[role="dialog"] .err'),
+    }));
+    eq('chosen file', v3.chosen, 'edital-exemplo.pdf1 KB');
+    if (!v3.warn || !v3.warn.startsWith('Este PDF já foi enviado como "')) failures.push(`duplicate warning: ${JSON.stringify(v3.warn)}`);
+    eq('no error after valid pick', v3.err, false);
+    await page.locator(`${dlg} button`, { hasText: 'Salvar como rascunho' }).click();
+    await page.waitForTimeout(150);
+    const r1 = await rows();
+    eq('rows after new', r1.length, 8);
+    const t1 = r1.find((r) => r.title === 'Edital teste');
+    eq('new row chip', t1 && t1.chip, 'Rascunho');
+    eq('toast new', await toastText(), 'Edital salvo como rascunho');
+    eq('dialog closed', await page.evaluate(() => !!document.querySelector('[role="dialog"]')), false);
+
+    // Publish (no confirm)
+    const rowOf = (t) => page.locator('.tbl tbody tr', { hasText: t });
+    await rowOf('Edital teste').locator('button', { hasText: 'Publicar' }).click();
+    await page.waitForTimeout(150);
+    const t2 = (await rows()).find((r) => r.title === 'Edital teste');
+    eq('published', t2 && [t2.chip, t2.date], ['Publicado', '5 de dezembro de 2026']);
+    eq('toast publish', await toastText(), 'Edital publicado');
+    eq('toast action', await page.evaluate(() => { const a = document.querySelector('#snackbar a'); return a && [a.textContent.trim(), a.getAttribute('href')]; }), ['Ver em Transparência', '#/transparencia']);
+
+    // Unpublish (confirm)
+    await rowOf('Edital teste').locator('button', { hasText: 'Despublicar' }).click();
+    await page.waitForTimeout(100);
+    eq('unpublish title', await page.evaluate(() => document.querySelector('[role="dialog"] h2')?.textContent), 'Despublicar "Edital teste"?');
+    await page.locator(`${dlg} button`, { hasText: 'Despublicar' }).click();
+    await page.waitForTimeout(150);
+    const t3 = (await rows()).find((r) => r.title === 'Edital teste');
+    eq('unpublished', t3 && [t3.chip, t3.date], ['Rascunho', '—']);
+    eq('toast unpublish', await toastText(), 'Edital despublicado');
+
+    // Delete (danger confirm)
+    await rowOf('Edital teste').locator('button[aria-label^="Excluir"]').click();
+    await page.waitForTimeout(100);
+    const d1 = await page.evaluate(() => ({
+      title: document.querySelector('[role="dialog"] h2')?.textContent,
+      body: document.querySelector('[role="dialog"] .dialog-body')?.textContent?.trim(),
+    }));
+    eq('delete title', d1.title, 'Excluir "Edital teste"?');
+    eq('delete body (draft)', d1.body, 'Quem já baixou continua com a cópia. Não dá para desfazer.');
+    await page.locator(`${dlg} button`, { hasText: 'Excluir edital' }).click();
+    await page.waitForTimeout(150);
+    eq('rows after delete', (await rows()).length, 7);
+    eq('toast delete', await toastText(), 'Edital excluído');
+
+    // Delete body for a published edital mentions Transparência; Cancel keeps it
+    await rowOf('Edital de chamamento 03/2026').locator('button[aria-label^="Excluir"]').click();
+    await page.waitForTimeout(100);
+    eq('delete body (published)', await page.evaluate(() => document.querySelector('[role="dialog"] .dialog-body')?.textContent?.trim()),
+      'O PDF sai da página Transparência. Quem já baixou continua com a cópia. Não dá para desfazer.');
+    await page.locator(`${dlg} button`, { hasText: 'Cancelar' }).click();
+    await page.waitForTimeout(100);
+    eq('rows after cancel', (await rows()).length, 7);
+
+    // Edit a seed edital: Salvar, current file shown, no duplicate warning
+    await rowOf('Edital de chamamento 03/2026').locator('button', { hasText: 'Editar' }).click();
+    await page.waitForTimeout(100);
+    const e1 = await page.evaluate(() => ({
+      title: document.querySelector('[role="dialog"] input[type="text"]')?.value,
+      chosen: document.querySelector('[role="dialog"] .file-chosen .txt')?.textContent?.trim(),
+      warn: !!document.querySelector('[role="dialog"] .note--warn'),
+      actions: [...document.querySelectorAll('[role="dialog"] .dialog-actions button')].map((b) => b.textContent.trim()),
+    }));
+    eq('edit title', e1.title, 'Edital de chamamento 03/2026');
+    eq('edit chosen', e1.chosen, 'edital-exemplo.pdf1 KB');
+    eq('edit no warning', e1.warn, false);
+    eq('edit actions', e1.actions, ['Cancelar', 'Salvar']);
+    await page.locator(`${dlg} input[type="text"]`).fill('Edital de chamamento 03/2026 (retificado)');
+    await page.locator(`${dlg} button`, { hasText: 'Salvar' }).click();
+    await page.waitForTimeout(150);
+    eq('edit saved', (await rows()).some((r) => r.title === 'Edital de chamamento 03/2026 (retificado)'), true);
+    eq('toast edit', await toastText(), 'Edital atualizado');
+
+    // Esc restores focus to the opener
+    await opener.focus();
+    await opener.press('Enter');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+    eq('esc focus', await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Novo edital');
+
+    // Long unbroken title at 390 px: no overflow
+    await page.evaluate(async () => {
+      const s = await import('/v5/js/store.js');
+      const list = s.getEditais();
+      list[0] = { ...list[0], title: 'A'.repeat(120) };
+      s.saveEditais(list);
+    });
+    await go(390, false);
+    const ov = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    eq('390 overflow', ov, 0);
+
+    // Empty state
+    await page.evaluate(async () => { (await import('/v5/js/store.js')).saveEditais([]); });
+    await page.waitForTimeout(150);
+    const em = await page.evaluate(() => ({
+      t: document.querySelector('.empty .t-h3')?.textContent,
+      btn: [...document.querySelectorAll('.empty button')].map((b) => b.textContent.trim()),
+    }));
+    eq('empty state', [em.t, em.btn], ['Nenhum edital ainda', ['Novo edital']]);
+
+    await go(1280, true);
+    if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
+    return { section: 'editais', failures };
   }
 
   const scope = await page.evaluate(() => new URLSearchParams(location.search).get('scope') || 'body');
