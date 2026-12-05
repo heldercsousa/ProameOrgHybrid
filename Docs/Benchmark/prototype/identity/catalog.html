@@ -350,11 +350,12 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .m-top img { height: 30px; width: auto; }
 .today { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
 .tasks { list-style: none; margin: 0; padding: 0; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
-.tasks li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.tasks li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; }
+.tasks li > .btn { margin-left: auto; }
 .tasks li + li { border-top: 1px solid var(--mud-palette-lines-default); }
 .tasks .dot { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-content: center; background: var(--mud-palette-surface); color: var(--mud-palette-primary); }
 .tasks .dot--warn { background: var(--mud-palette-secondary); color: var(--mud-palette-secondary-text); }
-.tasks .txt { flex: 1; min-width: 0; }
+.tasks .txt { flex: 1 1 220px; min-width: 0; }
 .tasks .txt span { display: block; font-size: .9375rem; color: var(--mud-palette-text-secondary); }
 .mini { display: flex; flex-direction: column; gap: 18px; }
 
