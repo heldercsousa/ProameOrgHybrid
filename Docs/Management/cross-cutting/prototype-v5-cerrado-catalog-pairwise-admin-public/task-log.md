@@ -26,3 +26,21 @@ Plan: `plan-pair-1.md`. Commits on `develop`: 7c6f8f1 (foundation), 9c69d38 (she
 - Remove the telefone/e-mail either-or pattern from the catalog figures: project editor ("Permitir e-mail no lugar do telefone") and signup ("Não tenho telefone, prefiro e-mail").
 - Images: no size limit; auto compress/resize/crop with preview, plus a manual crop tool.
 - Confirm that `.tasks li` wraps at 390.
+
+## Pair 2: admin Projetos + project editor + form builder → public Projetos + signup (In progress)
+
+Plan: `plan-pair-2.md`. Commits on `develop`: ed8203c (Task 1 foundation), f03c0b8 (Task 2 admin list + editor).
+
+### Changed files (Task 2)
+- `Docs/Benchmark/prototype/v5/js/pages/{admin-projetos,admin-projeto-editor,form-builder}.js` (new; `form-builder.js` is a stub until Task 3)
+- `Docs/Benchmark/prototype/v5/js/{main,router}.js`, `js/pages/stub.js` (Projetos stub removed)
+- `Docs/Benchmark/prototype/v5/index.html`: editor layout CSS, Próximo link at 48 px, tab focus ring, photo-upload focus ring, `.switch` button reset
+- `Docs/Benchmark/prototype/identity/catalog.html`: shared fixes mirrored (`.switch` reset, tab focus ring)
+- `Docs/Benchmark/prototype/v5/checks/pair2-checks.js`, `Proame.sln`
+
+### Verification evidence (Task 2, 2026-12-05)
+- pair2 sections `data2`, `admin-list`, `editor`: 0 failures. pair1 regression `data`, `ui`, `shells`, `editais`, `transparencia`: 0 failures.
+- Audit across 1280/390 × light/dark on the list, the editor's Projeto tab, and its Inscrição tab (scoped to the visible panel): all pass.
+- Fixed bugs that the audit found:
+  - Inactive roving tabs had no focus ring, because the global `[tabindex="-1"]:focus-visible{outline:none}` rule removed it.
+  - `.switch` is a `<button>` and kept the browser's grey button background, so its label was 4.48:1 in dark mode.
