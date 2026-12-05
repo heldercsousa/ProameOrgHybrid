@@ -1,0 +1,89 @@
+// Seed projects, project types and bale signups for prototype v5 (restored by ?reset=1).
+
+export const seedTypes = () => ['Dança', 'Esporte', 'Curso', 'Reforço escolar', 'Oficina'];
+
+const q = (id, kind, label, extra = {}) => ({ id, kind, label, help: '', required: false, ...extra });
+
+const project = (o) => ({
+  description: '', when: '', where: 'Sede do PROAME, Gama (DF)', audience: '',
+  startDate: '', endDate: '', photos: [], status: 'published', updatedOn: '2026-11-20',
+  ...o,
+  signup: { open: false, vacancies: null, deadline: '', before: '', after: [], questions: [], ...o.signup },
+});
+
+export function seedProjects() {
+  return [
+    project({
+      id: 'bale', title: 'Balé infantil', type: 'Dança',
+      description: 'Aulas de balé clássico para crianças, com figurino emprestado e apresentação no fim do ano.',
+      when: 'Terças e quintas, 8h às 9h30 ou 14h às 15h30', audience: 'Crianças de 6 a 12 anos',
+      startDate: '2027-02-02', endDate: '2027-11-30',
+      photos: [
+        { src: 'assets/samples/bale-1.jpg', alt: 'Meninas de collant rosa fazendo alongamento na barra' },
+        { src: 'assets/samples/bale-2.jpg', alt: 'Turma de balé em roda no salão do PROAME' },
+      ],
+      signup: {
+        open: true, vacancies: 20, deadline: '2026-12-20',
+        before: 'A inscrição é feita pelo responsável. As vagas são preenchidas por ordem de inscrição.',
+        questions: [
+          q('q-bale-nome', 'name', 'Nome da criança', { required: true }),
+          q('q-bale-nasc', 'birthdate', 'Data de nascimento da criança', { required: true, minAge: 6, maxAge: 12 }),
+          q('q-bale-resp', 'short', 'Nome do responsável', { required: true }),
+          q('q-bale-tel', 'phone', 'Telefone do responsável', { required: true, help: 'Usamos para avisar sobre as aulas.' }),
+          q('q-bale-turno', 'single', 'Turno preferido', { required: true, options: ['Manhã', 'Tarde'], allowOther: false }),
+        ],
+      },
+    }),
+    project({
+      id: 'futsal', title: 'Futsal na quadra', type: 'Esporte',
+      description: 'Treinos de futsal com professor de educação física, aos sábados.',
+      when: 'Sábados, 9h às 11h', audience: 'Adolescentes de 12 a 17 anos', startDate: '2026-08-01', endDate: '2027-07-31',
+      photos: [{ src: 'assets/samples/futsal-1.jpg', alt: 'Jovens jogando futsal na quadra coberta' }],
+      signup: {
+        open: true,
+        questions: [
+          q('q-fut-nome', 'name', 'Nome completo', { required: true }),
+          q('q-fut-nasc', 'birthdate', 'Data de nascimento', { required: true, minAge: 12, maxAge: 17 }),
+          q('q-fut-tel', 'phone', 'Telefone', { required: true }),
+        ],
+      },
+    }),
+    project({
+      id: 'informatica', title: 'Informática básica', type: 'Curso',
+      description: 'Computador, internet e celular para o dia a dia: e-mail, documentos e serviços do governo.',
+      when: 'Segundas e quartas, 19h às 21h', audience: 'Jovens e adultos', startDate: '2026-12-07', endDate: '2027-03-31',
+      photos: [{ src: 'assets/samples/informatica-1.jpg', alt: 'Alunos adultos usando computadores no laboratório' }],
+      signup: {
+        open: true, vacancies: 15, deadline: '2026-11-30',
+        questions: [q('q-inf-nome', 'name', 'Nome completo', { required: true }), q('q-inf-tel', 'phone', 'Telefone', { required: true })],
+      },
+    }),
+    project({
+      id: 'reforco', title: 'Reforço escolar 2025', type: 'Reforço escolar',
+      description: 'Apoio em português e matemática no contraturno escolar.',
+      when: 'Segunda a sexta, 14h às 16h', audience: 'Estudantes do 1º ao 5º ano', startDate: '2025-03-01', endDate: '2025-12-15',
+      photos: [{ src: 'assets/samples/reforco-1.jpg', alt: 'Crianças fazendo lição em mesa coletiva' }],
+    }),
+    project({
+      id: 'costura', title: 'Oficina de costura', type: 'Oficina', status: 'draft',
+      description: 'Costura básica com máquina doméstica.', updatedOn: '2026-12-01',
+    }),
+  ];
+}
+
+const FIRST = ['Ana', 'Beatriz', 'Clara', 'Daniela', 'Eduarda', 'Fernanda', 'Gabriela', 'Helena', 'Isabela', 'Júlia', 'Larissa', 'Maria'];
+
+export function seedSignups() {
+  return FIRST.map((name, i) => ({
+    protocol: `PRO-2026-${String(i + 1).padStart(4, '0')}`,
+    projectId: 'bale',
+    createdOn: `2026-11-${String(10 + i).padStart(2, '0')}`,
+    answers: {
+      'q-bale-nome': `${name} Souza`,
+      'q-bale-nasc': `${2015 + (i % 5)}-0${1 + (i % 9)}-15`,
+      'q-bale-resp': `Responsável de ${name}`,
+      'q-bale-tel': `(61) 9 9${String(100 + i).padStart(3, '0')}-${String(1000 + i * 7)}`,
+      'q-bale-turno': i % 3 === 0 ? 'Tarde' : 'Manhã',
+    },
+  }));
+}

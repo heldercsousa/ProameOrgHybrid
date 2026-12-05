@@ -334,7 +334,48 @@ main:focus { outline: none; }
 .bnav a { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 4px 2px; font-size: .8125rem; font-weight: 700; color: var(--mud-palette-text-secondary); text-decoration: none; border-radius: 16px; }
 .app-bnav { display: none; }
 
+/* ---------- project editor + public project (verbatim from identity/catalog.html) ---------- */
+.p-hero { margin: 0 8px; padding: 28px 20px 24px; border-radius: var(--r-sheet); background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.p-hero .hero-h { font-family: var(--font-display); font-weight: 800; font-size: 3.1rem; line-height: .9; letter-spacing: -.035em; margin-bottom: 14px; }
+.p-hero p { font-size: 1.0625rem; }
+.p-sticky { padding: 12px 16px 16px; background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); display: flex; gap: 8px; }
+.p-sticky .btn { flex: 1; }
+.feat { display: flex; flex-direction: column; gap: 12px; }
+.feat .t-h2 { font-size: 1.625rem; }
+.tasks { list-style: none; margin: 0; padding: 0; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
+.tasks li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 16px; }
+.tasks li > .btn { margin-left: auto; }
+.tasks li + li { border-top: 1px solid var(--mud-palette-lines-default); }
+.tasks .dot { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-content: center; background: var(--mud-palette-surface); color: var(--mud-palette-primary); }
+.tasks .dot--warn { background: var(--mud-palette-secondary); color: var(--mud-palette-secondary-text); }
+.tasks .txt { flex: 1 1 220px; min-width: 0; }
+.tasks .txt span { display: block; font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.tabs button { min-height: 48px; padding: 0 14px; border: 0; background: transparent; cursor: pointer; font-weight: 700; color: var(--mud-palette-text-secondary); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-selected="true"] { color: var(--mud-palette-text-primary); border-bottom-color: var(--mud-palette-primary); }
+.ed-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ed-head .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+.qcard { border-radius: var(--r-card); background: var(--mud-palette-background-gray); padding: 8px 8px 8px 16px; display: flex; align-items: center; gap: 8px; }
+.qcard .txt { flex: 1; min-width: 0; }
+.qcard .txt span { display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
+.qcard--open { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; background: var(--mud-palette-surface); box-shadow: inset 0 0 0 2px var(--mud-palette-primary); }
+.qcard .q-acts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 700; }
+.switch .track { position: relative; flex: none; width: 52px; height: 32px; border-radius: var(--r-pill); background: var(--mud-palette-primary); }
+.switch .track::after { content: ""; position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--mud-palette-primary-text); }
+.switch .track[aria-checked="false"] { background: var(--mud-palette-surface); box-shadow: inset 0 0 0 2px var(--mud-palette-lines-inputs); }
+.switch .track[aria-checked="false"]::after { right: auto; left: 8px; top: 8px; width: 16px; height: 16px; background: var(--mud-palette-lines-inputs); }
+.sheet { background: var(--pro-surface-2); border-radius: var(--r-sheet); padding: 20px; box-shadow: var(--pro-shadow-float); display: flex; flex-direction: column; gap: 12px; }
+.sheet .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sheet .tile { min-height: 72px; padding: 12px; gap: 6px; }
+.sheet .tile .ico { width: 24px; height: 24px; }
+.savebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--r-card); background: var(--pro-surface-2); box-shadow: var(--pro-shadow-float); }
+
 /* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .ed-grid { grid-template-columns: 1fr; }
+}
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }
   .shell { grid-template-columns: 1fr; min-height: 0; }
@@ -406,7 +447,7 @@ main:focus { outline: none; }
 <!-- Router mount. Each shell (Task 4) renders its own skip link and <main id="main">. -->
 <div id="app"></div>
 <!-- MudSnackbarProvider: single polite live region for toasts. -->
-<div id="snackbar" aria-live="polite"></div>
+<div id="snackbar" role="status" aria-live="polite"></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
