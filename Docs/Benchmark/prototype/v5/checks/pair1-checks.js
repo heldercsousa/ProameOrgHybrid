@@ -4,8 +4,62 @@
 // Returns { route, theme, width, failures: string[] }.
 // Rules (design §7, strict WCAG AA): no overflow; text >= 4.5:1 (no large-text relaxation);
 // non-text (input borders, .ico icons) >= 3:1; targets >= 48x48; visible focus on every control.
+//   ?checks=data   Task 2: format.js + store.js contract (run on /v5/)
 async (page) => {
   // The runner sandbox has no URL global; read the query in the page instead.
+  const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || 'audit');
+
+  // ---------- section: data ----------
+  if (section === 'data') {
+    return await page.evaluate(async () => {
+      const failures = [];
+      const errors = [];
+      const origError = console.error;
+      console.error = (...a) => { errors.push(a.join(' ')); origError(...a); };
+      const eq = (label, got, want) => { if (got !== want) failures.push(`${label}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); };
+      try {
+        const f = await import('/v5/js/format.js');
+        const s = await import('/v5/js/store.js');
+        eq('formatBytes(327680)', f.formatBytes(327680), '320 KB');
+        eq('formatBytes(1468006)', f.formatBytes(1468006), '1,4 MB');
+        eq('formatBytes(10485760)', f.formatBytes(10485760), '10 MB');
+        eq('formatBytes(643)', f.formatBytes(643), '1 KB');
+        eq('formatDayMonth', f.formatDayMonth('2026-03-14'), '14 de março');
+        eq('formatFullDate', f.formatFullDate('2026-03-14'), '14 de março de 2026');
+
+        const base = location.pathname;
+        const d = new Date();
+        const local = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        history.replaceState(null, '', base + '?checks=data&hoje=2026-12-05');
+        eq('today() valid hoje', s.today(), '2026-12-05');
+        history.replaceState(null, '', base + '?checks=data&hoje=2026-13-40');
+        eq('today() invalid hoje', s.today(), local);
+        history.replaceState(null, '', base + '?checks=data');
+
+        localStorage.setItem('proame-v5-editais', '{bad');
+        eq('editais after bad JSON', s.getEditais().length, 7);
+        localStorage.removeItem('proame-v5-settings');
+        eq('settings after removal', s.getSettings().editalMaxMb, 10);
+
+        s.saveEditais([]);
+        let fired = 0;
+        s.onChange(() => { fired++; });
+        s.resetToSeed();
+        eq('reset restores seed', s.getEditais().length, 7);
+        eq('onChange fired once', fired, 1);
+        const seed = s.getEditais();
+        eq('seed published count', seed.filter((e) => e.status === 'published').length, 6);
+        eq('seed sha256', seed.every((e) => e.sha256 === '4ce1003b2501471bf7185ac12019439350af86fbff246cf2422e11a7ffb04ed6' && e.size === 643), true);
+      } catch (e) {
+        failures.push(`exception: ${e.message}`);
+      } finally {
+        console.error = origError;
+      }
+      if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
+      return { section: 'data', failures };
+    });
+  }
+
   const scope = await page.evaluate(() => new URLSearchParams(location.search).get('scope') || 'body');
 
   // Put the page in keyboard-modality so programmatic focus matches :focus-visible.

@@ -513,10 +513,19 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v5-cerrado-catalo
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v5", "v5", "{E42AB419-7AFE-5077-AA65-0807DEC33B3A}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\v5\assets\edital-exemplo.pdf = Docs\Benchmark\prototype\v5\assets\edital-exemplo.pdf
+	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "checks", "checks", "{CF3D6B81-20BD-59BE-84BC-7D2024D73C4A}"
 	ProjectSection(SolutionItems) = preProject
 		Docs\Benchmark\prototype\v5\checks\pair1-checks.js = Docs\Benchmark\prototype\v5\checks\pair1-checks.js
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-59CE-A71B-8B4B859A42EB}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Benchmark\prototype\v5\js\format.js = Docs\Benchmark\prototype\v5\js\format.js
+		Docs\Benchmark\prototype\v5\js\store.js = Docs\Benchmark\prototype\v5\js\store.js
 	EndProjectSection
 EndProject
 Global
@@ -736,5 +745,6 @@ Global
 		{24E7E296-D518-540B-9BE4-E1E63A7EE393} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{E42AB419-7AFE-5077-AA65-0807DEC33B3A} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 		{CF3D6B81-20BD-59BE-84BC-7D2024D73C4A} = {E42AB419-7AFE-5077-AA65-0807DEC33B3A}
+		{D5729810-12D3-59CE-A71B-8B4B859A42EB} = {E42AB419-7AFE-5077-AA65-0807DEC33B3A}
 	EndGlobalSection
 EndGlobal
