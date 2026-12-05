@@ -130,7 +130,7 @@
       return '';
     }
     /* W8-08: the region name carries the field label, so each rules section has a unique accessible name. */
-    return '<section class="fb-rules" aria-label="Regras de preenchimento: ' + esc(f.label) + '"><h3 class="fb-rules-title" id="fb-rules-h-' + k + '">Regras de preenchimento</h3>' + body + '</section>';
+    return '<section class="fb-rules" aria-label="Limites e regras: ' + esc(f.label) + '"><h3 class="fb-rules-title" id="fb-rules-h-' + k + '">Limites e regras</h3>' + body + '</section>';
   }
   /* Writes one owned setting from a rules control. Blank number/length = key removed (no limit / default). */
   function applyRuleValue(t) {
@@ -313,8 +313,9 @@
       return '<option value="' + esc(t.id) + '"' + (t.id === selected ? ' selected' : '') + '>' + esc(t.name) + '</option>';
     }).join('');
   }
-  function dataSection(d) {
-    return '<section class="card form-section" aria-labelledby="sec-dados"><h2 id="sec-dados">Dados do projeto</h2>' +
+  /* Step 1 Informações: title, description, project type (v4 split of the former dataSection). */
+  function infoSection(d) {
+    return '<section class="card form-section" aria-labelledby="sec-dados"><h2 id="sec-dados" tabindex="-1">Informações do projeto</h2>' +
       '<div class="field"><label for="pj-title">Título <span class="req" aria-hidden="true">*</span></label>' +
       '<input class="input" id="pj-title" type="text" data-bind="title" value="' + esc(d.title) + '" aria-required="true"></div>' +
       '<div class="field"><label for="pj-desc">Descrição</label>' +
@@ -323,6 +324,11 @@
       '<div class="field"><label for="pj-type">Tipo de projeto <span class="req" aria-hidden="true">*</span></label>' +
       '<div class="input-row"><select class="input" id="pj-type" data-bind="typeId" aria-required="true">' + typeOptionsHtml(d.typeId) + '</select>' +
       '<button type="button" class="btn btn-outline" id="new-type" aria-haspopup="dialog">Novo tipo</button></div></div>' +
+      '</section>';
+  }
+  /* Step 2 Datas e vagas: the period (v4 split of the former dataSection). */
+  function datesSection(d) {
+    return '<section class="card form-section" aria-labelledby="sec-datas"><h2 id="sec-datas" tabindex="-1">Datas do projeto</h2>' +
       '<div class="datetime-pair">' +
       '<div class="field"><label for="pj-start">Início</label><input class="input" id="pj-start" type="datetime-local" data-bind="startsAt" value="' + esc(d.startsAt) + '"></div>' +
       '<div class="field"><label for="pj-end">Fim</label><input class="input" id="pj-end" type="datetime-local" data-bind="endsAt" value="' + esc(d.endsAt) + '"></div>' +
@@ -374,14 +380,26 @@
       ? intervalCardHtml(f, k)
       : '<div class="check"><input type="checkbox" id="fb-req-' + k + '" data-fb="required" data-key="' + k + '"' + (f.required ? ' checked' : '') + '>' +
         '<label for="fb-req-' + k + '">Campo obrigatório<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>';
-    /* R3-5.1: a select may offer Outro, which reveals a "Qual?" field in the form (forms.js). */
-    var opts = f.type === 'select'
+    /* R3-5.1: a select may offer Outro, which reveals a "Qual?" field in the form (forms.js).
+       v4: "Respostas" is an inline expander, open while the field has no options yet. */
+    var optsBody = f.type === 'select'
       ? '<div class="field"><label for="fb-opts-' + k + '">Opções (uma por linha)</label>' +
         '<textarea class="input" id="fb-opts-' + k + '" rows="4" data-fb="options" data-key="' + k + '">' + esc((f.options || []).join('\n')) + '</textarea>' + slotHtml(k, 'options') + '</div>' +
         '<div class="check"><input type="checkbox" id="fb-other-' + k + '" data-fb="allowOther" data-key="' + k + '"' + (f.allowOther ? ' checked' : '') + '>' +
         '<label for="fb-other-' + k + '">Incluir opção Outro (com campo Qual?)<span class="sr-only"> do campo ' + esc(f.label) + '</span></label></div>'
       : '';
-    return '<li class="fb-item" data-key="' + k + '"><fieldset class="fb-body"><legend class="fb-legend">Campo ' + n + '</legend>' +
+    var opts = optsBody
+      ? '<details class="fb-sub"' + ((f.options || []).length ? '' : ' open') + '><summary>Respostas</summary>' + optsBody + '</details>'
+      : '';
+    /* v4: fill rules sit under "Avançado" (plain labels); the expander is omitted when the type has no rules. */
+    var rules = rulesHtml(f);
+    var advanced = rules ? '<details class="fb-sub"><summary>Avançado</summary>' + rules + '</details>' : '';
+    var open = ed && ed.open && ed.open[k] ? ' open' : '';
+    var summaryReq = f.required ? '<span class="chip">Obrigatório</span>' : '';
+    return '<li class="fb-item" data-key="' + k + '"><details class="fb-row" data-key="' + k + '"' + open + '>' +
+      '<summary><span class="fb-row-label">' + esc(f.label || 'Sem nome') + '</span> <span class="fb-type">' + esc(fieldTypeName(f.type)) + '</span> ' + summaryReq +
+      '<span class="sr-only"> (Campo ' + n + ' de ' + total + ')</span></summary>' +
+      '<fieldset class="fb-body"><legend class="fb-legend">Campo ' + n + '</legend>' +
       '<div class="fb-grid">' +
       '<div class="field"><label for="fb-label-' + k + '">Rótulo do campo <span class="req" aria-hidden="true">*</span></label>' +
       '<input class="input" id="fb-label-' + k + '" type="text" data-fb="label" data-key="' + k + '" value="' + esc(f.label) + '">' + slotHtml(k, 'label') + '</div>' +
@@ -393,12 +411,12 @@
       '<div class="field"><label for="fb-help-' + k + '">Texto de ajuda (opcional)<span class="sr-only"> do campo ' + esc(f.label) + '</span></label>' +
       '<input class="input" id="fb-help-' + k + '" type="text" data-fb="help" data-key="' + k + '" value="' + esc(f.help) + '"></div>' +
       opts +
-      rulesHtml(f) +
+      advanced +
       '<div class="fb-actions">' +
       '<button type="button" class="btn btn-outline" id="fb-up-' + k + '" data-act="up" data-key="' + k + '"' + (n === 1 ? ' disabled' : '') + '>Subir<span class="sr-only"> campo ' + esc(f.label) + '</span></button> ' +
       '<button type="button" class="btn btn-outline" id="fb-down-' + k + '" data-act="down" data-key="' + k + '"' + (n === total ? ' disabled' : '') + '>Descer<span class="sr-only"> campo ' + esc(f.label) + '</span></button> ' +
       '<button type="button" class="btn btn-text btn-danger-text" data-act="remove" data-key="' + k + '">Remover<span class="sr-only"> campo ' + esc(f.label) + '</span></button>' +
-      '</div></fieldset></li>';
+      '</div></fieldset></details></li>';
   }
   function builderHtml(d) {
     var custom = customFields(d);
@@ -417,31 +435,162 @@
       '>Copiar campos de outro projeto</button></p>' +
       '<p class="help" id="copy-help">' + (sources.length ? 'Traz os campos personalizados de outro projeto. Os campos fixos não mudam.' : 'Não há outro projeto para copiar. Crie outro projeto primeiro.') + '</p></section>';
   }
-  function editorHtml(d) {
+  /* ---------- v4 guided steps: 1 Informações · 2 Datas e vagas · 3 Fotos · 4 Formulário · 5 Revisar e publicar ---------- */
+  var STEPS = ['Informações', 'Datas e vagas', 'Fotos', 'Formulário de inscrição', 'Revisar e publicar'];
+  var LAST_STEP = STEPS.length;
+  /* Maps a validate() error id to the step that shows it. */
+  function stepOfError(id) {
+    if (id === 'pj-title' || id === 'pj-type') { return 1; }
+    if (id === 'pj-end') { return 2; }
+    if (id.indexOf('ph-alt-') === 0) { return 3; }
+    return 4;
+  }
+  function markErrorSteps(errs) {
+    ed.errSteps = [];
+    errs.forEach(function (e) {
+      var s = stepOfError(e.id);
+      if (ed.errSteps.indexOf(s) < 0) { ed.errSteps.push(s); }
+    });
+    ed.errSteps.sort();
+  }
+  /* Fields with a blocking error open their card, so the error is visible and focusable. */
+  function openErroredFields(errs) {
+    customFields(ed.draft).forEach(function (f) {
+      if (errs.some(function (e) { return e.id.indexOf(f.key) >= 0; })) { ed.open[f.key] = true; }
+    });
+  }
+  function editorHtml() {
     return '<div class="wrap admin-page">' +
       '<nav class="breadcrumb" aria-label="Você está aqui"><ol><li><a href="index.html#/admin/projetos">Projetos</a></li>' +
       '<li aria-current="page">' + (ed.isNew ? 'Novo projeto' : 'Editar projeto') + '</li></ol></nav>' +
       pageHead(ed.isNew ? 'Novo projeto' : 'Editar projeto') +
       '<div id="form-summary" class="summary-error" tabindex="-1" hidden></div>' +
-      '<div class="project-layout">' +
-        '<form id="project-form" class="admin-form-col" novalidate>' +
-          dataSection(d) + photosSection(d) + statusSection(d) + builderHtml(d) +
-          '<div class="form-actions"><button type="submit" class="btn btn-primary">Salvar projeto</button></div>' +
-        '</form>' +
-        '<aside class="sticky" aria-labelledby="prev-title"><section class="card form-section">' +
-          '<h2 id="prev-title">Prévia do formulário</h2>' +
-          '<p class="caption">É assim que o formulário aparece no site.</p>' +
-          '<div class="preview-form" id="preview-body" inert></div>' +
-        '</section></aside>' +
+      '<form id="project-form" class="step-form" novalidate></form>' +
+      '</div>';
+  }
+  function stepNavHtml() {
+    return '<p class="step-count" id="step-count">Passo ' + ed.step + ' de ' + LAST_STEP + '</p>' +
+      '<nav aria-label="Etapas do projeto"><ol class="step-list">' + STEPS.map(function (name, i) {
+        var n = i + 1;
+        var current = n === ed.step ? ' aria-current="step"' : '';
+        var err = ed.errSteps.indexOf(n) >= 0 ? '<span class="step-err"><span aria-hidden="true">!</span><span class="sr-only"> com erros</span></span>' : '';
+        return '<li><button type="button" class="step-btn" data-goto="' + n + '"' + current + '>' +
+          '<span class="step-num" aria-hidden="true">' + n + '</span><span>' + esc(name) + '</span>' + err + '</button></li>';
+      }).join('') + '</ol></nav>';
+  }
+  /* Step 5 summary: each line links back to its step; publishing itself stays in step 2 (Publicar no site). */
+  function reviewHtml(d) {
+    var period = d.startsAt || d.endsAt ? periodText(d) : 'Sem datas definidas';
+    return '<section class="card form-section" aria-labelledby="sec-review"><h2 id="sec-review">Resumo do projeto</h2>' +
+      '<dl class="review-list">' +
+      '<dt>Título</dt><dd>' + esc(d.title || 'Sem título') + '</dd>' +
+      '<dt>Tipo</dt><dd>' + esc(U().typeName(d)) + ' <button type="button" class="btn btn-text" data-goto="1">Alterar<span class="sr-only"> o tipo</span></button></dd>' +
+      '<dt>Período</dt><dd>' + esc(period) + ' <button type="button" class="btn btn-text" data-goto="2">Alterar<span class="sr-only"> o período</span></button></dd>' +
+      '<dt>Fotos</dt><dd>' + d.photos.length + ' de ' + MAX_PHOTOS + ' <button type="button" class="btn btn-text" data-goto="3">Alterar<span class="sr-only"> as fotos</span></button></dd>' +
+      '<dt>Campos próprios</dt><dd>' + customFields(d).length + ' <button type="button" class="btn btn-text" data-goto="4">Alterar<span class="sr-only"> os campos</span></button></dd>' +
+      '<dt>Inscrições</dt><dd>' + (d.signupOpen ? 'Abertas' : 'Fechadas') + '</dd>' +
+      '<dt>Publicação</dt><dd><span class="chip">' + (d.status === 'published' ? 'Publicado no site' : 'Rascunho') + '</span></dd>' +
+      '</dl>' +
+      '<p class="help">Para publicar, marque “Publicar no site” na etapa 2 e clique em Salvar projeto.</p></section>';
+  }
+  function stepBodyHtml(d) {
+    if (ed.step === 1) { return infoSection(d); }
+    if (ed.step === 2) { return datesSection(d) + statusSection(d); }
+    if (ed.step === 3) { return photosSection(d); }
+    if (ed.step === 4) { return builderHtml(d); }
+    return reviewHtml(d);
+  }
+  /* Step 4 gets the sticky live preview (desktop) and a "Ver prévia" sheet (mobile); step 5 gets the full preview. */
+  function stepContentHtml(d) {
+    var body = stepBodyHtml(d);
+    if (ed.step === 4) {
+      return '<button type="button" class="btn btn-outline step-preview-toggle" data-nav="preview">Ver prévia</button>' +
+        '<div class="project-layout"><div class="admin-form-col step-body" tabindex="-1">' + body + '</div>' +
+        '<aside class="sticky step-aside" aria-labelledby="prev-title"><section class="card form-section">' +
+        '<h2 id="prev-title">Prévia do formulário</h2>' +
+        '<p class="caption">É assim que o formulário aparece no site.</p>' +
+        '<div class="preview-form" id="preview-body" inert></div>' +
+        '</section></aside></div>';
+    }
+    if (ed.step === LAST_STEP) {
+      return '<div class="project-layout is-single"><div class="admin-form-col step-body" tabindex="-1">' + body +
+        '<details class="card form-section prev-details"><summary>Ver prévia completa do formulário</summary>' +
+        '<p class="caption">É assim que o formulário aparece no site.</p>' +
+        '<div class="preview-form" id="preview-body" inert></div></details></div></div>';
+    }
+    return '<div class="project-layout is-single"><div class="admin-form-col step-body" tabindex="-1">' + body + '</div></div>';
+  }
+  /* Sticky bottom bar: Anterior and Salvar rascunho are always present; Próximo becomes Salvar projeto on step 5. */
+  function stepBarHtml() {
+    var last = ed.step === LAST_STEP;
+    return '<div class="step-bar">' +
+      '<div class="step-bar-group"><button type="button" class="btn btn-outline" data-nav="prev"' + (ed.step === 1 ? ' disabled' : '') + '>Anterior</button></div>' +
+      '<div class="step-bar-group"><button type="button" class="btn btn-outline" data-nav="draft">Salvar rascunho</button>' +
+      (last
+        ? '<button type="submit" class="btn btn-primary">Salvar projeto</button>'
+        : '<button type="button" class="btn btn-primary" data-nav="next">Próximo</button>') +
       '</div></div>';
   }
-  /* Runs on every draft change and on the first render: the card's checks and the preview stay in step. */
+  /* Rebuilds the step (nav, content, bar) inside the persistent form, so the delegated handlers stay bound. */
+  function renderStep(moveFocus) {
+    var form = document.getElementById('project-form');
+    if (!form || !ed) { return; }
+    form.innerHTML = stepNavHtml() + stepContentHtml(ed.draft) + stepBarHtml();
+    renderPreview();
+    if (moveFocus) {
+      var target = form.querySelector('.step-body');
+      if (target) { target.focus(); }
+    }
+  }
+  /* Runs on every draft change and on each render: the card's checks and the previews stay in step. */
   function renderPreview() {
-    var host = document.getElementById('preview-body');
-    if (!host || !ed) { return; }
+    if (!ed) { return; }
     syncAllChecks(ed.draft);
-    host.innerHTML = ed.draft.fields.map(function (f) { return F().fieldHtml(f); }).join('') + F().consentBlock() +
+    var html = ed.draft.fields.map(function (f) { return F().fieldHtml(f); }).join('') + F().consentBlock() +
       '<button type="button" class="btn btn-primary btn-block" tabindex="-1">Enviar inscrição</button>';
+    ['preview-body', 'preview-sheet-body'].forEach(function (id) {
+      var host = document.getElementById(id);
+      if (host) { host.innerHTML = html; }
+    });
+  }
+  function goToStep(n) {
+    if (!ed || n < 1 || n > LAST_STEP) { return; }
+    ed.step = n;
+    U().errorSummary(document.getElementById('form-summary'), []);
+    renderStep(true);
+  }
+  /* Próximo: validates only the current step; errors show here, the rest is checked on save. */
+  function goNext() {
+    var errs = validate(ed.draft);
+    markErrorSteps(errs);
+    var here = errs.filter(function (e) { return stepOfError(e.id) === ed.step; });
+    if (here.length) {
+      openErroredFields(here);
+      renderStep(false);
+      U().errorSummary(document.getElementById('form-summary'), here, 'Confira os campos marcados nesta etapa.');
+      return;
+    }
+    goToStep(ed.step + 1);
+  }
+  /* Mobile "Ver prévia": the same preview in a sheet. */
+  function openPreviewSheet(opener) {
+    var dlg = document.createElement('dialog');
+    dlg.className = 'sheet';
+    dlg.setAttribute('aria-labelledby', 'ps-title');
+    dlg.innerHTML = '<div class="sheet-body"><h2 id="ps-title">Prévia do formulário</h2>' +
+      '<p class="caption">É assim que o formulário aparece no site.</p>' +
+      '<div class="preview-form" id="preview-sheet-body" inert></div></div>' +
+      '<div class="sheet-actions"><button type="button" class="btn btn-outline" data-ps="close">Fechar prévia</button></div>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener('close', function () {
+      dlg.remove();
+      if (opener && opener.focus) { opener.focus(); }
+    });
+    dlg.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-ps="close"]')) { dlg.close(); }
+    });
+    renderPreview();
+    dlg.showModal();
   }
   /* Re-renders the builder section only; focusIds are tried in order (a disabled Subir/Descer falls back to the other). */
   function renderBuilder(focusIds) {
@@ -503,8 +652,9 @@
     if (!isNew && kept.join('|') !== keptAfter.join('|')) { audit('Campos reordenados: ' + t); }
   }
 
+  /* Save checks every step: the first step with an error is shown, with the summary listing all errors. */
   function save(ev) {
-    ev.preventDefault();
+    if (ev) { ev.preventDefault(); }
     var d = ed.draft;
     var summary = document.getElementById('form-summary');
     d.title = d.title.trim();
@@ -514,7 +664,14 @@
       if (f.type === 'select') { f.options = cleanOptions((f.options || []).join('\n')); }
     });
     var errs = validate(d);
-    if (errs.length) { U().errorSummary(summary, errs, 'Não foi possível salvar. Confira os campos marcados e tente de novo.'); return; }
+    markErrorSteps(errs);
+    if (errs.length) {
+      openErroredFields(errs);
+      ed.step = ed.errSteps[0];
+      renderStep(false);
+      U().errorSummary(summary, errs, 'Não foi possível salvar. Confira os campos marcados e tente de novo.');
+      return;
+    }
     U().errorSummary(summary, []);
     var after = snapshot(d);
     var before = ed.before;
@@ -527,6 +684,8 @@
       location.hash = '#/admin/projetos/' + d.id;
     } else {
       ed.before = after;
+      ed.errSteps = [];
+      renderStep(false);
     }
   }
 
@@ -606,7 +765,9 @@
     });
   }
   function addField() {
-    ed.draft.fields.push({ key: uniqueKey(), label: '', type: 'text', required: false, help: '', options: [], locked: false });
+    var fresh = { key: uniqueKey(), label: '', type: 'text', required: false, help: '', options: [], locked: false };
+    ed.draft.fields.push(fresh);
+    ed.open[fresh.key] = true;
     var added = customFields(ed.draft);
     renderBuilder(['fb-label-' + added[added.length - 1].key]);
     renderPreview();
@@ -760,7 +921,16 @@
 
   /* One delegated handler per form: inputs update the draft and the preview; structural actions re-render the builder. */
   function bindEditor(form) {
-    form.addEventListener('submit', save);
+    /* Enter in a step's field acts as Próximo; only the last step saves. */
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (ed.step < LAST_STEP) { goNext(); } else { save(ev); }
+    });
+    /* Field cards are <details>; their open state survives the re-renders the builder does. */
+    form.addEventListener('toggle', function (ev) {
+      var t = ev.target;
+      if (t.classList && t.classList.contains('fb-row')) { ed.open[t.getAttribute('data-key')] = t.open; }
+    }, true);
     form.addEventListener('input', function (ev) {
       var t = ev.target;
       if (t.getAttribute('data-fb') && applyRuleValue(t)) { renderPreview(); return; }
@@ -840,6 +1010,17 @@
     });
     form.addEventListener('click', function (ev) {
       var t = ev.target;
+      var nav = t.closest('[data-nav]');
+      if (nav) {
+        var step = nav.getAttribute('data-nav');
+        if (step === 'next') { goNext(); }
+        else if (step === 'prev') { goToStep(ed.step - 1); }
+        else if (step === 'draft') { save(null); }
+        else if (step === 'preview') { openPreviewSheet(nav); }
+        return;
+      }
+      var go = t.closest('[data-goto]');
+      if (go) { goToStep(Number(go.getAttribute('data-goto'))); return; }
       var act = t.closest('[data-act]');
       if (act) {
         var key = act.getAttribute('data-key');
@@ -867,14 +1048,14 @@
         ed = null;
         return;
       }
-      ed = { isNew: false, draft: JSON.parse(JSON.stringify(p)), before: snapshot(p), removed: [] };
+      ed = { isNew: false, draft: JSON.parse(JSON.stringify(p)), before: snapshot(p), removed: [], step: 1, errSteps: [], open: {} };
     } else {
       var d = newDraft();
-      ed = { isNew: true, draft: d, before: snapshot(d), removed: [] };
+      ed = { isNew: true, draft: d, before: snapshot(d), removed: [], step: 1, errSteps: [], open: {} };
     }
-    main.innerHTML = editorHtml(ed.draft);
+    main.innerHTML = editorHtml();
     bindEditor(document.getElementById('project-form'));
-    renderPreview();
+    renderStep(false);
   }
 
   /* ---------- routes ---------- */

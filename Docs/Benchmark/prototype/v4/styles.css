@@ -733,6 +733,44 @@ body.is-admin main { flex: 1 1 auto; min-width: 0; }
 .count-line + .caption { margin-top: var(--s1); }
 .status-chip { min-height: 28px; }
 @media (min-width: 600px) { .fb-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- v4 admin project editor: guided steps (tokens only) ---------- */
+.step-count { margin: 0 0 var(--s2); font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--ink-2); font-weight: 600; }
+.step-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s2); }
+.step-btn { width: 100%; min-height: var(--target); display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--r-button); background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.step-btn:hover { background: var(--surface); }
+.step-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.step-btn[aria-current="step"] { border: 2px solid var(--primary); background: var(--primary-container); color: var(--on-primary-container); font-weight: 600; }
+.step-num { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; border-radius: var(--r-chip); border: 1px solid currentColor; font-size: var(--fs-caption); }
+.step-err { margin-left: auto; color: var(--error); font-weight: 700; }
+.step-heading:focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+.step-bar { position: sticky; bottom: 0; z-index: var(--z-badge); display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: space-between; align-items: center; padding: var(--s3) 0; background: var(--bg); border-top: 1px solid var(--line); }
+.step-bar-group { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.step-bar .btn { min-height: var(--target); }
+.project-layout.is-single { grid-template-columns: minmax(0, 1fr); }
+.step-preview-toggle { display: none; min-height: var(--target); }
+.review-list { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s2) var(--s4); margin: 0; }
+.review-list dt { color: var(--ink-2); }
+.review-list dd { margin: 0; overflow-wrap: anywhere; }
+.fb-item { padding: var(--s3) var(--s4); }
+.fb-row summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: var(--target); font-weight: 600; }
+.fb-row summary::-webkit-details-marker { display: none; }
+.fb-row summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fb-row-label { overflow-wrap: anywhere; }
+.fb-row[open] > summary { margin-bottom: var(--s3); }
+.fb-sub { border-top: 1px solid var(--line); padding-top: var(--s3); }
+.fb-sub summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: var(--target); font-weight: 600; color: var(--primary); }
+.fb-sub summary::-webkit-details-marker { display: none; }
+.fb-sub summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.fb-sub[open] > summary { margin-bottom: var(--s3); }
+.prev-details summary { list-style: none; cursor: pointer; display: flex; align-items: center; min-height: var(--target); font-weight: 600; color: var(--primary); }
+.prev-details summary::-webkit-details-marker { display: none; }
+.prev-details summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.prev-details[open] > summary { margin-bottom: var(--s3); }
+@media (max-width: 899px) {
+  .step-aside { display: none; }
+  .step-preview-toggle { display: inline-flex; }
+}
 @media (max-width: 599px) {
   table.reflow thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   table.reflow, table.reflow tbody { display: block; width: 100%; }
