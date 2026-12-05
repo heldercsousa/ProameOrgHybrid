@@ -8,6 +8,7 @@
 //   ?checks=ui     Task 3: reset, dialogs, toast, router (run on /v5/)
 //   ?checks=shells Task 4: admin + public shells, stubs, theme, skip link, restore
 //   ?checks=editais&hoje=2026-12-05  Task 5: admin Editais page
+//   ?checks=transparencia&hoje=2026-12-05  Task 6: public Transparência page
 async (page) => {
   // The runner sandbox has no URL global; read the query in the page instead.
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || 'audit');
@@ -516,6 +517,103 @@ async (page) => {
     await go(1280, true);
     if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
     return { section: 'editais', failures };
+  }
+
+  // ---------- section: transparencia ----------
+  if (section === 'transparencia') {
+    const failures = [];
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(e.message));
+    const origin = await page.evaluate(() => location.origin);
+    const hoje = await page.evaluate(() => new URLSearchParams(location.search).get('hoje') || '');
+    const go = async (hash, w, reset) => {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.goto(`${origin}/v5/?checks=transparencia&hoje=${hoje}${reset ? '&reset=1' : ''}${hash}`);
+      await page.waitForTimeout(250);
+    };
+    const eq = (label, got, want) => { if (JSON.stringify(got) !== JSON.stringify(want)) failures.push(`${label}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); };
+    const state = () => page.evaluate(() => ({
+      h1: document.querySelector('main h1')?.textContent.trim(),
+      years: [...document.querySelectorAll('main .year')].map((y) => y.textContent.replace(/\s+/g, ' ').trim()),
+      accs: [...document.querySelectorAll('main .acc')].map((a) => ({
+        text: a.textContent.replace(/\s+/g, ' ').trim(),
+        expanded: a.getAttribute('aria-expanded'),
+        controls: !!document.getElementById(a.getAttribute('aria-controls') || '-'),
+      })),
+      docs: [...document.querySelectorAll('main .doc')].filter((d) => d.offsetParent !== null).map((d) => ({
+        title: d.querySelector('strong')?.textContent.trim(),
+        date: d.querySelector('.doc-head .muted')?.textContent.trim(),
+        btn: d.querySelector('a.btn')?.textContent.trim(),
+        href: d.querySelector('a.btn')?.getAttribute('href'),
+        label: d.querySelector('a.btn')?.getAttribute('aria-label'),
+      })),
+      empty: document.querySelector('main .empty .t-h3')?.textContent.trim() || null,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+
+    // 1. Seed: 2026 open (2 items), 2025 closed accordion
+    await go('#/transparencia', 1280, true);
+    let s = await state();
+    eq('h1', s.h1, 'Transparência');
+    eq('year header', s.years, ['2026 2 editais']);
+    eq('acc', s.accs.map((a) => [a.text, a.expanded, a.controls]), [['2025 (4 editais)', 'false', true]]);
+    eq('visible docs (2026)', s.docs.length, 2);
+    // 2. Draft absent
+    if (s.docs.some((d) => d.title === 'Edital de chamamento 04/2026')) failures.push('draft is listed');
+    // 3. Download button
+    eq('first button', s.docs[0]?.btn, 'Baixar PDF (1 KB)');
+    if (!/^Baixar PDF de .+, 1 KB$/.test(s.docs[0]?.label || '')) failures.push(`aria-label ${JSON.stringify(s.docs[0]?.label)}`);
+    const status = await page.evaluate(async (h) => (await fetch(h)).status, s.docs[0]?.href || 'missing');
+    eq('pdf fetch', status, 200);
+    // 4. Open 2025
+    await page.click('main .acc');
+    await page.waitForTimeout(100);
+    s = await state();
+    eq('2025 expanded', s.accs[0]?.expanded, 'true');
+    eq('visible docs after open', s.docs.length, 6);
+
+    // 5. End to end: publish draft in admin → first item; unpublish → gone
+    await go('#/admin/editais', 1280, false);
+    await page.locator('.tbl tbody tr', { hasText: 'Edital de chamamento 04/2026' }).getByRole('button', { name: 'Publicar' }).click();
+    await page.waitForTimeout(150);
+    await go('#/transparencia', 1280, false);
+    s = await state();
+    eq('published first', [s.docs[0]?.title, s.docs[0]?.date], ['Edital de chamamento 04/2026', 'Publicado em 5 de dezembro']);
+    eq('year header after publish', s.years, ['2026 3 editais']);
+    await go('#/admin/editais', 1280, false);
+    await page.locator('.tbl tbody tr', { hasText: 'Edital de chamamento 04/2026' }).getByRole('button', { name: 'Despublicar' }).click();
+    await page.locator('[role="dialog"]').getByRole('button', { name: 'Despublicar' }).click();
+    await page.waitForTimeout(150);
+    await go('#/transparencia', 1280, false);
+    s = await state();
+    if (s.docs.some((d) => d.title === 'Edital de chamamento 04/2026')) failures.push('unpublished edital still listed');
+
+    // 6. Empty state
+    await page.evaluate(async () => {
+      const st = await import('/v5/js/store.js');
+      st.saveEditais(st.getEditais().map((e) => ({ ...e, status: 'draft', publishedOn: null })));
+    });
+    await page.waitForTimeout(100);
+    s = await state();
+    eq('empty title', s.empty, 'Nenhum edital publicado ainda');
+    eq('empty: no year', s.years.length + s.accs.length, 0);
+
+    // 7. Long title at 390
+    await go('#/transparencia', 390, true);
+    await page.evaluate(async () => {
+      const st = await import('/v5/js/store.js');
+      const list = st.getEditais();
+      list[0] = { ...list[0], title: 'Edital '.padEnd(120, 'X') };
+      st.saveEditais(list);
+    });
+    await page.waitForTimeout(100);
+    s = await state();
+    eq('overflow at 390', s.overflow, 0);
+
+    await go('#/transparencia', 1280, true);
+    if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
+    return { section: 'transparencia', failures };
   }
 
   const scope = await page.evaluate(() => new URLSearchParams(location.search).get('scope') || 'body');

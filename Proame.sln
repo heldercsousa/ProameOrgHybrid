@@ -538,6 +538,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A
 	ProjectSection(SolutionItems) = preProject
 		Docs\Benchmark\prototype\v5\js\pages\stub.js = Docs\Benchmark\prototype\v5\js\pages\stub.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-editais.js = Docs\Benchmark\prototype\v5\js\pages\admin-editais.js
+		Docs\Benchmark\prototype\v5\js\pages\transparencia.js = Docs\Benchmark\prototype\v5\js\pages\transparencia.js
 	EndProjectSection
 EndProject
 Global

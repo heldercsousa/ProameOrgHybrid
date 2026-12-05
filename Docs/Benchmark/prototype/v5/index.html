@@ -247,8 +247,14 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .year { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding-top: 8px; }
 .doc { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
 .doc-head { display: flex; gap: 12px; align-items: flex-start; }
-.doc-head .ico { color: var(--mud-palette-primary); width: 28px; height: 28px; }
-.acc { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--mud-palette-lines-default); background: transparent; cursor: pointer; font-weight: 700; font-size: 1.125rem; text-align: left; }
+.doc-head .ico { color: var(--mud-palette-primary); width: 28px; height: 28px; flex: none; }
+.doc-txt { min-width: 0; overflow-wrap: anywhere; }
+.doc-txt .muted { display: block; }
+.doc > .btn { align-self: flex-start; }
+.year .t-h2 { margin: 0; }
+.acc { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--mud-palette-lines-default); background: transparent; color: inherit; font-family: inherit; cursor: pointer; font-weight: 700; font-size: 1.125rem; text-align: left; }
+.acc .ico { transition: transform .2s; }
+.acc[aria-expanded="true"] .ico { transform: rotate(180deg); }
 
 /* admin shell (MudLayout + MudDrawer + MudNavMenu) */
 .shell { display: grid; grid-template-columns: 236px 1fr; min-height: 560px; }
