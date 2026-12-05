@@ -505,6 +505,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "design-system-audit-of-prot
 		Docs\Management\cross-cutting\design-system-audit-of-prototype-v4-and-identity-verdict\README.md = Docs\Management\cross-cutting\design-system-audit-of-prototype-v4-and-identity-verdict\README.md
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v5-cerrado-catalog-pairwise-admin-public", "prototype-v5-cerrado-catalog-pairwise-admin-public", "{24E7E296-D518-540B-9BE4-E1E63A7EE393}"
+	ProjectSection(SolutionItems) = preProject
+		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\README.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\README.md
+		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design.md
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -719,5 +725,6 @@ Global
 		{88891615-9DF0-5B54-8C96-A1FEE6C27DB3} = {0089C472-6B5D-5EDE-85A4-60CD2B643050}
 		{1A304B74-D74E-59DD-9458-9270E22F4C8A} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 		{B28D67A5-6681-5362-A4D8-6A1A988FBF09} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
+		{24E7E296-D518-540B-9BE4-E1E63A7EE393} = {5EEFAD58-9E3E-5678-91B1-5FEEA160E12D}
 	EndGlobalSection
 EndGlobal
