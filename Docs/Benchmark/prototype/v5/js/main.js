@@ -1,7 +1,10 @@
 // Entry point for prototype v5. Stands in for Program.cs / MauiProgram.cs wiring.
 import { resetToSeed } from './store.js';
 import { startRouter } from './router.js';
-// Page and shell modules register their routes here (Tasks 4–6).
+import './shell-admin.js';
+import './shell-public.js';
+import './pages/stub.js';
+// Page modules register their routes here (Tasks 5–6).
 
 const url = new URL(location.href);
 if (url.searchParams.has('reset')) {

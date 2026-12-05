@@ -92,6 +92,8 @@ p { margin: 0 0 12px; }
 h1, h2, h3, h4 { margin: 0; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--pro-focus); outline-offset: 2px; }
+/* Programmatic focus targets (router h1, skip-link target) are not controls: no ring. */
+[tabindex="-1"]:focus-visible { outline: none; }
 code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: .875rem; background: var(--mud-palette-background-gray); color: var(--mud-palette-text-primary); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
 .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip { position: absolute; left: 16px; top: -100px; z-index: 50; background: var(--mud-palette-primary); color: var(--mud-palette-primary-text); padding: 0 20px; min-height: 48px; display: inline-flex; align-items: center; border-radius: var(--r-pill); font-weight: 700; }
@@ -302,6 +304,29 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .scrim .dialog { width: 100%; max-width: 520px; max-height: calc(100vh - 32px); overflow: auto; }
 #app { min-height: 100vh; }
 main:focus { outline: none; }
+/* Admin layout: full-height side nav, desktop app bar, temporary drawer. */
+.shell.adm { min-height: 100vh; }
+.adm .side { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.side-reset { margin-top: 16px; align-self: flex-start; }
+.adm-col { display: flex; flex-direction: column; min-width: 0; }
+.a-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 0 24px 0 32px; background: var(--mud-palette-surface); border-bottom: 1px solid var(--mud-palette-lines-default); }
+.a-where { margin: 0; font-weight: 700; }
+.a-acts { display: flex; align-items: center; gap: 4px; }
+.m-logo { display: inline-flex; margin-right: auto; }
+.drawer-scrim { position: fixed; inset: 0; z-index: 90; background: var(--pro-scrim); }
+.drawer-scrim[hidden] { display: none; }
+.drawer.side { display: flex; position: absolute; top: 0; bottom: 0; left: 0; width: min(300px, 86vw); height: auto; overflow-y: auto; border-radius: 0 var(--r-card) var(--r-card) 0; }
+.drawer-close { align-self: flex-end; }
+.drawer-site { margin-top: 16px; align-self: flex-start; }
+/* Public layout: sticky footer, mobile top bar, fixed bottom navigation. */
+.pub { min-height: 100vh; display: flex; flex-direction: column; }
+.pub-logo { display: inline-flex; align-items: center; min-height: 48px; }
+.pub-top .pub-nav { margin-left: auto; }
+.pub-main { flex: 1; width: 100%; max-width: 1200px; margin-inline: auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 20px; }
+.p-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; min-height: 64px; padding: 8px 8px 8px 16px; background: var(--mud-palette-surface); border-bottom: 1px solid var(--mud-palette-lines-default); }
+.p-bar img { height: 30px; width: auto; }
+.bnav a { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 4px 2px; font-size: .8125rem; font-weight: 700; color: var(--mud-palette-text-secondary); text-decoration: none; border-radius: 16px; }
+.app-bnav { display: none; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 720px) {
@@ -319,6 +344,10 @@ main:focus { outline: none; }
   .snack:not(.snack--demo) { bottom: calc(80px + 8px); }
   .pub-top { display: none; }
   .pub-foot:not(.pub-foot--demo) { padding-bottom: calc(80px + 16px); }
+  .a-top { display: none; }
+  .p-bar { display: flex; }
+  .pub-main { padding: 24px 16px 32px; }
+  .app-bnav { display: grid; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }

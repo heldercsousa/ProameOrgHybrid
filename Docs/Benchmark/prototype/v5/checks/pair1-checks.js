@@ -6,6 +6,7 @@
 // non-text (input borders, .ico icons) >= 3:1; targets >= 48x48; visible focus on every control.
 //   ?checks=data   Task 2: format.js + store.js contract (run on /v5/)
 //   ?checks=ui     Task 3: reset, dialogs, toast, router (run on /v5/)
+//   ?checks=shells Task 4: admin + public shells, stubs, theme, skip link, restore
 async (page) => {
   // The runner sandbox has no URL global; read the query in the page instead.
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || 'audit');
@@ -181,6 +182,132 @@ async (page) => {
 
     if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
     return { section: 'ui', failures };
+  }
+
+  // ---------- section: shells ----------
+  // Task 4: admin shell (side nav, top bar, drawer), public shell (top bar, bottom nav, footer),
+  // stubs, theme persistence, skip link, restore seed.
+  if (section === 'shells') {
+    const failures = [];
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(e.message));
+    const origin = await page.evaluate(() => location.origin);
+    const go = async (hash, w) => {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.goto(`${origin}/v5/?checks=shells${hash}`);
+      await page.waitForTimeout(250);
+    };
+    const shown = (sel) => page.evaluate((s) => {
+      const el = document.querySelector(s);
+      return !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    }, sel);
+
+    // Admin, desktop
+    await go('#/admin/hoje', 1280);
+    const a1 = await page.evaluate(() => ({
+      links: document.querySelectorAll('.shell .side .nav-i').length,
+      cur: [...document.querySelectorAll('.shell .side .nav-i[aria-current="page"]')].map((a) => a.getAttribute('href')),
+      verSite: [...document.querySelectorAll('.a-top a, .a-top button')].some((b) => b.textContent.trim() === 'Ver site'),
+      theme: !!document.querySelector('.a-top [data-theme-toggle]'),
+    }));
+    if (a1.links !== 8) failures.push(`admin 1280: ${a1.links} nav links, want 8`);
+    if (a1.cur.length !== 1 || a1.cur[0] !== '#/admin/hoje') failures.push(`admin 1280: current ${JSON.stringify(a1.cur)}`);
+    if (!(await shown('.a-top'))) failures.push('admin 1280: top bar hidden');
+    if (!a1.verSite) failures.push('admin 1280: no "Ver site" in top bar');
+    if (!a1.theme) failures.push('admin 1280: no theme toggle in top bar');
+
+    // Admin, mobile drawer
+    await go('#/admin/hoje', 390);
+    if (await shown('.shell .side')) failures.push('admin 390: side nav visible');
+    if (await shown('.a-top')) failures.push('admin 390: top bar visible');
+    const menuBtn = page.locator('.m-top [aria-controls="adm-drawer"]');
+    if (!(await menuBtn.count())) failures.push('admin 390: no menu button');
+    else {
+      await menuBtn.click();
+      await page.waitForTimeout(100);
+      const d = await page.evaluate(() => {
+        const dr = document.getElementById('adm-drawer');
+        return {
+          open: !!dr && dr.getClientRects().length > 0,
+          links: dr ? dr.querySelectorAll('.nav-i').length : 0,
+          verSite: dr ? [...dr.querySelectorAll('a, button')].some((b) => b.textContent.trim() === 'Ver site') : false,
+          exp: document.querySelector('.m-top [aria-controls="adm-drawer"]').getAttribute('aria-expanded'),
+        };
+      });
+      if (!d.open) failures.push('admin 390: drawer did not open');
+      if (d.links !== 8) failures.push(`admin 390: drawer has ${d.links} links, want 8`);
+      if (!d.verSite) failures.push('admin 390: drawer has no "Ver site"');
+      if (d.exp !== 'true') failures.push(`admin 390: aria-expanded=${d.exp}`);
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(100);
+      const after = await page.evaluate(() => ({
+        open: (() => { const dr = document.getElementById('adm-drawer'); return !!dr && dr.getClientRects().length > 0; })(),
+        focus: document.activeElement && document.activeElement.getAttribute('aria-controls'),
+      }));
+      if (after.open) failures.push('admin 390: Esc did not close drawer');
+      if (after.focus !== 'adm-drawer') failures.push('admin 390: focus not back on menu button');
+    }
+
+    // Public
+    await go('#/inicio', 390);
+    const p1 = await page.evaluate(() => ({
+      links: document.querySelectorAll('.bnav a').length,
+      cur: [...document.querySelectorAll('.bnav a[aria-current="page"]')].map((a) => a.getAttribute('href')),
+    }));
+    if (!(await shown('.bnav'))) failures.push('public 390: bottom nav hidden');
+    if (p1.links !== 4) failures.push(`public 390: ${p1.links} bottom nav links, want 4`);
+    if (p1.cur.length !== 1 || p1.cur[0] !== '#/inicio') failures.push(`public 390: current ${JSON.stringify(p1.cur)}`);
+    await go('#/inicio', 1280);
+    if (await shown('.bnav')) failures.push('public 1280: bottom nav visible');
+    if (!(await shown('.pub-top'))) failures.push('public 1280: top bar hidden');
+
+    for (const h of ['#/acessibilidade', '#/termo']) {
+      await go(h, 1280);
+      const s = await page.evaluate(() => ({ pub: !!document.querySelector('.pub-top'), stub: !!document.querySelector('main .empty') }));
+      if (!s.pub || !s.stub) failures.push(`${h}: stub in public shell missing (pub=${s.pub}, stub=${s.stub})`);
+    }
+
+    // Theme toggle persists
+    const t0 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    await page.locator('.pub-top [data-theme-toggle]').click();
+    const t1 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    if (t1 === t0) failures.push('theme: toggle did not flip data-theme');
+    await page.reload();
+    await page.waitForTimeout(250);
+    const t2 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+    if (t2 !== t1) failures.push(`theme: after reload ${t2}, want ${t1}`);
+    await page.locator('.pub-top [data-theme-toggle]').click(); // restore
+
+    // Skip link is the first Tab stop
+    await go('#/admin/hoje', 1280);
+    // The router focuses the h1; simulate a fresh document start with a temporary anchor.
+    await page.evaluate(() => {
+      const t = document.createElement('div');
+      t.tabIndex = -1;
+      t.id = 'chk-start';
+      document.body.prepend(t);
+      t.focus();
+    });
+    await page.keyboard.press('Tab');
+    const sk = await page.evaluate(() => { document.getElementById('chk-start').remove(); return document.activeElement && document.activeElement.className; });
+    if (sk !== 'skip') failures.push(`skip link: first Tab focused .${sk}`);
+
+    // Restore sample data
+    await page.evaluate(() => localStorage.setItem('proame-v5-editais', '[]'));
+    await page.locator('.shell .side button', { hasText: 'Restaurar dados de exemplo' }).click();
+    await page.waitForTimeout(100);
+    await page.locator('[role="dialog"] button', { hasText: 'Restaurar' }).click();
+    await page.waitForTimeout(150);
+    const rs = await page.evaluate(async () => {
+      const s = await import('/v5/js/store.js');
+      return { n: s.getEditais().length, toast: (document.querySelector('#snackbar .msg') || {}).textContent };
+    });
+    if (rs.n !== 7) failures.push(`restore: ${rs.n} editais, want 7`);
+    if (rs.toast !== 'Dados de exemplo restaurados') failures.push(`restore: toast ${JSON.stringify(rs.toast)}`);
+
+    if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
+    return { section: 'shells', failures };
   }
 
   const scope = await page.evaluate(() => new URLSearchParams(location.search).get('scope') || 'body');

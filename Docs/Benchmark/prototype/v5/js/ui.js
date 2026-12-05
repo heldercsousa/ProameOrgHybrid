@@ -104,6 +104,46 @@ export function confirmDialog({ title, body, confirmLabel, danger = false }) {
   });
 }
 
+const THEME_KEY = 'proame-v5-theme';
+
+function syncThemeToggles() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  for (const b of document.querySelectorAll('[data-theme-toggle]')) {
+    b.setAttribute('aria-label', dark ? 'Usar tema claro' : 'Usar tema escuro');
+    b.innerHTML = icon(dark ? 'sun' : 'moon');
+  }
+}
+
+/** Theme switch (MudThemeProvider IsDarkMode, bound to a MudIconButton). The choice is saved. */
+export function themeToggle() {
+  // <!-- MudIconButton Icon="@(_dark ? LightMode : DarkMode)" -->
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn btn--text btn--icon';
+  b.setAttribute('data-theme-toggle', '');
+  b.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(THEME_KEY, next);
+    syncThemeToggles();
+  });
+  queueMicrotask(syncThemeToggles);
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  b.setAttribute('aria-label', dark ? 'Usar tema claro' : 'Usar tema escuro');
+  b.innerHTML = icon(dark ? 'sun' : 'moon');
+  return b;
+}
+
+/** Skip link (first focusable element of each layout). Moves focus without touching the hash route. */
+export function skipLink(target) {
+  const a = document.createElement('a');
+  a.className = 'skip';
+  a.href = '#conteudo';
+  a.textContent = 'Pular para o conteúdo';
+  a.addEventListener('click', (e) => { e.preventDefault(); target.focus(); });
+  return a;
+}
+
 let toastTimer = null;
 
 /** Snackbar: one at a time, 4 s (8 s with an action), paused while hovered or focused. */
