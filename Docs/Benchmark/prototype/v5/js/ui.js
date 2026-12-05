@@ -1,0 +1,141 @@
+// Shared UI helpers for prototype v5.
+// openDialog/confirmDialog → MudDialog / MudMessageBox (IDialogService); toast → MudSnackbar (ISnackbar).
+
+let dialogSeq = 0;
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Inline icon from the page sprite. */
+export function icon(name) {
+  return `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+}
+
+const VARIANT_CLASS = { filled: 'btn btn--filled', text: 'btn btn--text', danger: 'btn btn--danger' };
+
+/**
+ * Modal dialog. Focus moves inside and is trapped; Esc closes; focus returns to the opener.
+ * An action whose onClick returns false keeps the dialog open.
+ */
+export function openDialog({ title, body, actions = [], onClose }) {
+  const opener = document.activeElement;
+  const id = `dlg-t-${++dialogSeq}`;
+
+  // <!-- MudDialog (MudDialogProvider overlay) -->
+  const scrim = document.createElement('div');
+  scrim.className = 'scrim';
+  const dlg = document.createElement('div');
+  dlg.className = 'dialog';
+  dlg.setAttribute('role', 'dialog');
+  dlg.setAttribute('aria-modal', 'true');
+  dlg.setAttribute('aria-labelledby', id);
+
+  const h = document.createElement('h2');
+  h.className = 't-h2';
+  h.id = id;
+  h.textContent = title;
+  const content = document.createElement('div');
+  content.className = 'dialog-body';
+  if (typeof body === 'string') content.innerHTML = body;
+  else if (body) content.append(body);
+  const acts = document.createElement('div');
+  acts.className = 'dialog-actions';
+
+  let closed = false;
+  function close() {
+    if (closed) return;
+    closed = true;
+    document.removeEventListener('keydown', onKey, true);
+    scrim.remove();
+    if (opener && document.contains(opener) && typeof opener.focus === 'function') opener.focus();
+    if (onClose) onClose();
+  }
+
+  for (const a of actions) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = VARIANT_CLASS[a.variant] || VARIANT_CLASS.text;
+    b.textContent = a.label;
+    b.addEventListener('click', () => {
+      const result = a.onClick ? a.onClick() : undefined;
+      if (result !== false) close();
+    });
+    acts.append(b);
+  }
+
+  function onKey(e) {
+    if (closed) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = [...dlg.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null);
+    if (!items.length) { e.preventDefault(); return; }
+    const first = items[0];
+    const last = items[items.length - 1];
+    const inside = dlg.contains(document.activeElement);
+    if (e.shiftKey && (document.activeElement === first || !inside)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !inside)) { e.preventDefault(); first.focus(); }
+  }
+
+  dlg.append(h, content, acts);
+  scrim.append(dlg);
+  document.body.append(scrim);
+  document.addEventListener('keydown', onKey, true);
+
+  const firstField = content.querySelector(FOCUSABLE);
+  (firstField || acts.querySelector('button') || dlg).focus();
+  return { close };
+}
+
+/** Confirmation (MudMessageBox). Cancelar comes first; resolves true only on confirm. */
+export function confirmDialog({ title, body, confirmLabel, danger = false }) {
+  return new Promise((resolve) => {
+    let answer = false;
+    openDialog({
+      title,
+      body,
+      actions: [
+        { label: 'Cancelar', variant: 'text' },
+        { label: confirmLabel, variant: danger ? 'danger' : 'filled', onClick: () => { answer = true; } },
+      ],
+      onClose: () => resolve(answer), // any close path: button or Esc
+    });
+  });
+}
+
+let toastTimer = null;
+
+/** Snackbar: one at a time, 4 s (8 s with an action), paused while hovered or focused. */
+export function toast(message, action) {
+  const region = document.getElementById('snackbar');
+  if (!region) return;
+  clearTimeout(toastTimer);
+  region.replaceChildren();
+
+  // <!-- MudSnackbar -->
+  const snack = document.createElement('div');
+  snack.className = 'snack';
+  const msg = document.createElement('span');
+  msg.className = 'msg';
+  msg.textContent = message;
+  snack.append(msg);
+  if (action) {
+    const a = document.createElement('a');
+    a.className = 'btn btn--text';
+    a.href = action.href;
+    a.textContent = action.label;
+    a.addEventListener('click', () => { clearTimeout(toastTimer); snack.remove(); });
+    snack.append(a);
+  }
+  region.append(snack);
+
+  const ms = action ? 8000 : 4000;
+  const arm = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => snack.remove(), ms); };
+  const hold = () => clearTimeout(toastTimer);
+  snack.addEventListener('mouseenter', hold);
+  snack.addEventListener('mouseleave', () => { if (!snack.contains(document.activeElement)) arm(); });
+  snack.addEventListener('focusin', hold);
+  snack.addEventListener('focusout', (e) => { if (!snack.contains(e.relatedTarget) && !snack.matches(':hover')) arm(); });
+  arm();
+}

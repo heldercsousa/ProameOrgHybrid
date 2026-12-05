@@ -515,6 +515,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v5", "v5", "{E42AB419-7AFE-5077-AA65-0807DEC33B3A}"
 	ProjectSection(SolutionItems) = preProject
 		Docs\Benchmark\prototype\v5\assets\edital-exemplo.pdf = Docs\Benchmark\prototype\v5\assets\edital-exemplo.pdf
+		Docs\Benchmark\prototype\v5\index.html = Docs\Benchmark\prototype\v5\index.html
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "checks", "checks", "{CF3D6B81-20BD-59BE-84BC-7D2024D73C4A}"
@@ -526,6 +527,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-
 	ProjectSection(SolutionItems) = preProject
 		Docs\Benchmark\prototype\v5\js\format.js = Docs\Benchmark\prototype\v5\js\format.js
 		Docs\Benchmark\prototype\v5\js\store.js = Docs\Benchmark\prototype\v5\js\store.js
+		Docs\Benchmark\prototype\v5\js\router.js = Docs\Benchmark\prototype\v5\js\router.js
+		Docs\Benchmark\prototype\v5\js\ui.js = Docs\Benchmark\prototype\v5\js\ui.js
+		Docs\Benchmark\prototype\v5\js\main.js = Docs\Benchmark\prototype\v5\js\main.js
 	EndProjectSection
 EndProject
 Global

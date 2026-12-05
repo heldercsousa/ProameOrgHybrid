@@ -5,6 +5,7 @@
 // Rules (design §7, strict WCAG AA): no overflow; text >= 4.5:1 (no large-text relaxation);
 // non-text (input borders, .ico icons) >= 3:1; targets >= 48x48; visible focus on every control.
 //   ?checks=data   Task 2: format.js + store.js contract (run on /v5/)
+//   ?checks=ui     Task 3: reset, dialogs, toast, router (run on /v5/)
 async (page) => {
   // The runner sandbox has no URL global; read the query in the page instead.
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || 'audit');
@@ -58,6 +59,128 @@ async (page) => {
       if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
       return { section: 'data', failures };
     });
+  }
+
+  // ---------- section: ui ----------
+  // Task 3: ?reset=1, dialog a11y + focus, toast replacement, router fallback + h1 focus.
+  if (section === 'ui') {
+    const failures = [];
+    const errors = [];
+    page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+    page.on('pageerror', (e) => errors.push(e.message));
+    const origin = await page.evaluate(() => location.origin);
+
+    await page.evaluate(() => localStorage.setItem('proame-v5-editais', '[]'));
+    await page.goto(`${origin}/v5/?reset=1&checks=ui`);
+    await page.waitForTimeout(200);
+    const r = await page.evaluate(async () => {
+      const s = await import('/v5/js/store.js');
+      return { n: s.getEditais().length, search: location.search };
+    });
+    if (r.n !== 7) failures.push(`reset: ${r.n} editais, want 7`);
+    if (r.search.includes('reset')) failures.push(`reset: URL still has reset (${r.search})`);
+
+    // Dialog
+    const d1 = await page.evaluate(async () => {
+      const ui = await import('/v5/js/ui.js');
+      const opener = document.createElement('button');
+      opener.id = 'chk-opener';
+      opener.textContent = 'Abrir';
+      document.body.append(opener);
+      opener.focus();
+      window.__chkKeep = 0;
+      ui.openDialog({
+        title: 'Título do teste',
+        body: '<p>Corpo</p>',
+        actions: [
+          { label: 'Manter', variant: 'text', onClick: () => { window.__chkKeep++; return false; } },
+          { label: 'OK', variant: 'filled' },
+        ],
+      });
+      const dlg = document.querySelector('[role="dialog"]');
+      if (!dlg) return { err: 'no [role=dialog]' };
+      const lab = document.getElementById(dlg.getAttribute('aria-labelledby') || '');
+      return {
+        modal: dlg.getAttribute('aria-modal'),
+        label: lab ? lab.textContent.trim() : null,
+        inside: dlg.contains(document.activeElement),
+      };
+    });
+    if (d1.err) failures.push(`dialog: ${d1.err}`);
+    else {
+      if (d1.modal !== 'true') failures.push(`dialog: aria-modal=${d1.modal}`);
+      if (d1.label !== 'Título do teste') failures.push(`dialog: aria-labelledby resolves to ${JSON.stringify(d1.label)}`);
+      if (!d1.inside) failures.push('dialog: focus not moved inside on open');
+      for (let i = 0; i < 5; i++) {
+        await page.keyboard.press('Tab');
+        const ok = await page.evaluate(() => document.querySelector('[role="dialog"]').contains(document.activeElement));
+        if (!ok) { failures.push(`dialog: Tab #${i + 1} left the dialog`); break; }
+      }
+      await page.keyboard.press('Shift+Tab');
+      if (!(await page.evaluate(() => document.querySelector('[role="dialog"]').contains(document.activeElement)))) failures.push('dialog: Shift+Tab left the dialog');
+      await page.getByRole('button', { name: 'Manter' }).click();
+      const kept = await page.evaluate(() => ({ open: !!document.querySelector('[role="dialog"]'), n: window.__chkKeep }));
+      if (!kept.open || kept.n !== 1) failures.push(`dialog: action returning false should keep it open (open=${kept.open}, calls=${kept.n})`);
+      await page.keyboard.press('Escape');
+      const closed = await page.evaluate(() => ({ open: !!document.querySelector('[role="dialog"]'), focus: document.activeElement && document.activeElement.id }));
+      if (closed.open) failures.push('dialog: Esc did not close it');
+      if (closed.focus !== 'chk-opener') failures.push(`dialog: focus after Esc on #${closed.focus}, want #chk-opener`);
+    }
+
+    // confirmDialog: Cancelar first, resolves false on Cancelar
+    const c = await page.evaluate(async () => {
+      const ui = await import('/v5/js/ui.js');
+      const p = ui.confirmDialog({ title: 'Confirma?', body: 'Texto', confirmLabel: 'Excluir', danger: true });
+      const btns = [...document.querySelectorAll('[role="dialog"] button')].map((b) => b.textContent.trim());
+      [...document.querySelectorAll('[role="dialog"] button')].find((b) => b.textContent.trim() === 'Cancelar').click();
+      return { btns, result: await p, open: !!document.querySelector('[role="dialog"]') };
+    });
+    if (c.btns[0] !== 'Cancelar' || !c.btns.includes('Excluir')) failures.push(`confirm: buttons ${JSON.stringify(c.btns)}`);
+    if (c.result !== false || c.open) failures.push(`confirm: Cancelar → result ${c.result}, open ${c.open}`);
+
+    // Toast
+    const t = await page.evaluate(async () => {
+      const ui = await import('/v5/js/ui.js');
+      ui.toast('A');
+      ui.toast('B', { label: 'Ver', href: '#/x' });
+      const snacks = [...document.querySelectorAll('.snack')];
+      const a = snacks[0] && snacks[0].querySelector('a');
+      return {
+        n: snacks.length,
+        text: snacks[0] ? snacks[0].textContent : '',
+        link: a ? { t: a.textContent.trim(), h: a.getAttribute('href'), cls: a.className } : null,
+        polite: snacks[0] ? !!snacks[0].closest('[aria-live="polite"]') : false,
+      };
+    });
+    if (t.n !== 1) failures.push(`toast: ${t.n} snackbars, want 1`);
+    if (!t.text.includes('B') || t.text.includes('A')) failures.push(`toast: text ${JSON.stringify(t.text)}`);
+    if (!t.link || t.link.t !== 'Ver' || t.link.h !== '#/x' || !t.link.cls.includes('btn--text')) failures.push(`toast: link ${JSON.stringify(t.link)}`);
+    if (!t.polite) failures.push('toast: not inside aria-live=polite');
+
+    // Router: unknown hash → #/transparencia, h1 focused, title set
+    await page.evaluate(async () => {
+      const rt = await import('/v5/js/router.js');
+      rt.addRoute('#/chk-a', (o) => { o.innerHTML = '<h1 tabindex="-1">Página A</h1>'; }, 'admin');
+      if (!document.querySelector('h1') || location.hash !== '#/transparencia') {
+        rt.addRoute('#/transparencia', (o) => { o.innerHTML = '<h1 tabindex="-1">Transparência</h1>'; }, 'public');
+      }
+      location.hash = '#/chk-a';
+    });
+    await page.waitForTimeout(100);
+    await page.evaluate(() => { location.hash = '#/nao-existe'; });
+    await page.waitForTimeout(200);
+    const rr = await page.evaluate(() => ({
+      hash: location.hash,
+      focus: document.activeElement ? document.activeElement.tagName : null,
+      h1: (document.querySelector('h1') || {}).textContent,
+      title: document.title,
+    }));
+    if (rr.hash !== '#/transparencia') failures.push(`router: unknown hash → ${rr.hash}`);
+    if (rr.focus !== 'H1') failures.push(`router: focus on ${rr.focus}, want H1`);
+    if (rr.title !== `${(rr.h1 || '').trim()} · PROAME`) failures.push(`router: title ${JSON.stringify(rr.title)}`);
+
+    if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
+    return { section: 'ui', failures };
   }
 
   const scope = await page.evaluate(() => new URLSearchParams(location.search).get('scope') || 'body');
