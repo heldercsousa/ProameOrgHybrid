@@ -9,13 +9,8 @@ export function renderStub(main, title) {
     + '<p class="muted">Esta parte chega nas próximas etapas do protótipo.</p></div>';
 }
 
-const ADMIN = [
-  ['#/admin/administradores', 'Administradores'],
-  ['#/admin/configuracoes', 'Configurações'],
-];
 const PUBLIC = [
   ['#/acessibilidade', 'Acessibilidade'],
 ];
 
-for (const [hash, title] of ADMIN) addRoute(hash, (m) => renderStub(m, title), 'admin');
 for (const [hash, title] of PUBLIC) addRoute(hash, (m) => renderStub(m, title), 'public');

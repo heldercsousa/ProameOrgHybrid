@@ -23,6 +23,8 @@ import './pages/admin-pagina.js';
 import './pages/pagina.js';
 import './pages/entrar.js';
 import './pages/admin-hoje.js';
+import './pages/admin-configuracoes.js';
+import './pages/admin-administradores.js';
 
 const url = new URL(location.href);
 if (url.searchParams.has('reset')) {

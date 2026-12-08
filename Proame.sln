@@ -582,6 +582,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A
 		Docs\Benchmark\prototype\v5\js\pages\pagina.js = Docs\Benchmark\prototype\v5\js\pages\pagina.js
 		Docs\Benchmark\prototype\v5\js\pages\entrar.js = Docs\Benchmark\prototype\v5\js\pages\entrar.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-hoje.js = Docs\Benchmark\prototype\v5\js\pages\admin-hoje.js
+		Docs\Benchmark\prototype\v5\js\pages\admin-configuracoes.js = Docs\Benchmark\prototype\v5\js\pages\admin-configuracoes.js
+		Docs\Benchmark\prototype\v5\js\pages\admin-administradores.js = Docs\Benchmark\prototype\v5\js\pages\admin-administradores.js
 	EndProjectSection
 EndProject
 Global

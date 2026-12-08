@@ -280,5 +280,143 @@ async (page) => {
     return { section: 'hoje', failures };
   }
 
+  const eqFor = (failures) => (label, got, want) => {
+    const g = JSON.stringify(got); const w = JSON.stringify(want);
+    if (g !== w) failures.push(`${label}: got ${g}, want ${w}`);
+  };
+  const toastText = () => page.evaluate(() => document.querySelector('#snackbar .msg')?.textContent ?? null);
+
+  // ---------- section: config ----------
+  if (section === 'config') {
+    const failures = [];
+    const eq = eqFor(failures);
+    const base = 'http://127.0.0.1:8765/v5/?reset=1&checks=config&hoje=2026-12-05';
+    const read = () => page.evaluate(async () => {
+      const s = await import('/v5/js/store.js');
+      const inp = document.querySelector('#cfg-max');
+      return {
+        h1: document.querySelector('h1')?.textContent.trim() ?? null,
+        label: document.querySelector('label[for="cfg-max"]')?.textContent ?? null,
+        value: inp?.value ?? null,
+        invalid: inp?.getAttribute('aria-invalid') ?? null,
+        err: document.querySelector('#cfg-max-err')?.textContent ?? null,
+        sum: document.querySelector('.note--err[role="alert"]')?.textContent ?? null,
+        focus: document.activeElement?.id ?? null,
+        saved: s.getSettings().editalMaxMb,
+      };
+    });
+    const setAndSave = async (v) => {
+      await page.fill('#cfg-max', v);
+      await page.click('form button[type="submit"]');
+      await page.waitForTimeout(150);
+    };
+    try {
+      await page.goto(`${base}#/admin/configuracoes`);
+      await page.waitForTimeout(500);
+      let st = await read();
+      eq('h1', st.h1, 'Configurações');
+      eq('label', st.label, 'Tamanho máximo do PDF do edital (MB)');
+      eq('seed value', st.value, '10');
+      eq('nav current', await page.evaluate(() => document.querySelector('[aria-current="page"]')?.textContent.trim()), 'Configurações');
+      for (const bad of ['', '0', '51', '2,5', 'abc']) {
+        await setAndSave(bad);
+        st = await read();
+        eq(`"${bad}" rejected`, [st.invalid, st.err, st.sum, st.focus, st.saved], ['true', 'Use um número inteiro de 1 a 50.', 'Falta corrigir 1 item.', 'cfg-max', 10]);
+      }
+      await setAndSave('1');
+      st = await read();
+      eq('1 saved', [st.invalid, st.err, st.sum, st.saved, st.value], [null, null, null, 1, '1']);
+      eq('saved toast', await toastText(), 'Configurações salvas.');
+
+      // the editais upload follows the new cap
+      const upload = async () => {
+        await page.goto(`${base.replace('reset=1&', '')}#/admin/editais`);
+        await page.waitForTimeout(500);
+        await page.click('main .btn--filled');
+        await page.waitForTimeout(300);
+        await page.evaluate(() => {
+          const inp = document.querySelector('[role="dialog"] input[type="file"]');
+          const dt = new DataTransfer();
+          dt.items.add(new File([new Uint8Array(2 * 1024 * 1024)], 'grande.pdf', { type: 'application/pdf' }));
+          inp.files = dt.files;
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        await page.waitForTimeout(200);
+        return page.evaluate(() => document.querySelector('[role="dialog"] .err')?.textContent.trim() ?? null);
+      };
+      eq('2 MB over 1 MB cap', await upload(), 'O arquivo tem 2 MB. Escolha um PDF de até 1 MB.');
+      await page.keyboard.press('Escape');
+      await page.goto(`${base.replace('reset=1&', '')}#/admin/configuracoes`);
+      await page.waitForTimeout(500);
+      eq('cap persisted', (await read()).value, '1');
+      await setAndSave('10');
+      eq('2 MB under 10 MB cap', await upload(), null);
+    } catch (e) { failures.push('exception: ' + e.message); }
+    return { section: 'config', failures };
+  }
+
+  // ---------- section: admins ----------
+  if (section === 'admins') {
+    const failures = [];
+    const eq = eqFor(failures);
+    const read = () => page.evaluate(() => ({
+      h1: document.querySelector('h1')?.textContent.trim() ?? null,
+      rows: [...document.querySelectorAll('.adm-rows li')].map((li) => [li.querySelector('strong').textContent, li.querySelector('.txt .muted').textContent, li.querySelector('.chip')?.textContent ?? null, li.querySelector('button')?.getAttribute('aria-label') ?? null]),
+      errs: [...document.querySelectorAll('.adm-form .err')].map((e) => [e.id, e.textContent]),
+      sum: document.querySelector('.adm-form .note--err')?.textContent ?? null,
+      focus: document.activeElement?.id ?? null,
+      imgs: document.querySelectorAll('main img').length,
+    }));
+    const submit = async (name, email) => {
+      await page.fill('#adm-name', name);
+      await page.fill('#adm-mail', email);
+      await page.click('.adm-form button[type="submit"]');
+      await page.waitForTimeout(150);
+    };
+    try {
+      await page.goto('http://127.0.0.1:8765/v5/?reset=1&checks=admins&hoje=2026-12-05#/admin/administradores');
+      await page.waitForTimeout(500);
+      let st = await read();
+      eq('h1', st.h1, 'Administradores');
+      eq('seed rows', st.rows, [
+        ['Maria Aparecida', 'maria@proame.org', 'Você', null],
+        ['João Pedro', 'joao@proame.org', null, 'Remover João Pedro'],
+      ]);
+      await submit('', 'nao-e-email');
+      st = await read();
+      eq('two errors', [st.errs, st.sum, st.focus], [[['adm-name-err', 'Informe o nome.'], ['adm-mail-err', 'Use um e-mail válido, como nome@exemplo.org.']], 'Faltam corrigir 2 itens.', 'adm-name']);
+      eq('kept email draft', await page.inputValue('#adm-mail'), 'nao-e-email');
+      await submit('Ana Lúcia', 'MARIA@proame.org ');
+      st = await read();
+      eq('duplicate', [st.errs, st.focus, st.rows.length], [[['adm-mail-err', 'Já existe um administrador com este e-mail.']], 'adm-mail', 2]);
+      await submit('Ana Lúcia', 'ana@proame.org');
+      st = await read();
+      eq('added', [st.rows[2], st.errs, st.sum], [['Ana Lúcia', 'ana@proame.org', null, 'Remover Ana Lúcia'], [], null]);
+      eq('form cleared', [await page.inputValue('#adm-name'), await page.inputValue('#adm-mail')], ['', '']);
+      eq('add toast', await toastText(), 'Ana Lúcia foi adicionado(a).');
+
+      // remove: cancel keeps, confirm removes
+      await page.click('button[aria-label="Remover João Pedro"]');
+      await page.waitForTimeout(300);
+      eq('dialog title', await page.evaluate(() => document.querySelector('[role="dialog"] h2')?.textContent.trim() ?? null), 'Remover João Pedro?');
+      await page.click('[role="dialog"] button:has-text("Cancelar")');
+      await page.waitForTimeout(300);
+      eq('cancel keeps', (await read()).rows.map((r) => r[0]), ['Maria Aparecida', 'João Pedro', 'Ana Lúcia']);
+      await page.click('button[aria-label="Remover João Pedro"]');
+      await page.waitForTimeout(300);
+      await page.click('[role="dialog"] button:has-text("Remover")');
+      await page.waitForTimeout(300);
+      eq('confirm removes', (await read()).rows.map((r) => r[0]), ['Maria Aparecida', 'Ana Lúcia']);
+      eq('remove toast', await toastText(), 'João Pedro foi removido(a).');
+      eq('store', await page.evaluate(async () => (await import('/v5/js/store.js')).getAdmins().map((a) => a.email)), ['maria@proame.org', 'ana@proame.org']);
+
+      // markup in a name stays text
+      await submit('<img src=x onerror="window.__xss=1">Zé', 'ze@proame.org');
+      st = await read();
+      eq('name as text', [st.rows[2]?.[0], st.imgs, await page.evaluate(() => window.__xss ?? null)], ['<img src=x onerror="window.__xss=1">Zé', 0, null]);
+    } catch (e) { failures.push('exception: ' + e.message); }
+    return { section: 'admins', failures };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }
