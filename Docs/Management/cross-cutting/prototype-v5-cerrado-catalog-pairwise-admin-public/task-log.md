@@ -239,6 +239,7 @@ Plan: `plan-pair-6.md` (reviewed by plan-reviewer, findings applied). Built inli
 - `publico6` checks every public and admin route (22, signed in) for exactly one h1 and no "Em construção".
 - Audits (overflow, contrast, 48 px targets, focus ring): clean for Entrar, Hoje, Configurações (errors shown), Administradores (errors shown), Acessibilidade and Termo at 1280/390 in light and dark. The first Acessibilidade audit flagged the inline e-mail link at 154×22, so it is now an outlined button.
 - Keyboard pass on Entrar, Hoje, Configurações and Administradores at 1280 (7/17/15/17 stops) and 390 (7/7/5/7 stops; the sidebar sits behind the menu button): every stop ≥ 48×48 with a focus ring.
+- Network: all 23 routes (public, admin and Entrar) make no off-origin requests (the only foreign URLs were the test browser's own extensions).
 - Audit note: the audit runner disables transitions, or a theme switch measured mid-transition gives false contrast failures.
 
 ### Carried to final code
