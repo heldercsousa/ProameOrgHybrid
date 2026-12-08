@@ -1,10 +1,10 @@
 // Admin Inscrições list (Inscricoes.razor). Filters by project, status and name; MudTable → mobile cards.
 // Projeto and situação live in the hash query (shareable, survive a reload); the search text stays in memory.
 import { addRoute } from '../router.js';
-import { getProjects, getSignups, onChange } from '../store.js';
-import { STATUSES, statusInfo, signupName, filterSignups } from '../signups.js';
+import { getProjects, getSignups, onChange, today } from '../store.js';
+import { STATUSES, statusInfo, signupName, filterSignups, toCsv } from '../signups.js';
 import { formatFullDate } from '../format.js';
-import { icon } from '../ui.js';
+import { icon, openDialog, toast } from '../ui.js';
 
 const BASE = '#/admin/inscricoes';
 let mounted = null;
@@ -82,7 +82,7 @@ function draw() {
   const exp = el('button', 'btn btn--outlined');
   exp.type = 'button';
   exp.innerHTML = `${icon('doc')}Exportar planilha`;
-  exp.addEventListener('click', () => onExport?.(current()));
+  exp.addEventListener('click', () => exportDialog(current()));
   top.append(exp);
 
   // <!-- MudStack Row Wrap: MudSelect T="string" + MudTextField Adornment=Search -->
@@ -213,9 +213,41 @@ function row(s, p) {
   return tr;
 }
 
-/** Set by the export dialog (Task 4): receives the rows currently shown. */
-let onExport = null;
-export const setExportHandler = (fn) => { onExport = fn; };
+/** Personal-data notice, then the row count; downloads exactly the rows the current filters show. */
+function exportDialog(list) {
+  // <!-- MudDialog: MudAlert Severity.Warning Icon=Lock + MudText; actions MudButton Text / Filled Disabled=@(count == 0) -->
+  const body = el('div', 'stack');
+  const notice = el('div', 'note note--warn');
+  notice.innerHTML = icon('lock');
+  const strong = el('strong', '', 'Dados pessoais:');
+  notice.append(strong, ' A planilha tem nomes, telefones e outras respostas. Guarde em local protegido e apague quando não precisar mais.');
+  body.append(notice, el('p', 'count', list.length
+    ? `Vai exportar ${plural(list.length)} (filtros atuais).`
+    : 'Nenhuma inscrição para exportar com estes filtros.'));
+  openDialog({
+    title: 'Exportar planilha',
+    body,
+    actions: [
+      { label: 'Cancelar', variant: 'text' },
+      { label: 'Baixar planilha', variant: 'filled', onClick: () => { download(list); } },
+    ],
+  });
+  const go = [...document.querySelectorAll('.dialog .dialog-actions button')].pop();
+  if (!list.length && go) go.disabled = true;
+}
+
+function download(list) {
+  const blob = new Blob([toCsv(list, getProjects())], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = el('a');
+  a.href = url;
+  a.download = `inscricoes-${filters.projectId || 'todas'}-${today()}.csv`;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast('Planilha baixada');
+}
 
 onChange(() => draw());
 

@@ -348,5 +348,73 @@ async (page) => {
     return { section: 'detalhe', failures: a };
   }
 
+  // ---------- section: export ----------
+  if (section === 'export') {
+    await installHelpers();
+    const failures = [];
+    const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) failures.push(`${label}: got ${g}, want ${w}`); };
+    // The MCP browser emits no 'download' event for blob anchors, so the anchor click is captured and its blob read back.
+    const download = async () => {
+      await page.evaluate(() => {
+        window.__dl = null;
+        if (window.__dlHooked) return;
+        window.__dlHooked = true;
+        const orig = HTMLAnchorElement.prototype.click;
+        HTMLAnchorElement.prototype.click = function () { if (this.download) window.__dl = { name: this.download, href: this.href }; return orig.call(this); };
+      });
+      await page.click('.dialog .dialog-actions button:has-text("Baixar planilha")');
+      return page.evaluate(async () => { const d = window.__dl; return d ? { name: d.name, text: new TextDecoder('utf-8', { ignoreBOM: true }).decode(await (await fetch(d.href)).arrayBuffer()) } : { name: null, text: '' }; });
+    };
+    const openExport = (setup) => page.evaluate(async (setup) => {
+      const { wait, txt, btn, dlg, setVal } = window.__h;
+      const s = await import('/v5/js/store.js');
+      if (setup === 'init') { s.resetToSeed(); s.updateSignup(s.getSignups().find((x) => x.projectId === 'bale').protocol, { note: 'NOTA-SECRETA' }); }
+      location.hash = setup === 'bale' ? '#/admin/inscricoes?projeto=bale' : '#/admin/inscricoes';
+      await wait(300);
+      if (setup === 'none') { setVal('#f-busca', 'zzzz'); await wait(100); }
+      btn('Exportar planilha')?.click();
+      await wait(150);
+      const d = dlg();
+      const go = d ? [...d.querySelectorAll('.dialog-actions button')].find((b) => txt(b) === 'Baixar planilha') : null;
+      return {
+        title: txt(d?.querySelector('h2')), notice: txt(d?.querySelector('.note--warn')), count: txt(d?.querySelector('.dialog-body p.count')),
+        actions: d ? [...d.querySelectorAll('.dialog-actions button')].map(txt) : [], disabled: go?.disabled ?? null,
+        bale: s.getSignups().filter((x) => x.projectId === 'bale').length, all: s.getSignups().length,
+      };
+    }, setup);
+    try {
+      let r = await openExport('init');
+      eq('title', r.title, 'Exportar planilha');
+      eq('notice', r.notice, 'Dados pessoais: A planilha tem nomes, telefones e outras respostas. Guarde em local protegido e apague quando não precisar mais.');
+      eq('count all', r.count, `Vai exportar ${r.all} inscrições (filtros atuais).`);
+      eq('actions', r.actions, ['Cancelar', 'Baixar planilha']);
+      eq('enabled', r.disabled, false);
+      const d1 = await download();
+      eq('file all', d1.name, 'inscricoes-todas-2026-12-05.csv');
+      const c1 = d1.text;
+      eq('bom', c1.charCodeAt(0), 0xfeff);
+      eq('header', c1.slice(1).split('\r\n')[0].startsWith('Protocolo;Projeto;Enviada em;Situação;Consentimento;'), true);
+      eq('lines all', c1.split('\r\n').filter(Boolean).length, 13);
+      eq('note absent', c1.includes('NOTA-SECRETA'), false);
+      const after = await page.evaluate(() => ({ dlg: !!document.querySelector('.dialog'), snack: window.__h.snack() }));
+      eq('closed', after.dlg, false);
+      eq('snack', after.snack, 'Planilha baixada');
+
+      r = await openExport('bale');
+      eq('count bale', r.count, `Vai exportar ${r.bale} inscrições (filtros atuais).`);
+      const d2 = await download();
+      eq('file bale', d2.name, 'inscricoes-bale-2026-12-05.csv');
+      eq('lines bale', d2.text.split('\r\n').filter(Boolean).length, r.bale + 1);
+
+      r = await openExport('none');
+      eq('count none', r.count, 'Nenhuma inscrição para exportar com estes filtros.');
+      eq('disabled', r.disabled, true);
+      await page.evaluate(() => window.__h.btn('Cancelar', document.querySelector('.dialog'))?.click());
+      eq('cancel closes', await page.evaluate(() => !!document.querySelector('.dialog')), false);
+      await page.evaluate(async () => (await import('/v5/js/store.js')).resetToSeed());
+    } catch (e) { failures.push(`exception: ${e.message}`); }
+    return { section: 'export', failures };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }
