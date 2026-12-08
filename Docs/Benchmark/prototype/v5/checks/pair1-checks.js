@@ -264,7 +264,8 @@ async (page) => {
     if (await shown('.bnav')) failures.push('public 1280: bottom nav visible');
     if (!(await shown('.pub-top'))) failures.push('public 1280: top bar hidden');
 
-    for (const h of ['#/acessibilidade', '#/termo']) {
+    // #/termo left this list in pair 2 Task 4 (real page; covered by pair2 `public`).
+    for (const h of ['#/acessibilidade']) {
       await go(h, 1280);
       const s = await page.evaluate(() => ({ pub: !!document.querySelector('.pub-top'), stub: !!document.querySelector('main .empty') }));
       if (!s.pub || !s.stub) failures.push(`${h}: stub in public shell missing (pub=${s.pub}, stub=${s.stub})`);
