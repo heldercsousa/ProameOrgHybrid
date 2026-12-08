@@ -232,5 +232,121 @@ async (page) => {
     return { section: 'inscricoes', failures: [...a, ...b] };
   }
 
+  // ---------- section: detalhe ----------
+  if (section === 'detalhe') {
+    await installHelpers();
+    const a = await page.evaluate(async () => {
+      const { wait, txt, btn, dlg, snack, setVal } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      try {
+        const s = await import('/v5/js/store.js');
+        const go = async (h) => { location.hash = h; await wait(250); };
+        const open = (p) => go(`#/admin/inscricoes/${p}`);
+        const radio = (v) => document.querySelector(`.main [role=radio][data-v="${v}"]`);
+        const badge = () => txt(document.querySelector('.side .nav-i[href="#/admin/inscricoes"] .badge'));
+        const statusOf = (p) => s.getSignups().find((x) => x.protocol === p)?.status;
+        const undo = () => [...document.querySelectorAll('#snackbar button')].find((b) => txt(b) === 'Desfazer');
+
+        // back link keeps the list filters
+        await go('#/admin/inscricoes?situacao=aprovada');
+        await open('PRO-2026-0005');
+        eq('back href', document.querySelector('.main a.back-link')?.getAttribute('href'), '#/admin/inscricoes?situacao=aprovada');
+        eq('h1', txt(document.querySelector('.main h1')), 'Eduarda Souza');
+        eq('project link', document.querySelector('.main .meta a')?.getAttribute('href'), '#/admin/projetos/bale');
+        eq('answers order', [...document.querySelectorAll('.main dl.answers:not(.removed) dt')].map(txt),
+          ['Nome da criança', 'Data de nascimento da criança', 'Nome do responsável', 'Telefone do responsável', 'Turno preferido']);
+        eq('tel link', document.querySelector('.main dl.answers a[href^="tel:"]')?.getAttribute('href'), 'tel:+5561991041028');
+        eq('note value', document.querySelector('.main textarea')?.value, 'Mãe pediu turma da manhã. Confirmar em fevereiro.');
+        eq('consent', txt(document.querySelector('.main .consent')), 'Termo de privacidade, versão 2026-11, aceito em 14 de novembro de 2026');
+        eq('checked', radio('aprovada')?.getAttribute('aria-checked'), 'true');
+
+        // empty answer + no consent
+        const one = s.getSignups().find((x) => x.protocol === 'PRO-2026-0001');
+        const ans = { ...one.answers };
+        delete ans['q-bale-resp'];
+        s.updateSignup('PRO-2026-0001', { answers: ans, consentVersion: '' });
+        await open('PRO-2026-0001');
+        eq('sem resposta', [...document.querySelectorAll('.main dl.answers dd')].map(txt)[2], 'Sem resposta');
+        eq('no consent', txt(document.querySelector('.main .consent')), 'Sem registro de consentimento');
+
+        // removed question group
+        const p = s.getProjects().find((x) => x.id === 'bale');
+        s.saveProject({ ...p, signup: { ...p.signup, questions: p.signup.questions.filter((q) => q.id !== 'q-bale-turno') } });
+        await open('PRO-2026-0005');
+        eq('removed heading', [...document.querySelectorAll('.main h2')].map(txt).includes('Respostas a perguntas removidas'), true);
+        eq('removed dl', [...document.querySelectorAll('.main dl.answers.removed > div')].map((d) => [txt(d.querySelector('dt')), txt(d.querySelector('dd'))]), [['Pergunta removida', 'Manhã']]);
+        s.saveProject(p);
+        await wait(150);
+
+        // status change + undo + badge
+        eq('badge start', badge(), '3');
+        radio('nova').click();
+        await wait(150);
+        eq('status nova', statusOf('PRO-2026-0005'), 'nova');
+        eq('snack nova', snack(), 'Situação: Nova');
+        eq('badge 4', badge(), '4');
+        eq('checked nova', radio('nova')?.getAttribute('aria-checked'), 'true');
+        undo()?.click();
+        await wait(150);
+        eq('undo restores', statusOf('PRO-2026-0005'), 'aprovada');
+        eq('badge 3', badge(), '3');
+
+        // Cancelada frees a vacancy; undo after navigating away
+        radio('cancelada').click();
+        await wait(150);
+        await go('#/projetos/bale');
+        eq('9 left', txt(document.querySelector('.meter-txt strong')), 'Restam 9 vagas');
+        eq('undo reachable', !!undo(), true);
+        undo()?.click();
+        await wait(250);
+        eq('undo away', statusOf('PRO-2026-0005'), 'aprovada');
+        eq('8 left', txt(document.querySelector('.meter-txt strong')), 'Restam 8 vagas');
+
+        // full → cancel one reopens
+        s.saveProject({ ...p, signup: { ...p.signup, vacancies: 12 } });
+        await go('#/projetos');
+        await go('#/projetos/bale');
+        eq('full', document.querySelector('main').textContent.includes('Vagas preenchidas'), true);
+        await open('PRO-2026-0002');
+        radio('cancelada').click();
+        await wait(150);
+        await go('#/projetos/bale');
+        eq('1 left', txt(document.querySelector('.meter-txt strong')), 'Resta 1 vaga');
+        s.saveProject(p);
+
+        // note
+        await open('PRO-2026-0003');
+        setVal('.main textarea', 'Ligar na segunda.');
+        btn('Salvar observação')?.click();
+        await wait(150);
+        eq('note saved', s.getSignups().find((x) => x.protocol === 'PRO-2026-0003')?.note, 'Ligar na segunda.');
+        eq('snack note', snack(), 'Observação salva');
+
+        // delete (from the unfiltered list, so all remaining rows show)
+        await go('#/admin/inscricoes');
+        await open('PRO-2026-0012');
+        btn('Apagar inscrição')?.click();
+        await wait(150);
+        eq('dlg title', txt(dlg()?.querySelector('h2')), 'Apagar a inscrição de Maria Souza?');
+        btn('Apagar', dlg())?.click();
+        await wait(300);
+        eq('after delete hash', location.hash.split('?')[0], '#/admin/inscricoes');
+        eq('rows 11', document.querySelectorAll('.main .tbl tbody tr').length, 11);
+        eq('snack deleted', snack(), 'Inscrição apagada');
+        const added = s.addSignup({ projectId: 'bale', answers: {}, consentVersion: '2026-11' });
+        eq('next protocol', added.protocol, 'PRO-2026-0013');
+
+        // not found
+        await open('PRO-2026-9999');
+        eq('not found', txt(document.querySelector('.main .empty .t-h3')), 'Inscrição não encontrada');
+        eq('not found link', document.querySelector('.main .empty a.btn')?.getAttribute('href'), '#/admin/inscricoes');
+        s.resetToSeed();
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    });
+    return { section: 'detalhe', failures: a };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }

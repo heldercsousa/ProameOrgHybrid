@@ -146,7 +146,7 @@ export function skipLink(target) {
 
 let toastTimer = null;
 
-/** Snackbar: one at a time, 4 s (8 s with an action), paused while hovered or focused. */
+/** Snackbar: one at a time, 4 s (8 s with an action), paused while hovered or focused. `action`: {label, href} or {label, onClick}. */
 export function toast(message, action) {
   const region = document.getElementById('snackbar');
   if (!region) return;
@@ -161,11 +161,12 @@ export function toast(message, action) {
   msg.textContent = message;
   snack.append(msg);
   if (action) {
-    const a = document.createElement('a');
+    // href → link; onClick → button (e.g. Desfazer). Either way the snack closes.
+    const a = document.createElement(action.onClick ? 'button' : 'a');
     a.className = 'btn btn--text';
-    a.href = action.href;
+    if (action.onClick) a.type = 'button'; else a.href = action.href;
     a.textContent = action.label;
-    a.addEventListener('click', () => { clearTimeout(toastTimer); snack.remove(); });
+    a.addEventListener('click', () => { clearTimeout(toastTimer); snack.remove(); action.onClick?.(); });
     snack.append(a);
   }
   region.append(snack);

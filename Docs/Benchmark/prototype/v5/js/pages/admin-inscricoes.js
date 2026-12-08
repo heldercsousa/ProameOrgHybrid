@@ -27,12 +27,17 @@ function readHash() {
   if (!STATUSES.some((s) => s.id === filters.status)) filters.status = '';
 }
 
-function writeHash() {
+/** The list hash with the current projeto/situação filters (detail page back link). */
+export function listHash() {
   const qs = new URLSearchParams();
   if (filters.projectId) qs.set('projeto', filters.projectId);
   if (filters.status) qs.set('situacao', filters.status);
   const s = qs.toString();
-  const hash = s ? `${BASE}?${s}` : BASE;
+  return s ? `${BASE}?${s}` : BASE;
+}
+
+function writeHash() {
+  const hash = listHash();
   if (location.hash !== hash) history.replaceState(history.state, '', hash);
 }
 
