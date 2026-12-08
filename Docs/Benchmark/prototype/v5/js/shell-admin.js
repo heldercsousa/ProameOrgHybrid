@@ -2,7 +2,7 @@
 // MudLayout + MudDrawer (Persistent ≥ 721 px, Temporary below) + MudNavMenu + MudAppBar Dense.
 import { registerShell, rerender } from './router.js';
 import { icon, confirmDialog, toast, themeToggle, skipLink } from './ui.js';
-import { resetToSeed, newSignupCount, onChange } from './store.js';
+import { resetToSeed, newSignupCount, newOfferCount, onChange } from './store.js';
 
 const GROUPS = [
   { name: null, items: [['#/admin/hoje', 'Hoje', 'today']] },
@@ -17,22 +17,24 @@ const LOGOS = `<img class="logo-on-light" src="../assets/logo/logo-full@2x.png" 
 function navLinks(current) {
   // <!-- MudNavMenu > MudNavGroup-like labels + MudNavLink (Match="NavLinkMatch.All") -->
   return GROUPS.map((g) => (g.name ? `<p class="grp">${g.name}</p>` : '') + g.items.map(([href, label, ico]) =>
-    `<a class="nav-i" href="${href}"${href === current ? ' aria-current="page"' : ''}>${icon(ico)}${label}${href === SIGNUPS ? badgeHtml() : ''}</a>`).join('')).join('');
+    `<a class="nav-i" href="${href}"${href === current ? ' aria-current="page"' : ''}>${icon(ico)}${label}${badgeHtml(href)}</a>`).join('')).join('');
 }
 
-const SIGNUPS = '#/admin/inscricoes';
+/** Nav items with a "new items" count. <!-- MudBadge Content=newCount Color.Secondary on the MudNavLink --> */
+const BADGES = { '#/admin/inscricoes': newSignupCount, '#/admin/ofertas': newOfferCount };
 
-/** <!-- MudBadge Content=newCount Color.Secondary on the Inscrições MudNavLink --> */
-function badgeHtml() {
-  const n = newSignupCount();
+function badgeHtml(href) {
+  const n = BADGES[href]?.() ?? 0;
   return n ? `<span class="badge" aria-hidden="true">${n}</span><span class="vh">${n} ${n === 1 ? 'nova' : 'novas'}</span>` : '';
 }
 
-// The badge follows the store without re-rendering the page.
+// Badges follow the store without re-rendering the page.
 onChange(() => {
-  for (const a of document.querySelectorAll(`.nav-i[href="${SIGNUPS}"]`)) {
-    for (const x of a.querySelectorAll('.badge, .vh')) x.remove();
-    a.insertAdjacentHTML('beforeend', badgeHtml());
+  for (const href of Object.keys(BADGES)) {
+    for (const a of document.querySelectorAll(`.nav-i[href="${href}"]`)) {
+      for (const x of a.querySelectorAll('.badge, .vh')) x.remove();
+      a.insertAdjacentHTML('beforeend', badgeHtml(href));
+    }
   }
 });
 

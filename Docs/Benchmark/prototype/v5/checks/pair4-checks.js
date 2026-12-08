@@ -111,5 +111,130 @@ async (page) => {
     });
   }
 
+  const installHelpers = () => page.evaluate(() => {
+    window.__h = {
+      wait: (ms) => new Promise((res) => setTimeout(res, ms)),
+      txt: (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null),
+      btn: (label, root = document) => [...root.querySelectorAll('button, a.btn')].find((b) => (b.textContent.replace(/\s+/g, ' ').trim() === label || b.getAttribute('aria-label') === label) && b.offsetParent !== null),
+      dlg: () => document.querySelector('.dialog'),
+      snack: () => { const m = document.querySelector('#snackbar .msg'); return m ? m.textContent : null; },
+      setVal: (sel, v) => { const n = document.querySelector(sel); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); },
+      eqFactory: (failures) => (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) failures.push(`${label}: got ${g}, want ${w}`); },
+    };
+  });
+
+  // ---------- section: ofertas ----------
+  if (section === 'ofertas') {
+    await installHelpers();
+    const a = await page.evaluate(async () => {
+      const { wait, txt, btn, setVal } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      try {
+        location.hash = '#/admin/ofertas';
+        await wait(300);
+        const rows = () => [...document.querySelectorAll('.main .tbl tbody tr')];
+        const names = () => rows().map((r) => txt(r.querySelector('[data-k="Nome"]')));
+        const status = () => txt(document.querySelector('.main [role="status"]'));
+        const chip = (v) => document.querySelector(`.main .filters button[data-v="${v}"]`);
+        eq('h1', txt(document.querySelector('h1')), 'Ofertas de ajuda');
+        eq('page link', btn('Editar página Colaborar')?.getAttribute('href'), '#/admin/ofertas/pagina');
+        const nav = document.querySelector('.side .nav-i[href="#/admin/ofertas"]');
+        eq('badge', txt(nav?.querySelector('.badge')), '2');
+        eq('badge sr', txt(nav?.querySelector('.vh')), '2 novas');
+        eq('nav current', nav?.getAttribute('aria-current'), 'page');
+        eq('inscricoes badge still 3', txt(document.querySelector('.side .nav-i[href="#/admin/inscricoes"] .badge')), '3');
+        eq('rows newest first', names(), ['Lúcia Helena Prado', 'Mercado Bom Preço', 'Carlos Eduardo Rocha', 'Ana Paula Souza', 'João Batista Lima', 'Maria José Ferreira']);
+        const r0 = rows()[0];
+        eq('row tipo', txt(r0?.querySelector('[data-k="Tipo"]')), 'Formação (aulas, oficinas)');
+        eq('row enviada', txt(r0?.querySelector('[data-k="Enviada em"]')), '4 de dezembro de 2026');
+        eq('row chip', txt(r0?.querySelector('[data-k="Situação"] .chip')), 'Nova');
+        const open = r0?.querySelector('a.btn');
+        eq('abrir href', open?.getAttribute('href'), '#/admin/ofertas/OF-2026-0006');
+        eq('abrir label', open?.getAttribute('aria-label'), 'Abrir oferta de Lúcia Helena Prado');
+        eq('count', status(), '6 ofertas');
+        eq('chip labels', ['', 'nova', 'contato', 'combinada', 'encerrada'].map((v) => txt(chip(v))), ['Todas 6', 'Nova 2', 'Em contato 2', 'Combinada 1', 'Encerrada 1']);
+        eq('tipo options', [...document.querySelectorAll('#f-tipo option')].map((o) => o.textContent), ['Todos os tipos', 'Doação em dinheiro', 'Cesta básica', 'Mão de obra ou serviço', 'Formação (aulas, oficinas)']);
+
+        setVal('#f-tipo', 'cesta');
+        await wait(100);
+        eq('tipo rows', names(), ['Mercado Bom Preço', 'Maria José Ferreira']);
+        eq('chip counts follow tipo', txt(chip('')), 'Todas 2');
+        eq('hash tipo', location.hash, '#/admin/ofertas?tipo=cesta');
+        chip('nova').click();
+        await wait(100);
+        eq('tipo + nova rows', names(), ['Mercado Bom Preço']);
+        eq('hash tipo + situacao', location.hash, '#/admin/ofertas?tipo=cesta&situacao=nova');
+        eq('count one', status(), '1 oferta');
+        setVal('#f-busca', 'zzz');
+        await wait(100);
+        eq('no match empty', txt(document.querySelector('.main .empty .t-h3')), 'Nenhuma oferta com estes filtros');
+        btn('Limpar filtros')?.click();
+        await wait(100);
+        eq('cleared rows', rows().length, 6);
+        eq('cleared hash', location.hash, '#/admin/ofertas');
+        setVal('#f-busca', 'joao');
+        await wait(100);
+        eq('search accent', names(), ['João Batista Lima']);
+        eq('search not in url', location.href.toLowerCase().includes('joao'), false);
+        setVal('#f-busca', '');
+        setVal('#f-tipo', 'servico');
+        chip('contato').click();
+        setVal('#f-busca', 'lima');
+        await wait(100);
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    });
+
+    await page.reload();
+    await page.waitForTimeout(600);
+    await installHelpers();
+    const b = await page.evaluate(async () => {
+      const { wait, txt } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      try {
+        const s = await import('/v5/js/store.js');
+        const rows = () => [...document.querySelectorAll('.main .tbl tbody tr')];
+        const names = () => rows().map((r) => txt(r.querySelector('[data-k="Nome"]')));
+        eq('reload tipo', document.querySelector('#f-tipo')?.value, 'servico');
+        eq('reload situacao', document.querySelector('.main .filters button[aria-pressed="true"]')?.dataset.v, 'contato');
+        eq('reload search empty', document.querySelector('#f-busca')?.value, '');
+        eq('reload rows', names(), ['João Batista Lima']);
+
+        // a hidden type stays filterable, marked "(oculto)"
+        const pg = s.getColaborarPage();
+        s.saveColaborarPage({ ...pg, types: pg.types.map((t) => (t.id === 'formacao' ? { ...t, shown: false } : t)) });
+        location.hash = '#/admin/ofertas';
+        await wait(300);
+        const opt = [...document.querySelectorAll('#f-tipo option')].find((o) => o.value === 'formacao');
+        eq('hidden option label', opt?.textContent, 'Formação (aulas, oficinas) (oculto)');
+        window.__h.setVal('#f-tipo', 'formacao');
+        await wait(100);
+        eq('hidden type filters', names(), ['Lúcia Helena Prado', 'Ana Paula Souza']);
+        window.__h.setVal('#f-tipo', '');
+        await wait(100);
+
+        s.addOffer({ typeId: 'cesta', name: '<img src=x onerror="window.__xss=1">', phone: '61999990000', email: '', note: '', consentVersion: '2026-11' });
+        await wait(150);
+        eq('xss no img', document.querySelectorAll('.main img').length, 0);
+        eq('xss as text', txt(rows()[0]?.querySelector('[data-k="Nome"]')), '<img src=x onerror="window.__xss=1">');
+        eq('xss not run', window.__xss, undefined);
+        eq('badge after add', txt(document.querySelector('.side .nav-i[href="#/admin/ofertas"] .badge')), '3');
+
+        for (const o of s.getOffers()) s.deleteOffer(o.id);
+        await wait(150);
+        eq('empty title', txt(document.querySelector('.main .empty .t-h3')), 'Nenhuma oferta ainda');
+        eq('empty link', document.querySelector('.main .empty a.btn')?.getAttribute('href'), '#/colaborar');
+        eq('empty keeps page link', !!document.querySelector('.main-top a.btn[href="#/admin/ofertas/pagina"]'), true);
+        eq('badge gone', document.querySelector('.side .nav-i[href="#/admin/ofertas"] .badge'), null);
+        eq('inscricoes badge kept', txt(document.querySelector('.side .nav-i[href="#/admin/inscricoes"] .badge')), '3');
+        s.resetToSeed();
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    });
+    return { section: 'ofertas', failures: [...a, ...b] };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }
