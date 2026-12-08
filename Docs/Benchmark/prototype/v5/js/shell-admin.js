@@ -1,8 +1,8 @@
 // Admin layout for prototype v5. Stands in for AdminLayout.razor:
 // MudLayout + MudDrawer (Persistent ≥ 721 px, Temporary below) + MudNavMenu + MudAppBar Dense.
-import { registerShell, rerender } from './router.js';
+import { registerShell, rerender, go } from './router.js';
 import { icon, confirmDialog, toast, themeToggle, skipLink } from './ui.js';
-import { resetToSeed, newSignupCount, newOfferCount, onChange } from './store.js';
+import { resetToSeed, newSignupCount, newOfferCount, onChange, signOut } from './store.js';
 
 const GROUPS = [
   { name: null, items: [['#/admin/hoje', 'Hoje', 'today']] },
@@ -69,9 +69,23 @@ function resetButton() {
 function verSite() {
   const a = document.createElement('a');
   a.className = 'btn btn--text';
-  a.href = '#/transparencia';
+  a.href = '#/inicio';
   a.textContent = 'Ver site';
   return a;
+}
+
+function sairButton() {
+  // <!-- MudButton Variant.Text → POST /account/logout (SignInManager.SignOutAsync) -->
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn btn--text';
+  b.textContent = 'Sair';
+  b.addEventListener('click', () => {
+    signOut();
+    toast('Você saiu.');
+    go('#/admin/entrar');
+  });
+  return b;
 }
 
 /** Builds the admin chrome around `current` and returns the `.main` outlet. */
@@ -114,7 +128,7 @@ export function renderAdminShell(app, path) {
   where.innerHTML = crumb(current);
   const acts = document.createElement('div');
   acts.className = 'a-acts';
-  acts.append(verSite(), themeToggle());
+  acts.append(verSite(), sairButton(), themeToggle());
   aTop.append(where, acts);
 
   const main = document.createElement('main');
@@ -142,7 +156,9 @@ export function renderAdminShell(app, path) {
   drawer.insertAdjacentHTML('beforeend', navLinks(current));
   const dSite = verSite();
   dSite.classList.add('drawer-site');
-  drawer.append(dSite, resetButton());
+  const dSair = sairButton();
+  dSair.classList.add('drawer-sair');
+  drawer.append(dSite, dSair, resetButton());
   scrim.append(drawer);
 
   const open = () => {
@@ -174,3 +190,24 @@ export function renderAdminShell(app, path) {
 }
 
 registerShell('admin', renderAdminShell);
+
+/** Bare sign-in layout (AuthLayout.razor): logo bar + theme toggle, centred card, no navigation. */
+export function renderAuthShell(app) {
+  // <!-- MudLayout > MudAppBar Dense Elevation="0" + MudMainContent (centred MudContainer MaxWidth.ExtraSmall) -->
+  const bar = document.createElement('header');
+  bar.className = 'auth-bar';
+  const home = document.createElement('a');
+  home.href = '#/inicio';
+  home.className = 'auth-logo';
+  home.setAttribute('aria-label', 'PROAME, ir para o início');
+  home.innerHTML = LOGOS.replaceAll('alt="PROAME"', 'alt=""');
+  bar.append(home, themeToggle());
+  const main = document.createElement('main');
+  main.className = 'main auth';
+  main.id = 'conteudo';
+  main.tabIndex = -1;
+  app.append(skipLink(main), bar, main);
+  return main;
+}
+
+registerShell('auth', renderAuthShell);

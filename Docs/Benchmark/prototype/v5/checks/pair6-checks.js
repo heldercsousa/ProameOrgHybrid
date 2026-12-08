@@ -113,5 +113,93 @@ async (page) => {
     });
   }
 
+  // ---------- section: login ----------
+  if (section === 'login') {
+    const failures = [];
+    const eq = (label, got, want) => {
+      const g = JSON.stringify(got); const w = JSON.stringify(want);
+      if (g !== w) failures.push(`${label}: got ${g}, want ${w}`);
+    };
+    const nav = async (hash) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.waitForTimeout(250); };
+    const state = () => page.evaluate(() => ({
+      hash: location.hash,
+      h1: document.querySelector('h1')?.textContent.trim() ?? null,
+      focus: document.activeElement?.id || document.activeElement?.tagName,
+      adm: !!document.querySelector('.shell.adm'),
+      alert: document.querySelector('[role="alert"]')?.textContent.trim() ?? null,
+    }));
+    try {
+      // gate: signed out → entrar with volta
+      await nav('#/admin/hoje');
+      let st = await state();
+      eq('gate redirect', st.hash, '#/admin/entrar?volta=%23%2Fadmin%2Fhoje');
+      eq('entrar h1', st.h1, 'Entrar');
+      eq('h1 focused', st.focus, 'H1');
+      eq('no admin chrome', st.adm, false);
+      eq('auth fields', await page.evaluate(() => [...document.querySelectorAll('.auth-card input')].map((i) => [i.type, i.autocomplete, document.querySelector(`label[for="${i.id}"]`)?.textContent])),
+        [['email', 'username', 'E-mail'], ['password', 'current-password', 'Senha']]);
+      eq('back link', await page.evaluate(() => document.querySelector('.auth-back')?.getAttribute('href')), '#/inicio');
+
+      // empty submit
+      await page.click('.auth-card button[type="submit"]');
+      st = await state();
+      eq('empty summary', st.alert, 'Faltam corrigir 2 itens.');
+      eq('empty field errors', await page.evaluate(() => [...document.querySelectorAll('.auth-card .err')].map((e) => e.textContent.trim())), ['Informe seu e-mail.', 'Informe sua senha.']);
+      eq('empty focus', st.focus, 'l-mail');
+      eq('aria-invalid', await page.evaluate(() => document.getElementById('l-mail').getAttribute('aria-describedby')), 'l-mail-err');
+
+      // unknown e-mail (typed markup stays text)
+      await page.fill('#l-mail', '<img src=x onerror="window.__pwn=1">');
+      await page.fill('#l-pw', 'x');
+      await page.click('.auth-card button[type="submit"]');
+      st = await state();
+      eq('wrong alert', st.alert, 'E-mail ou senha incorretos.');
+      eq('wrong focus', st.focus, 'l-mail');
+      eq('markup kept as text', await page.evaluate(() => [document.getElementById('l-mail').value, window.__pwn ?? null, document.querySelectorAll('main img').length]), ['<img src=x onerror="window.__pwn=1">', null, 0]);
+      eq('password cleared', await page.inputValue('#l-pw'), '');
+      eq('still signed out', await page.evaluate(() => sessionStorage.length), 0);
+
+      // valid sign-in lands on volta (case/space-insensitive e-mail)
+      await page.fill('#l-mail', '  MARIA@proame.org ');
+      await page.fill('#l-pw', 'qualquer');
+      await page.click('.auth-card button[type="submit"]');
+      await page.waitForTimeout(250);
+      st = await state();
+      eq('lands on volta', st.hash, '#/admin/hoje');
+      eq('admin chrome', st.adm, true);
+
+      // signed in → entrar bounces to hoje
+      await nav('#/admin/entrar');
+      eq('signed-in entrar bounce', (await state()).hash, '#/admin/hoje');
+
+      // Sair (desktop app bar)
+      await page.click('.a-acts button:text-is("Sair")');
+      await page.waitForTimeout(250);
+      st = await state();
+      eq('sair → entrar', st.hash, '#/admin/entrar');
+      eq('sair toast', await page.evaluate(() => document.getElementById('snackbar').textContent.trim()), 'Você saiu.');
+      await page.evaluate(() => history.back());
+      await page.waitForTimeout(350);
+      st = await state();
+      eq('back after sair stays out', [st.adm, st.h1], [false, 'Entrar']);
+
+      // unsafe volta → hoje
+      await nav('#/admin/entrar?volta=https%3A%2F%2Fevil.example');
+      await page.fill('#l-mail', 'joao@proame.org');
+      await page.fill('#l-pw', 'x');
+      await page.click('.auth-card button[type="submit"]');
+      await page.waitForTimeout(250);
+      eq('bad volta → hoje', (await state()).hash, '#/admin/hoje');
+      eq('drawer has Sair', await page.evaluate(() => !!document.querySelector('#adm-drawer .drawer-sair')), true);
+      eq('ver site', await page.evaluate(() => document.querySelector('.a-acts a')?.getAttribute('href')), '#/inicio');
+
+      // unknown hash → início
+      await nav('#/nada-aqui');
+      eq('unknown → inicio', (await state()).hash, '#/inicio');
+      await page.evaluate(() => sessionStorage.clear());
+    } catch (e) { failures.push('exception: ' + e.message); }
+    return { section: 'login', failures };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }

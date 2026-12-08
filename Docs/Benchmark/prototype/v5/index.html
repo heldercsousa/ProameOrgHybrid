@@ -333,6 +333,17 @@ main:focus { outline: none; }
 .pub-main { flex: 1; width: 100%; max-width: 1200px; margin-inline: auto; padding: 32px 24px 48px; display: flex; flex-direction: column; gap: 20px; }
 .p-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; min-height: 64px; padding: 8px 8px 8px 16px; background: var(--mud-palette-surface); border-bottom: 1px solid var(--mud-palette-lines-default); }
 .p-bar img { height: 30px; width: auto; }
+/* Sign-in (AuthLayout + Entrar.razor) */
+.auth-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 64px; padding: 8px 8px 8px 16px; background: var(--mud-palette-surface); border-bottom: 1px solid var(--mud-palette-lines-default); }
+.auth-logo { display: inline-flex; align-items: center; min-height: 48px; border-radius: 8px; }
+.auth-logo img { height: 30px; width: auto; }
+.main.auth { align-items: center; padding: 48px 16px 64px; min-height: calc(100vh - 65px); }
+.auth-card { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; padding: 28px 24px; border-radius: var(--r-card); background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); }
+.auth-card h1 { margin: 0; }
+.auth-card > .muted { margin: -8px 0 4px; }
+.auth-card > .btn--filled { width: 100%; }
+.auth-hint { margin: 0; }
+.auth-back { align-self: center; }
 .bnav a { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 4px 2px; font-size: .8125rem; font-weight: 700; color: var(--mud-palette-text-secondary); text-decoration: none; border-radius: 16px; }
 .app-bnav { display: none; }
 

@@ -1,11 +1,12 @@
 // Hash router for prototype v5. Stands in for Blazor @page routing + MainLayout / AdminLayout.
 // Routes match the hash path (anything after "?" is ignored); ":name" segments become params.
 
-const DEFAULT_HASH = '#/transparencia';
+const DEFAULT_HASH = '#/inicio';
 const routes = [];
 const shells = new Map();
 let started = false;
 let leaveGuard = null;
+let gate = null;
 let currentHash = null;
 let seq = 0;
 let currentIdx = 0; // history position of the rendered entry (history.state.pIdx)
@@ -33,6 +34,14 @@ export function setLeaveGuard(fn) {
   leaveGuard = fn;
 }
 
+/**
+ * `fn(shell, hash)` → redirect hash | null, asked before every render. Stands in for
+ * `[Authorize]` + the cookie-auth redirect to the login path (`?volta=` = ReturnUrl).
+ */
+export function setGate(fn) {
+  gate = fn;
+}
+
 function match(hash) {
   const path = pathOf(hash);
   for (const route of routes) {
@@ -58,6 +67,11 @@ function renderCurrent() {
   if (!found) {
     if (location.hash !== DEFAULT_HASH) location.replace(DEFAULT_HASH);
     return; // fallback not registered yet: it renders once addRoute() adds it
+  }
+  const redirect = gate?.(found.route.shell, location.hash);
+  if (redirect && redirect !== location.hash) {
+    location.replace(redirect); // replace: Back never returns to a refused entry
+    return;
   }
   leaveGuard = null; // a guard belongs to the page that set it
   currentHash = location.hash;
@@ -95,7 +109,7 @@ async function onHashChange() {
   renderCurrent();
 }
 
-/** Renders the current hash and follows hash changes. Unknown or empty hash → #/transparencia. */
+/** Renders the current hash and follows hash changes. Unknown or empty hash → #/inicio. */
 export function startRouter() {
   if (started) return;
   started = true;
