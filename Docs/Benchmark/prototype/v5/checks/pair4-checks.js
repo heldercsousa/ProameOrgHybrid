@@ -430,5 +430,120 @@ async (page) => {
     return { section: 'colaborar-admin', failures: a };
   }
 
+  // ---------- section: colaborar ----------
+  if (section === 'colaborar') {
+    await installHelpers();
+    const a = await page.evaluate(async () => {
+      const { wait, txt, btn, setVal } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      try {
+        const s = await import('/v5/js/store.js');
+        const go = async (h) => { location.hash = '#/x'; await wait(80); location.hash = h; await wait(300); };
+        const tiles = () => [...document.querySelectorAll('main .tile')];
+        const tile = (id) => document.querySelector(`main .tile[data-tid="${id}"]`);
+        const errs = () => [...document.querySelectorAll('main .err')].map(txt);
+        const pix = () => document.querySelector('main .pix-note');
+        const consent = () => document.querySelector('#c-consent');
+        await go('#/colaborar');
+        eq('h1', txt(document.querySelector('main h1')), 'Como posso colaborar');
+        eq('intro', txt(document.querySelector('main .colab-intro')), 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
+        eq('tiles', tiles().length, 4);
+        eq('none pressed', tiles().every((t) => t.getAttribute('aria-pressed') === 'false'), true);
+        eq('pix hidden', pix()?.hidden, true);
+        eq('labels', [...document.querySelectorAll('main .field label')].map(txt), ['Seu nome', 'Telefone', 'E-mail (opcional)', 'Observação (opcional)']);
+        eq('tel inputmode', document.querySelector('#c-phone')?.inputMode, 'tel');
+        eq('email type', document.querySelector('#c-email')?.type, 'email');
+        eq('phone help', txt(document.querySelector('#c-phone-help')), 'Usamos só para combinar a ajuda.');
+        eq('note ph', document.querySelector('#c-note')?.placeholder, 'Quantas cestas, melhor dia para entregar');
+        eq('term href', document.querySelector('main a.sf-term')?.getAttribute('href'), '#/termo');
+        eq('consent text', txt(consent()?.closest('label')).includes('versão 2026-11'), true);
+        eq('consent visible', (consent()?.closest('label')?.getBoundingClientRect().height ?? 0) >= 48, true); // filter lists hide .sf-consent
+
+        // tiles: one choice, pix only for dinheiro
+        tile('cesta').click(); await wait(50);
+        eq('cesta pressed', tiles().map((t) => t.getAttribute('aria-pressed')), ['false', 'true', 'false', 'false']);
+        eq('pix still hidden', pix()?.hidden, true);
+        tile('dinheiro').click(); await wait(50);
+        eq('one pressed', tiles().filter((t) => t.getAttribute('aria-pressed') === 'true').length, 1);
+        eq('pix shown', pix()?.hidden, false);
+        eq('pix text', txt(pix()?.querySelector('.pix-text')).startsWith('Chave Pix'), true);
+
+        // all errors at once, focus to first
+        const pg = s.getColaborarPage();
+        await go('#/colaborar');
+        btn('Enviar oferta')?.click(); await wait(100);
+        eq('all errs', errs(), ['Escolha um tipo de ajuda.', 'Escreva seu nome.', 'Escreva um telefone com DDD.', 'Para enviar, aceite o termo.']);
+        eq('summary', !!document.querySelector('main [role=alert]'), true);
+        eq('focus first tile', document.activeElement === tiles()[0], true);
+        eq('nothing stored', s.getOffers().length, 6);
+
+        // bad e-mail + short phone, kept values
+        tile('cesta').click();
+        setVal('#c-name', 'Maria Souza');
+        setVal('#c-phone', '9999-1234');
+        setVal('#c-email', 'maria@');
+        btn('Enviar oferta')?.click(); await wait(100);
+        eq('two errs', errs(), ['Escreva um telefone com DDD.', 'Confira o e-mail.', 'Para enviar, aceite o termo.']);
+        eq('focus phone', document.activeElement?.id, 'c-phone');
+        eq('kept name', document.querySelector('#c-name')?.value, 'Maria Souza');
+        eq('kept tile', tile('cesta')?.getAttribute('aria-pressed'), 'true');
+        eq('phone invalid', document.querySelector('#c-phone')?.getAttribute('aria-invalid'), 'true');
+
+        // empty e-mail accepted; success
+        setVal('#c-phone', '(61) 9 9555-1234');
+        setVal('#c-email', '');
+        setVal('#c-note', 'Duas cestas no sábado');
+        consent().click();
+        btn('Enviar oferta')?.click(); await wait(150);
+        eq('thanks', txt(document.querySelector('main h1')), 'Obrigado, Maria!');
+        eq('thanks focus', document.activeElement === document.querySelector('main h1'), true);
+        const body = txt(document.querySelector('main'));
+        eq('type shown', body.includes('Cesta básica'), true);
+        eq('next', body.includes('A equipe vai ligar ou mandar mensagem para combinar.'), true);
+        eq('no phone on screen', body.includes('9555'), false);
+        const o = s.getOffers().at(-1);
+        eq('stored', [o.name, o.typeId, o.email, o.note, o.consentVersion, o.status], ['Maria Souza', 'cesta', '', 'Duas cestas no sábado', '2026-11', 'nova']);
+        eq('count', s.getOffers().length, 7);
+        eq('new count', s.newOfferCount(), 3);
+
+        // outra oferta resets
+        btn('Fazer outra oferta')?.click(); await wait(100);
+        eq('reset name', document.querySelector('#c-name')?.value, '');
+        eq('reset tiles', tiles().every((t) => t.getAttribute('aria-pressed') === 'false'), true);
+        eq('reset consent', consent()?.checked, false);
+
+        // admin list shows it first, badge 3
+        await go('#/admin/ofertas');
+        eq('admin first', txt(document.querySelector('.main .tbl tbody tr')).includes('Maria Souza'), true);
+        eq('badge', txt(document.querySelector('.side .nav-i[href="#/admin/ofertas"] .badge')), '3');
+
+        // admin edits reach the page: intro, hidden type, empty pix
+        s.saveColaborarPage({ ...pg, intro: 'Ajude o PROAME.', pix: '  ', types: pg.types.map((t) => (t.id === 'formacao' ? { ...t, shown: false } : t)) });
+        await go('#/colaborar');
+        eq('intro edited', txt(document.querySelector('main .colab-intro')), 'Ajude o PROAME.');
+        eq('3 tiles', tiles().length, 3);
+        eq('formacao gone', !!tile('formacao'), false);
+        tile('dinheiro').click(); await wait(50);
+        eq('empty pix hidden', pix()?.hidden, true);
+
+        // escaping
+        s.saveColaborarPage(pg);
+        await go('#/colaborar');
+        tile('servico').click();
+        setVal('#c-name', '<img src=x onerror="window.__xss=1"> Ana');
+        setVal('#c-phone', '61999990000');
+        consent().click();
+        btn('Enviar oferta')?.click(); await wait(150);
+        eq('xss h1', txt(document.querySelector('main h1')), 'Obrigado, <img!');
+        eq('xss no img', document.querySelectorAll('main img').length, 0);
+        eq('xss not run', window.__xss, undefined);
+        s.resetToSeed();
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    });
+    return { section: 'colaborar', failures: a };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }

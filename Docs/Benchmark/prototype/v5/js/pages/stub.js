@@ -17,7 +17,6 @@ const ADMIN = [
 ];
 const PUBLIC = [
   ['#/inicio', 'Início'],
-  ['#/colaborar', 'Como posso colaborar'],
   ['#/acessibilidade', 'Acessibilidade'],
 ];
 

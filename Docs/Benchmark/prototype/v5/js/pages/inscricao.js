@@ -353,7 +353,7 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
     });
 
     // <!-- MudCheckBox T="bool" Required (consent, records TERM_VERSION) + MudLink Target="_blank" -->
-    const lb = el('label', 'check sf-consent');
+    const lb = el('label', 'check sf-agree');
     const c = el('input');
     c.type = 'checkbox';
     c.id = 'sf-consent';
