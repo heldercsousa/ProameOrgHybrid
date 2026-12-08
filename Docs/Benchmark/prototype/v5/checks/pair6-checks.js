@@ -418,5 +418,60 @@ async (page) => {
     return { section: 'admins', failures };
   }
 
+  // ---------- section: publico6 ----------
+  if (section === 'publico6') {
+    const failures = [];
+    const eq = eqFor(failures);
+    const base = 'http://127.0.0.1:8765/v5/?reset=1&checks=publico6&hoje=2026-12-05';
+    const open = async (h) => { await page.goto(`${base.replace('reset=1&', '')}${h}`); await page.waitForTimeout(400); };
+    try {
+      await page.goto(`${base}#/acessibilidade`);
+      await page.waitForTimeout(500);
+      let st = await page.evaluate(() => ({
+        h1: [...document.querySelectorAll('h1')].map((h) => h.textContent.trim()),
+        h2: [...document.querySelectorAll('main h2')].map((h) => h.textContent.trim()),
+        cur: document.querySelector('footer [aria-current="page"]')?.textContent.trim() ?? null,
+        mail: document.querySelector('main a[href^="mailto:"]')?.getAttribute('href') ?? null,
+        items: document.querySelectorAll('main .a11y-list li').length,
+      }));
+      eq('a11y headings', [st.h1, st.h2], [['Acessibilidade'], ['Nosso compromisso', 'O que o site oferece', 'Encontrou uma barreira?']]);
+      eq('a11y footer current', st.cur, 'Acessibilidade');
+      eq('a11y mail + list', [st.mail, st.items], ['mailto:contato@proame.org', 6]);
+
+      await open('#/termo');
+      st = await page.evaluate(() => ({
+        h1: [...document.querySelectorAll('h1')].map((h) => h.textContent.trim()),
+        h2: [...document.querySelectorAll('main h2')].map((h) => h.textContent.trim()),
+        ver: document.querySelector('main p.muted')?.textContent.trim() ?? null,
+        note: document.querySelector('main .note[role="note"]')?.textContent.trim() ?? null,
+        cur: document.querySelector('footer [aria-current="page"]')?.textContent.trim() ?? null,
+      }));
+      eq('termo headings', [st.h1, st.h2], [['Termo de privacidade'], ['Quais dados pedimos', 'Para que usamos', 'Quem vê seus dados', 'Por quanto tempo guardamos', 'Seus direitos', 'Como pedir']]);
+      eq('termo version + notice', [st.ver, st.note], ['Versão 2026-11', 'Texto provisório. A versão final será escrita pela PROAME com apoio jurídico.']);
+      eq('termo footer current', st.cur, 'Termo de privacidade');
+
+      // consent links still point at the termo
+      await open('#/colaborar');
+      eq('colaborar termo link', await page.evaluate(() => document.querySelector('a.sf-term')?.getAttribute('href') ?? null), '#/termo');
+      const insc = await page.evaluate(async () => (await fetch('/v5/js/pages/inscricao.js?' + Date.now())).text());
+      eq('signup termo link', insc.includes("term.href = '#/termo';"), true);
+
+      // no route is left as "Em construção" (admin signed in by checks mode)
+      const ids = await page.evaluate(async () => {
+        const s = await import('/v5/js/store.js');
+        return { p: s.getProjects()[0].id, i: s.getSignups()[0]?.protocol, o: s.getOffers()[0]?.id, pg: 'inicio' };
+      });
+      const routes = ['#/inicio', '#/quem-somos', '#/o-que-realizamos', '#/projetos', `#/projetos/${ids.p}`, `#/projetos/${ids.p}/inscricao`, '#/colaborar', '#/transparencia', '#/acessibilidade', '#/termo',
+        '#/admin/hoje', '#/admin/projetos', `#/admin/projetos/${ids.p}`, '#/admin/inscricoes', `#/admin/inscricoes/${ids.i}`, '#/admin/ofertas', `#/admin/ofertas/${ids.o}`,
+        '#/admin/editais', '#/admin/paginas', `#/admin/paginas/${ids.pg}`, '#/admin/configuracoes', '#/admin/administradores'];
+      for (const h of routes) {
+        await open(h);
+        const r = await page.evaluate(() => ({ stub: /Em construção/.test(document.querySelector('main')?.textContent ?? ''), h1: document.querySelectorAll('h1').length }));
+        if (r.stub || r.h1 !== 1) failures.push(`${h}: stub=${r.stub} h1=${r.h1}`);
+      }
+    } catch (e) { failures.push('exception: ' + e.message); }
+    return { section: 'publico6', failures };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }

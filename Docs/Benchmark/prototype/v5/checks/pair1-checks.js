@@ -264,12 +264,8 @@ async (page) => {
     if (await shown('.bnav')) failures.push('public 1280: bottom nav visible');
     if (!(await shown('.pub-top'))) failures.push('public 1280: top bar hidden');
 
-    // #/termo left this list in pair 2 Task 4 (real page; covered by pair2 `public`).
-    for (const h of ['#/acessibilidade']) {
-      await go(h, 1280);
-      const s = await page.evaluate(() => ({ pub: !!document.querySelector('.pub-top'), stub: !!document.querySelector('main .empty') }));
-      if (!s.pub || !s.stub) failures.push(`${h}: stub in public shell missing (pub=${s.pub}, stub=${s.stub})`);
-    }
+    // #/termo left this list in pair 2 Task 4 and #/acessibilidade in pair 6 Task 6 (real pages;
+    // covered by pair2 `public` and pair6 `publico6`). No stub routes remain.
 
     // Theme toggle persists
     const t0 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));

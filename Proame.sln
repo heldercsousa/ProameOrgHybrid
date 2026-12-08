@@ -562,7 +562,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A-3AAC-5BD3-A403-0D726A7F4013}"
 	ProjectSection(SolutionItems) = preProject
-		Docs\Benchmark\prototype\v5\js\pages\stub.js = Docs\Benchmark\prototype\v5\js\pages\stub.js
+		Docs\Benchmark\prototype\v5\js\pages\acessibilidade.js = Docs\Benchmark\prototype\v5\js\pages\acessibilidade.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-editais.js = Docs\Benchmark\prototype\v5\js\pages\admin-editais.js
 		Docs\Benchmark\prototype\v5\js\pages\transparencia.js = Docs\Benchmark\prototype\v5\js\pages\transparencia.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-projetos.js = Docs\Benchmark\prototype\v5\js\pages\admin-projetos.js

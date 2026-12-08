@@ -3,7 +3,7 @@ import { resetToSeed, getSession, getAdmins, signIn, signOut } from './store.js'
 import { startRouter, setGate } from './router.js';
 import './shell-admin.js';
 import './shell-public.js';
-import './pages/stub.js';
+import './pages/acessibilidade.js';
 // Page modules register their routes here (Tasks 5–6).
 import './pages/admin-editais.js';
 import './pages/transparencia.js';
