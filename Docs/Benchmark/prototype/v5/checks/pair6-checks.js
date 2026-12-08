@@ -201,5 +201,84 @@ async (page) => {
     return { section: 'login', failures };
   }
 
+  // ---------- section: hoje ----------
+  if (section === 'hoje') {
+    const failures = [];
+    const eq = (label, got, want) => {
+      const g = JSON.stringify(got); const w = JSON.stringify(want);
+      if (g !== w) failures.push(`${label}: got ${g}, want ${w}`);
+    };
+    const base = 'http://127.0.0.1:8765/v5/?reset=1&checks=hoje';
+    const read = () => page.evaluate(() => ({
+      hash: location.hash,
+      h1: document.querySelector('h1')?.textContent.trim() ?? null,
+      date: document.querySelector('.hoje-date')?.textContent ?? null,
+      rows: [...document.querySelectorAll('.tasks li')].map((li) => [li.dataset.kind, li.querySelector('strong').textContent, li.querySelector('.txt span').textContent, li.querySelector('a').getAttribute('href'), li.querySelector('a').textContent]),
+      empty: document.querySelector('.hoje-empty')?.textContent ?? null,
+      meters: [...document.querySelectorAll('[role="meter"]')].map((m) => [document.getElementById(m.getAttribute('aria-labelledby'))?.textContent, m.getAttribute('aria-valuenow'), m.getAttribute('aria-valuemax'), m.closest('.meter').querySelector('.meter-txt span').textContent]),
+      imgs: document.querySelectorAll('main img').length,
+      cur: document.querySelector('[aria-current="page"]')?.textContent.trim() ?? null,
+      novo: document.querySelector('.main-top a.btn--filled')?.getAttribute('href') ?? null,
+    }));
+    try {
+      await page.goto(`${base}&hoje=2026-12-05#/admin/hoje`);
+      await page.waitForTimeout(500);
+      let st = await read();
+      eq('h1', st.h1, 'Hoje');
+      eq('date line', st.date, 'Sábado, 5 de dezembro');
+      eq('seed rows', st.rows, [
+        ['inscricoes', '3 inscrições novas para revisar', 'Confira os dados e mude a situação.', '#/admin/inscricoes?situacao=nova', 'Revisar'],
+        ['ofertas', '2 ofertas de ajuda sem resposta', 'Quem quer ajudar espera um retorno.', '#/admin/ofertas?situacao=nova', 'Responder'],
+        ['editais', '1 edital em rascunho', 'Rascunhos não aparecem em Transparência.', '#/admin/editais', 'Abrir editais'],
+      ]);
+      eq('meters', st.meters, [['Balé infantil', '12', '20', '12 de 20']]);
+      eq('nav current', st.cur, 'Hoje');
+      eq('novo href', st.novo, '#/admin/projetos/novo');
+      await page.click('.main-top a.btn--filled');
+      await page.waitForTimeout(300);
+      eq('novo → editor', await page.evaluate(() => location.hash), '#/admin/projetos/novo');
+
+      // deadline row inside the window
+      await page.goto(`${base}&hoje=2026-12-15#/admin/hoje`);
+      await page.waitForTimeout(500);
+      st = await read();
+      eq('deadline row', st.rows[3], ['prazo', 'Inscrições de Balé infantil terminam em 20/12', '8 vagas restantes.', '#/admin/projetos/bale', 'Ver projeto']);
+
+      // store changes redraw the rows
+      await page.goto(`${base}&hoje=2026-12-05#/admin/hoje`);
+      await page.waitForTimeout(500);
+      await page.evaluate(async () => {
+        const s = await import('/v5/js/store.js');
+        for (const x of s.getSignups().filter((y) => y.status === 'nova')) s.updateSignup(x.protocol, { status: 'aprovada' });
+      });
+      await page.waitForTimeout(200);
+      eq('signups reviewed → row 1 gone', (await read()).rows.map((r) => r[0]), ['ofertas', 'editais']);
+      await page.evaluate(async () => {
+        const s = await import('/v5/js/store.js');
+        s.saveEditais(s.getEditais().map((e) => (e.status === 'draft' ? { ...e, status: 'published', publishedOn: '2026-12-05' } : e)));
+      });
+      await page.waitForTimeout(200);
+      eq('edital published → row gone', (await read()).rows.map((r) => r[0]), ['ofertas']);
+      await page.evaluate(async () => {
+        const s = await import('/v5/js/store.js');
+        for (const o of s.getOffers().filter((y) => y.status === 'nova')) s.updateOffer(o.id, { status: 'contato' });
+      });
+      await page.waitForTimeout(200);
+      st = await read();
+      eq('all cleared → empty', [st.rows.length, st.empty], [0, 'Tudo em dia. Nada para fazer agora.']);
+
+      // markup in a title stays text
+      await page.evaluate(async () => {
+        const s = await import('/v5/js/store.js');
+        const p = s.getProjects().find((x) => x.id === 'bale');
+        s.saveProject({ ...p, title: '<img src=x onerror="window.__xss=1">Balé' });
+      });
+      await page.waitForTimeout(200);
+      st = await read();
+      eq('title as text', [st.meters[0]?.[0], st.imgs, await page.evaluate(() => window.__xss ?? null)], ['<img src=x onerror="window.__xss=1">Balé', 0, null]);
+    } catch (e) { failures.push('exception: ' + e.message); }
+    return { section: 'hoje', failures };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }
