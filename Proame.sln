@@ -533,6 +533,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "checks", "checks", "{CF3D6B
 		Docs\Benchmark\prototype\v5\checks\pair1-checks.js = Docs\Benchmark\prototype\v5\checks\pair1-checks.js
 		Docs\Benchmark\prototype\v5\checks\pair2-checks.js = Docs\Benchmark\prototype\v5\checks\pair2-checks.js
 		Docs\Benchmark\prototype\v5\checks\pair3-checks.js = Docs\Benchmark\prototype\v5\checks\pair3-checks.js
+		Docs\Benchmark\prototype\v5\checks\pair4-checks.js = Docs\Benchmark\prototype\v5\checks\pair4-checks.js
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-59CE-A71B-8B4B859A42EB}"
@@ -548,6 +549,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-
 		Docs\Benchmark\prototype\v5\js\projects.js = Docs\Benchmark\prototype\v5\js\projects.js
 		Docs\Benchmark\prototype\v5\js\seed-projects.js = Docs\Benchmark\prototype\v5\js\seed-projects.js
 		Docs\Benchmark\prototype\v5\js\signups.js = Docs\Benchmark\prototype\v5\js\signups.js
+		Docs\Benchmark\prototype\v5\js\offers.js = Docs\Benchmark\prototype\v5\js\offers.js
+		Docs\Benchmark\prototype\v5\js\seed-offers.js = Docs\Benchmark\prototype\v5\js\seed-offers.js
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A-3AAC-5BD3-A403-0D726A7F4013}"
