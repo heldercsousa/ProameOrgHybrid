@@ -204,3 +204,46 @@ Plan: `plan-pair-5.md` (reviewed by plan-reviewer; its 9 findings applied). Buil
 - Drag reorder (MudDropZone) as an extra to the Subir/Descer buttons, which stay.
 - No image size limit (design §8.4, Helder 2026-12-05). Images are stored as uploaded.
 - Leaving the editor with unsaved edits is not guarded. Final code uses `NavigationLock`.
+
+## Pair 6: admin Entrar, Hoje, Configurações, Administradores → public Acessibilidade, Termo (Done)
+
+Plan: `plan-pair-6.md` (reviewed by plan-reviewer, findings applied). Built inline, in the orchestrator lane for the prototype. With this pair no stub route is left in v5.
+
+### Changed files (Task 1, 3fd8ae4)
+- `Docs/Benchmark/prototype/identity/catalog.html` (sign-in figure)
+
+### Changed files (Task 2, a08c41f)
+- `v5/js/admin-rules.js` (new: `validateAdmin`, `validateSettings`, e-mail rule, duplicate check that ignores case and surrounding spaces)
+- `v5/js/store.js` (admins store, settings, sessionStorage session), `v5/checks/pair6-checks.js` (`data6`), `plan-pair-6.md`, `Proame.sln`
+
+### Changed files (Task 3, bb9eb50)
+- `v5/js/pages/entrar.js` (new: sign-in with error summary), `v5/js/router.js` (session gate on `#/admin/*`), `v5/js/shell-admin.js` (Sair)
+- `v5/index.html`, `v5/js/main.js`, `v5/checks/pair6-checks.js` (`login`), `v5/checks/pair1-checks.js`, `Proame.sln`
+
+### Changed files (Task 4, 302301a)
+- `v5/js/pages/admin-hoje.js` (new: Painel Hoje)
+- `v5/index.html`, `v5/js/main.js`, `v5/js/pages/stub.js`, `v5/checks/pair6-checks.js` (`hoje`), `Proame.sln`
+
+### Changed files (Task 5, 6ef1b01)
+- `v5/js/pages/admin-configuracoes.js` (new: edital PDF size cap, 1–50 MB; the Editais upload follows it)
+- `v5/js/pages/admin-administradores.js` (new: list, Você chip, remove with confirm dialog, add form)
+- `v5/js/main.js`, `v5/js/pages/stub.js`, `v5/checks/pair6-checks.js` (`config`, `admins`), `Proame.sln`
+
+### Changed files (Task 6, b7466a1)
+- `v5/js/pages/acessibilidade.js` (new: commitment, what the site offers, contact as a 48 px outlined button)
+- `v5/js/pages/termo.js` (six sections + provisional-text notice; `TERM_VERSION` unchanged)
+- `v5/js/pages/stub.js` (deleted), `v5/js/main.js`, `v5/checks/pair1-checks.js` (stub loop removed), `v5/checks/pair6-checks.js` (`publico6`), `Proame.sln`
+
+### Verification evidence (2026-12-08, Playwright against 127.0.0.1:8765)
+- Full re-run, 30 sections: pair1 (5), pair2 (6), pair3 (4), pair4 (5), pair5 (4), pair6 `data6`, `login`, `hoje`, `config`, `admins`, `publico6`. Result: 0 failures, 0 console errors.
+- `publico6` checks every public and admin route (22, signed in) for exactly one h1 and no "Em construção".
+- Audits (overflow, contrast, 48 px targets, focus ring): clean for Entrar, Hoje, Configurações (errors shown), Administradores (errors shown), Acessibilidade and Termo at 1280/390 in light and dark. The first Acessibilidade audit flagged the inline e-mail link at 154×22, so it is now an outlined button.
+- Keyboard pass on Entrar, Hoje, Configurações and Administradores at 1280 (7/17/15/17 stops) and 390 (7/7/5/7 stops; the sidebar sits behind the menu button): every stop ≥ 48×48 with a focus ring.
+- Audit note: the audit runner disables transitions, or a theme switch measured mid-transition gives false contrast failures.
+
+### Carried to final code
+- Sign-in and password reset through ASP.NET Core Identity. The prototype accepts any seeded admin e-mail.
+- Invite e-mail when an admin is added. The prototype only shows the help text.
+- Admin e-mail uniqueness through a `citext` column (no C#-side normalization).
+- Roles: none in the prototype. Every admin can do everything.
+- Acessibilidade and Termo are fixed pages. They may move to Páginas so the NGO can edit them. The final Termo text comes from PROAME's legal support.
