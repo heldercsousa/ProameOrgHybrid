@@ -41,7 +41,9 @@ export function renderPublicShell(app, current) {
   const foot = document.createElement('footer');
   foot.className = 'pub-foot';
   foot.innerHTML = `<div class="in">${LOGOS}<p>PROAME · Gama, Distrito Federal</p>`
-    + `<nav aria-label="Rodapé"><a href="#/acessibilidade"${cur('#/acessibilidade', current)}>Acessibilidade</a>`
+    + `<nav aria-label="Rodapé"><a href="#/quem-somos"${cur('#/quem-somos', current)}>Quem somos</a>`
+    + `<a href="#/o-que-realizamos"${cur('#/o-que-realizamos', current)}>O que realizamos</a>`
+    + `<a href="#/acessibilidade"${cur('#/acessibilidade', current)}>Acessibilidade</a>`
     + `<a href="#/termo"${cur('#/termo', current)}>Termo de privacidade</a></nav></div>`;
 
   // <!-- MudNavMenu as bottom navigation (MD3 navigation bar) -->

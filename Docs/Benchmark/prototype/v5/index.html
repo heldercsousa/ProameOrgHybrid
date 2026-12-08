@@ -519,6 +519,40 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
 .pix-note { flex-direction: column; gap: 4px; }
 .pix-text { white-space: pre-line; overflow-wrap: anywhere; }
 .pix-note[hidden] { display: none; }
+/* ---------- public content pages (Início, Quem somos, O que realizamos) ---------- */
+.pg { width: 100%; max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px; }
+.pg--home { max-width: 960px; }
+.pg > p { margin: 0; overflow-wrap: anywhere; }
+.pg > .t-h2 { margin: 16px 0 0; overflow-wrap: anywhere; }
+.pg > a.btn { align-self: flex-start; }
+.pg .p-hero { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.pg .p-hero p { margin: 0; overflow-wrap: anywhere; }
+.pg .p-hero .hero-h { margin: 0 0 2px; }
+.pg .p-hero .btn { align-self: flex-start; }
+.pg-img { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.pg-img img { display: block; width: 100%; height: auto; border-radius: var(--r-card); }
+.pg-img figcaption { font-size: .875rem; color: var(--mud-palette-text-secondary); }
+.svc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+.svc li { padding: 16px; border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-card); background: var(--mud-palette-surface); }
+.svc .t-h3 { margin: 0 0 4px; overflow-wrap: anywhere; }
+.svc p { margin: 0; }
+.pj { display: flex; flex-direction: column; gap: 8px; }
+.feat-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-card); }
+.feat .chip { align-self: flex-start; }
+.feat .feat-t { margin: 0; overflow-wrap: anywhere; }
+.feat .feat-t a { color: inherit; text-decoration: none; display: inline-flex; min-height: 48px; align-items: center; }
+.feat .feat-t a:hover { text-decoration: underline; }
+.feat > p { margin: 0; }
+.pj .row-link .chip { align-self: flex-start; }
+.pj .thumb { object-fit: cover; }
+.pj-none p { margin: 0 0 4px; }
+.pg-empty { margin: 0; }
+@media (min-width: 721px) {
+  .pg .p-hero { padding: 48px 40px 40px; }
+  .pg .p-hero .hero-h { font-size: 4rem; }
+  .svc { grid-template-columns: 1fr 1fr; }
+  .pj { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }
+}
 @media (max-width: 420px) { .colab .tiles { grid-template-columns: 1fr; } .colab .tile { min-height: 0; } }
 .sf-skip { align-self: flex-start; }
 .opts { display: flex; flex-direction: column; }

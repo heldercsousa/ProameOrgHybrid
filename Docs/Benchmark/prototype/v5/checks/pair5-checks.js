@@ -334,5 +334,102 @@ async (page) => {
     });
   }
 
+  // ---------- section: publico ----------
+  if (section === 'publico') {
+    await installHelpers();
+    return await page.evaluate(async () => {
+      const { wait, txt } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      const $ = (sel) => document.querySelector(sel);
+      const $$ = (sel) => [...document.querySelectorAll(sel)];
+      const go = async (h) => { location.hash = '#/projetos'; await wait(120); location.hash = h; await wait(250); };
+      const heads = () => $$('main h1, main h2, main h3, main h4').map((h) => Number(h.tagName[1]));
+      const noSkip = (label) => {
+        const hs = heads();
+        if (hs[0] !== 1) failures.push(`${label}: first heading is h${hs[0]}`);
+        for (let i = 1; i < hs.length; i++) if (hs[i] > hs[i - 1] + 1) failures.push(`${label}: h${hs[i - 1]} → h${hs[i]}`);
+        if (hs.filter((x) => x === 1).length !== 1) failures.push(`${label}: h1 count ${hs.filter((x) => x === 1).length}`);
+      };
+      try {
+        const s = await import('/v5/js/store.js');
+        const m = await import('/v5/js/page-rules.js');
+        s.resetToSeed();
+
+        // Início
+        await go('#/inicio');
+        eq('inicio no stub', $('main .empty'), null);
+        eq('inicio h1 hidden', [txt($('main h1')), $('main h1')?.classList.contains('vh')], ['Início', true]);
+        eq('hero title', txt($('main .p-hero .hero-h')), 'Tem vaga para você.');
+        eq('hero btn', [txt($('main .p-hero a.btn')), $('main .p-hero a.btn')?.getAttribute('href')], ['Ver projetos', '#/projetos']);
+        const want = m.openProjects(s.getProjects(), s.today(), s.signupCount).map((p) => p.title);
+        if (!want.length) failures.push('seed has no open project');
+        const shown = () => [txt($('main .feat .feat-t')), ...$$('main .rows .ttl').map(txt)].filter(Boolean);
+        eq('open titles', shown(), want);
+        eq('feat link', $('main .feat a')?.getAttribute('href')?.startsWith('#/projetos/'), true);
+        eq('feat heading h2', $('main .feat .feat-t')?.tagName, 'H2');
+        noSkip('inicio');
+        eq('inicio body', txt($$('main p').find((p) => p.textContent.startsWith('Uma organização'))) !== null, true);
+        eq('inicio botao', $('main a.btn[href="#/quem-somos"]') ? txt($('main a.btn[href="#/quem-somos"]')) : null, 'Conheça o PROAME');
+        // closing a project removes it
+        const first = s.getProjects().find((p) => p.title === want[0]);
+        first.signup.open = false; s.saveProject(first); await wait(150);
+        eq('closed removed', shown().includes(want[0]), false);
+        s.resetToSeed(); await wait(150);
+        // no open project
+        for (const p of s.getProjects()) { p.signup.open = false; s.saveProject(p); }
+        await wait(150);
+        eq('none open', txt($('main .pj-none p')), 'Nenhuma inscrição aberta agora.');
+        eq('none link', $('main .pj-none a')?.getAttribute('href'), '#/projetos');
+        s.resetToSeed(); await wait(150);
+
+        // Quem somos
+        await go('#/quem-somos');
+        eq('quem h1', [txt($('main h1')), $('main h1')?.classList.contains('vh')], ['Quem somos', false]);
+        eq('quem order', [...$('main .pg').children].map((n) => n.tagName + (n.className ? '.' + n.className.split(' ')[0] : '')),
+          ['H1.t-h1', 'P', 'P', 'FIGURE.pg-img', 'H2.t-h2', 'P', 'P', 'A.btn']);
+        eq('img alt', $('main .pg-img img')?.getAttribute('alt'), 'Crianças jogando futsal na quadra da sede');
+        eq('caption', txt($('main .pg-img figcaption')), 'Treino de futsal na quadra da sede.');
+        noSkip('quem');
+        eq('footer quem current', $('.pub-foot a[href="#/quem-somos"]')?.getAttribute('aria-current'), 'page');
+        eq('footer links', $$('.pub-foot nav a').map((a) => a.getAttribute('href')), ['#/quem-somos', '#/o-que-realizamos', '#/acessibilidade', '#/termo']);
+
+        // O que realizamos
+        await go('#/o-que-realizamos');
+        eq('real h1', txt($('main h1')), 'O que realizamos');
+        eq('list h2 (no Título before)', $$('main .svc li h2').map(txt), ['Esporte', 'Arte e cultura', 'Cursos e formação', 'Apoio às famílias']);
+        eq('no caption', $('main .pg-img figcaption'), null);
+        noSkip('realizamos');
+        eq('footer real current', $('.pub-foot a[href="#/o-que-realizamos"]')?.getAttribute('aria-current'), 'page');
+        eq('footer quem not current', $('.pub-foot a[href="#/quem-somos"]')?.getAttribute('aria-current'), null);
+
+        // store edits: Título before list → h3; Texto with blank line → 2 <p>; XSS as text
+        const p = s.getPage('o-que-realizamos');
+        p.blocks.splice(1, 0, { id: 'b-9', type: 'titulo', text: 'Serviços' });
+        p.blocks[0].text = 'Primeiro <img src=x onerror=window.__x=1>\n\nSegundo';
+        p.nextSeq = 10;
+        s.savePage(p); await wait(150);
+        eq('list h3 after Título', $$('main .svc li h3').map(txt).length, 4);
+        eq('two paragraphs', $$('main .pg > p').map(txt), ['Primeiro <img src=x onerror=window.__x=1>', 'Segundo']);
+        eq('xss inert', [window.__x, $('main .pg > p img')], [undefined, null]);
+        noSkip('realizamos edited');
+        // empty page
+        p.blocks = []; s.savePage(p); await wait(150);
+        eq('empty', [txt($('main h1')), txt($('main .pg-empty'))], ['O que realizamos', 'Esta página ainda não tem conteúdo.']);
+        s.resetToSeed();
+
+        // Início heading rule: a Título before Projetos makes its headings h3
+        const i = s.getPage('inicio');
+        i.blocks.unshift({ id: 'b-9', type: 'titulo', text: 'Inscrições abertas' }); i.nextSeq = 10;
+        s.savePage(i);
+        await go('#/inicio'); await wait(100);
+        eq('feat h3 after Título', $('main .feat .feat-t')?.tagName, 'H3');
+        noSkip('inicio with Título');
+        s.resetToSeed();
+      } catch (e) { failures.push('exception: ' + e.message); }
+      return { section: 'publico', failures };
+    });
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }

@@ -15,7 +15,6 @@ const ADMIN = [
   ['#/admin/configuracoes', 'Configurações'],
 ];
 const PUBLIC = [
-  ['#/inicio', 'Início'],
   ['#/acessibilidade', 'Acessibilidade'],
 ];
 
