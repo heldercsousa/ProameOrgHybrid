@@ -106,5 +106,55 @@ async (page) => {
     });
   }
 
+  const installHelpers = () => page.evaluate(() => {
+    window.__h = {
+      wait: (ms) => new Promise((res) => setTimeout(res, ms)),
+      txt: (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null),
+      btn: (label, root = document) => [...root.querySelectorAll('button, a.btn')].find((b) => (b.textContent.replace(/\s+/g, ' ').trim() === label || b.getAttribute('aria-label') === label) && b.offsetParent !== null),
+      dlg: () => document.querySelector('.dialog'),
+      snack: () => { const m = document.querySelector('#snackbar .msg'); return m ? m.textContent : null; },
+      setVal: (sel, v) => { const n = typeof sel === 'string' ? document.querySelector(sel) : sel; n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); },
+      eqFactory: (failures) => (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) failures.push(`${label}: got ${g}, want ${w}`); },
+    };
+  });
+
+  // ---------- section: paginas ----------
+  if (section === 'paginas') {
+    await installHelpers();
+    return await page.evaluate(async () => {
+      const { wait, txt, btn } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      try {
+        location.hash = '#/admin/paginas';
+        await wait(300);
+        const rows = () => [...document.querySelectorAll('.main .tbl tbody tr')];
+        eq('h1', txt(document.querySelector('h1')), 'Páginas');
+        eq('lead', txt(document.querySelector('.main .main-top .muted')), 'As páginas fixas do site. Cada uma é montada com blocos.');
+        eq('nav current', document.querySelector('.side .nav-i[href="#/admin/paginas"]')?.getAttribute('aria-current'), 'page');
+        eq('no stub', document.querySelector('.main .empty'), null);
+        eq('names', rows().map((r) => txt(r.querySelector('[data-k="Página"]'))), ['Início', 'Quem somos', 'O que realizamos']);
+        eq('counts', rows().map((r) => txt(r.querySelector('[data-k="Conteúdo"]'))), ['5 blocos', '5 blocos', '4 blocos']);
+        eq('edit links', rows().map((r) => r.querySelector('a.btn--tonal')?.getAttribute('href')), ['#/admin/paginas/inicio', '#/admin/paginas/quem-somos', '#/admin/paginas/o-que-realizamos']);
+        eq('edit label', btn('Editar Quem somos')?.getAttribute('href'), '#/admin/paginas/quem-somos');
+        eq('site links', rows().map((r) => r.querySelector('a.btn--text')?.getAttribute('href')), ['#/inicio', '#/quem-somos', '#/o-que-realizamos']);
+        eq('site label', !!btn('Ver Início no site'), true);
+        // store change re-renders the list
+        const s = await import('/v5/js/store.js');
+        const p = s.getPage('o-que-realizamos');
+        p.title = 'Serviços'; p.blocks = p.blocks.slice(0, 1);
+        s.savePage(p);
+        await wait(100);
+        eq('live title', txt(rows()[2]?.querySelector('[data-k="Página"]')), 'Serviços');
+        eq('singular', txt(rows()[2]?.querySelector('[data-k="Conteúdo"]')), '1 bloco');
+        p.blocks = []; s.savePage(p);
+        await wait(100);
+        eq('empty page', txt(rows()[2]?.querySelector('[data-k="Conteúdo"]')), 'Sem blocos');
+        s.resetToSeed();
+      } catch (e) { failures.push('exception: ' + e.message); }
+      return { section: 'paginas', failures };
+    });
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }
