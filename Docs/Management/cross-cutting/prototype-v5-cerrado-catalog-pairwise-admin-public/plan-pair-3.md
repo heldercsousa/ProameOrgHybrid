@@ -49,9 +49,9 @@
 
 **CSS (Task 2):** `.answers` (dl, label over value, `overflow-wrap:anywhere`), `.filters-bar` (MudSelect + MudTextField + status chips, wraps at 390), `.status-pick` (reuse `.seg`), `.detail-grid` (answers | side panel; one column ≤ 720 px).
 
-- [ ] Step 1: write `data3` (`?reset=1&checks=data3&hoje=2026-12-05`), covering `statusInfo`, `signupName` fallbacks, filter order, accent-insensitive search ("julia" finds "Júlia"), `signupCount` excluding cancelada, `toCsv` (BOM, header, `=1+1` → `'=1+1`, `a;b` → `"a;b"`, CRLF), protocol not reused after delete (including after deleting the newest). Run it: it fails, because `signups.js` is missing.
-- [ ] Step 2: implement until `data3` passes, plus the pair 1 and pair 2 regression sections.
-- [ ] Step 3: commit `feat(prototype): v5 signups rules and store`.
+- [x] Step 1: write `data3` (`?reset=1&checks=data3&hoje=2026-12-05`), covering `statusInfo`, `signupName` fallbacks, filter order, accent-insensitive search ("julia" finds "Júlia"), `signupCount` excluding cancelada, `toCsv` (BOM, header, `=1+1` → `'=1+1`, `a;b` → `"a;b"`, CRLF), protocol not reused after delete (including after deleting the newest). Run it: it fails, because `signups.js` is missing.
+- [x] Step 2: implement until `data3` passes, plus the pair 1 and pair 2 regression sections.
+- [x] Step 3: commit `feat(prototype): v5 signups rules and store`.
 
 ### Task 2: Inscrições list + nav badge
 
@@ -61,9 +61,9 @@
 - `#/admin/inscricoes`: h1 "Inscrições", the button "Exportar planilha" (outlined, opens Task 4), and filters: Projeto (`select`: Todos os projetos + projects with signups), Situação (chip toggles Todas / Nova / Aprovada / Lista de espera / Cancelada, each with a count), Buscar por nome (search input). The filter state is kept in the hash query (`?projeto=bale&situacao=nova`) so a reload keeps it.
 - Table: Nome (strong) · Projeto · Enviada em (`formatFullDate`) · Situação (chip) · "Abrir" (tonal link to the detail). Labelled cards at ≤ 720 px through the existing `.tbl` rules. <!-- MudTable Breakpoint.Sm + MudTd DataLabel -->
 - Empty states: no signups at all → "Nenhuma inscrição ainda", plus "Quando alguém se inscrever, ela aparece aqui.", plus "Ver projetos". Nothing matches the filters → "Nenhuma inscrição com estes filtros", plus "Limpar filtros". A live result count is announced in `role="status"` ("12 inscrições").
-- [ ] Step 1: write `inscricoes` (badge 3; 12 rows newest first; filters by project, status and search, including accents; hash keeps projeto/situacao after a reload and never contains the search text; an `<img onerror>` name renders as text; empty states; Abrir href). It fails.
-- [ ] Step 2: implement. Audit at 1280/390 × light/dark on the list, with one 120-character name injected.
-- [ ] Step 3: commit `feat(prototype): v5 admin Inscrições list`.
+- [x] Step 1: write `inscricoes` (badge 3; 12 rows newest first; filters by project, status and search, including accents; hash keeps projeto/situacao after a reload and never contains the search text; an `<img onerror>` name renders as text; empty states; Abrir href). It fails.
+- [x] Step 2: implement. Audit at 1280/390 × light/dark on the list, with one 120-character name injected.
+- [x] Step 3: commit `feat(prototype): v5 admin Inscrições list`.
 
 ### Task 3: Inscrição detail
 
@@ -76,9 +76,9 @@
 - Observação da equipe: a textarea and "Salvar observação". The toast reads "Observação salva". The note is internal and never exported. *(Decision: the export carries only what the family sent plus status.)*
 - "Apagar inscrição" (text, error colour) → `confirmDialog` danger: "Apagar a inscrição de <nome>?" / "Os dados desta pessoa são apagados de vez. Use quando a família pedir ou quando a inscrição for um engano." Then back to the list, with the toast "Inscrição apagada". <!-- IDialogService.ShowMessageBox -->
 - Not found → the empty state "Inscrição não encontrada" + "Ver inscrições".
-- [ ] Step 1: write `detalhe` (answers in order; Sem resposta; tel link; removed-question group, after removing `q-bale-turno` from the project in the store; status change + undo + badge count; Cancelada → the public `#/projetos/bale` shows "Restam 9 vagas", and back → 8; with vacancies set to 12 the page shows the full state, and cancelling one reopens it with "Resta 1 vaga"; note saved; delete → list 11, protocol 0013 still next; not found). It fails.
-- [ ] Step 2: implement. Audit at 1280/390 × light/dark, with a long unbroken answer.
-- [ ] Step 3: commit `feat(prototype): v5 admin Inscrição detail`.
+- [x] Step 1: write `detalhe` (answers in order; Sem resposta; tel link; removed-question group, after removing `q-bale-turno` from the project in the store; status change + undo + badge count; Cancelada → the public `#/projetos/bale` shows "Restam 9 vagas", and back → 8; with vacancies set to 12 the page shows the full state, and cancelling one reopens it with "Resta 1 vaga"; note saved; delete → list 11, protocol 0013 still next; not found). It fails.
+- [x] Step 2: implement. Audit at 1280/390 × light/dark, with a long unbroken answer.
+- [x] Step 3: commit `feat(prototype): v5 admin Inscrição detail`.
 
 ### Task 4: Export with the personal-data notice
 
@@ -86,15 +86,15 @@
 
 - "Exportar planilha" opens a dialog titled "Exportar planilha". It holds the `note--warn` lock notice "Dados pessoais: A planilha tem nomes, telefones e outras respostas. Guarde em local protegido e apague quando não precisar mais.", then "Vai exportar N inscrições (filtros atuais).", then the buttons Cancelar and "Baixar planilha". <!-- MudDialog + MudAlert Severity.Warning -->
 - Download: a `Blob` (`text/csv;charset=utf-8`) through a temporary `a[download]`, named `inscricoes-<projeto-id|todas>-<hoje>.csv`. The toast reads "Planilha baixada". With 0 rows the button is disabled and the dialog says "Nenhuma inscrição para exportar com estes filtros."
-- [ ] Step 1: write `export` (the notice text; the count follows the filters; the download is captured through Playwright's `page.waitForEvent('download')` with the expected filename; the content has the BOM, the header and 12 data lines; the note is absent; disabled at 0). It fails.
-- [ ] Step 2: implement. Audit the dialog at 1280/390 × light/dark.
-- [ ] Step 3: commit `feat(prototype): v5 Inscrições export`.
+- [x] Step 1: write `export` (the notice text; the count follows the filters; the download is captured through Playwright's `page.waitForEvent('download')` with the expected filename; the content has the BOM, the header and 12 data lines; the note is absent; disabled at 0). It fails.
+- [x] Step 2: implement. Audit the dialog at 1280/390 × light/dark.
+- [x] Step 3: commit `feat(prototype): v5 Inscrições export`.
 
 ### Task 5: Close the pair
 
-- [ ] Full re-run of all pair 1, 2 and 3 sections. 0 failures, 0 console errors, no off-origin requests.
-- [ ] Keyboard pass: Tab through the list filters → the rows → the detail status → the note → Apagar, with a visible focus ring.
-- [ ] Task-log: Changed files and Verification evidence per task, plus the "Carried to next pairs" list (items deferred to final code or later pairs). `.sln` check. Commit `docs(design): v5 pair 3 task-log and verification evidence`, then push and merge develop→main.
+- [x] Full re-run of all pair 1, 2 and 3 sections. 0 failures, 0 console errors, no off-origin requests.
+- [x] Keyboard pass: Tab through the list filters → the rows → the detail status → the note → Apagar, with a visible focus ring.
+- [x] Task-log: Changed files and Verification evidence per task, plus the "Carried to next pairs" list (items deferred to final code or later pairs). `.sln` check. Commit `docs(design): v5 pair 3 task-log and verification evidence`, then push and merge develop→main.
 
 ## Review findings applied (plan-reviewer, 2026-12-08)
 
