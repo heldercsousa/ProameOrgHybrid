@@ -581,6 +581,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Editor de projeto</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Etapas com Anterior/Próximo, campos travados, regra “telefone ou e-mail”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Duas abas (Projeto, Inscrição), cartões de pergunta, “Adicionar pergunta” com Prontas e Do seu jeito, botão “Ver como a família vê”</td><td data-k="Por quê">A equipe monta qualquer formulário, sem campo obrigatório imposto, e confere como a família vai ver antes de publicar.</td></tr>
         <tr><td>Páginas</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Caixa de texto grande</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Blocos: título, texto, imagem, botão</td><td data-k="Por quê">A equipe muda a página sem quebrar o layout e sem saber código.</td></tr>
         <tr><td>Dados pessoais</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Versão do termo, CadÚnico mascarado, aviso na exportação</td><td data-k="Agora"><span class="verdict verdict--keep">Mantém</span> Igual, com o termo na tela de revisão</td><td data-k="Por quê">Já atendia à LGPD e ao projeto.</td></tr>
+        <tr><td>Colaborar</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Campo único “telefone ou e-mail”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Telefone e e-mail (opcional) separados</td><td data-k="Por quê">Cada campo tem um teclado e uma checagem próprios, e a equipe sempre tem um telefone para combinar a ajuda.</td></tr>
       </tbody>
     </table>
   </div>
@@ -1014,12 +1015,13 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
               <button class="tile" type="button" aria-pressed="false"><svg class="ico"><use href="#i-school"/></svg>Dar uma formação<small>Aula ou oficina</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
             </div>
             <div class="field"><label for="k-nome">Seu nome</label><input class="input" id="k-nome"></div>
-            <div class="field"><label for="k-cont">Telefone ou e-mail</label><input class="input" id="k-cont" aria-describedby="k-cont-h"><span class="help" id="k-cont-h">Usamos só para combinar a entrega.</span></div>
+            <div class="field"><label for="k-tel">Telefone</label><input class="input" id="k-tel" inputmode="tel" autocomplete="tel" aria-describedby="k-tel-h"><span class="help" id="k-tel-h">Usamos só para combinar a ajuda.</span></div>
+            <div class="field"><label for="k-mail">E-mail <span class="opt-tag">(opcional)</span></label><input class="input" id="k-mail" type="email" autocomplete="email"></div>
             <div class="field"><label for="k-obs">Observação <span class="opt-tag">(opcional)</span></label><textarea class="input" id="k-obs" placeholder="Quantas cestas, melhor dia para entregar"></textarea></div>
           </div>
           <div class="p-sticky"><button class="btn btn--filled" type="button">Enviar oferta</button></div>
         </div>
-        <figcaption><strong>Colaborar</strong>Primeiro o tipo de ajuda, depois só três campos. O texto de privacidade fala apenas do contato, sem CadÚnico nem endereço.</figcaption>
+        <figcaption><strong>Colaborar</strong>Primeiro o tipo de ajuda, depois o contato. O texto de privacidade fala só do contato, sem CadÚnico nem endereço.</figcaption>
       </figure>
 
       <!-- Transparência -->
