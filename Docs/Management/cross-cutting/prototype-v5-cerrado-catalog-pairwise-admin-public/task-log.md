@@ -163,3 +163,44 @@ Plan: `plan-pair-4.md` (reviewed by plan-reviewer). Built inline, in the orchest
 - The help-type tiles are separate Tab stops with `aria-pressed`. Final code uses `MudToggleGroup` SingleSelection.
 - Leaving the Colaborar editor with unsaved edits is not guarded in the prototype. Final code uses `NavigationLock`.
 - Offer contact data is personal data (LGPD). Final code keeps it behind the private, admin-authenticated API, same as signups.
+
+## Pair 5: admin Páginas list + block editor → public Início, Quem somos, O que realizamos (Done)
+
+Plan: `plan-pair-5.md` (reviewed by plan-reviewer; its 9 findings applied). Built inline, in the orchestrator lane for the prototype.
+
+### Changed files (Task 1, 6f8ee59 and 25e2b0a)
+- `Docs/Benchmark/prototype/identity/catalog.html` (block types, `i-dn` icon, content page pattern: `.pg-img`, `.svc`, hero + Projetos)
+
+### Changed files (Task 2, 4644ce6)
+- `v5/js/page-rules.js` (new: `PAGE_ROUTES`, block types, `newBlock` with `nextSeq`, `validatePage`, `paragraphs`, `openProjects`)
+- `v5/js/seed-pages.js` (new), `v5/js/store.js`, `v5/index.html`, `v5/checks/pair5-checks.js` (`data5`), `plan-pair-5.md`, `Proame.sln`
+
+### Changed files (Task 3, 830d8c7 and 2c8a5ae)
+- `v5/js/pages/admin-paginas.js` (new: the three pages, with Editar and Ver no site links)
+- `v5/js/main.js`, `v5/js/pages/stub.js`, `v5/checks/pair5-checks.js` (`paginas`), `Proame.sln`
+
+### Changed files (Task 4, fc0de42)
+- `v5/js/pages/admin-pagina.js` (new: block editor with add, Subir/Descer/Remover + Desfazer, per-block fields, sample image picker, error summary, Salvar)
+- `v5/index.html`, `v5/js/main.js`, `v5/checks/pair5-checks.js` (`pagina-editor`), `v5/checks/pair1-checks.js`, `Proame.sln`
+
+### Changed files (Task 5, cf71767)
+- `v5/js/pages/pagina.js` (new: public renderer for the 7 block types; heading levels follow the first Título)
+- `v5/js/pages/stub.js` (Início stub removed), `v5/js/main.js`, `v5/js/shell-public.js` (footer: Quem somos, O que realizamos), `v5/index.html` (content page CSS), `v5/checks/pair5-checks.js` (`publico`), `Proame.sln`
+
+### Verification evidence (2026-12-08, Playwright against 127.0.0.1:8765)
+- Full re-run, 24 sections: pair1 (5), pair2 (6), pair3 (4), pair4 (5), pair5 `data5`, `paginas`, `pagina-editor`, `publico`. Result: 0 failures, 0 console errors.
+- `publico` failed before `pagina.js` existed and passes after it.
+- Audits (overflow, contrast, 48 px targets, focus ring): clean for Início, Quem somos and O que realizamos at 1280/390 in light and dark. The admin pages passed the same audit as each one was built.
+- Keyboard pass at 1280:
+  - Páginas list: Editar / Ver no site for each page.
+  - Editor: Ver no site → Salvar → Título → per block, its fields → Subir/Descer/Remover. After Descer, focus stays on the moved block's Descer button, and the label updates ("Descer bloco 2…", then "bloco 3…").
+  - Public pages: main content links → footer (Quem somos, O que realizamos, Acessibilidade, Termo) → skip link → header.
+  - All stops ≥ 48 px, each with a focus ring. The logo link is named by its img alt.
+- Audit note: when measuring 390-light right after a dark run, wait about 2 s, or theme transitions give false contrast failures.
+
+### Carried to final code
+- Draft/published state per page. In the prototype, Salvar publishes at once.
+- External links in Botão. The prototype accepts `#/` routes only and falls back to `#/projetos`.
+- Drag reorder (MudDropZone) as an extra to the Subir/Descer buttons, which stay.
+- No image size limit (design §8.4, Helder 2026-12-05). Images are stored as uploaded.
+- Leaving the editor with unsaved edits is not guarded. Final code uses `NavigationLock`.
