@@ -61,8 +61,8 @@ After this pair, no route renders a stub.
   - **Seed (no changes needed):** the draft edital `ed-2026-04`, and the open balé project with 20 vagas and deadline 2026-12-20. Checks use `hoje=2026-12-05` (no deadline row, 15 days away) and `hoje=2026-12-15` (deadline row "terminam em 20/12").
   1. "N inscrições novas para revisar" → Inscrições.
   2. "N ofertas de ajuda sem resposta" → Ofertas.
-  3. "N editais em rascunho" (`dot--warn`) → Editais.
-  4. One row per open project whose deadline is within 7 days of `today()`: "Inscrições de <Projeto> terminam em <d/m>" (`dot--warn`) → its editor.
+  3. "N editais em rascunho" (plain `dot`, as in the catalog) → Editais.
+  4. One row per open project whose deadline is within 7 days of `today()`: "Inscrições de <Projeto> terminam em <d/m>" (plain `dot`) → its editor.
 
   Rules:
   - Counts use the singular for 1.

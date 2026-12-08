@@ -1,0 +1,117 @@
+// Pair 6 check harness for Playwright MCP `browser_run_code_unsafe` (same shape as pair5-checks.js).
+// One function expression; `?checks=<section>` selects. Every section starts from the seed (?reset=1).
+//   ?checks=data6&hoje=2026-12-05            Task 2: admin-rules.js, store admins + session
+//   ?checks=login&hoje=...                   Task 3: sign-in page, gate, Sair
+//   ?checks=hoje&hoje=...                    Task 4: admin Hoje
+//   ?checks=config&hoje=...                  Task 5: Configurações
+//   ?checks=admins&hoje=...                  Task 5: Administradores
+//   ?checks=publico6&hoje=...                Task 6: Acessibilidade, Termo
+// Returns { section, failures: string[] }.
+async (page) => {
+  const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
+
+  // ---------- section: data6 ----------
+  if (section === 'data6') {
+    return await page.evaluate(async () => {
+      const failures = [];
+      const eq = (label, got, want) => {
+        const g = JSON.stringify(got); const w = JSON.stringify(want);
+        if (g !== w) failures.push(`${label}: got ${g}, want ${w}`);
+      };
+      try {
+        const m = await import('/v5/js/admin-rules.js');
+        const s = await import('/v5/js/store.js');
+        s.resetToSeed();
+
+        // seed admins
+        const admins = s.getAdmins();
+        eq('seed admins', admins.map((a) => [a.id, a.name, a.email]), [['adm-1', 'Maria Aparecida', 'maria@proame.org'], ['adm-2', 'João Pedro', 'joao@proame.org']]);
+
+        // validateAdmin
+        let v = m.validateAdmin({ name: ' ', email: '' }, admins);
+        eq('empty ok', v.ok, false);
+        eq('empty errors', v.errors, { name: 'Informe o nome.', email: 'Informe o e-mail.' });
+        v = m.validateAdmin({ name: 'Ana', email: 'ana@' }, admins);
+        eq('bad email', v.errors.email, 'Use um e-mail válido, como nome@exemplo.org.');
+        v = m.validateAdmin({ name: 'Ana', email: '  MARIA@Proame.org ' }, admins);
+        eq('duplicate case/space', v.errors.email, 'Já existe um administrador com este e-mail.');
+        v = m.validateAdmin({ id: 'adm-1', name: 'Maria A.', email: 'maria@proame.org' }, admins);
+        eq('edit self ok', v.ok, true);
+        v = m.validateAdmin({ name: ' Ana Lúcia ', email: ' ana@proame.org ' }, admins);
+        eq('valid trimmed', [v.ok, v.value], [true, { name: 'Ana Lúcia', email: 'ana@proame.org' }]);
+        eq('find by email', m.findAdminByEmail(admins, ' Joao@PROAME.org')?.id, 'adm-2');
+        eq('find empty', m.findAdminByEmail(admins, '  '), null);
+
+        // validateSettings
+        const st = (x) => m.validateSettings({ editalMaxMb: x }).ok;
+        eq('settings 0/1/50/51/2.5/abc/""/"12"', [st(0), st(1), st(50), st(51), st(2.5), st('abc'), st(''), st('12')], [false, true, true, false, false, false, false, true]);
+        eq('settings msg', m.validateSettings({ editalMaxMb: 0 }).errors.editalMaxMb, 'Use um número inteiro de 1 a 50.');
+        eq('settings value', m.validateSettings({ editalMaxMb: ' 12 ' }).value, { editalMaxMb: 12 });
+
+        // todayTasks on the seed
+        const ctx = (todayIso) => ({ signups: s.getSignups(), offers: s.getOffers(), editais: s.getEditais(), projects: s.getProjects(), todayIso, countFn: s.signupCount });
+        let rows = m.todayTasks(ctx('2026-12-05'));
+        eq('12-05 kinds', rows.map((r) => r.kind), ['inscricoes', 'ofertas', 'editais']);
+        eq('12-05 texts', rows.map((r) => r.text), ['3 inscrições novas para revisar', '2 ofertas de ajuda sem resposta', '1 edital em rascunho']);
+        eq('12-05 warn', rows.map((r) => r.warn), [true, true, false]);
+        eq('12-05 hrefs', rows.map((r) => r.href), ['#/admin/inscricoes?situacao=nova', '#/admin/ofertas?situacao=nova', '#/admin/editais']);
+        eq('12-05 labels', rows.map((r) => r.label), ['Revisar', 'Responder', 'Abrir editais']);
+        rows = m.todayTasks(ctx('2026-12-15'));
+        const prazo = rows.find((r) => r.kind === 'prazo');
+        const left = 20 - s.signupCount('bale');
+        eq('12-15 prazo', prazo && [prazo.text, prazo.sub, prazo.href, prazo.label, prazo.warn], ['Inscrições de Balé infantil terminam em 20/12', `${left} ${left === 1 ? 'vaga restante' : 'vagas restantes'}.`, '#/admin/projetos/bale', 'Ver projeto', false]);
+        eq('12-15 one prazo', rows.filter((r) => r.kind === 'prazo').length, 1);
+
+        // singular + empty
+        const one = m.todayTasks({ signups: [{ status: 'nova' }], offers: [{ status: 'nova' }], editais: [{ status: 'draft' }, { status: 'published' }], projects: [], todayIso: '2026-12-05', countFn: () => 0 });
+        eq('singular', one.map((r) => r.text), ['1 inscrição nova para revisar', '1 oferta de ajuda sem resposta', '1 edital em rascunho']);
+        const two = m.todayTasks({ signups: [], offers: [], editais: [{ status: 'draft' }, { status: 'draft' }], projects: [], todayIso: '2026-12-05', countFn: () => 0 });
+        eq('plural editais', two.map((r) => r.text), ['2 editais em rascunho']);
+        eq('empty', m.todayTasks({ signups: [], offers: [], editais: [], projects: [], todayIso: '2026-12-05', countFn: () => 0 }), []);
+
+        // deadline window edges (open project, no vacancy limit)
+        const base = s.getProjects().find((p) => p.id === 'futsal');
+        const mk = (deadline) => ({ ...base, id: 'x', title: 'Teste', signup: { ...base.signup, vacancies: null, deadline } });
+        const pz = (deadline) => m.todayTasks({ signups: [], offers: [], editais: [], projects: [mk(deadline)], todayIso: '2026-12-05', countFn: () => 0 }).map((r) => r.sub);
+        eq('day 0 in', pz('2026-12-05'), ['Sem limite de vagas.']);
+        eq('day 7 in', pz('2026-12-12'), ['Sem limite de vagas.']);
+        eq('day 8 out', pz('2026-12-13'), []);
+        eq('past out', pz('2026-12-04'), []);
+
+        // meters
+        const meters = m.vacancyMeters(s.getProjects(), '2026-12-05', s.signupCount);
+        eq('meters', meters.map((x) => [x.id, x.vacancies]), [['bale', 20]]);
+        eq('meter taken', meters[0]?.taken, s.signupCount('bale'));
+
+        // safeReturn
+        eq('safeReturn ok', [m.safeReturn('#/admin/x'), m.safeReturn('#/admin/inscricoes?situacao=nova')], ['#/admin/x', '#/admin/inscricoes?situacao=nova']);
+        eq('safeReturn rejects', ['#/inicio', 'javascript:alert(1)', '//x', '#/admin/entrar', '#/admin/entrar?volta=x', null, '#/admin/<x>'].map(m.safeReturn), [null, null, null, null, null, null, null]);
+
+        // admins store
+        const a = s.addAdmin({ name: 'Ana', email: 'ana@proame.org' });
+        eq('add id', (a?.id ?? s.getAdmins().at(-1).id), 'adm-3');
+        s.removeAdmin('adm-3');
+        eq('removed', s.getAdmins().map((x) => x.id), ['adm-1', 'adm-2']);
+        localStorage.setItem('proame-v5-admins', '{broken');
+        eq('corrupt → seed', s.getAdmins().map((x) => x.id), ['adm-1', 'adm-2']);
+        localStorage.setItem('proame-v5-admins', JSON.stringify([{ id: 'adm-1' }]));
+        eq('invalid shape → seed', s.getAdmins().length, 2);
+        s.resetToSeed();
+
+        // session round trip
+        s.signOut();
+        eq('no session', s.getSession(), null);
+        s.signIn('adm-2');
+        eq('signed in', s.getSession()?.name, 'João Pedro');
+        s.signIn('adm-9');
+        eq('missing admin → null', s.getSession(), null);
+        s.signOut();
+        eq('signed out', s.getSession(), null);
+        s.resetToSeed();
+      } catch (e) { failures.push('exception: ' + e.message); }
+      return { section: 'data6', failures };
+    });
+  }
+
+  return { section, failures: [`unknown section "${section}"`] };
+}
