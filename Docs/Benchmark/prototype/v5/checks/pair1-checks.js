@@ -736,6 +736,7 @@ async (page) => {
       // ---------- focus ----------
       const focusables = root.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])');
       for (const el of focusables) {
+        if (el.matches('input[tabindex="-1"][aria-hidden="true"]')) continue; // out of tab order; a visible button opens it
         let ring = el;
         if (el.matches('input[type=file], input[type=checkbox], input[type=radio]')) ring = el.closest('label') || el.parentElement.querySelector('label.btn') || el;
         if (!visible(ring) && !el.matches('input[type=file]')) continue;

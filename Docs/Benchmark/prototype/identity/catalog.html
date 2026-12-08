@@ -230,6 +230,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .check input { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--mud-palette-lines-inputs); border-radius: 6px; display: grid; place-content: center; cursor: pointer; background: var(--mud-palette-surface); }
 .check input:checked { background: var(--mud-palette-primary); border-color: var(--mud-palette-primary); }
 .check input:checked::after { content: ""; width: 12px; height: 7px; border-left: 3px solid var(--mud-palette-primary-text); border-bottom: 3px solid var(--mud-palette-primary-text); transform: translateY(-2px) rotate(-45deg); }
+.check:has(input:focus-visible) { outline: 3px solid var(--pro-focus); outline-offset: 2px; border-radius: var(--r-sm, 4px); }
 
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
 .tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 120px; padding: 16px; text-align: left; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-card); background: var(--mud-palette-surface); cursor: pointer; font-weight: 700; line-height: 1.25; }
@@ -317,6 +318,13 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .row-link .txt { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .row-link .ttl { font-weight: 700; }
 .row-link .ico-end { color: var(--mud-palette-text-secondary); }
+/* content pages (Quem somos / O que realizamos) */
+.pg-img { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.pg-img .ph, .pg-img img { width: 100%; border-radius: var(--r-card); }
+.pg-img figcaption { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.svc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+.svc li { padding: 16px; border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-card); background: var(--mud-palette-surface); }
+.svc .t-h3 { margin: 0 0 4px; }
 .mission { padding: 20px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
 .mission a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
 .progress-top { display: flex; flex-direction: column; gap: 8px; }
@@ -504,6 +512,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></symbol>
+  <symbol id="i-dn" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></symbol>
@@ -579,7 +588,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Inscrição</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Orientação de CadÚnico e CRAS, máscaras, erros específicos</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> No celular, uma pergunta por vez, revisão e protocolo no fim</td><td data-k="Por quê">O formulário longo começava a 2.500 px da tela. Uma pergunta por vez cabe na tela e mostra o progresso.</td></tr>
         <tr><td>Painel admin</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Cartões de números</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> “Hoje”: lista do que precisa ser feito, com o botão da ação</td><td data-k="Por quê">A equipe quer saber o que fazer, não quantos registros existem.</td></tr>
         <tr><td>Editor de projeto</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Etapas com Anterior/Próximo, campos travados, regra “telefone ou e-mail”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Duas abas (Projeto, Inscrição), cartões de pergunta, “Adicionar pergunta” com Prontas e Do seu jeito, botão “Ver como a família vê”</td><td data-k="Por quê">A equipe monta qualquer formulário, sem campo obrigatório imposto, e confere como a família vai ver antes de publicar.</td></tr>
-        <tr><td>Páginas</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Caixa de texto grande</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Blocos: título, texto, imagem, botão</td><td data-k="Por quê">A equipe muda a página sem quebrar o layout e sem saber código.</td></tr>
+        <tr><td>Páginas</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Caixa de texto grande</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Blocos: faixa, título, texto, imagem, botão, lista, projetos abertos</td><td data-k="Por quê">A equipe muda a página sem quebrar o layout e sem saber código.</td></tr>
         <tr><td>Dados pessoais</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Versão do termo, CadÚnico mascarado, aviso na exportação</td><td data-k="Agora"><span class="verdict verdict--keep">Mantém</span> Igual, com o termo na tela de revisão</td><td data-k="Por quê">Já atendia à LGPD e ao projeto.</td></tr>
         <tr><td>Colaborar</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Campo único “telefone ou e-mail”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Telefone e e-mail (opcional) separados</td><td data-k="Por quê">Cada campo tem um teclado e uma checagem próprios, e a equipe sempre tem um telefone para combinar a ajuda.</td></tr>
       </tbody>
@@ -924,6 +933,32 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <figcaption><strong>Início</strong>A faixa verde do logo é o único elemento ousado. Vagas abertas vêm antes da missão; um projeto em destaque, os outros em lista.</figcaption>
       </figure>
 
+      <!-- Content page -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME"></div>
+          <div class="p-body">
+            <!-- MudText Typo.h1 -->
+            <p class="t-h1" style="font-size:2.25rem;margin:0">O que realizamos</p>
+            <!-- MudText Typo.body1 -->
+            <p>Atendemos famílias de Gama com cursos, esporte e apoio no dia a dia.</p>
+            <!-- MudImage + figure/figcaption -->
+            <figure class="pg-img"><div class="ph ph--b" role="img" aria-label="Crianças na aula de balé"></div><figcaption>Aula de balé no salão do PROAME.</figcaption></figure>
+            <!-- MudText Typo.h2 -->
+            <p class="t-h2" style="margin:0">Nossos serviços</p>
+            <!-- MudGrid + MudCard Outlined (h3 + text) -->
+            <ul class="svc">
+              <li><p class="t-h3">Cursos</p><p>Informática, costura e reforço escolar.</p></li>
+              <li><p class="t-h3">Esporte e dança</p><p>Futebol de base e balé para crianças.</p></li>
+              <li><p class="t-h3">Apoio às famílias</p><p>Cesta básica e orientação social.</p></li>
+            </ul>
+            <!-- MudButton Variant.Filled Href -->
+            <a class="btn btn--filled" href="#telas">Ver projetos</a>
+          </div>
+        </div>
+        <figcaption><strong>Quem somos / O que realizamos</strong>Páginas montadas em blocos pelo admin: título, texto, imagem com legenda, lista de itens e botão. Uma lista sem título antes usa h2 nos itens; depois de um título, h3.</figcaption>
+      </figure>
+
       <!-- Project -->
       <figure class="screen-fig">
         <div class="phone">
@@ -1228,14 +1263,14 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <div class="main">
           <div class="main-top"><div><p class="t-h2" style="margin:0">Página: Quem somos</p><p class="muted" style="margin:0">Publicada</p></div><button class="btn btn--outlined" type="button"><svg class="ico"><use href="#i-eye"/></svg>Ver página</button></div>
           <div class="blocks">
-            <div class="block"><div><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Título</span><p class="t-h2" style="margin:0">Gente de Gama cuidando de Gama</p></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Título"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" aria-label="Descer bloco Título"><svg class="ico"><use href="#i-more"/></svg></button></div></div>
-            <div class="block" aria-current="true"><div class="field"><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Texto</span><label class="vh" for="b-t">Texto do bloco</label><textarea class="input" id="b-t">O PROAME nasceu da vontade de moradores de Gama de oferecer às crianças e às famílias um lugar para aprender, praticar esporte e se encontrar.</textarea></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Texto"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" aria-label="Descer bloco Texto"><svg class="ico"><use href="#i-more"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Texto"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
-            <div class="block"><div style="display:flex;flex-direction:column;gap:10px"><span class="block-kind" style="margin:0"><svg class="ico ico--s"><use href="#i-image"/></svg>Imagem</span><div class="ph ph--b" style="max-width:320px" role="img" aria-label="Imagem do bloco: sede do PROAME"></div><div class="field" style="max-width:420px"><label for="b-alt">Descrição da imagem para quem não enxerga</label><input class="input" id="b-alt" value="Crianças na quadra da sede do PROAME"></div></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Imagem"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" aria-label="Descer bloco Imagem"><svg class="ico"><use href="#i-more"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Imagem"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
-            <div class="add-block"><strong>Adicionar bloco:</strong><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-text"/></svg>Texto</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-image"/></svg>Imagem</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-add"/></svg>Botão</button></div>
+            <div class="block"><div><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Título</span><p class="t-h2" style="margin:0">Gente de Gama cuidando de Gama</p></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Título"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" i-dn"/></svg></button></div></div>
+            <div class="block" aria-current="true"><div class="field"><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Texto</span><label class="vh" for="b-t">Texto do bloco</label><textarea class="input" id="b-t">O PROAME nasceu da vontade de moradores de Gama de oferecer às crianças e às famílias um lugar para aprender, praticar esporte e se encontrar.</textarea></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Texto"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" i-dn"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Texto"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
+            <div class="block"><div style="display:flex;flex-direction:column;gap:10px"><span class="block-kind" style="margin:0"><svg class="ico ico--s"><use href="#i-image"/></svg>Imagem</span><div class="ph ph--b" style="max-width:320px" role="img" aria-label="Imagem do bloco: sede do PROAME"></div><div class="field" style="max-width:420px"><label for="b-alt">Descrição da imagem para quem não enxerga</label><input class="input" id="b-alt" value="Crianças na quadra da sede do PROAME"></div></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Imagem"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" i-dn"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Imagem"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
+            <div class="add-block"><strong>Adicionar bloco:</strong><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-image"/></svg>Faixa de destaque</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-text"/></svg>Título</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-text"/></svg>Texto</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-image"/></svg>Imagem</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-add"/></svg>Botão</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-apps"/></svg>Lista de itens</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-apps"/></svg>Projetos abertos</button></div>
           </div>
         </div>
       </div>
-      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Páginas em blocos</strong>Título, texto, imagem e botão, com setas para mudar a ordem (funciona sem arrastar, por teclado e leitor de tela). A descrição da imagem é pedida em linguagem simples. <code>MudStack + MudIconButton; blocos salvos como JSON na API</code></figcaption>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Páginas em blocos</strong>Faixa de destaque, título, texto, imagem, botão, lista de itens e projetos com inscrições abertas (montado sozinho com os dados dos projetos), com setas para mudar a ordem (funciona sem arrastar, por teclado e leitor de tela). A descrição da imagem é pedida em linguagem simples. <code>MudStack + MudIconButton; blocos salvos como JSON na API</code></figcaption>
     </figure>
 
     <!-- Editais list (MudTable + MudChip + MudButton) -->

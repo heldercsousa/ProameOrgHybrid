@@ -18,6 +18,9 @@ import './pages/admin-ofertas.js';
 import './pages/admin-colaborar.js';
 import './pages/admin-oferta.js';
 import './pages/colaborar.js';
+import './pages/admin-paginas.js';
+import './pages/admin-pagina.js';
+import './pages/pagina.js';
 
 const url = new URL(location.href);
 if (url.searchParams.has('reset')) {

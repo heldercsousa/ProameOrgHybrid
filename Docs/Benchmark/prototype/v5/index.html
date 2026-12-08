@@ -452,6 +452,17 @@ main:focus { outline: none; }
 .ed-page { display: flex; flex-direction: column; gap: 20px; max-width: 960px; }
 .ed-page .panel .field { width: 100%; }
 .ed-page .actions-row { display: flex; gap: 8px; }
+/* Page editor (blocks) */
+.blocks { display: flex; flex-direction: column; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.block { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 16px; border-radius: var(--r-card); border: 1px solid var(--mud-palette-lines-default); background: var(--mud-palette-surface); min-width: 0; }
+.block-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.block-kind { display: flex; align-items: center; gap: 8px; margin: 0; font-size: .875rem; font-weight: 700; color: var(--mud-palette-text-secondary); }
+.block-acts { display: flex; flex-direction: column; gap: 4px; }
+.block-img { display: block; max-width: 100%; max-height: 240px; object-fit: cover; border-radius: var(--r-input); }
+.list-items { display: flex; flex-direction: column; gap: 12px; }
+.list-item { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); min-width: 0; }
+.add-block { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 16px; border-radius: var(--r-card); border: 1px dashed var(--mud-palette-lines-inputs); }
+.pg-ed .t-h1 { overflow-wrap: anywhere; min-width: 0; }
 .stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
 .panel { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); min-width: 0; }
 .panel > .field, .panel > .answers { width: 100%; }
@@ -508,6 +519,40 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
 .pix-note { flex-direction: column; gap: 4px; }
 .pix-text { white-space: pre-line; overflow-wrap: anywhere; }
 .pix-note[hidden] { display: none; }
+/* ---------- public content pages (Início, Quem somos, O que realizamos) ---------- */
+.pg { width: 100%; max-width: 760px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px; }
+.pg--home { max-width: 960px; }
+.pg > p { margin: 0; overflow-wrap: anywhere; }
+.pg > .t-h2 { margin: 16px 0 0; overflow-wrap: anywhere; }
+.pg > a.btn { align-self: flex-start; }
+.pg .p-hero { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.pg .p-hero p { margin: 0; overflow-wrap: anywhere; }
+.pg .p-hero .hero-h { margin: 0 0 2px; }
+.pg .p-hero .btn { align-self: flex-start; }
+.pg-img { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.pg-img img { display: block; width: 100%; height: auto; border-radius: var(--r-card); }
+.pg-img figcaption { font-size: .875rem; color: var(--mud-palette-text-secondary); }
+.svc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+.svc li { padding: 16px; border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-card); background: var(--mud-palette-surface); }
+.svc .t-h3 { margin: 0 0 4px; overflow-wrap: anywhere; }
+.svc p { margin: 0; }
+.pj { display: flex; flex-direction: column; gap: 8px; }
+.feat-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-card); }
+.feat .chip { align-self: flex-start; }
+.feat .feat-t { margin: 0; overflow-wrap: anywhere; }
+.feat .feat-t a { color: inherit; text-decoration: none; display: inline-flex; min-height: 48px; align-items: center; }
+.feat .feat-t a:hover { text-decoration: underline; }
+.feat > p { margin: 0; }
+.pj .row-link .chip { align-self: flex-start; }
+.pj .thumb { object-fit: cover; }
+.pj-none p { margin: 0 0 4px; }
+.pg-empty { margin: 0; }
+@media (min-width: 721px) {
+  .pg .p-hero { padding: 48px 40px 40px; }
+  .pg .p-hero .hero-h { font-size: 4rem; }
+  .svc { grid-template-columns: 1fr 1fr; }
+  .pj { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }
+}
 @media (max-width: 420px) { .colab .tiles { grid-template-columns: 1fr; } .colab .tile { min-height: 0; } }
 .sf-skip { align-self: flex-start; }
 .opts { display: flex; flex-direction: column; }
@@ -548,9 +593,11 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
   .pub-main { padding: 24px 16px 32px; }
   .app-bnav { display: grid; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
   .ed-head .acts { display: none; }
-  .ed { padding-bottom: 72px; }
+  .ed { padding-bottom: calc(72px + 80px); } /* ed-bar + bottom nav */
   .ed-bar { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 80px; z-index: 35; padding: 8px 16px; background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
   .ed-bar > .btn { flex: 1; }
+  .block { grid-template-columns: 1fr; }
+  .block-acts { flex-direction: row; justify-content: flex-end; }
   .field-pair { grid-template-columns: 1fr; }
   .pgrid { grid-template-columns: 1fr; }
   .proj-grid { grid-template-columns: 1fr; gap: 20px; }
@@ -594,6 +641,7 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></symbol>
+  <symbol id="i-dn" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></symbol>

@@ -11,12 +11,10 @@ export function renderStub(main, title) {
 
 const ADMIN = [
   ['#/admin/hoje', 'Hoje'],
-  ['#/admin/paginas', 'Páginas'],
   ['#/admin/administradores', 'Administradores'],
   ['#/admin/configuracoes', 'Configurações'],
 ];
 const PUBLIC = [
-  ['#/inicio', 'Início'],
   ['#/acessibilidade', 'Acessibilidade'],
 ];
 

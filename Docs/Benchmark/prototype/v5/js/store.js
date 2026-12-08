@@ -5,11 +5,14 @@ import { seedProjects, seedTypes, seedSignups } from './seed-projects.js';
 import { toast } from './ui.js';
 import { countsTowardVacancy } from './signups.js';
 import { seedColaborarPage, seedOffers } from './seed-offers.js';
+import { seedPages } from './seed-pages.js';
+import { isPage, PAGE_IDS } from './page-rules.js';
 
 const KEYS = {
   editais: 'proame-v5-editais', settings: 'proame-v5-settings',
   projects: 'proame-v5-projects', types: 'proame-v5-types', signups: 'proame-v5-signups', signupSeq: 'proame-v5-signup-seq',
   offers: 'proame-v5-offers', offerSeq: 'proame-v5-offer-seq', colaborar: 'proame-v5-colaborar',
+  pages: 'proame-v5-pages',
 };
 
 const SAMPLE = { fileName: 'edital-exemplo.pdf', size: 643, sha256: '4ce1003b2501471bf7185ac12019439350af86fbff246cf2422e11a7ffb04ed6' };
@@ -199,6 +202,16 @@ export function saveColaborarPage(page) {
   notify();
 }
 
+/** The fixed site pages (Início, Quem somos, O que realizamos), each a list of blocks. */
+const validPages = (v) => Array.isArray(v) && v.every(isPage) && PAGE_IDS.every((id) => v.some((p) => p.id === id));
+export const getPages = () => load(KEYS.pages, seedPages, validPages);
+export const getPage = (id) => getPages().find((p) => p.id === id) ?? null;
+
+export function savePage(page) {
+  localStorage.setItem(KEYS.pages, JSON.stringify(getPages().map((p) => (p.id === page.id ? page : p))));
+  notify();
+}
+
 export function resetToSeed() {
   localStorage.setItem(KEYS.editais, JSON.stringify(seedEditais()));
   localStorage.setItem(KEYS.settings, JSON.stringify(seedSettings()));
@@ -209,6 +222,7 @@ export function resetToSeed() {
   localStorage.setItem(KEYS.offers, JSON.stringify(seedOffers()));
   localStorage.setItem(KEYS.offerSeq, String(seedOffers().length));
   localStorage.setItem(KEYS.colaborar, JSON.stringify(seedColaborarPage()));
+  localStorage.setItem(KEYS.pages, JSON.stringify(seedPages()));
   notify();
 }
 
