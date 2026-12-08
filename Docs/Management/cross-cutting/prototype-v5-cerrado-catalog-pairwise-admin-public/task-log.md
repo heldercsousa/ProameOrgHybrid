@@ -118,3 +118,48 @@ Plan: `plan-pair-3.md` (plan-reviewer findings applied 2026-12-08). Built inline
 - Search folds accents in JS for the prototype only. Final code uses PostgreSQL `ILIKE` + `immutable_unaccent` (constraints registry).
 - No paging for 12 seed rows. Final code uses the shared list base with server paging.
 - The export is generated in the browser for the prototype. Final code builds the CSV in the API (admin-authenticated, LGPD) and logs no personal data.
+
+## Pair 4: admin Ofertas list + detail + Colaborar page editor → public Colaborar (Done)
+
+Plan: `plan-pair-4.md` (reviewed by plan-reviewer). Built inline, in the orchestrator lane for the prototype. The "telefone ou e-mail" rule is gone: telefone is required and e-mail is optional.
+
+### Changed files (Task 1, 7167a60)
+- `Docs/Benchmark/prototype/v5/js/offers.js` (new: statuses, `validateOffer`, `validateColaborarPage`, `shownTypes`, `showPix`, `typeLabel`, `newTypeId`, `phoneDigits`)
+- `js/seed-offers.js` (new), `js/store.js` (offers + Colaborar page), `js/signups.js`, `checks/pair4-checks.js` (`data4`), `Proame.sln`
+
+### Changed files (Task 2, f2170c5)
+- `js/pages/admin-ofertas.js` (new: type select + name search + status chips with counts, filters in the hash, table → mobile cards, empty states)
+- `js/shell-admin.js` (Ofertas badge, sub-route highlight), `js/main.js`, `js/pages/stub.js`, `checks/pair4-checks.js` (`ofertas`), `Proame.sln`
+
+### Changed files (Task 3, 71a7405)
+- `js/pages/admin-oferta.js` (new: tel:/mailto: contact, their note, Situação saves at once with Desfazer, team note, consent line, Apagar via confirm dialog, not-found state)
+- `index.html`, `js/main.js`, `checks/pair4-checks.js` (`oferta`), `Proame.sln`
+
+### Changed files (Task 4, 6b014ae)
+- `js/pages/admin-colaborar.js` (new: intro, help types (name, short description, "Mostrar no site"), Adicionar tipo, Pix text; at least one type must stay visible)
+- `index.html`, `js/main.js`, `js/shell-admin.js`, `checks/pair4-checks.js` (`colaborar-admin`), `Proame.sln`
+
+### Changed files (Tasks 5–6, b8581bc)
+- `js/pages/colaborar.js` (new: tiles, Pix note only for money, name/phone/e-mail/note, consent with the term version, error summary + focus on the first error, thanks screen)
+- `js/pages/inscricao.js` + `js/pages/colaborar.js` (consent label class `sf-consent` → `sf-agree`), `index.html` (Colaborar CSS, `.check:has(input:focus-visible)` ring), `js/main.js`, `js/pages/stub.js`, `checks/pair4-checks.js` (`colaborar`), `checks/pair2-checks.js`, `Proame.sln`
+
+### Verification evidence (2026-12-08, Playwright against 127.0.0.1:8765)
+- Full re-run, 20 sections: pair1 (5), pair2 (6), pair3 (4), pair4 `data4`, `ofertas`, `oferta`, `colaborar-admin`, `colaborar`. Result: 0 failures, 0 console errors.
+- Audits (overflow, contrast, 48 px targets, focus ring): clean for public Colaborar at 1280/390 in light and dark, in the form, errors and thanks states. The admin pages passed the same audit as each one was built.
+- Keyboard pass at 1280:
+  - Ofertas list: Editar página Colaborar → Tipo → Busca → 5 status chips → row Abrir links.
+  - Oferta detail: Todas as ofertas → phone link → 4 Situação options → note → Salvar observação → Apagar oferta.
+  - Colaborar editor: back link → intro → per type (Nome, Descrição, Mostrar no site) → Adicionar tipo → Pix → Salvar.
+  - Public Colaborar: 4 tiles → name → phone → e-mail → note → consent → term link → Enviar oferta.
+  - Every stop shows a focus ring.
+- Fixed during checks:
+  - The `stored` check read `getOffers()[0]`, but `addOffer` appends to the end of the list. It now uses `.at(-1)`.
+  - **Filter-list finding:** the browser's cosmetic filter list hides the exact class `.sf-consent` (`display:none`). Our CSS has no rule for it. This would hide the LGPD consent checkbox from real visitors who run ad blockers, so they could not submit. The class is renamed to `sf-agree` in both forms, and visibility checks (label height ≥ 48 px) were added to `signup` and `colaborar`.
+  - Checkbox labels had no visible focus ring because the input uses `appearance: none`. The label now outlines when its input matches `:focus-visible`.
+- Audit note: when the theme is toggled just before measuring, colour transitions give false contrast failures. Checks wait about 800 ms after a theme change.
+
+### Carried to next pairs / final code
+- **Class and id naming:** avoid names that ad-block filter lists target (`*consent*`, `*cookie*`, `*banner*`, `*ad-*`, `*sponsor*`, `*popup*`) on elements that must stay visible. Keep this in mind for MudBlazor `Class=` values.
+- The help-type tiles are separate Tab stops with `aria-pressed`. Final code uses `MudToggleGroup` SingleSelection.
+- Leaving the Colaborar editor with unsaved edits is not guarded in the prototype. Final code uses `NavigationLock`.
+- Offer contact data is personal data (LGPD). Final code keeps it behind the private, admin-authenticated API, same as signups.

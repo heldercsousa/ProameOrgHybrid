@@ -14,6 +14,10 @@ import './pages/termo.js';
 import './pages/inscricao.js';
 import './pages/admin-inscricoes.js';
 import './pages/admin-inscricao.js';
+import './pages/admin-ofertas.js';
+import './pages/admin-colaborar.js';
+import './pages/admin-oferta.js';
+import './pages/colaborar.js';
 
 const url = new URL(location.href);
 if (url.searchParams.has('reset')) {

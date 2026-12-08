@@ -772,7 +772,8 @@ async (page) => {
         // Consent
         const send = btn('Enviar inscrição');
         eq('send disabled', send?.disabled, true);
-        eq('consent text', txt(document.querySelector('.sf-consent'))?.includes('versão 2026-11'), true);
+        eq('consent text', txt(document.querySelector('.sf-agree'))?.includes('versão 2026-11'), true);
+        eq('consent visible', (document.querySelector('.sf-agree')?.getBoundingClientRect().height ?? 0) >= 48, true); // filter lists hide .sf-consent
         const term = document.querySelector('.sf-term');
         eq('term href', term?.getAttribute('href'), '#/termo');
         eq('term target', term?.target, '_blank');

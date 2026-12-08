@@ -51,7 +51,7 @@ export function removedAnswers(s, project) {
 
 // Prototype only: substring match, accent- and case-insensitive in JS. Final code filters in PostgreSQL
 // (ILIKE + immutable_unaccent, constraints registry), never with C#-side normalisation.
-const fold = (t) => String(t).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+export const fold = (t) => String(t).normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 
 /**
  * Newest first (createdOn desc, then protocol desc). Prototype only: no paging for 12 seed rows;

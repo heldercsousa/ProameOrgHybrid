@@ -4,10 +4,12 @@
 import { seedProjects, seedTypes, seedSignups } from './seed-projects.js';
 import { toast } from './ui.js';
 import { countsTowardVacancy } from './signups.js';
+import { seedColaborarPage, seedOffers } from './seed-offers.js';
 
 const KEYS = {
   editais: 'proame-v5-editais', settings: 'proame-v5-settings',
   projects: 'proame-v5-projects', types: 'proame-v5-types', signups: 'proame-v5-signups', signupSeq: 'proame-v5-signup-seq',
+  offers: 'proame-v5-offers', offerSeq: 'proame-v5-offer-seq', colaborar: 'proame-v5-colaborar',
 };
 
 const SAMPLE = { fileName: 'edital-exemplo.pdf', size: 643, sha256: '4ce1003b2501471bf7185ac12019439350af86fbff246cf2422e11a7ffb04ed6' };
@@ -152,6 +154,51 @@ const hasValue = (v) => v !== null && v !== undefined && !(typeof v === 'string'
 /** Signups that answered `questionId` (used to warn before deleting or changing a question). */
 export const answeredCount = (projectId, questionId) => getSignups(projectId).filter((x) => hasValue(x.answers?.[questionId])).length;
 
+/** Collaborator offers with `status` (default 'nova') and the team's internal `teamNote` (default ''). */
+export function getOffers() {
+  return load(KEYS.offers, seedOffers, Array.isArray).map((x) => ({ status: 'nova', note: '', teamNote: '', email: '', ...x }));
+}
+
+const writeOffers = (all) => { localStorage.setItem(KEYS.offers, JSON.stringify(all)); notify(); };
+
+/** Stores an offer and returns its id: OF-<year>-<next sequence, 4 digits>. A deleted number is never reused. */
+export function addOffer({ typeId, name, phone, email, note, consentVersion }) {
+  const all = getOffers();
+  const year = today().slice(0, 4);
+  const high = Math.max(Number(localStorage.getItem(KEYS.offerSeq)) || 0, ...all.map((x) => seqOf(x.id)), 0) + 1;
+  localStorage.setItem(KEYS.offerSeq, String(high));
+  const id = `OF-${year}-${String(high).padStart(4, '0')}`;
+  all.push({ id, typeId, name: String(name).trim(), phone: String(phone).trim(), email: String(email ?? '').trim(), note: String(note ?? '').trim(),
+    teamNote: '', createdOn: today(), status: 'nova', consentVersion });
+  writeOffers(all);
+  return id;
+}
+
+/** Merges `patch` (status and/or teamNote) into the offer; false when the id does not exist. */
+export function updateOffer(id, patch) {
+  const all = getOffers();
+  const i = all.findIndex((x) => x.id === id);
+  if (i < 0) return false;
+  all[i] = { ...all[i], ...patch };
+  writeOffers(all);
+  return true;
+}
+
+export function deleteOffer(id) {
+  writeOffers(getOffers().filter((x) => x.id !== id));
+}
+
+export const newOfferCount = () => getOffers().filter((x) => x.status === 'nova').length;
+
+export function getColaborarPage() {
+  return load(KEYS.colaborar, seedColaborarPage, (v) => v && typeof v.intro === 'string' && Array.isArray(v.types) && typeof v.pix === 'string');
+}
+
+export function saveColaborarPage(page) {
+  localStorage.setItem(KEYS.colaborar, JSON.stringify(page));
+  notify();
+}
+
 export function resetToSeed() {
   localStorage.setItem(KEYS.editais, JSON.stringify(seedEditais()));
   localStorage.setItem(KEYS.settings, JSON.stringify(seedSettings()));
@@ -159,6 +206,9 @@ export function resetToSeed() {
   localStorage.setItem(KEYS.types, JSON.stringify(seedTypes()));
   localStorage.setItem(KEYS.signups, JSON.stringify(seedSignups()));
   localStorage.setItem(KEYS.signupSeq, String(seedSignups().length));
+  localStorage.setItem(KEYS.offers, JSON.stringify(seedOffers()));
+  localStorage.setItem(KEYS.offerSeq, String(seedOffers().length));
+  localStorage.setItem(KEYS.colaborar, JSON.stringify(seedColaborarPage()));
   notify();
 }
 
