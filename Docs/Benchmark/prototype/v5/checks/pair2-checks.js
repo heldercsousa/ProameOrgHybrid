@@ -6,6 +6,7 @@
 //   ?checks=editor&hoje=...         Task 2: project editor (save, publish summary, types, photos, quota, guard, unpublish)
 //   ?checks=builder&hoje=...        Task 3: Inscrição tab form builder
 //   ?checks=public&hoje=...         Task 4: public Projetos list, project page, Termo stub
+//   ?checks=signup&hoje=...         Task 5: signup flow, review, consent, confirmation, preview
 // Returns { section, failures: string[] }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -684,6 +685,201 @@ async (page) => {
       }
       if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
       return { section: 'public', failures };
+    });
+  }
+
+  // ---------- section: signup (Task 5: signup flow, review, consent, confirmation, preview) ----------
+  if (section === 'signup') {
+    await installHelpers();
+    return await page.evaluate(async () => {
+      const { wait, txt, btn, dlg, setVal } = window.__h;
+      const failures = [];
+      const errors = [];
+      const origError = console.error;
+      console.error = (...a) => { errors.push(a.join(' ')); origError(...a); };
+      const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) failures.push(`${label}: got ${g}, want ${w}`); };
+      const go = async (h) => { location.hash = h; await wait(300); };
+      const q = (root = document) => txt(root.querySelector('.sf .q'));
+      const prog = (root = document) => txt(root.querySelector('.sf .progress-top'))?.match(/Pergunta \d+ de \d+/)?.[0];
+      const type = async (sel, v) => { setVal(sel, v); await wait(30); };
+      const cont = async (root = document) => { btn('Continuar', root).click(); await wait(120); };
+      try {
+        const s = await import('/v5/js/store.js');
+        const printed = [];
+        window.print = () => printed.push(1);
+
+        // Question screen
+        await go('#/projetos/bale/inscricao');
+        eq('progress 1/5', prog(), 'Pergunta 1 de 5');
+        eq('label is h1', document.querySelector('.sf .q')?.tagName, 'H1');
+        eq('q1 label', q(), 'Nome da criança');
+        eq('before note', !!document.querySelector('.sf-before'), true);
+        eq('required no Pular', btn('Pular') ?? null, null);
+        eq('back link', txt(document.querySelector('.back-link')), 'Balé infantil');
+        // required empty → error on Continuar
+        await cont();
+        eq('required error', txt(document.querySelector('#sf-q-bale-nome-e')), 'Responda esta pergunta para continuar.');
+        eq('still q1', prog(), 'Pergunta 1 de 5');
+        await type('#sf-q-bale-nome', 'Ana Souza');
+        await cont();
+        eq('progress 2/5', prog(), 'Pergunta 2 de 5');
+        eq('no before note on q2', document.querySelector('.sf-before'), null);
+        await type('#sf-q-bale-nasc', '2010-01-01');
+        await cont();
+        eq('age error', txt(document.querySelector('#sf-q-bale-nasc-e')), 'A idade aceita é de 6 a 12 anos.');
+        await type('#sf-q-bale-nasc', '2018-03-10');
+        await cont();
+        await type('#sf-q-bale-resp', 'Maria Souza');
+        // Voltar keeps answers
+        btn('Voltar').click(); await wait(120);
+        eq('back to q2', prog(), 'Pergunta 2 de 5');
+        eq('q2 kept', document.querySelector('#sf-q-bale-nasc')?.value, '2018-03-10');
+        await cont();
+        eq('q3 kept', document.querySelector('#sf-q-bale-resp')?.value, 'Maria Souza');
+        await cont();
+        // Phone: error on blur
+        eq('phone help', txt(document.querySelector('#sf-q-bale-tel-h')), 'Usamos para avisar sobre as aulas.');
+        const tel = document.querySelector('#sf-q-bale-tel');
+        eq('tel input type', tel?.type, 'tel');
+        await type('#sf-q-bale-tel', '1234');
+        tel.dispatchEvent(new Event('blur')); tel.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+        await wait(60);
+        eq('phone blur error', txt(document.querySelector('#sf-q-bale-tel-e')), 'Digite o telefone com DDD, só números.');
+        eq('phone aria-invalid', tel.getAttribute('aria-invalid'), 'true');
+        await cont();
+        eq('phone blocked', prog(), 'Pergunta 4 de 5');
+        await type('#sf-q-bale-tel', '61999991234');
+        await cont();
+        // Single, 2 short options → segmented
+        eq('turno seg', !!document.querySelector('.sf .seg[role="radiogroup"]'), true);
+        const radios = [...document.querySelectorAll('.sf .seg [role="radio"]')];
+        eq('turno options', radios.map(txt), ['Manhã', 'Tarde']);
+        radios[1].click(); await wait(60);
+        eq('tarde checked', document.querySelector('.sf .seg [data-v="Tarde"]')?.getAttribute('aria-checked'), 'true');
+        await cont();
+        // Review
+        eq('review title', q(), 'Confira antes de enviar');
+        const rows = () => [...document.querySelectorAll('.review li')];
+        eq('review labels', rows().map((r) => txt(r.querySelector('.k'))), ['Nome da criança', 'Data de nascimento da criança', 'Nome do responsável', 'Telefone do responsável', 'Turno preferido']);
+        eq('review turno', txt(rows()[4]?.querySelector('.v')), 'Tarde');
+        // Alterar → that question → Continuar returns to review
+        btn('Alterar Nome do responsável').click(); await wait(120);
+        eq('alterar goes to q3', prog(), 'Pergunta 3 de 5');
+        await type('#sf-q-bale-resp', 'Maria S. Souza');
+        await cont();
+        eq('back on review', q(), 'Confira antes de enviar');
+        eq('review edited', txt(rows()[2]?.querySelector('.v')), 'Maria S. Souza');
+        // Consent
+        const send = btn('Enviar inscrição');
+        eq('send disabled', send?.disabled, true);
+        eq('consent text', txt(document.querySelector('.sf-consent'))?.includes('versão 2026-11'), true);
+        const term = document.querySelector('.sf-term');
+        eq('term href', term?.getAttribute('href'), '#/termo');
+        eq('term target', term?.target, '_blank');
+        const cb = document.querySelector('#sf-consent');
+        cb.click(); await wait(60);
+        eq('send enabled', btn('Enviar inscrição')?.disabled, false);
+        btn('Enviar inscrição').click(); await wait(200);
+        // Confirmation
+        eq('done h1', txt(document.querySelector('.sf .t-h1')), 'Inscrição enviada');
+        eq('protocol', txt(document.querySelector('.protocol strong, .protocol b')), 'PRO-2026-0013');
+        const after = s.getProjects().find((p) => p.id === 'bale').signup.after ?? [];
+        if (after.length) eq('after steps', [...document.querySelectorAll('ol.steps li')].map(txt), after);
+        else eq('generic after', document.body.textContent.includes('A equipe vai analisar sua inscrição e entrar em contato.'), true);
+        btn('Salvar comprovante').click(); await wait(30);
+        eq('print called', printed.length, 1);
+        eq('home link', btn('Voltar ao início')?.getAttribute('href'), '#/');
+        // Stored
+        const sg = s.getSignups('bale');
+        eq('count 13', sg.length, 13);
+        const last = sg.find((x) => x.protocol === 'PRO-2026-0013');
+        eq('consent version', last?.consentVersion, '2026-11');
+        eq('stored answers', last?.answers?.['q-bale-resp'], 'Maria S. Souza');
+        eq('stored turno', last?.answers?.['q-bale-turno'], 'Tarde');
+
+        // Optional + 5 options + Outro (edit the seed via the store)
+        const fut = s.getProjects().find((p) => p.id === 'futsal');
+        fut.signup.open = true;
+        fut.signup.questions = [
+          { id: 'q-t-opt', kind: 'short', label: 'Apelido', help: '', required: false },
+          { id: 'q-t-five', kind: 'single', label: 'Dia preferido', help: '', required: true, options: ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta'], allowOther: false },
+          { id: 'q-t-multi', kind: 'multi', label: 'Como soube do projeto', help: '', required: true, options: ['Escola', 'Vizinhos'], allowOther: true },
+        ];
+        s.saveProject(fut);
+        await go('#/projetos/futsal/inscricao');
+        eq('optional label', document.querySelector('.sf-body')?.textContent.includes('Opcional'), true);
+        eq('Pular shown', !!btn('Pular'), true);
+        btn('Pular').click(); await wait(120);
+        eq('skipped to q2', prog(), 'Pergunta 2 de 3');
+        eq('five → radio rows', document.querySelectorAll('.sf .opts input[type="radio"]').length, 5);
+        eq('five no seg', document.querySelector('.sf .seg'), null);
+        document.querySelector('#sf-q-t-five-2').click(); await wait(40);
+        await cont();
+        eq('multi checkboxes', document.querySelectorAll('.sf .opts input[type="checkbox"]').length, 3);
+        eq('outro hidden', document.querySelector('.sf-other')?.hidden ?? true, true);
+        const boxes = [...document.querySelectorAll('.sf .opts label.check')];
+        const outro = boxes.find((b) => txt(b) === 'Outro');
+        outro?.querySelector('input').click(); await wait(60);
+        eq('outro shown', document.querySelector('.sf-other') && !document.querySelector('.sf-other').hidden, true);
+        await cont();
+        eq('outro empty error', txt(document.querySelector('#sf-q-t-multi-e')), 'Escreva qual é a outra opção.');
+        await type('#sf-q-t-multi-outro', 'Rádio');
+        await cont();
+        eq('futsal review', q(), 'Confira antes de enviar');
+        const frows = [...document.querySelectorAll('.review li')];
+        eq('skipped shows sem resposta', txt(frows[0]?.querySelector('.v')), 'Sem resposta');
+        eq('outro in review', txt(frows[2]?.querySelector('.v'))?.includes('Rádio'), true);
+
+        // Closed and full
+        await go('#/projetos/informatica/inscricao');
+        eq('informatica closed', txt(document.querySelector('.proj-closed strong')), 'Inscrições encerradas');
+        eq('informatica no form', document.querySelector('.sf'), null);
+        const bale = s.getProjects().find((p) => p.id === 'bale');
+        bale.signup.vacancies = 13;
+        s.saveProject(bale);
+        await go('#/projetos/bale/inscricao');
+        eq('bale full', txt(document.querySelector('.proj-closed strong')), 'Vagas preenchidas');
+        // Not found
+        for (const id of ['costura', 'nao-existe']) {
+          await go(`#/projetos/${id}/inscricao`);
+          eq(`${id} not found`, txt(document.querySelector('h1')), 'Projeto não encontrado');
+        }
+
+        // Preview in the editor: unsaved draft + new question, nothing saved
+        bale.signup.vacancies = 20;
+        s.saveProject(bale);
+        const before = { n: s.getSignups().length, projects: localStorage.getItem('proame-v5-projects') };
+        await go('#/admin/projetos/bale');
+        document.querySelector('#tab-inscricao').click(); await wait(150);
+        eq('preview row', !!btn('Ver como a família vê'), true);
+        btn('Ver como a família vê').click(); await wait(200);
+        const d = dlg();
+        eq('preview dialog', !!d, true);
+        eq('preview banner', txt(d?.querySelector('.sf-preview strong')), 'Prévia: nada é salvo');
+        eq('preview heading h3', d?.querySelector('.sf .q')?.tagName, 'H3');
+        eq('preview progress', prog(d), 'Pergunta 1 de 5');
+        // Walk through with valid answers
+        const fill = async (sel, v) => { const n = d.querySelector(sel); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); await wait(20); };
+        await fill('#sf-q-bale-nome', 'Teste'); await cont(d);
+        await fill('#sf-q-bale-nasc', '2018-01-01'); await cont(d);
+        await fill('#sf-q-bale-resp', 'Resp'); await cont(d);
+        await fill('#sf-q-bale-tel', '61999990000'); await cont(d);
+        d.querySelector('.seg [data-v="Manhã"]').click(); await wait(40); await cont(d);
+        d.querySelector('#sf-consent').click(); await wait(40);
+        btn('Enviar inscrição', d).click(); await wait(200);
+        eq('preview done', txt(d.querySelector('.t-h1')), 'Inscrição enviada');
+        eq('preview no protocol', d.querySelector('.protocol')?.textContent.includes('Na prévia não há protocolo'), true);
+        eq('preview signups unchanged', s.getSignups().length, before.n);
+        eq('preview projects unchanged', localStorage.getItem('proame-v5-projects'), before.projects);
+        btn('Voltar ao início', d).click(); await wait(200);
+        eq('preview closed', dlg(), null);
+      } catch (e) {
+        failures.push(`exception: ${e.message}`);
+      } finally {
+        console.error = origError;
+      }
+      if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
+      return { section: 'signup', failures };
     });
   }
 

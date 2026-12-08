@@ -111,11 +111,11 @@ export function getSignups(projectId) {
 }
 
 /** Stores a signup and returns it with its protocol: PRO-<year>-<next sequence, 4 digits>. */
-export function addSignup({ projectId, answers }) {
+export function addSignup({ projectId, answers, consentVersion }) {
   const all = getSignups();
   const year = today().slice(0, 4);
   const max = all.reduce((m, x) => Math.max(m, Number(String(x.protocol).split('-')[2]) || 0), 0);
-  const signup = { protocol: `PRO-${year}-${String(max + 1).padStart(4, '0')}`, projectId, createdOn: today(), answers };
+  const signup = { protocol: `PRO-${year}-${String(max + 1).padStart(4, '0')}`, projectId, createdOn: today(), answers, consentVersion };
   all.push(signup);
   localStorage.setItem(KEYS.signups, JSON.stringify(all));
   notify();

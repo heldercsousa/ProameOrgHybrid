@@ -5,6 +5,7 @@ import { getProjects, saveProject, getTypes, addType, signupCount, today } from 
 import { projectState, adminChip, validateForPublish } from '../projects.js';
 import { icon, openDialog, confirmDialog, toast } from '../ui.js';
 import { renderInscricaoTab } from './form-builder.js';
+import { renderSignupFlow } from './inscricao.js';
 
 const MAX_PHOTOS = 6;
 
@@ -73,6 +74,7 @@ function render(main, params) {
   main.replaceChildren(wrap);
 
   function changed() {
+    drawPreviewRow();
     publishErrors = [];
     drawNotes();
     drawBadges();
@@ -515,6 +517,28 @@ function render(main, params) {
     after('Projeto tirado do site');
   }
 
+  // ---------- preview ("Ver como a família vê") ----------
+  const previewRow = el('div', 'ed-preview');
+  function drawPreviewRow() {
+    const s = draft.signup ?? {};
+    previewRow.hidden = !(s.open && (s.questions ?? []).length);
+    if (previewRow.childElementCount) return;
+    // <!-- MudButton Variant.Outlined StartIcon=Visibility → IDialogService.ShowAsync<SignupFlow>(FullScreen on phones) -->
+    const b = el('button', 'btn btn--outlined');
+    b.type = 'button';
+    b.innerHTML = icon('eye');
+    b.append('Ver como a família vê');
+    b.addEventListener('click', openPreview);
+    previewRow.append(b, el('span', 'help', 'Abre o formulário como no site, com as mudanças ainda não salvas. Nada é salvo.'));
+  }
+  function openPreview() {
+    const box = el('div');
+    let dlg;
+    dlg = openDialog({ title: 'Ver como a família vê', body: box, actions: [{ label: 'Fechar' }], className: 'dialog--full dialog--flow' });
+    renderSignupFlow(box, structuredClone(draft), { preview: true, onExit: () => dlg.close() });
+    box.querySelector('.q')?.focus();
+  }
+
   // ---------- mount ----------
   const head = drawHead();
   // <!-- Mobile: bottom action bar (MudAppBar Bottom) repeating the head actions -->
@@ -522,7 +546,10 @@ function render(main, params) {
   bar.append(...actionButtons());
   wrap.append(head, notes, tabsBar, panels.projeto, panels.inscricao, bar);
   drawProjeto();
-  renderInscricaoTab(panels.inscricao, draft, changed);
+  const builderBox = el('div');
+  panels.inscricao.append(previewRow, builderBox);
+  drawPreviewRow();
+  renderInscricaoTab(builderBox, draft, changed);
   selectTab(tab);
   drawBadges();
 }
