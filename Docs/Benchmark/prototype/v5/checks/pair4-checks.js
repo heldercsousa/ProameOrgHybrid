@@ -351,5 +351,84 @@ async (page) => {
     return { section: 'oferta', failures: a };
   }
 
+  // ---------- section: colaborar-admin ----------
+  if (section === 'colaborar-admin') {
+    await installHelpers();
+    const a = await page.evaluate(async () => {
+      const { wait, txt, btn, snack, setVal } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      try {
+        const s = await import('/v5/js/store.js');
+        location.hash = '#/admin/ofertas/pagina';
+        await wait(300);
+        const cards = () => [...document.querySelectorAll('.main .type-card')];
+        const sw = (i) => cards()[i]?.querySelector('[role=switch]');
+        const errs = () => [...document.querySelectorAll('.main .err')].map(txt);
+        eq('h1', txt(document.querySelector('.main h1')), 'Página Colaborar');
+        eq('back', document.querySelector('.main a.back-link')?.getAttribute('href'), '#/admin/ofertas');
+        eq('nav current', document.querySelector('.side .nav-i[href="#/admin/ofertas"]')?.getAttribute('aria-current'), 'page');
+        eq('intro', document.querySelector('#c-intro')?.value, 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
+        eq('cards', cards().length, 4);
+        eq('card 0 name', cards()[0]?.querySelector('input')?.value, 'Doação em dinheiro');
+        eq('card 0 desc', cards()[0]?.querySelectorAll('input')[1]?.value, 'Pix ou depósito, qualquer valor.');
+        eq('switch on', sw(0)?.getAttribute('aria-checked'), 'true');
+        eq('pix', document.querySelector('#c-pix')?.value.startsWith('Chave Pix'), true);
+        eq('pix help', txt(document.querySelector('#c-pix-help')), 'Aparece quando a pessoa escolhe Doação em dinheiro. Deixe vazio para não mostrar.');
+
+        // hide all → error, nothing saved
+        for (let i = 0; i < 4; i++) { sw(i).click(); await wait(30); }
+        eq('all off', [0, 1, 2, 3].map((i) => sw(i)?.getAttribute('aria-checked')), ['false', 'false', 'false', 'false']);
+        btn('Salvar')?.click();
+        await wait(150);
+        eq('all hidden err', errs(), ['Deixe pelo menos um tipo de ajuda visível no site.']);
+        eq('nothing saved', s.getColaborarPage().types.every((t) => t.shown), true);
+        for (let i = 0; i < 3; i++) { sw(i).click(); await wait(30); }
+
+        // hide Formação + edit intro + save → stored
+        setVal('#c-intro', 'Ajude o PROAME.');
+        btn('Salvar')?.click();
+        await wait(150);
+        const saved = s.getColaborarPage();
+        eq('intro saved', saved.intro, 'Ajude o PROAME.');
+        eq('formacao hidden', saved.types.find((t) => t.id === 'formacao')?.shown, false);
+        eq('others shown', saved.types.filter((t) => t.shown).length, 3);
+        eq('snack', snack(), 'Página Colaborar salva');
+        eq('snack link', !![...document.querySelectorAll('#snackbar button')].find((b) => txt(b) === 'Ver no site'), true);
+        eq('no errs', errs(), []);
+
+        // add type with empty name → error next to it; focus moves there
+        btn('Adicionar tipo')?.click();
+        await wait(100);
+        eq('5 cards', cards().length, 5);
+        eq('new shown', sw(4)?.getAttribute('aria-checked'), 'true');
+        eq('focus new name', document.activeElement === cards()[4]?.querySelector('input'), true);
+        btn('Salvar')?.click();
+        await wait(150);
+        eq('empty name err', errs(), ['Dê um nome a este tipo.']);
+        eq('err invalid', cards()[4]?.querySelector('input')?.getAttribute('aria-invalid'), 'true');
+        eq('not saved', s.getColaborarPage().types.length, 4);
+
+        // escaping: label typed as html stays text
+        setVal(`#${cards()[4].querySelector('input').id}`, '<img src=x onerror="window.__xss=1">');
+        btn('Salvar')?.click();
+        await wait(150);
+        const t5 = s.getColaborarPage().types[4];
+        eq('xss saved', t5?.label, '<img src=x onerror="window.__xss=1">');
+        eq('new id', t5?.id, 'tipo-1');
+        eq('xss no img', document.querySelectorAll('.main img').length, 0);
+        eq('xss not run', window.__xss, undefined);
+
+        // external change redraws when not dirty
+        s.saveColaborarPage({ ...s.getColaborarPage(), intro: 'Outra' });
+        await wait(150);
+        eq('redraw', document.querySelector('#c-intro')?.value, 'Outra');
+        s.resetToSeed();
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    });
+    return { section: 'colaborar-admin', failures: a };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }

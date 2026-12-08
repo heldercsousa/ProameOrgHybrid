@@ -75,7 +75,9 @@ function verSite() {
 }
 
 /** Builds the admin chrome around `current` and returns the `.main` outlet. */
-export function renderAdminShell(app, current) {
+export function renderAdminShell(app, path) {
+  // Sub-pages (e.g. #/admin/ofertas/pagina) highlight the nav item that owns them.
+  const current = GROUPS.flatMap((g) => g.items.map(([h]) => h)).find((h) => path === h || path.startsWith(`${h}/`)) ?? path;
   const shell = document.createElement('div');
   shell.className = 'shell adm';
 
