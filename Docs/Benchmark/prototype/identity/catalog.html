@@ -230,6 +230,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .check input { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--mud-palette-lines-inputs); border-radius: 6px; display: grid; place-content: center; cursor: pointer; background: var(--mud-palette-surface); }
 .check input:checked { background: var(--mud-palette-primary); border-color: var(--mud-palette-primary); }
 .check input:checked::after { content: ""; width: 12px; height: 7px; border-left: 3px solid var(--mud-palette-primary-text); border-bottom: 3px solid var(--mud-palette-primary-text); transform: translateY(-2px) rotate(-45deg); }
+.check:has(input:focus-visible) { outline: 3px solid var(--pro-focus); outline-offset: 2px; border-radius: var(--r-sm, 4px); }
 
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
 .tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 120px; padding: 16px; text-align: left; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-card); background: var(--mud-palette-surface); cursor: pointer; font-weight: 700; line-height: 1.25; }
@@ -317,6 +318,13 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .row-link .txt { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .row-link .ttl { font-weight: 700; }
 .row-link .ico-end { color: var(--mud-palette-text-secondary); }
+/* content pages (Quem somos / O que realizamos) */
+.pg-img { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.pg-img .ph, .pg-img img { width: 100%; border-radius: var(--r-card); }
+.pg-img figcaption { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.svc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+.svc li { padding: 16px; border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-card); background: var(--mud-palette-surface); }
+.svc .t-h3 { margin: 0 0 4px; }
 .mission { padding: 20px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
 .mission a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
 .progress-top { display: flex; flex-direction: column; gap: 8px; }
@@ -923,6 +931,32 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
           </nav>
         </div>
         <figcaption><strong>Início</strong>A faixa verde do logo é o único elemento ousado. Vagas abertas vêm antes da missão; um projeto em destaque, os outros em lista.</figcaption>
+      </figure>
+
+      <!-- Content page -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME"></div>
+          <div class="p-body">
+            <!-- MudText Typo.h1 -->
+            <p class="t-h1" style="font-size:2.25rem;margin:0">O que realizamos</p>
+            <!-- MudText Typo.body1 -->
+            <p>Atendemos famílias de Gama com cursos, esporte e apoio no dia a dia.</p>
+            <!-- MudImage + figure/figcaption -->
+            <figure class="pg-img"><div class="ph ph--b" role="img" aria-label="Crianças na aula de balé"></div><figcaption>Aula de balé no salão do PROAME.</figcaption></figure>
+            <!-- MudText Typo.h2 -->
+            <p class="t-h2" style="margin:0">Nossos serviços</p>
+            <!-- MudGrid + MudCard Outlined (h3 + text) -->
+            <ul class="svc">
+              <li><p class="t-h3">Cursos</p><p>Informática, costura e reforço escolar.</p></li>
+              <li><p class="t-h3">Esporte e dança</p><p>Futebol de base e balé para crianças.</p></li>
+              <li><p class="t-h3">Apoio às famílias</p><p>Cesta básica e orientação social.</p></li>
+            </ul>
+            <!-- MudButton Variant.Filled Href -->
+            <a class="btn btn--filled" href="#telas">Ver projetos</a>
+          </div>
+        </div>
+        <figcaption><strong>Quem somos / O que realizamos</strong>Páginas montadas em blocos pelo admin: título, texto, imagem com legenda, lista de itens e botão. Uma lista sem título antes usa h2 nos itens; depois de um título, h3.</figcaption>
       </figure>
 
       <!-- Project -->
