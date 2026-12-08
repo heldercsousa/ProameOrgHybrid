@@ -589,6 +589,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Painel admin</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Cartões de números</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> “Hoje”: lista do que precisa ser feito, com o botão da ação</td><td data-k="Por quê">A equipe quer saber o que fazer, não quantos registros existem.</td></tr>
         <tr><td>Editor de projeto</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Etapas com Anterior/Próximo, campos travados, regra “telefone ou e-mail”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Duas abas (Projeto, Inscrição), cartões de pergunta, “Adicionar pergunta” com Prontas e Do seu jeito, botão “Ver como a família vê”</td><td data-k="Por quê">A equipe monta qualquer formulário, sem campo obrigatório imposto, e confere como a família vai ver antes de publicar.</td></tr>
         <tr><td>Páginas</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Caixa de texto grande</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Blocos: faixa, título, texto, imagem, botão, lista, projetos abertos</td><td data-k="Por quê">A equipe muda a página sem quebrar o layout e sem saber código.</td></tr>
+        <tr><td>Equipe e ajustes</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Entrar, Configurações e Administradores</td><td data-k="Agora"><span class="verdict verdict--keep">Mantém</span> Mesmos campos, linhas e janela de confirmação do catálogo; tela de entrar sem menu</td><td data-k="Por quê">Telas raras não precisam de peças novas.</td></tr>
         <tr><td>Dados pessoais</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Versão do termo, CadÚnico mascarado, aviso na exportação</td><td data-k="Agora"><span class="verdict verdict--keep">Mantém</span> Igual, com o termo na tela de revisão</td><td data-k="Por quê">Já atendia à LGPD e ao projeto.</td></tr>
         <tr><td>Colaborar</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Campo único “telefone ou e-mail”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Telefone e e-mail (opcional) separados</td><td data-k="Por quê">Cada campo tem um teclado e uma checagem próprios, e a equipe sempre tem um telefone para combinar a ajuda.</td></tr>
       </tbody>
@@ -1094,6 +1095,23 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       <p class="muted">A equipe do PROAME precisa resolver as coisas sozinha. O painel mostra o que fazer hoje, o editor mostra o resultado enquanto se edita, e as páginas são montadas com blocos. Reduza a janela para ver as versões de celular.</p>
     </div>
 
+    <!-- Sign-in -->
+    <div class="screens" style="margin-bottom:48px">
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME"><span class="grow"></span><button class="btn btn--icon" type="button" aria-label="Usar tema escuro"><svg class="ico"><use href="#i-moon"/></svg></button></div>
+          <div class="p-body">
+            <p class="t-h2" style="margin:0">Entrar</p>
+            <p class="muted" style="margin:0">Área da equipe do PROAME.</p>
+            <div class="field"><label for="l-mail">E-mail</label><input class="input" id="l-mail" type="email" autocomplete="username" value="maria@proame.org"></div>
+            <div class="field"><label for="l-pw">Senha</label><input class="input" id="l-pw" type="password" autocomplete="current-password" aria-invalid="true" aria-describedby="l-pw-e"><span class="err" id="l-pw-e"><svg class="ico"><use href="#i-err"/></svg>Informe sua senha.</span></div>
+            <button class="btn btn--filled" type="button">Entrar</button>
+            <a class="btn btn--text" href="#admin" style="align-self:flex-start"><svg class="ico"><use href="#i-back"/></svg>Voltar ao site</a>
+          </div>
+        </div>
+        <figcaption><strong>Entrar</strong>Só e-mail e senha, sem menu. Erros ficam abaixo do campo; e-mail ou senha errados recebem uma mensagem única, que não diz qual dos dois errou. <code>MudCard, MudTextField InputType.Password, MudButton</code></figcaption>
+      </figure>
+    </div>
     <!-- Today -->
     <figure class="wide-fig">
       <div class="desk">

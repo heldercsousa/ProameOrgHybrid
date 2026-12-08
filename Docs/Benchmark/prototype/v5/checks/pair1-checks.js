@@ -160,12 +160,12 @@ async (page) => {
     if (!t.link || t.link.t !== 'Ver' || t.link.h !== '#/x' || !t.link.cls.includes('btn--text')) failures.push(`toast: link ${JSON.stringify(t.link)}`);
     if (!t.polite) failures.push('toast: not inside aria-live=polite');
 
-    // Router: unknown hash → #/transparencia, h1 focused, title set
+    // Router: unknown hash → #/inicio, h1 focused, title set
     await page.evaluate(async () => {
       const rt = await import('/v5/js/router.js');
       rt.addRoute('#/chk-a', (o) => { o.innerHTML = '<h1 tabindex="-1">Página A</h1>'; }, 'admin');
-      if (!document.querySelector('h1') || location.hash !== '#/transparencia') {
-        rt.addRoute('#/transparencia', (o) => { o.innerHTML = '<h1 tabindex="-1">Transparência</h1>'; }, 'public');
+      if (!document.querySelector('h1') || location.hash !== '#/inicio') {
+        rt.addRoute('#/inicio', (o) => { o.innerHTML = '<h1 tabindex="-1">Início</h1>'; }, 'public');
       }
       location.hash = '#/chk-a';
     });
@@ -178,7 +178,7 @@ async (page) => {
       h1: (document.querySelector('h1') || {}).textContent,
       title: document.title,
     }));
-    if (rr.hash !== '#/transparencia') failures.push(`router: unknown hash → ${rr.hash}`);
+    if (rr.hash !== '#/inicio') failures.push(`router: unknown hash → ${rr.hash}`);
     if (rr.focus !== 'H1') failures.push(`router: focus on ${rr.focus}, want H1`);
     if (rr.title !== `${(rr.h1 || '').trim()} · PROAME`) failures.push(`router: title ${JSON.stringify(rr.title)}`);
 
@@ -264,12 +264,8 @@ async (page) => {
     if (await shown('.bnav')) failures.push('public 1280: bottom nav visible');
     if (!(await shown('.pub-top'))) failures.push('public 1280: top bar hidden');
 
-    // #/termo left this list in pair 2 Task 4 (real page; covered by pair2 `public`).
-    for (const h of ['#/acessibilidade']) {
-      await go(h, 1280);
-      const s = await page.evaluate(() => ({ pub: !!document.querySelector('.pub-top'), stub: !!document.querySelector('main .empty') }));
-      if (!s.pub || !s.stub) failures.push(`${h}: stub in public shell missing (pub=${s.pub}, stub=${s.stub})`);
-    }
+    // #/termo left this list in pair 2 Task 4 and #/acessibilidade in pair 6 Task 6 (real pages;
+    // covered by pair2 `public` and pair6 `publico6`). No stub routes remain.
 
     // Theme toggle persists
     const t0 = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));

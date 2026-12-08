@@ -157,6 +157,8 @@ A fresh review checks the plan against project rules before building.
 5. **Admin access before pair 6:** the admin area is open (no gate) until login is built in pair 6.
 6. **Reset:** "Restaurar dados de exemplo" in the admin menu, plus `?reset=1`, puts the seed data back.
 
+7. **Pair 6 screen rules (Claude, 2026-12-08; Helder may override):** the spec named only the screens, so the rules live in `plan-pair-6.md § Global Constraints`, which is authoritative for this pair. In short: a prototype sign-in (a listed admin e-mail plus any password, one generic error) and a session gate on every admin route, with `volta` limited to `#/admin/` paths. Administradores: name plus a unique, valid e-mail; no self-removal; removal is confirmed in a dialog. Configurações: the edital cap is a whole number of MB from 1 to 50. The "Hoje" panel lists new inscrições, unanswered ofertas, draft editais and deadlines within 7 days, plus vacancy meters. Acessibilidade has three sections. The Termo gets six sections of marked placeholder text, version `2026-11`.
+
 ## 9. Left to the builder
 
 - File split inside `v5/` (one `index.html` with inline CSS and hash routes, plus JS modules, is the expected shape).

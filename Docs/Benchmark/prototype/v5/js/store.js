@@ -12,8 +12,11 @@ const KEYS = {
   editais: 'proame-v5-editais', settings: 'proame-v5-settings',
   projects: 'proame-v5-projects', types: 'proame-v5-types', signups: 'proame-v5-signups', signupSeq: 'proame-v5-signup-seq',
   offers: 'proame-v5-offers', offerSeq: 'proame-v5-offer-seq', colaborar: 'proame-v5-colaborar',
-  pages: 'proame-v5-pages',
+  pages: 'proame-v5-pages', admins: 'proame-v5-admins',
 };
+
+/** sessionStorage key holding the signed-in admin id (closing the tab signs out). */
+const SESSION = 'proame-v5-session';
 
 const SAMPLE = { fileName: 'edital-exemplo.pdf', size: 643, sha256: '4ce1003b2501471bf7185ac12019439350af86fbff246cf2422e11a7ffb04ed6' };
 
@@ -32,6 +35,11 @@ function seedEditais() {
 }
 
 const seedSettings = () => ({ editalMaxMb: 10 });
+
+const seedAdmins = () => [
+  { id: 'adm-1', name: 'Maria Aparecida', email: 'maria@proame.org' },
+  { id: 'adm-2', name: 'João Pedro', email: 'joao@proame.org' },
+];
 
 const listeners = [];
 const notify = () => listeners.forEach((fn) => fn());
@@ -73,6 +81,41 @@ export function saveEditais(list) {
 export function getSettings() {
   return load(KEYS.settings, seedSettings, (v) => v && typeof v.editalMaxMb === 'number' && v.editalMaxMb > 0);
 }
+
+/** Settings already validated by admin-rules.js `validateSettings`. */
+export function saveSettings(settings) {
+  localStorage.setItem(KEYS.settings, JSON.stringify({ ...getSettings(), ...settings }));
+  notify();
+}
+
+const validAdmins = (v) => Array.isArray(v) && v.length > 0
+  && v.every((a) => a && typeof a.id === 'string' && typeof a.name === 'string' && typeof a.email === 'string');
+export const getAdmins = () => load(KEYS.admins, seedAdmins, validAdmins);
+
+export function saveAdmins(list) {
+  localStorage.setItem(KEYS.admins, JSON.stringify(list));
+  notify();
+}
+
+/** Adds an admin already validated by `validateAdmin`; returns it with the next `adm-N` id. */
+export function addAdmin({ name, email }) {
+  const list = getAdmins();
+  const high = list.reduce((m, a) => Math.max(m, Number(a.id.replace('adm-', '')) || 0), 0);
+  const admin = { id: `adm-${high + 1}`, name, email };
+  saveAdmins([...list, admin]);
+  return admin;
+}
+
+export const removeAdmin = (id) => saveAdmins(getAdmins().filter((a) => a.id !== id));
+
+/** The signed-in admin, or null (no session, or the admin was removed). Final code: ASP.NET Core Identity cookie. */
+export function getSession() {
+  const id = sessionStorage.getItem(SESSION);
+  return id ? getAdmins().find((a) => a.id === id) ?? null : null;
+}
+
+export const signIn = (id) => sessionStorage.setItem(SESSION, id);
+export const signOut = () => sessionStorage.removeItem(SESSION);
 
 export function getProjects() {
   return load(KEYS.projects, seedProjects, Array.isArray);
@@ -223,6 +266,7 @@ export function resetToSeed() {
   localStorage.setItem(KEYS.offerSeq, String(seedOffers().length));
   localStorage.setItem(KEYS.colaborar, JSON.stringify(seedColaborarPage()));
   localStorage.setItem(KEYS.pages, JSON.stringify(seedPages()));
+  localStorage.setItem(KEYS.admins, JSON.stringify(seedAdmins()));
   notify();
 }
 
