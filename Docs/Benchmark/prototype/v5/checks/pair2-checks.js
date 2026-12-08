@@ -5,6 +5,7 @@
 //   ?checks=admin-list&hoje=...     Task 2: admin Projetos list
 //   ?checks=editor&hoje=...         Task 2: project editor (save, publish summary, types, photos, quota, guard, unpublish)
 //   ?checks=builder&hoje=...        Task 3: Inscrição tab form builder
+//   ?checks=public&hoje=...         Task 4: public Projetos list, project page, Termo stub
 // Returns { section, failures: string[] }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -568,6 +569,121 @@ async (page) => {
       }
       if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
       return { section: 'builder', failures };
+    });
+  }
+
+  // ---------- section: public (Task 4: public Projetos list, project page, Termo stub) ----------
+  if (section === 'public') {
+    await installHelpers();
+    return await page.evaluate(async () => {
+      const { wait, txt, btn } = window.__h;
+      const failures = [];
+      const errors = [];
+      const origError = console.error;
+      console.error = (...a) => { errors.push(a.join(' ')); origError(...a); };
+      const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) failures.push(`${label}: got ${g}, want ${w}`); };
+      const go = async (h) => { location.hash = h; await wait(300); };
+      try {
+        const s = await import('/v5/js/store.js');
+        // List
+        await go('#/projetos');
+        eq('list h1', txt(document.querySelector('h1')), 'Projetos');
+        const cards = () => [...document.querySelectorAll('.pcard')].filter((c) => c.offsetParent !== null);
+        const ttl = (c) => txt(c.querySelector('.pcard-t'));
+        eq('card titles', cards().map(ttl), ['Balé infantil', 'Futsal na quadra', 'Informática básica']);
+        eq('oficina absent', document.body.textContent.includes('Oficina de costura'), false);
+        const done = document.querySelector('#ja-realizados');
+        eq('ja realizados heading', txt(done?.querySelector('h2')), 'Já realizados');
+        eq('reforco under ja realizados', txt(done?.querySelector('.row-link .ttl')), 'Reforço escolar 2025');
+        eq('every card cover alt', cards().every((c) => c.querySelector('img')?.alt?.length > 0), true);
+        const card = (t) => cards().find((c) => ttl(c) === t);
+        eq('bale chip', txt(card('Balé infantil')?.querySelector('.chip')), 'Inscrições abertas');
+        eq('bale vagas', txt(card('Balé infantil')?.querySelector('.pcard-v')), '8 de 20 vagas livres');
+        eq('futsal no vagas line', card('Futsal na quadra')?.querySelector('.pcard-v'), null);
+        eq('informatica chip', txt(card('Informática básica')?.querySelector('.chip')), 'Inscrições encerradas');
+        eq('bale card href', card('Balé infantil')?.querySelector('a')?.getAttribute('href'), '#/projetos/bale');
+        const chips = [...document.querySelectorAll('.filters button')];
+        eq('filter chips', chips.map(txt), ['Todos', 'Dança', 'Esporte', 'Curso']);
+        eq('todos pressed', chips[0]?.getAttribute('aria-pressed'), 'true');
+        chips.find((c) => txt(c) === 'Esporte')?.click();
+        await wait(100);
+        eq('filter esporte', cards().map(ttl), ['Futsal na quadra']);
+        eq('esporte pressed', document.querySelector('.filters button[aria-pressed="true"]')?.textContent.trim(), 'Esporte');
+        [...document.querySelectorAll('.filters button')].find((c) => txt(c) === 'Todos')?.click();
+        await wait(100);
+        eq('filter todos', cards().length, 3);
+
+        // Balé page
+        await go('#/projetos/bale');
+        eq('bale h1', txt(document.querySelector('h1')), 'Balé infantil');
+        eq('bale page chip', txt(document.querySelector('.proj .chip')), 'Inscrições abertas');
+        eq('bale cover alt', document.querySelector('.proj-cover')?.alt, 'Meninas de collant rosa fazendo alongamento na barra');
+        eq('bale description', document.querySelector('.proj-desc')?.textContent.startsWith('Aulas de balé clássico'), true);
+        eq('bale facts', [...document.querySelectorAll('.proj .facts .k')].map(txt), ['Quando', 'Onde', 'Para quem', 'Inscrições até']);
+        eq('bale deadline', txt([...document.querySelectorAll('.proj .facts li')][3]?.querySelector('.v')), '20 de dezembro de 2026');
+        eq('bale meter', txt(document.querySelector('.proj .meter-txt strong')), 'Restam 8 vagas');
+        eq('bale meter value', document.querySelector('.proj [role="meter"]')?.getAttribute('aria-valuenow'), '12');
+        eq('bale before note', document.querySelector('.proj .note')?.textContent.includes('A inscrição é feita pelo responsável'), true);
+        eq('bale gallery', [...document.querySelectorAll('.gallery img')].map((i) => i.alt), ['Turma de balé em roda no salão do PROAME']);
+        const cta = btn('Quero me inscrever');
+        eq('bale cta href', cta?.getAttribute('href'), '#/projetos/bale/inscricao');
+        eq('bale cta in sticky', !!cta?.closest('.p-sticky'), true);
+
+        // Futsal: facts only when filled, no meter, no gallery
+        await go('#/projetos/futsal');
+        eq('futsal facts', [...document.querySelectorAll('.proj .facts .k')].map(txt), ['Quando', 'Onde', 'Para quem']);
+        eq('futsal no meter', document.querySelector('.proj .meter'), null);
+        eq('futsal no gallery', document.querySelector('.gallery'), null);
+        eq('futsal cta', !!btn('Quero me inscrever'), true);
+
+        // Closed
+        await go('#/projetos/informatica');
+        eq('informatica notice', txt(document.querySelector('.proj-closed strong')), 'Inscrições encerradas');
+        eq('informatica no cta', btn('Quero me inscrever') ?? null, null);
+
+        // Full
+        const bale = s.getProjects().find((p) => p.id === 'bale');
+        bale.signup.vacancies = 12;
+        s.saveProject(bale);
+        await go('#/projetos/futsal');
+        await go('#/projetos/bale');
+        eq('full notice', txt(document.querySelector('.proj-closed strong')), 'Vagas preenchidas');
+        eq('full chip', txt(document.querySelector('.proj .chip')), 'Vagas preenchidas');
+        eq('full no cta', btn('Quero me inscrever') ?? null, null);
+        eq('full no meter', document.querySelector('.proj .meter'), null);
+
+        // Signups off
+        const fut = s.getProjects().find((p) => p.id === 'futsal');
+        fut.signup.open = false;
+        s.saveProject(fut);
+        await go('#/projetos/bale');
+        await go('#/projetos/futsal');
+        eq('off no cta', btn('Quero me inscrever') ?? null, null);
+        eq('off no notice', document.querySelector('.proj-closed'), null);
+        eq('off no chip', document.querySelector('.proj .chip'), null);
+
+        // Not found: unknown and draft
+        for (const id of ['nao-existe', 'costura']) {
+          await go(`#/projetos/${id}`);
+          eq(`${id} h1`, txt(document.querySelector('h1')), 'Projeto não encontrado');
+          const back = [...document.querySelectorAll('a')].find((a) => txt(a) === 'Ver todos os projetos');
+          eq(`${id} back href`, back?.getAttribute('href'), '#/projetos');
+          eq(`${id} no draft content`, document.body.textContent.includes('Costura básica'), false);
+        }
+
+        // Termo
+        await go('#/termo');
+        eq('termo h1', txt(document.querySelector('h1')), 'Termo de privacidade');
+        eq('termo version', document.body.textContent.includes('Versão 2026-11'), true);
+        eq('termo placeholder', !!document.querySelector('main .note'), true);
+        eq('termo not stub', document.body.textContent.includes('Em construção'), false);
+      } catch (e) {
+        failures.push(`exception: ${e.message}`);
+      } finally {
+        console.error = origError;
+      }
+      if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
+      return { section: 'public', failures };
     });
   }
 

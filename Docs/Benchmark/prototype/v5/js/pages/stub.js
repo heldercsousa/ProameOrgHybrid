@@ -19,10 +19,8 @@ const ADMIN = [
 ];
 const PUBLIC = [
   ['#/inicio', 'Início'],
-  ['#/projetos', 'Projetos'],
   ['#/colaborar', 'Como posso colaborar'],
   ['#/acessibilidade', 'Acessibilidade'],
-  ['#/termo', 'Termo de privacidade'],
 ];
 
 for (const [hash, title] of ADMIN) addRoute(hash, (m) => renderStub(m, title), 'admin');

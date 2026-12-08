@@ -431,6 +431,39 @@ main:focus { outline: none; }
 .copy-opt .txt span { display: block; }
 .copy-preview ul { margin: 4px 0 0; padding-left: 20px; }
 
+/* ---------- public projetos + project page ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { min-height: 48px; padding: 0 16px; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-pill); background: transparent; color: var(--mud-palette-text-primary); font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.filters button .ico { display: none; width: 18px; height: 18px; }
+.filters button[aria-pressed="true"] { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); border-color: transparent; }
+.filters button[aria-pressed="true"] .ico { display: inline-block; }
+.pgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.pcard { min-width: 0; }
+.pcard-a { display: flex; flex-direction: column; height: 100%; border-radius: var(--r-card); background: var(--mud-palette-background-gray); color: inherit; text-decoration: none; overflow: hidden; }
+.pcard-a:hover .pcard-t { text-decoration: underline; }
+.pcard-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.pcard-b { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 20px 20px; min-width: 0; }
+.pcard-t { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; line-height: 1.15; overflow-wrap: anywhere; }
+.pcard-v { font-weight: 700; }
+.past { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.past .thumb { object-fit: cover; }
+.row-link .ttl { overflow-wrap: anywhere; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; align-self: flex-start; color: var(--mud-palette-text-primary); font-weight: 700; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+.proj { display: flex; flex-direction: column; gap: 24px; }
+.proj-cover { display: block; width: 100%; max-height: 480px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-sheet); }
+.proj-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; align-items: start; }
+.proj-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+.proj-head .t-h1 { overflow-wrap: anywhere; }
+.proj-desc { font-size: 1.125rem; }
+.proj-side { display: flex; flex-direction: column; gap: 20px; padding: 20px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); min-width: 0; }
+.proj-side .note { background: var(--mud-palette-surface); }
+.proj-side .p-sticky { padding: 0; border: 0; background: transparent; }
+.proj-closed { align-items: flex-start; }
+.proj-closed .ico { color: var(--mud-palette-text-secondary); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-card); }
+
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .ed-grid { grid-template-columns: 1fr; }
@@ -459,6 +492,11 @@ main:focus { outline: none; }
   .ed-bar { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 80px; z-index: 35; padding: 8px 16px; background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
   .ed-bar > .btn { flex: 1; }
   .field-pair { grid-template-columns: 1fr; }
+  .pgrid { grid-template-columns: 1fr; }
+  .proj-grid { grid-template-columns: 1fr; gap: 20px; }
+  .proj-cover { border-radius: var(--r-card); }
+  .proj:has(.p-sticky) { padding-bottom: 80px; }
+  .proj-side .p-sticky { position: fixed; left: 0; right: 0; bottom: 80px; z-index: 35; padding: 8px 16px; background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
   .scrim .dialog--full { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; }
   .scrim:has(.dialog--full) { padding: 0; }
 }
