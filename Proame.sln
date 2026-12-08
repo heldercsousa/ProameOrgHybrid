@@ -1,5 +1,5 @@
-
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿
+Microsoft VisuMicrosoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -573,6 +573,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A
 		Docs\Benchmark\prototype\v5\js\pages\admin-ofertas.js = Docs\Benchmark\prototype\v5\js\pages\admin-ofertas.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-oferta.js = Docs\Benchmark\prototype\v5\js\pages\admin-oferta.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-colaborar.js = Docs\Benchmark\prototype\v5\js\pages\admin-colaborar.js
+		Docs\Benchmark\prototype\v5\js\pages\admin-paginas.js = Docs\Benchmark\prototype\v5\js\pages\admin-paginas.js
 		Docs\Benchmark\prototype\v5\js\pages\colaborar.js = Docs\Benchmark\prototype\v5\js\pages\colaborar.js
 	EndProjectSection
 EndProject
@@ -796,4 +797,5 @@ Global
 		{D5729810-12D3-59CE-A71B-8B4B859A42EB} = {E42AB419-7AFE-5077-AA65-0807DEC33B3A}
 		{A7B54D9A-3AAC-5BD3-A403-0D726A7F4013} = {D5729810-12D3-59CE-A71B-8B4B859A42EB}
 	EndGlobalSection
+EndGlobal
 EndGlobal
