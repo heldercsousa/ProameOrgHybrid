@@ -78,6 +78,9 @@ export function seedSignups() {
     protocol: `PRO-2026-${String(i + 1).padStart(4, '0')}`,
     projectId: 'bale',
     createdOn: `2026-11-${String(10 + i).padStart(2, '0')}`,
+    consentVersion: '2026-11',
+    status: i >= 9 ? 'nova' : i === 6 ? 'espera' : 'aprovada',
+    note: i === 4 ? 'Mãe pediu turma da manhã. Confirmar em fevereiro.' : '',
     answers: {
       'q-bale-nome': `${name} Souza`,
       'q-bale-nasc': `${2015 + (i % 5)}-0${1 + (i % 9)}-15`,
