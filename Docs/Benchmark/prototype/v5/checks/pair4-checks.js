@@ -236,5 +236,120 @@ async (page) => {
     return { section: 'ofertas', failures: [...a, ...b] };
   }
 
+  // ---------- section: oferta ----------
+  if (section === 'oferta') {
+    await installHelpers();
+    const a = await page.evaluate(async () => {
+      const { wait, txt, btn, dlg, snack, setVal } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      try {
+        const s = await import('/v5/js/store.js');
+        const go = async (h) => { location.hash = h; await wait(250); };
+        const open = (id) => go(`#/admin/ofertas/${id}`);
+        const radio = (v) => document.querySelector(`.main [role=radio][data-v="${v}"]`);
+        const badge = () => txt(document.querySelector('.side .nav-i[href="#/admin/ofertas"] .badge'));
+        const statusOf = (id) => s.getOffers().find((x) => x.id === id)?.status;
+        const undo = () => [...document.querySelectorAll('#snackbar button')].find((b) => txt(b) === 'Desfazer');
+        const dd = () => [...document.querySelectorAll('.main dl.answers > div')].map((d) => [txt(d.querySelector('dt')), txt(d.querySelector('dd'))]);
+
+        // back link keeps the list filters
+        await go('#/admin/ofertas?tipo=servico');
+        await open('OF-2026-0002');
+        eq('back href', document.querySelector('.main a.back-link')?.getAttribute('href'), '#/admin/ofertas?tipo=servico');
+        eq('back label', txt(document.querySelector('.main a.back-link')), 'Todas as ofertas');
+        eq('h1', txt(document.querySelector('.main h1')), 'João Batista Lima');
+        eq('meta', txt(document.querySelector('.main .meta')), 'OF-2026-0002 · Mão de obra ou serviço · Enviada em 24 de novembro de 2026');
+        eq('contato', dd(), [['Telefone', '(61) 9 9222-2222'], ['E-mail', 'joao.lima@exemplo.com.br']]);
+        eq('tel', document.querySelector('.main dl.answers a[href^="tel:"]')?.getAttribute('href'), 'tel:+5561992222222');
+        eq('mailto', document.querySelector('.main dl.answers a[href^="mailto:"]')?.getAttribute('href'), 'mailto:joao.lima@exemplo.com.br');
+        eq('their note', txt(document.querySelector('.main .offer-note')), 'Posso fazer pequenos reparos elétricos aos sábados.');
+        eq('consent', txt(document.querySelector('.main .consent')), 'Termo de privacidade, versão 2026-11, aceito em 24 de novembro de 2026');
+        eq('checked', radio('contato')?.getAttribute('aria-checked'), 'true');
+        eq('radios', [...document.querySelectorAll('.main [role=radio]')].map(txt), ['Nova', 'Em contato', 'Combinada', 'Encerrada']);
+
+        // no e-mail, no note, hidden + removed type
+        await open('OF-2026-0006');
+        eq('no email', dd()[1], ['E-mail', 'Não informado']);
+        eq('no note', txt(document.querySelector('.main .offer-note')), 'Sem observação');
+        const pg = s.getColaborarPage();
+        s.saveColaborarPage({ ...pg, types: pg.types.map((t) => (t.id === 'formacao' ? { ...t, shown: false } : t)) });
+        await wait(150);
+        eq('hidden type label', txt(document.querySelector('.main .meta')).includes('Formação (aulas, oficinas)'), true);
+        s.updateOffer('OF-2026-0006', { typeId: 'gone' });
+        await wait(150);
+        eq('removed type', txt(document.querySelector('.main .meta')).includes('Tipo removido'), true);
+        s.updateOffer('OF-2026-0006', { typeId: 'formacao' });
+        s.saveColaborarPage(pg);
+        await wait(150);
+
+        // status change + undo + badge
+        eq('badge start', badge(), '2');
+        radio('contato').click();
+        await wait(150);
+        eq('status contato', statusOf('OF-2026-0006'), 'contato');
+        eq('snack', snack(), 'Situação: Em contato');
+        eq('badge 1', badge(), '1');
+        eq('checked contato', radio('contato')?.getAttribute('aria-checked'), 'true');
+        undo()?.click();
+        await wait(150);
+        eq('undo restores', statusOf('OF-2026-0006'), 'nova');
+        eq('badge 2', badge(), '2');
+        eq('checked nova', radio('nova')?.getAttribute('aria-checked'), 'true');
+
+        // undo after navigating to the list
+        radio('combinada').click();
+        await wait(150);
+        await go('#/admin/ofertas');
+        eq('list chip', txt(document.querySelector('.main .tbl tbody tr [data-k="Situação"] .chip')), 'Combinada');
+        undo()?.click();
+        await wait(250);
+        eq('undo away', statusOf('OF-2026-0006'), 'nova');
+        eq('list chip back', txt(document.querySelector('.main .tbl tbody tr [data-k="Situação"] .chip')), 'Nova');
+
+        // team note saved; an unsaved edit survives an external store change
+        await open('OF-2026-0003');
+        setVal('.main textarea', 'Ligar em março.');
+        btn('Salvar observação')?.click();
+        await wait(150);
+        eq('note saved', s.getOffers().find((x) => x.id === 'OF-2026-0003')?.teamNote, 'Ligar em março.');
+        eq('snack note', snack(), 'Observação salva');
+        setVal('.main textarea', 'Rascunho não salvo');
+        s.updateOffer('OF-2026-0001', { status: 'encerrada' });
+        await wait(150);
+        eq('draft kept', document.querySelector('.main textarea')?.value, 'Rascunho não salvo');
+
+        // escaping
+        s.updateOffer('OF-2026-0003', { name: '<img src=x onerror="window.__xss=1">', note: '<img src=y>' });
+        await wait(150);
+        eq('xss h1', txt(document.querySelector('.main h1')), '<img src=x onerror="window.__xss=1">');
+        eq('xss no img', document.querySelectorAll('.main img').length, 0);
+        eq('xss not run', window.__xss, undefined);
+
+        // delete
+        await go('#/admin/ofertas');
+        await open('OF-2026-0006');
+        btn('Apagar oferta')?.click();
+        await wait(150);
+        eq('dlg title', txt(dlg()?.querySelector('h2')), 'Apagar a oferta de Lúcia Helena Prado?');
+        btn('Apagar', dlg())?.click();
+        await wait(300);
+        eq('after delete hash', location.hash, '#/admin/ofertas');
+        eq('rows 5', document.querySelectorAll('.main .tbl tbody tr').length, 5);
+        eq('snack deleted', snack(), 'Oferta apagada');
+        const added = s.addOffer({ typeId: 'cesta', name: 'Nova Pessoa', phone: '61999990000', email: '', note: '', consentVersion: '2026-11' });
+        eq('next id', added, 'OF-2026-0007');
+
+        // not found
+        await open('OF-2026-9999');
+        eq('not found', txt(document.querySelector('.main .empty .t-h3')), 'Oferta não encontrada');
+        eq('not found link', document.querySelector('.main .empty a.btn')?.getAttribute('href'), '#/admin/ofertas');
+        s.resetToSeed();
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    });
+    return { section: 'oferta', failures: a };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }
