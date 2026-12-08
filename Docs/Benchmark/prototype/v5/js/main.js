@@ -9,6 +9,8 @@ import './pages/admin-editais.js';
 import './pages/transparencia.js';
 import './pages/admin-projetos.js';
 import './pages/admin-projeto-editor.js';
+import './pages/projetos.js';
+import './pages/termo.js';
 
 const url = new URL(location.href);
 if (url.searchParams.has('reset')) {
