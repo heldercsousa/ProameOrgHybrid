@@ -109,5 +109,128 @@ async (page) => {
     });
   }
 
+  const installHelpers = () => page.evaluate(() => {
+    window.__h = {
+      wait: (ms) => new Promise((res) => setTimeout(res, ms)),
+      txt: (n) => (n ? n.textContent.replace(/\s+/g, ' ').trim() : null),
+      btn: (label, root = document) => [...root.querySelectorAll('button, a.btn')].find((b) => (b.textContent.replace(/\s+/g, ' ').trim() === label || b.getAttribute('aria-label') === label) && b.offsetParent !== null),
+      dlg: () => document.querySelector('.dialog'),
+      snack: () => { const m = document.querySelector('#snackbar .msg'); return m ? m.textContent : null; },
+      setVal: (sel, v) => { const n = document.querySelector(sel); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); },
+      eqFactory: (failures) => (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) failures.push(`${label}: got ${g}, want ${w}`); },
+    };
+  });
+
+  // ---------- section: inscricoes ----------
+  if (section === 'inscricoes') {
+    await installHelpers();
+    const a = await page.evaluate(async () => {
+      const { wait, txt, btn, setVal } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      try {
+        const s = await import('/v5/js/store.js');
+        location.hash = '#/admin/inscricoes';
+        await wait(300);
+        const rows = () => [...document.querySelectorAll('.main .tbl tbody tr')];
+        const names = () => rows().map((r) => txt(r.querySelector('[data-k="Nome"]')));
+        const status = () => txt(document.querySelector('.main [role="status"]'));
+        eq('h1', txt(document.querySelector('h1')), 'Inscrições');
+        const navItem = document.querySelector('.side .nav-i[href="#/admin/inscricoes"]');
+        eq('badge', txt(navItem?.querySelector('.badge')), '3');
+        eq('badge sr text', txt(navItem?.querySelector('.vh')), '3 novas');
+        eq('nav current', navItem?.getAttribute('aria-current'), 'page');
+        eq('row count', rows().length, 12);
+        eq('newest first', names().slice(0, 2), ['Maria Souza', 'Larissa Souza']);
+        const r0 = rows()[0];
+        eq('row projeto', txt(r0?.querySelector('[data-k="Projeto"]')), 'Balé infantil');
+        eq('row enviada', txt(r0?.querySelector('[data-k="Enviada em"]')), '21 de novembro de 2026');
+        eq('row chip', txt(r0?.querySelector('[data-k="Situação"] .chip')), 'Nova');
+        const open = r0?.querySelector('a.btn');
+        eq('abrir href', open?.getAttribute('href'), '#/admin/inscricoes/PRO-2026-0012');
+        eq('abrir label', open?.getAttribute('aria-label'), 'Abrir inscrição de Maria Souza');
+        eq('status count', status(), '12 inscrições');
+        eq('export button', !!btn('Exportar planilha'), true);
+        const chip = (v) => document.querySelector(`.main .filters button[data-v="${v}"]`);
+        eq('chip labels', ['', 'nova', 'aprovada', 'espera', 'cancelada'].map((v) => txt(chip(v))), ['Todas 12', 'Nova 3', 'Aprovada 8', 'Lista de espera 1', 'Cancelada 0']);
+        eq('todas pressed', chip('')?.getAttribute('aria-pressed'), 'true');
+
+        chip('nova').click();
+        await wait(100);
+        eq('nova rows', names(), ['Maria Souza', 'Larissa Souza', 'Júlia Souza']);
+        eq('nova pressed', chip('nova')?.getAttribute('aria-pressed'), 'true');
+        eq('hash situacao', location.hash, '#/admin/inscricoes?situacao=nova');
+        eq('status nova', status(), '3 inscrições');
+
+        setVal('#f-busca', 'julia');
+        await wait(100);
+        eq('search accent', names(), ['Júlia Souza']);
+        eq('status one', status(), '1 inscrição');
+        eq('search not in url', location.href.toLowerCase().includes('julia'), false);
+
+        setVal('#f-busca', 'zzz');
+        await wait(100);
+        eq('no match empty', txt(document.querySelector('.main .empty .t-h3')), 'Nenhuma inscrição com estes filtros');
+        btn('Limpar filtros')?.click();
+        await wait(100);
+        eq('cleared rows', rows().length, 12);
+        eq('cleared search', document.querySelector('#f-busca')?.value, '');
+        eq('cleared hash', location.hash, '#/admin/inscricoes');
+
+        // a second project with a signup → project filter
+        s.addSignup({ projectId: 'informatica', answers: { 'q-inf-nome': 'Pedro Lima', 'q-inf-tel': '(61) 9 9000-0000' }, consentVersion: '2026-11' });
+        await wait(100);
+        eq('live add rows', rows().length, 13);
+        eq('badge after add', txt(document.querySelector('.side .nav-i[href="#/admin/inscricoes"] .badge')), '4');
+        eq('project options', [...document.querySelectorAll('#f-projeto option')].map((o) => o.textContent), ['Todos os projetos', 'Balé infantil', 'Informática básica']);
+        setVal('#f-projeto', 'informatica');
+        await wait(100);
+        eq('project rows', names(), ['Pedro Lima']);
+        chip('nova').click();
+        await wait(100);
+        setVal('#f-busca', 'pedro');
+        await wait(100);
+        eq('hash projeto + situacao', location.hash, '#/admin/inscricoes?projeto=informatica&situacao=nova');
+        eq('search not in url 2', location.href.toLowerCase().includes('pedro'), false);
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    });
+
+    await page.reload();
+    await page.waitForTimeout(600);
+    await installHelpers();
+    const b = await page.evaluate(async () => {
+      const { wait, txt } = window.__h;
+      const failures = [];
+      const eq = window.__h.eqFactory(failures);
+      try {
+        const s = await import('/v5/js/store.js');
+        const rows = () => [...document.querySelectorAll('.main .tbl tbody tr')];
+        eq('reload projeto', document.querySelector('#f-projeto')?.value, 'informatica');
+        eq('reload situacao', document.querySelector('.main .filters button[aria-pressed="true"]')?.dataset.v, 'nova');
+        eq('reload search empty', document.querySelector('#f-busca')?.value, '');
+        eq('reload rows', rows().length, 1);
+
+        location.hash = '#/admin/inscricoes';
+        await wait(300);
+        s.addSignup({ projectId: 'bale', answers: { 'q-bale-nome': '<img src=x onerror="window.__xss=1">' }, consentVersion: '2026-11' });
+        await wait(150);
+        eq('xss no img', document.querySelectorAll('.main img').length, 0);
+        eq('xss as text', txt(rows()[0]?.querySelector('[data-k="Nome"]')), '<img src=x onerror="window.__xss=1">');
+        eq('xss not run', window.__xss, undefined);
+
+        for (const x of s.getSignups()) s.deleteSignup(x.protocol);
+        await wait(150);
+        eq('empty title', txt(document.querySelector('.main .empty .t-h3')), 'Nenhuma inscrição ainda');
+        eq('empty link', document.querySelector('.main .empty a.btn')?.getAttribute('href'), '#/admin/projetos');
+        eq('empty no export', !!document.querySelector('.main-top button'), false);
+        eq('badge gone', document.querySelector('.side .nav-i[href="#/admin/inscricoes"] .badge'), null);
+        s.resetToSeed();
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    });
+    return { section: 'inscricoes', failures: [...a, ...b] };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }
