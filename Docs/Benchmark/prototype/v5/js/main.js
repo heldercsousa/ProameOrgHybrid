@@ -12,6 +12,8 @@ import './pages/admin-projeto-editor.js';
 import './pages/projetos.js';
 import './pages/termo.js';
 import './pages/inscricao.js';
+import './pages/admin-inscricoes.js';
+import './pages/admin-inscricao.js';
 
 const url = new URL(location.href);
 if (url.searchParams.has('reset')) {

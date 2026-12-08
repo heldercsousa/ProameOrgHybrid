@@ -3,10 +3,11 @@
 
 import { seedProjects, seedTypes, seedSignups } from './seed-projects.js';
 import { toast } from './ui.js';
+import { countsTowardVacancy } from './signups.js';
 
 const KEYS = {
   editais: 'proame-v5-editais', settings: 'proame-v5-settings',
-  projects: 'proame-v5-projects', types: 'proame-v5-types', signups: 'proame-v5-signups',
+  projects: 'proame-v5-projects', types: 'proame-v5-types', signups: 'proame-v5-signups', signupSeq: 'proame-v5-signup-seq',
 };
 
 const SAMPLE = { fileName: 'edital-exemplo.pdf', size: 643, sha256: '4ce1003b2501471bf7185ac12019439350af86fbff246cf2422e11a7ffb04ed6' };
@@ -105,24 +106,46 @@ export function addType(name) {
   }
 }
 
+/** Signups with `status` (default 'nova') and the team's internal `note` (default ''). */
 export function getSignups(projectId) {
-  const all = load(KEYS.signups, seedSignups, Array.isArray);
+  const all = load(KEYS.signups, seedSignups, Array.isArray).map((x) => ({ status: 'nova', note: '', ...x }));
   return projectId ? all.filter((x) => x.projectId === projectId) : all;
 }
 
-/** Stores a signup and returns it with its protocol: PRO-<year>-<next sequence, 4 digits>. */
+const writeSignups = (all) => { localStorage.setItem(KEYS.signups, JSON.stringify(all)); notify(); };
+
+const seqOf = (protocol) => Number(String(protocol).split('-')[2]) || 0;
+
+/** Stores a signup and returns it with its protocol: PRO-<year>-<next sequence, 4 digits>. A deleted number is never reused. */
 export function addSignup({ projectId, answers, consentVersion }) {
   const all = getSignups();
   const year = today().slice(0, 4);
-  const max = all.reduce((m, x) => Math.max(m, Number(String(x.protocol).split('-')[2]) || 0), 0);
-  const signup = { protocol: `PRO-${year}-${String(max + 1).padStart(4, '0')}`, projectId, createdOn: today(), answers, consentVersion };
+  const high = Math.max(Number(localStorage.getItem(KEYS.signupSeq)) || 0, ...all.map((x) => seqOf(x.protocol)), 0) + 1;
+  localStorage.setItem(KEYS.signupSeq, String(high));
+  const signup = { protocol: `PRO-${year}-${String(high).padStart(4, '0')}`, projectId, createdOn: today(), answers, consentVersion, status: 'nova', note: '' };
   all.push(signup);
-  localStorage.setItem(KEYS.signups, JSON.stringify(all));
-  notify();
+  writeSignups(all);
   return signup;
 }
 
-export const signupCount = (projectId) => getSignups(projectId).length;
+/** Merges `patch` (status and/or note) into the signup; false when the protocol does not exist. */
+export function updateSignup(protocol, patch) {
+  const all = getSignups();
+  const i = all.findIndex((x) => x.protocol === protocol);
+  if (i < 0) return false;
+  all[i] = { ...all[i], ...patch };
+  writeSignups(all);
+  return true;
+}
+
+export function deleteSignup(protocol) {
+  writeSignups(getSignups().filter((x) => x.protocol !== protocol));
+}
+
+/** Signups holding a vacancy (cancelled ones free theirs). */
+export const signupCount = (projectId) => getSignups(projectId).filter(countsTowardVacancy).length;
+
+export const newSignupCount = () => getSignups().filter((x) => x.status === 'nova').length;
 
 const hasValue = (v) => v !== null && v !== undefined && !(typeof v === 'string' && !v.trim()) && !(Array.isArray(v) && !v.length);
 
@@ -135,6 +158,7 @@ export function resetToSeed() {
   localStorage.setItem(KEYS.projects, JSON.stringify(seedProjects()));
   localStorage.setItem(KEYS.types, JSON.stringify(seedTypes()));
   localStorage.setItem(KEYS.signups, JSON.stringify(seedSignups()));
+  localStorage.setItem(KEYS.signupSeq, String(seedSignups().length));
   notify();
 }
 

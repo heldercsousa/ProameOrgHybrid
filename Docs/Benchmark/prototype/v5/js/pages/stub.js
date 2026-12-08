@@ -11,7 +11,6 @@ export function renderStub(main, title) {
 
 const ADMIN = [
   ['#/admin/hoje', 'Hoje'],
-  ['#/admin/inscricoes', 'Inscrições'],
   ['#/admin/ofertas', 'Ofertas'],
   ['#/admin/paginas', 'Páginas'],
   ['#/admin/administradores', 'Administradores'],

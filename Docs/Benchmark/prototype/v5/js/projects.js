@@ -22,6 +22,9 @@ const PUBLIC = {
 };
 
 /** <!-- MudChip T="string" Color per state --> */
+/** Free vacancies (never below 0), or null when the project has no limit. */
+export const remainingVacancies = (p, count) => (p.signup?.vacancies ? Math.max(0, p.signup.vacancies - count) : null);
+
 export const adminChip = (state) => ADMIN[state] ?? ADMIN.closed;
 export const publicChip = (state) => PUBLIC[state] ?? PUBLIC.closed;
 

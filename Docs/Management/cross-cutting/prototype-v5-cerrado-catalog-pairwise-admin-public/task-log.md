@@ -78,3 +78,43 @@ Plan: `plan-pair-2.md`. Commits on `develop`: ed8203c (Task 1 foundation), f03c0
 - Images: sample files in `v5/assets/samples/` only; compress/resize/crop is final-code scope (supersedes the pair 1 item).
 - Telefone/e-mail either-or rule: removed everywhere (done).
 - `.tasks li` wraps at 390: verified.
+
+## Pair 3: admin Inscrições list + detail + export (Done)
+
+Plan: `plan-pair-3.md` (plan-reviewer findings applied 2026-12-08). Built inline, the orchestrator lane for the prototype.
+
+### Changed files (Task 1, 49c7903)
+- `Docs/Benchmark/prototype/v5/js/signups.js` (new: statuses, display name, answer text, removed answers, filter/sort, CSV with formula guard)
+- `Docs/Benchmark/prototype/v5/js/store.js` (signup update/delete), `js/seed-projects.js` (12 seed signups), `plan-pair-3.md`, `Proame.sln`
+
+### Changed files (Task 2, 4031856)
+- `Docs/Benchmark/prototype/v5/js/pages/admin-inscricoes.js` (new: project select + name search + status chips with counts, filters in the hash query, table → mobile cards, both empty states)
+- `js/main.js`, `js/pages/stub.js`, `js/shell-admin.js`, `index.html` (list CSS), `checks/pair3-checks.js` (`data3`, `inscricoes`), `Proame.sln`
+
+### Changed files (Task 3, 7c9e26f)
+- `Docs/Benchmark/prototype/v5/js/pages/admin-inscricao.js` (new: answers in current question order, removed answers shown apart, status saves at once with Desfazer, team note, consent line, Apagar via confirm dialog, not-found state)
+- `js/pages/admin-inscricoes.js` (`listHash` back link), `js/ui.js` (toast action button), `js/projects.js` (`remainingVacancies`), `js/pages/projetos.js`, `js/main.js`, `index.html` (detail CSS, 48 px inline links, heading `overflow-wrap`), `checks/pair3-checks.js` (`detalhe`), `Proame.sln`
+
+### Changed files (Task 4, 7a543fa)
+- `Docs/Benchmark/prototype/v5/js/pages/admin-inscricoes.js` (export dialog: LGPD notice, count for the current filters, Baixar disabled at 0; CSV download + snack)
+- `checks/pair3-checks.js` (`export`)
+
+### Verification evidence (2026-12-08, Playwright against 127.0.0.1:8765)
+- Full re-run, 15 sections: pair1 `data`, `ui`, `shells`, `editais`, `transparencia`; pair2 `data2`, `admin-list`, `editor`, `builder`, `public`, `signup`; pair3 `data3`, `inscricoes`, `detalhe`, `export`. Result: 0 failures, 0 console errors, 0 off-origin requests.
+- Export: the filename is `inscricoes-todas-2026-12-05.csv`, or `inscricoes-bale-…` when the project filter is set. The file starts with a UTF-8 BOM and has a `Protocolo;Projeto;Enviada em;Situação;Consentimento;…` header. It has 13 lines for 12 signups, and the team note is absent. At 0 rows Baixar is disabled.
+- Audits (overflow, contrast, 48 px targets) were clean at 1280/390 in light and dark for the list, the detail and the open export dialog.
+- Keyboard pass at 1280:
+  - List, 12 stops: Exportar → Projeto → Busca → 5 status chips → row Abrir links.
+  - Detail, 9 stops: project link → phone link → 4 status options → note → Salvar → Apagar.
+  - All 21 stops show a visible focus ring and match `:focus-visible`.
+- Fixed during checks:
+  - A persisted `aprovada` filter skewed the delete check, which now starts from the unfiltered list.
+  - A long one-word name overflowed the h1 (scrollWidth 4436). Fixed with `overflow-wrap: anywhere` on headings.
+  - Inline meta and answer links were 22 px tall. They are now 48 px.
+- Deviation from the plan: the MCP browser emits no `download` event for blob anchors. The export check therefore captures the anchor click and reads the blob back with `ignoreBOM`, so the BOM assertion stays real.
+
+### Carried to next pairs / final code
+- Situação options are separate Tab stops. Final code uses `MudToggleGroup`, which brings radiogroup arrow-key behaviour.
+- Search folds accents in JS for the prototype only. Final code uses PostgreSQL `ILIKE` + `immutable_unaccent` (constraints registry).
+- No paging for 12 seed rows. Final code uses the shared list base with server paging.
+- The export is generated in the browser for the prototype. Final code builds the CSV in the API (admin-authenticated, LGPD) and logs no personal data.

@@ -3,7 +3,7 @@
 // The project page shows cover, facts, vacancy meter, gallery and the sign-up call to action.
 import { addRoute } from '../router.js';
 import { getProjects, onChange, signupCount, today } from '../store.js';
-import { projectState, publicChip } from '../projects.js';
+import { projectState, publicChip, remainingVacancies } from '../projects.js';
 import { formatFullDate } from '../format.js';
 import { icon } from '../ui.js';
 
@@ -55,7 +55,7 @@ function card(p, state, count) {
   body.append(el('h2', 'pcard-t', p.title));
   if (p.when) body.append(el('p', 'muted', p.when));
   const vac = p.signup?.vacancies;
-  if (state === 'open' && vac) body.append(el('p', 'pcard-v', `${vac - count} de ${vac} vagas livres`));
+  if (state === 'open' && vac) body.append(el('p', 'pcard-v', `${remainingVacancies(p, count)} de ${vac} vagas livres`));
   a.append(body);
   li.append(a);
   return li;
@@ -195,7 +195,7 @@ function drawProject(main, id) {
     const fill = el('span');
     fill.style.width = `${Math.min(100, Math.round((n / s.vacancies) * 100))}%`;
     bar.append(fill);
-    const left = s.vacancies - n;
+    const left = remainingVacancies(p, n);
     const txt = el('div', 'meter-txt');
     txt.append(el('strong', '', left === 1 ? 'Resta 1 vaga' : `Restam ${left} vagas`), el('span', 'muted', `${n} de ${s.vacancies} preenchidas`));
     meter.append(bar, txt);
