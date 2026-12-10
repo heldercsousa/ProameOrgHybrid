@@ -20,6 +20,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype", "prototype", "{
 		Docs\Benchmark\prototype\app.js = Docs\Benchmark\prototype\app.js
 		Docs\Benchmark\prototype\data.js = Docs\Benchmark\prototype\data.js
 		Docs\Benchmark\prototype\index.html = Docs\Benchmark\prototype\index.html
+		Docs\Benchmark\prototype\v1.html = Docs\Benchmark\prototype\v1.html
 		Docs\Benchmark\prototype\styles.css = Docs\Benchmark\prototype\styles.css
 		Docs\Benchmark\prototype\manifest.webmanifest = Docs\Benchmark\prototype\manifest.webmanifest
 		Docs\Benchmark\prototype\themes.css = Docs\Benchmark\prototype\themes.css
