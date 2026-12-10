@@ -14,6 +14,13 @@
     try { t = localStorage.getItem('proame-v5-theme'); } catch (e) { t = null; }
     if (t !== 'light' && t !== 'dark') { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
     document.documentElement.setAttribute('data-theme', t);
+    // Prototype review tool: colour set (?tema= wins over the saved choice). No attribute = current set.
+    var s = new URLSearchParams(location.search).get('tema');
+    try {
+      if (s === 'cinza' || s === 'cerrado') { localStorage.setItem('proame-v5-set', s); }
+      else { s = localStorage.getItem('proame-v5-set'); }
+    } catch (e) { /* storage blocked: the URL value still applies */ }
+    if (s === 'cinza') { document.documentElement.setAttribute('data-set', s); }
   })();
 </script>
 <style>
@@ -634,6 +641,38 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
   .scrim .dialog--full { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; }
   .scrim:has(.dialog--full) { padding: 0; }
 }
+/* ---------- theme sets (prototype review tool, design-theme-sets.md) ---------- */
+.theme-tools { display: inline-flex; align-items: center; flex: none; }
+.set-opt { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 8px 0; cursor: pointer; }
+.set-opt:has(input:focus-visible) { outline: 3px solid var(--pro-focus); outline-offset: 2px; border-radius: 4px; }
+.set-opt input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--mud-palette-primary); }
+.set-opt span span { display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
+
+/* "Cerrado Cinza": everything below is scoped to data-set, the current set is untouched. */
+[data-set="cinza"][data-theme="light"] {
+  --mud-palette-background: #F0F1EE;
+  --mud-palette-lines-default: #D3D7CF;
+  --pro-accent-fill: #EEF5E0;
+}
+[data-set="cinza"][data-theme="dark"] {
+  --mud-palette-background: #121312;       --mud-palette-background-gray: #1D1F1D;
+  --mud-palette-surface: #1D1F1D;          --pro-surface-2: #272A27;
+  --mud-palette-text-primary: #ECEEEA;     --mud-palette-text-secondary: #BCC1B9;
+  --mud-palette-text-disabled: #989E95;
+  --mud-palette-lines-default: #3D423C;    --mud-palette-lines-inputs: #8D938A;
+  --pro-track: #3D423C;
+  --pro-accent-fill: #22301F;
+}
+/* Containers become cards: surface fill plus a thin edge so they separate from the page. */
+[data-set="cinza"] :is(.tasks, .empty, .qcard:not(.qcard--open), .photo-card, .list-item, .panel, .pcard-a, .proj-side) { background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); }
+[data-set="cinza"] .side { background: var(--mud-palette-surface); border-right: 1px solid var(--mud-palette-lines-default); }
+[data-set="cinza"] .pub-foot { background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
+/* Green-tinted fills keep the identity inside gray and white surfaces. */
+[data-set="cinza"] :is(.note:not(.note--ok):not(.note--warn):not(.note--err), .proj-side .note, .mission) { background: var(--pro-accent-fill); border: 1px solid var(--mud-palette-lines-default); }
+[data-set="cinza"] :is(code, .tasks .dot:not(.dot--warn)) { background: var(--pro-accent-fill); }
+@media (max-width: 720px) {
+  [data-set="cinza"] .tbl tr { background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .skel { background: var(--pro-track); }
@@ -667,6 +706,7 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></symbol>
   <symbol id="i-dn" viewBox="0 0 24 24"><path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z"/></symbol>
   <symbol id="i-money" viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></symbol>
