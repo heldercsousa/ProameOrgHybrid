@@ -40,3 +40,25 @@ Not done: screenshot set for every size in both themes; real-device keyboard; sc
 5. Proposed `design.md §7` wording: "Each page is designed and reviewed at 390 px before wider layouts. A phone screen shows at most one fixed bottom bar: destinations on browsing pages, page actions on task pages."
 
 Item 1 changes the approved Pair 1 shell (bottom nav), so it needs a spec update before the prototype.
+
+## One bottom bar: implementation (2026-12-10)
+
+Helder approved the recommendation above. `design.md §7` updated first, then the prototype.
+
+### Changed files
+- `design.md`, `task-log.md`
+- `v5/index.html`, `v5/js/pages/colaborar.js`, `v5/js/pages/admin-colaborar.js`
+
+### Done
+- Phone: signup and open project show only page actions; editors show only Salvar/Publicar (80 px gap gone); Colaborar keeps destinations, send button at end of form.
+- Colaborar page editor has the phone action bar. Its inline Salvar was still showing beside it (a more specific `.actions-row` rule); caught on screenshot and fixed.
+- Admin lists show labelled cards up to 960 px (was 720 px).
+
+### Verification
+- 14 routes at 360, 390, 768, 1024, 1280: horizontal overflow 0, no page errors.
+- Screenshots at 390 (project, signup, Colaborar, Colaborar editor) and 768 (Inscrições).
+- Colaborar editor computed style: inline Salvar hidden at 360/390, shown at 768; bar the opposite.
+- Behaviour checks, pairs 1–6: all 30 sections pass. `publico6` failed once while another run shared the browser; passes alone.
+- Colour-set check: 168 audits, no layout or contrast failures. Both runs also logged `ERR_CONNECTION_REFUSED` for a few script files, different each run: the local Python test server, not the prototype.
+
+Left for the real app: bars versus the on-screen keyboard, safe-area insets, mobile-first CSS authoring.

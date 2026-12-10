@@ -151,8 +151,8 @@ function drawForm(errors = {}) {
   }
   consentBox.append(term);
 
-  // <!-- MudButton Variant.Filled (sticky action bar) -->
-  const bar = el('div', 'p-sticky');
+  // <!-- MudButton Variant.Filled (end of form; the bottom destinations stay) -->
+  const bar = el('div', 'p-inline');
   const send = el('button', 'btn btn--filled', 'Enviar oferta');
   send.type = 'button';
   send.addEventListener('click', submit);
@@ -195,7 +195,7 @@ function drawThanks(typeName) {
   const again = el('button', 'btn btn--outlined', 'Fazer outra oferta');
   again.type = 'button';
   again.addEventListener('click', () => { form = blank(); drawForm(); main.querySelector('h1')?.focus(); });
-  const bar = el('div', 'p-sticky');
+  const bar = el('div', 'p-inline');
   bar.append(again);
   wrap.append(mark, h, kind, next, bar);
   main.replaceChildren(wrap);
