@@ -569,6 +569,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-
 		Docs\Benchmark\prototype\v5\js\fields.js = Docs\Benchmark\prototype\v5\js\fields.js
 		Docs\Benchmark\prototype\v5\js\contact.js = Docs\Benchmark\prototype\v5\js\contact.js
 		Docs\Benchmark\prototype\v5\js\seed-contact.js = Docs\Benchmark\prototype\v5\js\seed-contact.js
+		Docs\Benchmark\prototype\v5\js\categories.js = Docs\Benchmark\prototype\v5\js\categories.js
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A-3AAC-5BD3-A403-0D726A7F4013}"

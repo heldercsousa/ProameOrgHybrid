@@ -10,9 +10,10 @@ import { isPage, PAGE_IDS } from './page-rules.js';
 import { seedContactPage, seedMessages } from './seed-contact.js';
 import { COLAB_FIELDS, CONTACT_FIELDS, normalizeFields } from './fields.js';
 import { OTHER_ID, withOther } from './offers.js';
+import { DEFAULT_CATEGORY_ID, cleanCategoryName, seedCategories } from './categories.js';
 
 const KEYS = {
-  editais: 'proame-v5-editais', settings: 'proame-v5-settings',
+  editais: 'proame-v5-editais', categories: 'proame-v5-categories', settings: 'proame-v5-settings',
   projects: 'proame-v5-projects', types: 'proame-v5-types', signups: 'proame-v5-signups', signupSeq: 'proame-v5-signup-seq',
   offers: 'proame-v5-offers', offerSeq: 'proame-v5-offer-seq', colaborar: 'proame-v5-colaborar',
   pages: 'proame-v5-pages', admins: 'proame-v5-admins',
@@ -27,17 +28,17 @@ const SESSION = 'proame-v5-session';
 
 const SAMPLE = { fileName: 'edital-exemplo.pdf', size: 643, sha256: '4ce1003b2501471bf7185ac12019439350af86fbff246cf2422e11a7ffb04ed6' };
 
-const pub = (id, title, publishedOn) => ({ id, title, ...SAMPLE, status: 'published', publishedOn, createdOn: publishedOn });
+const pub = (id, categoryId, title, publishedOn) => ({ id, categoryId, title, ...SAMPLE, status: 'published', publishedOn, createdOn: publishedOn });
 
 function seedEditais() {
   return [
-    pub('ed-2026-03', 'Edital de chamamento 03/2026', '2026-03-14'),
-    pub('ed-2026-pc', 'Prestação de contas 2025', '2026-02-28'),
-    { id: 'ed-2026-04', title: 'Edital de chamamento 04/2026', ...SAMPLE, status: 'draft', publishedOn: null, createdOn: '2026-11-20' },
-    pub('ed-2025-of', 'Seleção de oficineiros 2025', '2025-11-03'),
-    pub('ed-2025-02', 'Edital de chamamento 02/2025', '2025-08-18'),
-    pub('ed-2025-ra', 'Relatório de atividades 2024', '2025-04-30'),
-    pub('ed-2025-me', 'Compra de material esportivo', '2025-02-10'),
+    pub('ed-2026-03', 'editais', 'Edital de chamamento 03/2026', '2026-03-14'),
+    pub('ed-2026-pc', 'contas', 'Prestação de contas 2025', '2026-02-28'),
+    { id: 'ed-2026-04', categoryId: 'editais', title: 'Edital de chamamento 04/2026', ...SAMPLE, status: 'draft', publishedOn: null, createdOn: '2026-11-20' },
+    pub('ed-2025-of', 'editais', 'Seleção de oficineiros 2025', '2025-11-03'),
+    pub('ed-2025-02', 'editais', 'Edital de chamamento 02/2025', '2025-08-18'),
+    pub('ed-2025-ra', 'institucional', 'Relatório de atividades 2024', '2025-04-30'),
+    pub('ed-2025-me', 'termos', 'Termo de parceria 01/2025', '2025-02-10'),
   ];
 }
 
@@ -90,13 +91,36 @@ export function today() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+const isCategory = (c) => typeof c?.id === 'string' && typeof c?.name === 'string';
+export const getCategories = () => load(KEYS.categories, seedCategories, (v) => Array.isArray(v) && v.every(isCategory));
+
+/** Documents without a known category (saved by the previous version) read as "Editais". */
 export function getEditais() {
-  return load(KEYS.editais, seedEditais, Array.isArray);
+  const ids = getCategories().map((c) => c.id);
+  const fallback = ids.includes(DEFAULT_CATEGORY_ID) ? DEFAULT_CATEGORY_ID : ids[0] ?? DEFAULT_CATEGORY_ID;
+  return load(KEYS.editais, seedEditais, Array.isArray)
+    .map((d) => (ids.includes(d.categoryId) ? d : { ...d, categoryId: fallback }));
 }
 
-export function saveEditais(list) {
-  localStorage.setItem(KEYS.editais, JSON.stringify(list));
-  notify();
+/** Saves the documents, together with the category typed in the same form, if any. False when storage is full. */
+export function saveEditais(list, newCategory) {
+  if (!newCategory) return trySet([KEYS.editais, list]);
+  const before = JSON.stringify(getCategories());
+  if (trySet([KEYS.categories, [...getCategories(), newCategory]], [KEYS.editais, list])) return true;
+  // never keep a category whose document was not saved (writing the shorter list back always fits)
+  if (localStorage.getItem(KEYS.categories) !== before) localStorage.setItem(KEYS.categories, before);
+  return false;
+}
+
+/** The name is already validated by categories.js `categoryNameError`. */
+export function renameCategory(id, name) {
+  return trySet([KEYS.categories, getCategories().map((c) => (c.id === id ? { ...c, name: cleanCategoryName(name) } : c))]);
+}
+
+/** False (nothing removed) while a document uses the category. */
+export function deleteCategory(id) {
+  if (getEditais().some((d) => d.categoryId === id)) return false;
+  return trySet([KEYS.categories, getCategories().filter((c) => c.id !== id)]);
 }
 
 export function getSettings() {
@@ -325,6 +349,7 @@ export function savePage(page) {
 }
 
 export function resetToSeed() {
+  localStorage.setItem(KEYS.categories, JSON.stringify(seedCategories()));
   localStorage.setItem(KEYS.editais, JSON.stringify(seedEditais()));
   localStorage.setItem(KEYS.settings, JSON.stringify(seedSettings()));
   localStorage.setItem(KEYS.projects, JSON.stringify(seedProjects()));

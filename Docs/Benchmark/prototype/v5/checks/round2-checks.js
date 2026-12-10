@@ -1,10 +1,11 @@
-// Stakeholder round 2, step 1 check harness for Playwright MCP `browser_run_code_unsafe` (same shape as pair4-checks.js).
-// Spec: design-stakeholder-round2.md §4. One function expression; `?checks=<section>` selects.
+// Stakeholder round 2 check harness for Playwright MCP `browser_run_code_unsafe` (same shape as pair4-checks.js).
+// Spec: design-stakeholder-round2.md §4 and §5. One function expression; `?checks=<section>` selects.
 //   ?checks=r2-rules&hoje=2026-12-05    masks, field switches, offer/contact rules, seed and saved-data upgrade
 //   ?checks=r2-menu&hoje=...            §4.1 top menu, bottom bar "Mais", headings
 //   ?checks=r2-contato&hoje=...         §4.2/§4.3 public Contato, admin list, detail and editor
 //   ?checks=r2-colab&hoje=...           §4.3/§4.5 help types, "Outro", field switches
 //   ?checks=r2-masks&hoje=...           §4.4 typing, pasting and deleting with real keys
+//   ?checks=r2-docs&hoje=...            §5 document categories: data upgrade, admin Documentos, public filter
 // Returns { section, failures: string[] }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -502,6 +503,144 @@ async (page) => {
     } catch (e) { failures.push(`exception: ${e.message.split('\n')[0]}`); }
     await page.evaluate(async () => (await import('/v5/js/store.js')).resetToSeed());
     return { section, failures };
+  }
+
+  // ---------- documents and categories (step 2, §5) ----------
+  if (section === 'r2-docs') {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    return { section, failures: await inPage(async () => {
+      const { wait, txt, $, $$, btn, setVal, go, eqFactory } = window.__r;
+      const failures = []; const eq = eqFactory(failures);
+      const DUP = 'Já existe uma categoria com esse nome';
+      const dlg = () => $('[role="dialog"]');
+      const errs = () => $$('[role="dialog"] .err').filter((n) => n.getClientRects().length).map(txt);
+      const act = async (label) => { btn(label, dlg() ?? document)?.click(); await wait(150); };
+      const click = async (node) => { node?.click(); await wait(150); };
+      const choose = (value) => { const s = $('[role="dialog"] select'); s.value = value; s.dispatchEvent(new Event('change', { bubbles: true })); };
+      const options = () => $$('[role="dialog"] select option').map(txt);
+      const attach = async (name) => {
+        const dt = new DataTransfer();
+        dt.items.add(new File([`%PDF-1.4 ${name}`], name, { type: 'application/pdf' }));
+        const fi = $('[role="dialog"] input[type=file]'); fi.files = dt.files;
+        fi.dispatchEvent(new Event('change', { bubbles: true })); await wait(200);
+      };
+      const catRow = (name) => $$('main .cat-list li').find((li) => txt(li.querySelector('strong')) === name);
+      const chips = () => $$('main .filters button').map(txt);
+      const pressed = () => $$('main .filters button[aria-pressed="true"]').map(txt);
+      const chip = (name) => click($$('main .filters button').find((b) => txt(b) === name));
+      const docs = () => $$('main .doc').filter((d) => d.getClientRects().length).map((d) => txt(d.querySelector('strong')));
+      const full = async (fn) => {
+        const real = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+        try { await fn(); } finally { Storage.prototype.setItem = real; }
+      };
+      try {
+        const s = await import('/v5/js/store.js');
+        const c = await import('/v5/js/categories.js');
+        s.resetToSeed();
+
+        // rules
+        const four = ['Editais', 'Termos de parceria', 'Institucional', 'Prestação de contas'];
+        eq('seed names', s.getCategories().map((x) => x.name), four);
+        eq('every doc has a category', s.getEditais().every((d) => s.getCategories().some((x) => x.id === d.categoryId)), true);
+        eq('each category has a published sample', s.getCategories().map((x) => s.getEditais().some((d) => d.categoryId === x.id && d.status === 'published')), [true, true, true, true]);
+        eq('dup ignores case and accents', c.categoryNameError('  prestacao DE contas ', s.getCategories()), DUP);
+        eq('own name may change case', c.categoryNameError('EDITAIS', s.getCategories(), 'editais'), null);
+        eq('empty name', c.categoryNameError('   ', s.getCategories()), 'Escreva o nome da categoria.');
+
+        // documents saved by the previous version
+        const old = s.getEditais().map(({ categoryId, ...d }) => d);
+        localStorage.setItem('proame-v5-editais', JSON.stringify(old));
+        localStorage.removeItem('proame-v5-categories');
+        eq('old docs get Editais', [...new Set(s.getEditais().map((d) => d.categoryId))], ['editais']);
+        eq('old data seeds categories', s.getCategories().map((x) => x.name), four);
+        s.resetToSeed();
+
+        // admin form
+        await go('#/admin/entrar');
+        if ($('#l-mail')) { setVal('#l-mail', 'maria@proame.org'); setVal('#l-pw', 'x'); $('#l-mail').closest('form').requestSubmit(); await wait(300); }
+        await go('#/admin/editais');
+        eq('h1', txt($('main h1')), 'Documentos');
+        eq('menu', $$('a[href="#/admin/editais"]').some((a) => txt(a) === 'Documentos'), true);
+        eq('columns', $$('main .tbl th').map(txt), ['Título', 'Categoria', 'Situação', 'Publicado em', 'Arquivo', 'Ações']);
+        await click(btn('Novo documento'));
+        eq('dialog title', txt($('[role="dialog"] h2')), 'Novo documento');
+        eq('options', options(), ['Escolha uma categoria', ...four, 'Nova categoria']);
+        eq('no new-name field yet', $$('[role="dialog"] input[type="text"]').length, 1);
+        setVal('[role="dialog"] input[type="text"]', 'Ata de reunião (exemplo)');
+        await attach('ata.pdf');
+        await act('Salvar como rascunho');
+        eq('category required', errs(), ['Escolha a categoria.']);
+        choose('__new'); await wait(50);
+        await act('Salvar como rascunho');
+        eq('new name required', errs(), ['Escreva o nome da categoria.']);
+        setVal('#ed-newcat', 'EDITAÍS');
+        await act('Salvar como rascunho');
+        eq('duplicate refused', errs(), [DUP]);
+        setVal('#ed-newcat', 'Atas');
+        await full(() => act('Salvar como rascunho'));
+        eq('quota toast', txt($('.snack')).includes('Não foi possível salvar: o navegador ficou sem espaço.'), true);
+        eq('quota keeps input', $$('[role="dialog"] input[type="text"]').map((i) => i.value), ['Ata de reunião (exemplo)', 'Atas']);
+        eq('quota keeps file', txt($('[role="dialog"] .file-chosen .txt')).startsWith('ata.pdf'), true);
+        eq('quota saves nothing', [s.getCategories().length, s.getEditais().length], [4, 7]);
+        await act('Salvar como rascunho');
+        eq('closed', !!dlg(), false);
+        const made = s.getCategories().find((x) => x.name === 'Atas');
+        eq('doc in new category', s.getEditais().find((d) => d.title === 'Ata de reunião (exemplo)')?.categoryId, made?.id);
+        eq('category cell', txt($('main .tbl tbody tr td[data-k="Categoria"]')), 'Atas');
+        eq('focus stays on page', document.activeElement !== document.body, true);
+
+        // cancel creates nothing
+        await click(btn('Novo documento'));
+        choose('__new'); await wait(50); setVal('#ed-newcat', 'Descartada');
+        await act('Cancelar');
+        eq('cancel creates nothing', s.getCategories().length, 5);
+
+        // rename and delete
+        eq('used cannot be deleted', $('[aria-label="Excluir categoria Atas"]')?.disabled, true);
+        eq('used count', txt(catRow('Atas')).includes('1 documento'), true);
+        await click($('[aria-label="Renomear categoria Atas"]'));
+        setVal('[role="dialog"] input', 'institucional'); await act('Salvar');
+        eq('rename duplicate', errs(), [DUP]);
+        setVal('[role="dialog"] input', 'Atas e registros');
+        await full(() => act('Salvar'));
+        eq('rename quota keeps', $('[role="dialog"] input')?.value, 'Atas e registros');
+        await act('Salvar');
+        eq('renamed', [!!catRow('Atas e registros'), txt($('main .tbl tbody tr td[data-k="Categoria"]'))], [true, 'Atas e registros']);
+        await click($('[aria-label="Excluir Ata de reunião (exemplo)"]')); await act('Excluir documento');
+        eq('unused row', txt(catRow('Atas e registros')).includes('Nenhum documento'), true);
+        await click($('[aria-label="Excluir categoria Atas e registros"]')); await act('Excluir categoria');
+        eq('deleted', s.getCategories().map((x) => x.name), four);
+        eq('store refuses used', s.deleteCategory('editais'), false);
+
+        // public filter chips
+        await go('#/transparencia');
+        eq('chips', chips(), ['Todas', ...four]);
+        eq('chip default', pressed(), ['Todas']);
+        eq('chip height', $$('main .filters button').every((b) => b.getBoundingClientRect().height >= 48), true);
+        eq('all open year', docs().length, 2);
+        await chip('Institucional');
+        eq('filtered', [docs(), txt($('main .year h2')), pressed()], [['Relatório de atividades 2024'], '2025', ['Institucional']]);
+        await chip('Editais');
+        eq('year grouping stays', [txt($('main .year')), $$('main .acc').map(txt)], ['2026 1 documento', ['2025 (2 documentos)']]);
+        await chip('Institucional');
+        s.saveEditais(s.getEditais().map((d) => (d.categoryId === 'institucional' ? { ...d, status: 'draft', publishedOn: null } : d)));
+        await wait(100);
+        eq('draft-only category hidden', chips(), ['Todas', 'Editais', 'Termos de parceria', 'Prestação de contas']);
+        eq('filter falls back', pressed(), ['Todas']);
+        s.saveEditais([]); await wait(100);
+        eq('empty', [chips(), txt($('main .empty .t-h3'))], [[], 'Nenhum documento publicado ainda']);
+        s.resetToSeed();
+
+        // wording elsewhere
+        await go('#/admin/hoje');
+        eq('hoje row', txt($('main')).includes('1 documento em rascunho'), true);
+        await go('#/admin/configuracoes');
+        eq('settings label', txt($('main label')), 'Tamanho máximo do PDF do documento (MB)');
+      } catch (e) { failures.push(`exception: ${e.message.split('\n')[0]}`); }
+      (await import('/v5/js/store.js')).resetToSeed();
+      return failures;
+    }) };
   }
 
   return { section, failures: [`unknown section "${section}"`] };

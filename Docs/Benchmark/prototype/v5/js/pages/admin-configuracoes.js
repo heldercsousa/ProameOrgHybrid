@@ -1,4 +1,4 @@
-// Admin Configurações (Configuracoes.razor): settings that change rarely. Today: the edital PDF size cap.
+// Admin Configurações (Configuracoes.razor): settings that change rarely. Today: the document PDF size cap.
 // Validation lives in admin-rules.js (the API settings service in the target stack).
 import { addRoute } from '../router.js';
 import { getSettings, saveSettings } from '../store.js';
@@ -42,7 +42,7 @@ function draw(main, errors = {}) {
     form.append(sum);
   }
   const f = el('div', 'field');
-  const lb = el('label', '', 'Tamanho máximo do PDF do edital (MB)');
+  const lb = el('label', '', 'Tamanho máximo do PDF do documento (MB)');
   lb.htmlFor = 'cfg-max';
   const input = el('input', 'input');
   input.id = 'cfg-max';

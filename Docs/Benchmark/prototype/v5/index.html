@@ -473,6 +473,11 @@ main:focus { outline: none; }
 .filters button .ico { display: none; width: 18px; height: 18px; }
 .filters button[aria-pressed="true"] { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); border-color: transparent; }
 .filters button[aria-pressed="true"] .ico { display: inline-block; }
+/* ---------- admin documentos: category list ---------- */
+.cats { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
+.cat-list { list-style: none; margin: 0; padding: 0; }
+.cat-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.cat-txt { flex: 1 1 100px; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 /* ---------- admin inscrições ---------- */
 .filters-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
 .filters-bar > .field { flex: 1 1 240px; width: auto; min-width: 0; }

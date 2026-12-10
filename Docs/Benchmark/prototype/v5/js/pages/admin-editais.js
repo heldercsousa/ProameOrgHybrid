@@ -1,7 +1,9 @@
-// Admin Editais page (Editais.razor). List (MudTable → mobile cards), new/edit dialog with PDF
-// picker (MudFileUpload T="IBrowserFile" Accept=".pdf" + ActivatorContent), publish / unpublish / delete.
+// Admin Documentos page (Documentos.razor). List (MudTable → mobile cards), new/edit dialog with category
+// (MudSelect) and PDF picker (MudFileUpload T="IBrowserFile" Accept=".pdf" + ActivatorContent),
+// publish / unpublish / delete, and the category list (MudList) with rename / delete.
 import { addRoute } from '../router.js';
-import { getEditais, saveEditais, getSettings, onChange, today } from '../store.js';
+import { getEditais, saveEditais, getCategories, renameCategory, deleteCategory, getSettings, onChange, today } from '../store.js';
+import { categoryNameError, cleanCategoryName } from '../categories.js';
 import { formatBytes, formatFullDate } from '../format.js';
 import { icon, openDialog, confirmDialog, toast } from '../ui.js';
 
@@ -21,6 +23,9 @@ export function validatePdf(file, maxMb) {
   return null;
 }
 
+/** Option value of "Nova categoria" in the category select. */
+const NEW = '__new';
+
 let mounted = null;
 let seq = 0;
 
@@ -37,8 +42,47 @@ function sorted(list) {
   return [...drafts, ...pub];
 }
 
+/** Shows or clears the error under a field. */
+function setErr(node, field, msg) {
+  node.hidden = !msg;
+  node.className = msg ? 'err' : ''; // only a shown error carries the class
+  node.innerHTML = msg ? `<svg class="ico ico--s" aria-hidden="true"><use href="#i-err"/></svg>` : '';
+  if (msg) node.append(msg);
+  if (field) {
+    if (msg) field.setAttribute('aria-invalid', 'true');
+    else field.removeAttribute('aria-invalid');
+  }
+}
+
+/** Labelled control with its (hidden) error line. */
+function textField(id, label, control) {
+  const box = el('div', 'field');
+  const lbl = el('label', '', label);
+  lbl.htmlFor = id;
+  control.id = id;
+  const err = el('span');
+  err.id = `${id}-err`;
+  err.hidden = true;
+  control.setAttribute('aria-describedby', err.id);
+  box.append(lbl, control, err);
+  return { box, err };
+}
+
+function textInput(value) {
+  const i = el('input', 'input');
+  i.type = 'text';
+  i.value = value;
+  return i;
+}
+
+/** Dialogs redraw the list under them, so the opener may be gone when they close. */
+function keepFocus() {
+  const a = document.activeElement;
+  if (!a || a === document.body || !document.contains(a)) mounted?.querySelector('h1')?.focus();
+}
+
 function update(id, patch) {
-  saveEditais(getEditais().map((e) => (e.id === id ? { ...e, ...patch } : e)));
+  return saveEditais(getEditais().map((e) => (e.id === id ? { ...e, ...patch } : e)));
 }
 
 function render(main) {
@@ -53,7 +97,7 @@ function draw() {
   // <!-- MudStack Row Justify.SpaceBetween: MudText Typo.h1 + MudButton Variant.Filled StartIcon=Add -->
   const top = el('div', 'main-top');
   const head = el('div');
-  const h1 = el('h1', 't-h1', 'Editais');
+  const h1 = el('h1', 't-h1', 'Documentos');
   h1.tabIndex = -1;
   head.append(h1, el('p', 'muted', 'Documentos públicos que aparecem em Transparência.'));
   const add = addButton();
@@ -65,19 +109,88 @@ function draw() {
     const empty = el('div', 'empty');
     const art = el('div', 'empty-art');
     art.setAttribute('aria-hidden', 'true');
-    empty.append(art, el('p', 't-h3', 'Nenhum edital ainda'),
-      el('p', 'muted', 'Envie o PDF de um edital. Ele fica como rascunho até você publicar.'), addButton());
+    empty.append(art, el('p', 't-h3', 'Nenhum documento ainda'),
+      el('p', 'muted', 'Envie o PDF de um documento. Ele fica como rascunho até você publicar.'), addButton());
     nodes.push(empty);
   } else {
     nodes.push(table(list));
   }
+  nodes.push(categorySection(list));
   main.replaceChildren(...nodes);
+}
+
+function categorySection(list) {
+  const box = el('section', 'cats');
+  const h2 = el('h2', 't-h2', 'Categorias');
+  h2.id = 'cats-title';
+  box.setAttribute('aria-labelledby', h2.id);
+  const hint = el('p', 'muted', 'Só dá para excluir uma categoria que nenhum documento usa.');
+  hint.id = 'cats-hint';
+  // <!-- MudList: one MudListItem per category + MudIconButton Edit / Delete -->
+  const ul = el('ul', 'cat-list');
+  for (const c of getCategories()) {
+    const used = list.filter((d) => d.categoryId === c.id).length;
+    const li = el('li');
+    const txt = el('div', 'cat-txt');
+    txt.append(el('strong', '', c.name),
+      el('span', 't-small muted', used === 0 ? 'Nenhum documento' : used === 1 ? '1 documento' : `${used} documentos`));
+    const rename = el('button', 'btn btn--text');
+    rename.type = 'button';
+    rename.setAttribute('aria-label', `Renomear categoria ${c.name}`);
+    rename.innerHTML = `${icon('edit')}Renomear`;
+    rename.addEventListener('click', () => renameDialog(c));
+    const del = el('button', 'btn btn--text btn--icon');
+    del.type = 'button';
+    del.setAttribute('aria-label', `Excluir categoria ${c.name}`);
+    del.innerHTML = icon('trash');
+    del.disabled = used > 0;
+    if (used) del.setAttribute('aria-describedby', hint.id);
+    del.addEventListener('click', () => removeCategory(c));
+    li.append(txt, rename, del);
+    ul.append(li);
+  }
+  box.append(h2, hint, ul);
+  return box;
+}
+
+function renameDialog(category) {
+  const input = textInput(category.name);
+  const { box, err } = textField(`cat-name-${++seq}`, 'Nome da categoria', input);
+  input.addEventListener('input', () => setErr(err, input, null));
+  let saved = false;
+  const save = () => {
+    const msg = categoryNameError(input.value, getCategories(), category.id);
+    setErr(err, input, msg);
+    if (msg) { input.focus(); return false; }
+    saved = renameCategory(category.id, input.value);
+    return saved;
+  };
+  openDialog({
+    title: 'Renomear categoria',
+    body: box,
+    actions: [{ label: 'Cancelar', variant: 'text' }, { label: 'Salvar', variant: 'filled', onClick: save }],
+    onClose: () => {
+      if (saved) toast('Categoria renomeada');
+      keepFocus();
+    },
+  });
+}
+
+async function removeCategory(category) {
+  const ok = await confirmDialog({
+    title: `Excluir a categoria "${category.name}"?`,
+    body: 'Nenhum documento usa esta categoria. Não dá para desfazer.',
+    confirmLabel: 'Excluir categoria',
+    danger: true,
+  });
+  if (ok && deleteCategory(category.id)) toast('Categoria excluída');
+  keepFocus();
 }
 
 function addButton() {
   const b = el('button', 'btn btn--filled');
   b.type = 'button';
-  b.innerHTML = `${icon('add')}Novo edital`;
+  b.innerHTML = `${icon('add')}Novo documento`;
   b.addEventListener('click', () => editDialog(null));
   return b;
 }
@@ -87,13 +200,14 @@ function table(list) {
   const t = el('table', 'tbl');
   const thead = el('thead');
   const hr = el('tr');
-  for (const h of ['Título', 'Situação', 'Publicado em', 'Arquivo']) hr.append(el('th', '', h));
+  for (const h of ['Título', 'Categoria', 'Situação', 'Publicado em', 'Arquivo']) hr.append(el('th', '', h));
   const ha = el('th');
   ha.append(el('span', 'vh', 'Ações'));
   hr.append(ha);
   thead.append(hr);
   const tbody = el('tbody');
-  for (const e of list) tbody.append(row(e));
+  const names = new Map(getCategories().map((c) => [c.id, c.name]));
+  for (const e of list) tbody.append(row(e, names.get(e.categoryId) ?? '—'));
   t.append(thead, tbody);
   return t;
 }
@@ -106,7 +220,7 @@ function cell(k, content) {
   return td;
 }
 
-function row(e) {
+function row(e, category) {
   const tr = el('tr');
   const published = e.status === 'published';
   // <!-- MudChip Color.Success / Color.Default -->
@@ -131,14 +245,14 @@ function row(e) {
   del.addEventListener('click', () => remove(e));
   acts.append(pubBtn, editBtn, del);
 
-  tr.append(cell('Título', e.title), cell('Situação', chip),
+  tr.append(cell('Título', e.title), cell('Categoria', category), cell('Situação', chip),
     cell('Publicado em', published ? formatFullDate(e.publishedOn) : '—'), cell('Arquivo', file), acts);
   return tr;
 }
 
 function publish(e) {
-  update(e.id, { status: 'published', publishedOn: today() });
-  toast('Edital publicado', { label: 'Ver em Transparência', href: '#/transparencia' });
+  if (!update(e.id, { status: 'published', publishedOn: today() })) return;
+  toast('Documento publicado', { label: 'Ver em Transparência', href: '#/transparencia' });
 }
 
 async function unpublish(e) {
@@ -148,8 +262,7 @@ async function unpublish(e) {
     confirmLabel: 'Despublicar',
   });
   if (!ok) return;
-  update(e.id, { status: 'draft', publishedOn: null });
-  toast('Edital despublicado');
+  if (update(e.id, { status: 'draft', publishedOn: null })) toast('Documento despublicado');
 }
 
 async function remove(e) {
@@ -157,35 +270,41 @@ async function remove(e) {
   const ok = await confirmDialog({
     title: `Excluir "${e.title}"?`,
     body: e.status === 'published' ? `O PDF sai da página Transparência. ${gone}` : gone,
-    confirmLabel: 'Excluir edital',
+    confirmLabel: 'Excluir documento',
     danger: true,
   });
   if (!ok) return;
-  saveEditais(getEditais().filter((x) => x.id !== e.id));
-  toast('Edital excluído');
+  if (saveEditais(getEditais().filter((x) => x.id !== e.id))) toast('Documento excluído');
 }
 
-/** New (existing = null) or edit dialog. Saving happens after the dialog closes. */
+/** New (existing = null) or edit dialog. A failed save keeps the dialog open with what was typed. */
 function editDialog(existing) {
   const maxMb = getSettings().editalMaxMb;
   const n = ++seq;
   let chosen = existing ? { fileName: existing.fileName, size: existing.size, sha256: existing.sha256 } : null;
-  let pending = null;
+  let done = null;
 
   const body = el('div');
 
-  // <!-- MudTextField Label="Título do edital" Required -->
-  const fTitle = el('div', 'field');
-  const lbl = el('label', '', 'Título do edital');
-  lbl.htmlFor = `ed-title-${n}`;
-  const input = el('input', 'input');
-  input.type = 'text';
-  input.id = `ed-title-${n}`;
-  input.value = existing ? existing.title : '';
-  const titleErr = el('span');
-  titleErr.id = `ed-title-err-${n}`;
-  titleErr.hidden = true;
-  fTitle.append(lbl, input, titleErr);
+  // <!-- MudTextField Label="Título do documento" Required -->
+  const input = textInput(existing ? existing.title : '');
+  const { box: fTitle, err: titleErr } = textField(`ed-title-${n}`, 'Título do documento', input);
+
+  // <!-- MudSelect Label="Categoria" Required; "Nova categoria" reveals a MudTextField -->
+  const select = el('select', 'input');
+  const option = (value, label) => { const o = el('option', '', label); o.value = value; return o; };
+  select.append(option('', 'Escolha uma categoria'), ...getCategories().map((c) => option(c.id, c.name)),
+    option(NEW, 'Nova categoria'));
+  select.value = existing ? existing.categoryId : '';
+  const { box: fCat, err: catErr } = textField(`ed-cat-${n}`, 'Categoria', select);
+  const newName = textInput('');
+  const { box: fNew, err: newErr } = textField('ed-newcat', 'Nome da nova categoria', newName);
+  select.addEventListener('change', () => {
+    setErr(catErr, select, null);
+    if (select.value === NEW) fCat.after(fNew);
+    else fNew.remove();
+  });
+  newName.addEventListener('input', () => setErr(newErr, newName, null));
 
   // <!-- MudFileUpload T="IBrowserFile" Accept=".pdf" + ActivatorContent -->
   const fFile = el('div', 'field');
@@ -198,18 +317,7 @@ function editDialog(existing) {
   const warn = el('p');
   warn.hidden = true;
   fFile.append(fileLbl, slot, fileErr, warn);
-  body.append(fTitle, fFile);
-
-  function setErr(node, field, msg) {
-    node.hidden = !msg;
-    node.className = msg ? 'err' : ''; // only a shown error carries the class
-    node.innerHTML = msg ? `<svg class="ico ico--s" aria-hidden="true"><use href="#i-err"/></svg>` : '';
-    if (msg) node.append(msg);
-    if (field) {
-      if (msg) field.setAttribute('aria-invalid', 'true');
-      else field.removeAttribute('aria-invalid');
-    }
-  }
+  body.append(fTitle, fCat, fFile);
 
   function drawFile() {
     if (chosen) {
@@ -265,39 +373,43 @@ function editDialog(existing) {
     slot.querySelector('.file-chosen button').focus();
   }
 
-  input.setAttribute('aria-describedby', titleErr.id);
   input.addEventListener('input', () => { if (input.value.trim()) setErr(titleErr, input, null); });
   drawFile();
 
   function save() {
     const title = input.value.trim();
-    setErr(titleErr, input, title ? null : 'Escreva o título do edital.');
+    const isNew = select.value === NEW;
+    const nameMsg = isNew ? categoryNameError(newName.value, getCategories()) : null;
+    setErr(titleErr, input, title ? null : 'Escreva o título do documento.');
+    setErr(catErr, select, select.value ? null : 'Escolha a categoria.');
+    setErr(newErr, newName, nameMsg);
     const fi = slot.querySelector('input[type=file]');
     setErr(fileErr, fi, chosen ? null : 'Escolha um arquivo PDF.');
     if (!title) { input.focus(); return false; }
+    if (!select.value) { select.focus(); return false; }
+    if (nameMsg) { newName.focus(); return false; }
     if (!chosen) { (fi || input).focus(); return false; }
-    pending = { title, ...chosen };
+
+    const category = isNew ? { id: `cat-${Date.now()}`, name: cleanCategoryName(newName.value) } : null;
+    const data = { title, categoryId: category ? category.id : select.value, ...chosen };
+    const list = existing
+      ? getEditais().map((e) => (e.id === existing.id ? { ...e, ...data } : e))
+      : [...getEditais(), { id: `ed-${Date.now()}`, ...data, status: 'draft', publishedOn: null, createdOn: today() }];
+    if (!saveEditais(list, category)) return false;
+    done = existing ? 'Documento atualizado' : 'Documento salvo como rascunho';
     return true;
   }
 
   openDialog({
-    title: existing ? 'Editar edital' : 'Novo edital',
+    title: existing ? 'Editar documento' : 'Novo documento',
     body,
     actions: [
       { label: 'Cancelar', variant: 'text' },
       { label: existing ? 'Salvar' : 'Salvar como rascunho', variant: 'filled', onClick: save },
     ],
     onClose: () => {
-      if (!pending) return;
-      if (existing) {
-        update(existing.id, pending);
-        toast('Edital atualizado');
-      } else {
-        saveEditais([...getEditais(), {
-          id: `ed-${Date.now()}`, ...pending, status: 'draft', publishedOn: null, createdOn: today(),
-        }]);
-        toast('Edital salvo como rascunho');
-      }
+      if (done) toast(done);
+      keepFocus();
     },
   });
 }

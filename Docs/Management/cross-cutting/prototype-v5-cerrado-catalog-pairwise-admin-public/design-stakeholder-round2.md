@@ -70,6 +70,8 @@ Close the gap between the stakeholder's notes and v5, and let the NGO record ong
 - Sample categories: Editais, Termos de parceria, Institucional, Prestação de contas, each with at least one generated sample.
 - Admin wording becomes "Documentos"; documents already saved without a category get "Editais".
 
+> **Spec updated [2026-12-10]:** builder calls for §5: the route stays `#/admin/editais`; the category list (rename, delete) sits below the table on "Documentos"; the public chips return to "Todas" on each visit and public items do not repeat the category name; the sample-data round was not raised, so saved data stays.
+
 ## 6. Step 3 — continuous activities and Momentos
 
 ### 6.1 Projects without a signup form

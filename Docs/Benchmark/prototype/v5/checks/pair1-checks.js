@@ -373,10 +373,10 @@ async (page) => {
     const r0 = await rows();
     eq('rows', r0.length, 7);
     eq('first row is the draft', r0[0] && [r0[0].title, r0[0].chip, r0[0].date], ['Edital de chamamento 04/2026', 'Rascunho', '—']);
-    eq('h1', await page.evaluate(() => document.querySelector('main h1')?.textContent), 'Editais');
+    eq('h1', await page.evaluate(() => document.querySelector('main h1')?.textContent), 'Documentos');
 
     // New edital: empty title → focus + aria-invalid
-    const opener = page.locator('.main-top button', { hasText: 'Novo edital' });
+    const opener = page.locator('.main-top button', { hasText: 'Novo documento' });
     await opener.click();
     await page.waitForTimeout(100);
     await page.locator(`${dlg} button`, { hasText: 'Salvar como rascunho' }).click();
@@ -387,13 +387,14 @@ async (page) => {
       const errs = desc ? desc.split(' ').map((id) => document.getElementById(id)?.textContent?.trim()) : [];
       return { label: a && a.labels && a.labels[0]?.textContent?.trim(), invalid: a && a.getAttribute('aria-invalid'), errs, open: !!document.querySelector('[role="dialog"]') };
     });
-    eq('empty title focus', v1.label, 'Título do edital');
+    eq('empty title focus', v1.label, 'Título do documento');
     eq('empty title invalid', v1.invalid, 'true');
-    if (!v1.errs.includes('Escreva o título do edital.')) failures.push(`empty title error: ${JSON.stringify(v1.errs)}`);
+    if (!v1.errs.includes('Escreva o título do documento.')) failures.push(`empty title error: ${JSON.stringify(v1.errs)}`);
     eq('dialog stays open', v1.open, true);
 
     // Title ok, no file → file error
     await page.locator(`${dlg} input[type="text"]`).fill('Edital teste');
+    await page.locator(`${dlg} select`).selectOption('editais');
     await page.locator(`${dlg} button`, { hasText: 'Salvar como rascunho' }).click();
     await page.waitForTimeout(100);
     const v2 = await page.evaluate(() => (document.querySelector('[role="dialog"] .err') || {}).textContent?.trim());
@@ -419,7 +420,7 @@ async (page) => {
     eq('rows after new', r1.length, 8);
     const t1 = r1.find((r) => r.title === 'Edital teste');
     eq('new row chip', t1 && t1.chip, 'Rascunho');
-    eq('toast new', await toastText(), 'Edital salvo como rascunho');
+    eq('toast new', await toastText(), 'Documento salvo como rascunho');
     eq('dialog closed', await page.evaluate(() => !!document.querySelector('[role="dialog"]')), false);
 
     // Publish (no confirm)
@@ -428,7 +429,7 @@ async (page) => {
     await page.waitForTimeout(150);
     const t2 = (await rows()).find((r) => r.title === 'Edital teste');
     eq('published', t2 && [t2.chip, t2.date], ['Publicado', '5 de dezembro de 2026']);
-    eq('toast publish', await toastText(), 'Edital publicado');
+    eq('toast publish', await toastText(), 'Documento publicado');
     eq('toast action', await page.evaluate(() => { const a = document.querySelector('#snackbar a'); return a && [a.textContent.trim(), a.getAttribute('href')]; }), ['Ver em Transparência', '#/transparencia']);
 
     // Unpublish (confirm)
@@ -439,7 +440,7 @@ async (page) => {
     await page.waitForTimeout(150);
     const t3 = (await rows()).find((r) => r.title === 'Edital teste');
     eq('unpublished', t3 && [t3.chip, t3.date], ['Rascunho', '—']);
-    eq('toast unpublish', await toastText(), 'Edital despublicado');
+    eq('toast unpublish', await toastText(), 'Documento despublicado');
 
     // Delete (danger confirm)
     await rowOf('Edital teste').locator('button[aria-label^="Excluir"]').click();
@@ -450,10 +451,10 @@ async (page) => {
     }));
     eq('delete title', d1.title, 'Excluir "Edital teste"?');
     eq('delete body (draft)', d1.body, 'Quem já baixou continua com a cópia. Não dá para desfazer.');
-    await page.locator(`${dlg} button`, { hasText: 'Excluir edital' }).click();
+    await page.locator(`${dlg} button`, { hasText: 'Excluir documento' }).click();
     await page.waitForTimeout(150);
     eq('rows after delete', (await rows()).length, 7);
-    eq('toast delete', await toastText(), 'Edital excluído');
+    eq('toast delete', await toastText(), 'Documento excluído');
 
     // Delete body for a published edital mentions Transparência; Cancel keeps it
     await rowOf('Edital de chamamento 03/2026').locator('button[aria-label^="Excluir"]').click();
@@ -481,7 +482,7 @@ async (page) => {
     await page.locator(`${dlg} button`, { hasText: 'Salvar' }).click();
     await page.waitForTimeout(150);
     eq('edit saved', (await rows()).some((r) => r.title === 'Edital de chamamento 03/2026 (retificado)'), true);
-    eq('toast edit', await toastText(), 'Edital atualizado');
+    eq('toast edit', await toastText(), 'Documento atualizado');
 
     // Esc restores focus to the opener
     await opener.focus();
@@ -489,7 +490,7 @@ async (page) => {
     await page.waitForTimeout(100);
     await page.keyboard.press('Escape');
     await page.waitForTimeout(100);
-    eq('esc focus', await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Novo edital');
+    eq('esc focus', await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Novo documento');
 
     // Long unbroken title at 390 px: no overflow
     await page.evaluate(async () => {
@@ -509,7 +510,7 @@ async (page) => {
       t: document.querySelector('.empty .t-h3')?.textContent,
       btn: [...document.querySelectorAll('.empty button')].map((b) => b.textContent.trim()),
     }));
-    eq('empty state', [em.t, em.btn], ['Nenhum edital ainda', ['Novo edital']]);
+    eq('empty state', [em.t, em.btn], ['Nenhum documento ainda', ['Novo documento']]);
 
     await go(1280, true);
     if (errors.length) failures.push(`console errors: ${errors.join(' | ')}`);
@@ -553,8 +554,8 @@ async (page) => {
     await go('#/transparencia', 1280, true);
     let s = await state();
     eq('h1', s.h1, 'Transparência');
-    eq('year header', s.years, ['2026 2 editais']);
-    eq('acc', s.accs.map((a) => [a.text, a.expanded, a.controls]), [['2025 (4 editais)', 'false', true]]);
+    eq('year header', s.years, ['2026 2 documentos']);
+    eq('acc', s.accs.map((a) => [a.text, a.expanded, a.controls]), [['2025 (4 documentos)', 'false', true]]);
     eq('visible docs (2026)', s.docs.length, 2);
     // 2. Draft absent
     if (s.docs.some((d) => d.title === 'Edital de chamamento 04/2026')) failures.push('draft is listed');
@@ -577,7 +578,7 @@ async (page) => {
     await go('#/transparencia', 1280, false);
     s = await state();
     eq('published first', [s.docs[0]?.title, s.docs[0]?.date], ['Edital de chamamento 04/2026', 'Publicado em 5 de dezembro']);
-    eq('year header after publish', s.years, ['2026 3 editais']);
+    eq('year header after publish', s.years, ['2026 3 documentos']);
     await go('#/admin/editais', 1280, false);
     await page.locator('.tbl tbody tr', { hasText: 'Edital de chamamento 04/2026' }).getByRole('button', { name: 'Despublicar' }).click();
     await page.locator('[role="dialog"]').getByRole('button', { name: 'Despublicar' }).click();
@@ -593,7 +594,7 @@ async (page) => {
     });
     await page.waitForTimeout(100);
     s = await state();
-    eq('empty title', s.empty, 'Nenhum edital publicado ainda');
+    eq('empty title', s.empty, 'Nenhum documento publicado ainda');
     eq('empty: no year', s.years.length + s.accs.length, 0);
 
     // 7. Long title at 390

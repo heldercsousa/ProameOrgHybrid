@@ -91,3 +91,25 @@ All under `Docs/Benchmark/prototype/v5/`.
 
 ### Design concern
 - `js/pages/termo.js` (version 2026-11) speaks only of signups, not contact messages. Not changed.
+
+---
+## Task: v5 stakeholder round 2, step 2 (document categories)
+**Plan:** design-stakeholder-round2.md §5
+**Status:** To Review
+**Started:** 2026-12-10
+**Completed:** 2026-12-10
+
+### Changed files:
+All under `Docs/Benchmark/prototype/v5/`.
+- New: `js/categories.js`
+- Modified: `index.html`; `js/` store, admin-rules, shell-admin; `js/pages/` admin-editais, admin-configuracoes, transparencia; `checks/` pair1, pair6, round2
+
+### Verification
+- All old sections plus `r2-*` (including new `r2-docs`, seen failing first): 0 failures each.
+- Colour-set check: 184 audits, 0 failures.
+- Documentos and Transparência at 360, 390, 768, 1280, light and dark: no horizontal overflow.
+
+### Changed old assertions (spec changes behaviour)
+- pair1 `editais`: "Editais"/"Novo edital"/"edital" wording is now "Documentos"/"Novo documento"/"documento" (heading, button, field label, error, toasts, delete button, empty state); the new-document flow picks a category.
+- pair1 `transparencia`: year counts and empty title say "documentos".
+- pair6: "Hoje" row says "documento(s) em rascunho" and "Abrir documentos"; PDF size label says "documento".

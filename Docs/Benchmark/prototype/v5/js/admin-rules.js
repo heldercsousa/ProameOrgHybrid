@@ -41,7 +41,7 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 export const DEADLINE_WINDOW_DAYS = 7;
 
 /**
- * The "Hoje" to-do rows, in order: new inscrições, unanswered ofertas, draft editais, close deadlines.
+ * The "Hoje" to-do rows, in order: new inscrições, unanswered ofertas, draft documents, close deadlines.
  * Each row: { kind, text, sub, warn, href, label, icon }. Empty array = "Tudo em dia".
  */
 export function todayTasks({ signups, offers, editais, projects, todayIso, countFn }) {
@@ -51,7 +51,7 @@ export function todayTasks({ signups, offers, editais, projects, todayIso, count
   const no = offers.filter((o) => o.status === 'nova').length;
   if (no) rows.push({ kind: 'ofertas', text: `${count(no, 'oferta de ajuda', 'ofertas de ajuda')} sem resposta`, sub: 'Quem quer ajudar espera um retorno.', warn: true, href: '#/admin/ofertas?situacao=nova', label: 'Responder', icon: 'i-heart' });
   const nd = editais.filter((e) => e.status === 'draft').length;
-  if (nd) rows.push({ kind: 'editais', text: `${count(nd, 'edital em rascunho', 'editais em rascunho')}`, sub: 'Rascunhos não aparecem em Transparência.', warn: false, href: '#/admin/editais', label: 'Abrir editais', icon: 'i-doc' });
+  if (nd) rows.push({ kind: 'editais', text: `${count(nd, 'documento em rascunho', 'documentos em rascunho')}`, sub: 'Rascunhos não aparecem em Transparência.', warn: false, href: '#/admin/editais', label: 'Abrir documentos', icon: 'i-doc' });
   for (const p of projects) {
     const d = p.signup?.deadline;
     if (!d || projectState(p, todayIso, countFn(p.id)) !== 'open') continue;
