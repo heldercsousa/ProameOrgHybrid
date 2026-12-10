@@ -1,58 +1,40 @@
-# Session Handoff — PROAME — 2026-12-02
+# Session Handoff — PROAME — 2026-12-10
 
-## Gate (read first)
-**No feature coding until the stakeholder fully approves the prototype** (Helder, 2026-11-26). Until then, only prototype changes are allowed, plus the prototype-independent foundation items if Helder asks for them.
+Read this file first. Open other files only when the task needs them.
 
-**Launch gate:** production launch is blocked until backlog item `mandatory-before-production-launch-lawyer-review-of-consent-and-legal-texts` is ✅. Its folder is `BusinessFeatures/legal-data-protection-compliance-lgpd/changes/2026-12-02-…/`.
+## Gates
+- **No feature coding until the stakeholder fully approves the prototype** (Helder, 2026-11-26).
+- **Production launch** is blocked until backlog item `mandatory-before-production-launch-lawyer-review-of-consent-and-legal-texts` is ✅.
+- **No real PROAME info or media in commits** (Helder, 2026-12-10, said for round 2): sample texts, drawn illustrations and fictional contacts only. The repo and its site are public.
 
 ## Current state
-- After this session, `develop` = `main`, both pushed. The build passes with 0 errors, and the 2 tests pass (UI bUnit "Início", API `/health`).
-- **Prototype v3** lives in `Docs/Benchmark/prototype/v3/` and is published at https://heldercsousa.github.io/ProameOrgHybrid/ by `.github/workflows/prototype-pages.yml`.
-- **Deep review W1–W9 is done**, and decisions D1–D24 are applied:
-  - Spec: `cross-cutting/prototype-v3-deep-review/design.md` §7.
-  - Prototype mapping: `v3/DESIGN.md` §13.
-- **Lawyer-review warning (D17):** every text that needs legal review shows a pt-BR "Aviso: texto pendente de revisão jurídica…" note.
-  - Prototype places: the consent block, the term dialog, the CSV toast, and Configurações › term.
-  - This is recorded in `v3/DESIGN.md` (copy table + §13 D17), `BUILD-TASKS.md` and `HANDOFF.md` §6.
-  - The real app must render the same warning as a `MudAlert` (Severity.Warning). Remove it only when the lawyer item is ✅.
-- **Gate harnesses** live in the session scratchpad, which is temporary: `rules_test`, `acs`, `t3a`–`t5`, `matrix`, `acs4`.
-  - Last result: all green.
-  - If the scratchpad is gone, re-create them from the round-3/4 task-logs.
+- Active item: Prototype v5 (🟡). Round 2 is built, published and merged into `main`; its task-log entries await Helder's review.
+- `develop` is ahead of `main` only by settings and docs commits.
+- Live: https://heldercsousa.github.io/ProameOrgHybrid/ (opens v5; version 1 is `v1.html`). A push to `develop` publishes it. The live site was not checked after round 2.
 
-## Next (in order)
-1. Apply stakeholder feedback to the prototype (Helder pastes it).
-2. **ER-model session with Helder**, before any data spec. Item: `er-model-unified-person-record-and-confidential-data-readers`. Agree on:
-   - the unified person record (beneficiary, collaborator, admin);
-   - who may read confidential data (CadÚnico, address, phone).
-3. **Security patterns discussion with Helder**, before planning `admin-auth` / `api-foundation`. Items under `cross-cutting/security-management-patterns/`:
-   - API endpoint patterns;
-   - front/back-end integration;
-   - admin/root invite-and-activate;
-   - masking (with the LGPD item `evaluate-postgresql-masking-of-sensitive-data`).
-4. After prototype approval:
-   - Spec `content-domain-model`, `ui-shell-components`, `app-branding` and the business features.
-   - Add `privacy-policy-page-and-link`.
-5. **At the first `src/` UI task:**
-   - **D21:** compile-check every MudBlazor API mapped in `v3/HANDOFF.md` against the manifest version 9.14.0 (the MCP serves 9.5.0).
-   - **D23:** add the pre-release screen-reader gate (NVDA + VoiceOver + TalkBack on the public forms and the admin inbox) to the release checklist.
-6. The prototype-independent items can be specced at any time:
-   - `api-foundation`
-   - `integration-test-foundation`
-   - `web-interactive-render`
-   - `logging-observability`
-   - `file-storage-foundation`
-   - `ci-build-test`
-7. Before launch: get the lawyer review done (consent text D17, term, CSV-use rules, privacy policy), then remove the warnings.
+## Open, none started
+1. Stakeholder feedback on round 2.
+2. Delete buttons for moments and projects (offered, undecided). The round 2 design assumes projects can be deleted.
+3. `v5/js/pages/termo.js` consent text mentions only signups; the contact form asks consent too. Final wording: PROAME's legal support.
+4. Colour set decision (deferred by Helder).
+5. Accessibility and colour-blindness evaluation: never run, old plan removed, plan afresh when Helder asks. The mobile-first part was done (see task-log).
+6. Before relying on the v3 lawyer-review warning (D17), check v5: a text search for it in `v5/js` found nothing.
 
-## Open items / pending decisions
-- `admin-auth`: decided 2026-11-27 (Identity, Root/Admin, TOTP 2FA). It is ready to spec after step 3.
-- `notifications-foundation`: the free-tier e-mail and push providers are still open.
-- `azure-environment`: only needed near the first deploy (local Docker until then).
-- Scaffold follow-ups (in its task-log):
-  - a live migrate-at-start against the compose PostgreSQL;
-  - running the App on an Android emulator;
-  - MudBlazor needs an interactive render mode before the first admin page.
-- Post-MVP items: `backlog_gen.py query --horizon post-mvp`.
+## Where things are (v5)
+- Code: `Docs/Benchmark/prototype/v5/` (static ES modules, no build; CSS inline in `index.html`; data in localStorage).
+- Specs: `Docs/Management/cross-cutting/prototype-v5-cerrado-catalog-pairwise-admin-public/` → `design.md`, `design-stakeholder-round2.md` (§9 = left for later), `task-log.md`.
+- Serve: `python -m http.server 8765 --bind 127.0.0.1` from `Docs/Benchmark/prototype`.
+- Checks: `v5/checks/*.js`, run through Playwright MCP `browser_run_code_unsafe`. Open `v5/index.html?checks=<section>&hoje=2026-12-05&reset=1`, then evaluate the check file's function (drop its `//` lines) with `page`; it returns `{section, failures}`.
+- Browsers with older saved data keep old content: use `reset=1` or a private window.
 
-## Context manifest for the next session
-`CLAUDE.md` · this file · `python .claude/scripts/backlog/backlog_gen.py query --status "🟡,🟢"` · `Docs/Benchmark/prototype/v3/HANDOFF.md`
+## Housekeeping
+- Worktree `.claude/worktrees/agent-ac213c50fc3d67e86` (branch of the same name): old v3 footer task. Checked 2026-12-10: no uncommitted work, its commit `cc7cb15` is in `develop` and `main`. Nothing to investigate; removal waits for Helder's word.
+- `feat:`/`refactor:`/`perf:`/`amend:` commits need the trailer `Item: prototype-v5-cerrado-catalog-pairwise-admin-public`.
+
+## After prototype approval (carried from the 2026-12-02 handoff, not re-checked)
+1. ER-model session with Helder before any data spec (`er-model-unified-person-record-and-confidential-data-readers`): unified person record; who reads CadÚnico, address, phone.
+2. Security patterns discussion before planning `admin-auth` / `api-foundation` (`cross-cutting/security-management-patterns/`).
+3. Spec `content-domain-model`, `ui-shell-components`, `app-branding`, the business features; add `privacy-policy-page-and-link`.
+4. First `src/` UI task: compile-check MudBlazor APIs against the manifest version (D21); add the screen-reader release gate (D23); MudBlazor needs an interactive render mode before the first admin page.
+5. Specable any time: `api-foundation`, `integration-test-foundation`, `web-interactive-render`, `logging-observability`, `file-storage-foundation`, `ci-build-test`.
+6. Open: e-mail/push providers (`notifications-foundation`); `azure-environment` near first deploy; scaffold follow-ups in its task-log.
