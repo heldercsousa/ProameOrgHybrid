@@ -1,5 +1,4 @@
 {
-  "model": "sonnet",
   "env": {
     "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "75"
   },
@@ -24,6 +23,7 @@
       "Artifact"
     ]
   },
+  "model": "sonnet",
   "disabledMcpjsonServers": [],
   "skillOverrides": {
     "maui-unit-testing": "on",
@@ -279,19 +279,20 @@
       }
     ]
   },
+  "worktree": {
+    "baseRef": "head"
+  },
   "enabledPlugins": {
     "dotnet-skills@dotnet-skills": false,
     "ddd-dotnet@dotnet-claude-code-skills": false,
     "data-dotnet@dotnet-claude-code-skills": false,
     "bdd-dotnet@dotnet-claude-code-skills": false,
-    "ux@teslasoft-skills": false,
+    "ux@teslasoft-skills": true,
     "frontend-design@claude-plugins-official": true,
     "claude-code-setup@claude-plugins-official": false,
     "superpowers@claude-plugins-official": true,
-    "claude-md-management@claude-plugins-official": false
+    "claude-md-management@claude-plugins-official": false,
+    "design@anthropic-plugin-directory": true
   },
-  "plansDirectory": "Docs/Management",
-  "worktree": {
-    "baseRef": "head"
-  }
+  "plansDirectory": "Docs/Management"
 }
