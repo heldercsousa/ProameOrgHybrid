@@ -531,6 +531,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v5", "v5", "{E42AB419-7AFE-
 		Docs\Benchmark\prototype\v5\assets\samples\costura-1.jpg = Docs\Benchmark\prototype\v5\assets\samples\costura-1.jpg
 		Docs\Benchmark\prototype\v5\assets\samples\futsal-1.jpg = Docs\Benchmark\prototype\v5\assets\samples\futsal-1.jpg
 		Docs\Benchmark\prototype\v5\assets\samples\informatica-1.jpg = Docs\Benchmark\prototype\v5\assets\samples\informatica-1.jpg
+		Docs\Benchmark\prototype\v5\assets\samples\jiujitsu-1.jpg = Docs\Benchmark\prototype\v5\assets\samples\jiujitsu-1.jpg
 		Docs\Benchmark\prototype\v5\assets\samples\reforco-1.jpg = Docs\Benchmark\prototype\v5\assets\samples\reforco-1.jpg
 		Docs\Benchmark\prototype\v5\index.html = Docs\Benchmark\prototype\v5\index.html
 	EndProjectSection
