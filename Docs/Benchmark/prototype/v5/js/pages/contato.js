@@ -1,0 +1,190 @@
+// Public Contato page (Contato.razor, route /contato): contact data and message form.
+// Rules live in contact.js / fields.js; the page only renders and binds. Messages are never shown back publicly.
+import { addRoute } from '../router.js';
+import { getContactPage, addMessage } from '../store.js';
+import { validateMessage } from '../contact.js';
+import { isRequired } from '../fields.js';
+import { bindMask, PHONE_HINT } from '../masks.js';
+import { icon } from '../ui.js';
+import { TERM_VERSION } from './termo.js';
+
+const CONTACT_DATA = [['address', 'Endereço'], ['phone', 'Telefone'], ['email', 'E-mail'], ['instagram', 'Instagram'], ['youtube', 'YouTube']];
+const FORM = [
+  { key: 'name', label: 'Nome', autocomplete: 'name' },
+  { key: 'email', label: 'E-mail', type: 'email', autocomplete: 'email' },
+  { key: 'phone', label: 'Telefone', type: 'tel', autocomplete: 'tel', help: PHONE_HINT, mask: 'phone' },
+  { key: 'message', label: 'Mensagem', multiline: true },
+];
+
+let mounted = null;
+let form = null;
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+const blank = () => ({ name: '', email: '', phone: '', message: '', consent: false });
+
+function render(main) {
+  mounted = main;
+  form = blank();
+  drawForm();
+}
+
+/** Phone and e-mail dial or open the mail app; social handles link only when they are https addresses. */
+function value(key, text) {
+  const href = key === 'email' ? `mailto:${text}`
+    : key === 'phone' ? `tel:${text.replace(/[^\d+]/g, '')}`
+    : text.startsWith('https://') ? text : '';
+  if (!href) return el('span', '', text);
+  const a = el('a', '', text);
+  a.href = href;
+  return a;
+}
+
+function contactData(page) {
+  // <!-- MudList (read only): label + value, empty items are not rendered -->
+  const ul = el('ul', 'contact-data');
+  for (const [key, label] of CONTACT_DATA) {
+    const text = String(page[key] ?? '').trim();
+    if (!text) continue;
+    const li = el('li');
+    li.dataset.k = key;
+    li.append(el('strong', '', label), value(key, text));
+    ul.append(li);
+  }
+  return ul;
+}
+
+function errNode(id, message) {
+  const err = el('span', 'err');
+  err.id = id;
+  err.innerHTML = icon('err');
+  err.append(document.createTextNode(message));
+  return err;
+}
+
+function textField(spec, required, error) {
+  // <!-- MudTextField Label Variant.Outlined HelperText (Lines=5 when multiline, masked for phone) -->
+  const id = `m-${spec.key}`;
+  const f = el('div', 'field');
+  const lb = el('label', '', required ? spec.label : `${spec.label} (opcional)`);
+  lb.htmlFor = id;
+  const input = el(spec.multiline ? 'textarea' : 'input', 'input');
+  input.id = id;
+  if (spec.multiline) input.rows = 5; else input.type = spec.type ?? 'text';
+  if (spec.autocomplete) input.autocomplete = spec.autocomplete;
+  if (required) input.setAttribute('aria-required', 'true');
+  input.value = form[spec.key];
+  if (spec.mask) bindMask(input, spec.mask);
+  input.addEventListener('input', () => { form[spec.key] = input.value; });
+  f.append(lb, input);
+  const described = [];
+  if (spec.help) {
+    const h = el('span', 'help', spec.help);
+    h.id = `${id}-help`;
+    described.push(h.id);
+    f.append(h);
+  }
+  if (error) {
+    input.setAttribute('aria-invalid', 'true');
+    described.push(`${id}-err`);
+    f.append(errNode(`${id}-err`, error));
+  }
+  if (described.length) input.setAttribute('aria-describedby', described.join(' '));
+  return f;
+}
+
+function drawForm(errors = {}) {
+  const main = mounted;
+  if (!main?.isConnected) return;
+  const page = getContactPage();
+
+  const wrap = el('div', 'sf colab');
+  const h1 = el('h1', 't-h1', 'Contato');
+  h1.tabIndex = -1;
+  wrap.append(h1, el('p', 'colab-intro', page.intro), contactData(page));
+
+  const count = Object.keys(errors).length;
+  if (count) {
+    // <!-- MudAlert Severity.Error (error summary) -->
+    const sum = el('div', 'note note--err colab-sum');
+    sum.setAttribute('role', 'alert');
+    sum.append(el('p', '', count === 1 ? 'Falta corrigir 1 item.' : `Faltam corrigir ${count} itens.`));
+    wrap.append(sum);
+  }
+
+  const fields = el('div', 'colab-fields');
+  for (const spec of FORM) {
+    if (page.fields[spec.key].show) fields.append(textField(spec, isRequired(page.fields, spec.key), errors[spec.key]));
+  }
+
+  // <!-- MudCheckBox T="bool" Required (records TERM_VERSION) + MudLink Target="_blank" -->
+  const lb = el('label', 'check sf-agree');
+  const c = el('input');
+  c.type = 'checkbox';
+  c.id = 'm-agree'; // not '*-consent': content blockers hide such ids
+  c.checked = form.consent;
+  c.addEventListener('change', () => { form.consent = c.checked; });
+  lb.append(c, el('span', '', `Concordo que o PROAME use estes dados só para responder esta mensagem, conforme o termo de privacidade (versão ${TERM_VERSION}).`));
+  const term = el('a', 'sf-term', 'Ler o termo de privacidade');
+  term.href = '#/termo';
+  term.target = '_blank';
+  term.rel = 'noopener';
+  const consent = el('div', 'colab-consent');
+  consent.append(lb);
+  if (errors.consent) {
+    c.setAttribute('aria-invalid', 'true');
+    c.setAttribute('aria-describedby', 'm-agree-err');
+    consent.append(errNode('m-agree-err', errors.consent));
+  }
+  consent.append(term);
+
+  // <!-- MudButton Variant.Filled (end of form; the bottom destinations stay) -->
+  const bar = el('div', 'p-inline');
+  const send = el('button', 'btn btn--filled', 'Enviar');
+  send.type = 'button';
+  send.addEventListener('click', submit);
+  bar.append(send);
+
+  wrap.append(fields, consent, bar);
+  main.replaceChildren(wrap);
+
+  const first = [...FORM.map((s) => s.key), 'consent'].find((k) => errors[k]);
+  if (first) main.querySelector(`#m-${first}`)?.focus();
+}
+
+function submit() {
+  const { fields } = getContactPage();
+  const { ok, errors } = validateMessage(form, fields);
+  if (!ok) { drawForm(errors); return; }
+  const kept = (key) => (fields[key].show ? form[key] : '');
+  const id = addMessage({
+    name: kept('name'), email: kept('email'), phone: kept('phone'), message: kept('message'), consentVersion: TERM_VERSION,
+  });
+  if (id) drawSent(); // a failed save already told the person; the form keeps what they typed
+}
+
+function drawSent() {
+  const main = mounted;
+  if (!main?.isConnected) return;
+  const wrap = el('div', 'sf colab');
+  const mark = el('div', 'done-mark');
+  mark.innerHTML = icon('check');
+  const h = el('h1', 't-h1', 'Mensagem enviada');
+  h.tabIndex = -1;
+  // <!-- MudButton Variant.Outlined OnClick=Reset -->
+  const again = el('button', 'btn btn--outlined', 'Enviar outra mensagem');
+  again.type = 'button';
+  again.addEventListener('click', () => { form = blank(); drawForm(); main.querySelector('h1')?.focus(); });
+  const bar = el('div', 'p-inline');
+  bar.append(again);
+  wrap.append(mark, h, el('p', '', 'Obrigado. A equipe vai responder assim que puder.'), bar);
+  main.replaceChildren(wrap);
+  h.focus();
+}
+
+addRoute('#/contato', render, 'public');

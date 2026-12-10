@@ -1,13 +1,15 @@
 // Public Colaborar page (Colaborar.razor, route /colaborar): offer form for collaborators.
-// One help type (tiles), Pix text for money, name + phone + optional e-mail + note, consent.
+// One help type (compact list; "Outro" asks how), Pix text for money, the fields the admin chose, consent.
 // Rules live in offers.js; the page only renders and binds. Contact data is never shown back on screen.
 import { addRoute } from '../router.js';
 import { getColaborarPage, addOffer } from '../store.js';
-import { shownTypes, validateOffer, showPix, firstName } from '../offers.js';
+import { shownTypes, validateOffer, showPix, firstName, OTHER_ID } from '../offers.js';
+import { isRequired } from '../fields.js';
+import { bindMask, PHONE_HINT } from '../masks.js';
 import { icon } from '../ui.js';
 import { TERM_VERSION } from './termo.js';
 
-const FIELD_ORDER = ['typeId', 'name', 'phone', 'email', 'consent'];
+const FIELD_ORDER = ['typeId', 'name', 'phone', 'email', 'note', 'consent'];
 let mounted = null;
 let form = null;
 
@@ -18,7 +20,7 @@ function el(tag, cls, text) {
   return n;
 }
 
-const blank = () => ({ typeId: '', name: '', phone: '', email: '', note: '', consent: false });
+const blank = () => ({ typeId: '', other: '', name: '', phone: '', email: '', note: '', consent: false });
 
 function render(main) {
   mounted = main;
@@ -26,7 +28,7 @@ function render(main) {
   drawForm();
 }
 
-function textField(id, key, label, { type = 'text', inputmode = '', help = '', multiline = false, placeholder = '', autocomplete = '' } = {}) {
+function textField(id, key, label, { type = 'text', inputmode = '', help = '', multiline = false, placeholder = '', autocomplete = '', mask = '', hint = '' } = {}) {
   // <!-- MudTextField Label Variant.Outlined HelperText (Lines=4 when multiline) -->
   const f = el('div', 'field');
   const lb = el('label', '', label);
@@ -38,14 +40,18 @@ function textField(id, key, label, { type = 'text', inputmode = '', help = '', m
   if (placeholder) input.placeholder = placeholder;
   if (autocomplete) input.autocomplete = autocomplete;
   input.value = form[key];
+  if (mask) bindMask(input, mask); // before the listener below, which reads the masked value
   input.addEventListener('input', () => { form[key] = input.value; });
   f.append(lb, input);
-  if (help) {
-    const h = el('span', 'help', help);
-    h.id = `${id}-help`;
-    input.dataset.help = h.id;
-    input.setAttribute('aria-describedby', h.id);
+  const helps = [[help, `${id}-help`], [hint, `${id}-hint`]].filter(([text]) => text);
+  for (const [text, helpId] of helps) {
+    const h = el('span', 'help', text);
+    h.id = helpId;
     f.append(h);
+  }
+  if (helps.length) {
+    input.dataset.help = helps.map(([, helpId]) => helpId).join(' ');
+    input.setAttribute('aria-describedby', input.dataset.help);
   }
   return f;
 }
@@ -79,17 +85,23 @@ function drawForm(errors = {}) {
     wrap.append(sum);
   }
 
-  // <!-- MudToggleGroup T="string" SelectionMode.SingleSelection (tiles, one choice) -->
+  const rules = page.fields;
+  const label = (key, text) => (isRequired(rules, key) ? text : `${text} (opcional)`);
+  // "Outro" asks how; only that choice shows (and sends) the answer.
+  const other = textField('c-other', 'other', 'Como você quer ajudar? (opcional)');
+  const syncOther = () => { other.hidden = form.typeId !== OTHER_ID; };
+  syncOther();
+
+  // <!-- MudToggleGroup T="string" SelectionMode.SingleSelection Vertical (compact list, one choice) -->
   const fs = el('fieldset', 'colab-types');
-  const lg = el('legend', 't-h3', 'Como você quer ajudar?');
+  const lg = el('legend', 't-h3', label('type', 'Escolha o tipo de ajuda'));
   fs.append(lg);
-  const tiles = el('div', 'tiles');
+  const tiles = el('div', 'tiles tiles--list');
   for (const t of types) {
     const b = el('button', 'tile');
     b.type = 'button';
     b.dataset.tid = t.id;
     b.setAttribute('aria-pressed', String(form.typeId === t.id));
-    b.innerHTML = icon('heart');
     b.append(el('span', '', t.label));
     if (t.description) b.append(el('small', '', t.description));
     const tick = el('span', 'tick');
@@ -100,10 +112,11 @@ function drawForm(errors = {}) {
       form.typeId = t.id;
       for (const x of tiles.children) x.setAttribute('aria-pressed', String(x === b));
       syncPix();
+      syncOther();
     });
     tiles.append(b);
   }
-  fs.append(tiles);
+  fs.append(tiles, other);
   if (errors.typeId) {
     fs.append(errNode('c-type-err', errors.typeId));
     tiles.firstElementChild?.setAttribute('aria-describedby', 'c-type-err');
@@ -116,13 +129,16 @@ function drawForm(errors = {}) {
   syncPix();
 
   const fields = el('div', 'colab-fields');
-  fields.append(
-    textField('c-name', 'name', 'Seu nome', { autocomplete: 'name' }),
-    textField('c-phone', 'phone', 'Telefone', { type: 'tel', inputmode: 'tel', help: 'Usamos só para combinar a ajuda.', autocomplete: 'tel' }),
-    textField('c-email', 'email', 'E-mail (opcional)', { type: 'email', autocomplete: 'email' }),
-    textField('c-note', 'note', 'Observação (opcional)', { multiline: true, placeholder: 'Quantas cestas, melhor dia para entregar' }),
-  );
-  for (const [key, id] of [['name', 'c-name'], ['phone', 'c-phone'], ['email', 'c-email']]) {
+  if (rules.name.show) fields.append(textField('c-name', 'name', label('name', 'Seu nome'), { autocomplete: 'name' }));
+  if (rules.phone.show) {
+    fields.append(textField('c-phone', 'phone', label('phone', 'Telefone'),
+      { type: 'tel', help: 'Usamos só para combinar a ajuda.', hint: PHONE_HINT, mask: 'phone', autocomplete: 'tel' }));
+  }
+  if (rules.email.show) fields.append(textField('c-email', 'email', label('email', 'E-mail'), { type: 'email', autocomplete: 'email' }));
+  if (rules.note.show) {
+    fields.append(textField('c-note', 'note', label('note', 'Observação'), { multiline: true, placeholder: 'Quantas cestas, melhor dia para entregar' }));
+  }
+  for (const [key, id] of [['name', 'c-name'], ['phone', 'c-phone'], ['email', 'c-email'], ['note', 'c-note']]) {
     if (!errors[key]) continue;
     const input = fields.querySelector(`#${id}`);
     input.setAttribute('aria-invalid', 'true');
@@ -158,39 +174,45 @@ function drawForm(errors = {}) {
   send.addEventListener('click', submit);
   bar.append(send);
 
-  wrap.append(fs, pixBox, fields, consentBox, bar);
+  if (rules.type.show) wrap.append(fs, pixBox);
+  wrap.append(fields, consentBox, bar);
   main.replaceChildren(wrap);
 
   const first = FIELD_ORDER.find((k) => errors[k]);
-  const target = { typeId: tiles.firstElementChild, name: '#c-name', phone: '#c-phone', email: '#c-email', consent: c }[first];
+  const target = { typeId: tiles.firstElementChild, name: '#c-name', phone: '#c-phone', email: '#c-email', note: '#c-note', consent: c }[first];
   if (target) (typeof target === 'string' ? main.querySelector(target) : target)?.focus();
 }
 
 function submit() {
-  const types = getColaborarPage().types;
-  const { ok, errors } = validateOffer(form, types);
+  const { types, fields } = getColaborarPage();
+  const { ok, errors } = validateOffer(form, types, fields);
   if (!ok) { drawForm(errors); return; }
-  addOffer({
-    typeId: form.typeId,
-    name: form.name.trim(),
-    phone: form.phone.trim(),
-    email: form.email.trim(),
-    note: form.note.trim(),
+  // A hidden field is never sent.
+  const sent = (key, value) => (fields[key].show ? value.trim() : '');
+  const offer = {
+    typeId: sent('type', form.typeId),
+    other: form.other.trim(),
+    name: sent('name', form.name),
+    phone: sent('phone', form.phone),
+    email: sent('email', form.email),
+    note: sent('note', form.note),
     consentVersion: TERM_VERSION,
-  });
-  drawThanks(types.find((t) => t.id === form.typeId)?.label ?? '');
+  };
+  // Storage full: the store already said so; the form keeps what the person typed.
+  if (!addOffer(offer)) return;
+  drawThanks(offer, types.find((t) => t.id === offer.typeId)?.label ?? '');
 }
 
-function drawThanks(typeName) {
+function drawThanks(offer, typeName) {
   const main = mounted;
   if (!main?.isConnected) return;
   const wrap = el('div', 'sf colab');
   const mark = el('div', 'done-mark');
   mark.innerHTML = icon('check');
-  const h = el('h1', 't-h1', `Obrigado, ${firstName(form.name)}!`);
+  const h = el('h1', 't-h1', offer.name ? `Obrigado, ${firstName(offer.name)}!` : 'Obrigado!');
   h.tabIndex = -1;
   const kind = el('p', 'muted', typeName);
-  const next = el('p', '', 'A equipe vai ligar ou mandar mensagem para combinar.');
+  const next = el('p', '', offer.phone || offer.email ? 'A equipe vai ligar ou mandar mensagem para combinar.' : 'Sua oferta foi registrada.');
   // <!-- MudButton Variant.Outlined OnClick=Reset -->
   const again = el('button', 'btn btn--outlined', 'Fazer outra oferta');
   again.type = 'button';

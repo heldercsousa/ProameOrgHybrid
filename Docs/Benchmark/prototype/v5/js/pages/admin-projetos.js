@@ -14,7 +14,7 @@ function el(tag, cls, text) {
   return n;
 }
 
-const ORDER = { draft: 0, open: 1, full: 2, closed: 3, past: 4 };
+const ORDER = { draft: 0, open: 1, full: 2, continuous: 3, noform: 3, closed: 4, past: 5 };
 
 function render(main) {
   mounted = main;

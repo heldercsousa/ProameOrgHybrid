@@ -7,6 +7,7 @@ import { STATUSES, statusInfo, signupName, answerText, removedAnswers } from '..
 import { formatFullDate } from '../format.js';
 import { icon, toast, confirmDialog } from '../ui.js';
 import { listHash } from './admin-inscricoes.js';
+import { telHref } from '../masks.js';
 
 let mounted = null;
 let protocol = '';
@@ -34,9 +35,8 @@ function answerNode(q, v) {
   const t = answerText(q, v);
   if (t === null) return el('span', 'muted', 'Sem resposta');
   if (q.kind === 'phone') {
-    const digits = t.replace(/\D/g, '');
     const a = el('a', '', t);
-    a.href = `tel:${digits.length >= 10 && digits.length <= 11 ? `+55${digits}` : digits}`;
+    a.href = telHref(t);
     return a;
   }
   if (q.kind === 'email') {

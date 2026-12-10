@@ -2,7 +2,8 @@
 // Situação saves at once with Desfazer; contact dials or opens the mail app. Pages only render and bind.
 import { addRoute } from '../router.js';
 import { getOffers, getColaborarPage, updateOffer, deleteOffer, onChange } from '../store.js';
-import { OFFER_STATUSES, offerStatusInfo, typeLabel, phoneDigits } from '../offers.js';
+import { OFFER_STATUSES, offerStatusInfo, typeLabel } from '../offers.js';
+import { telHref } from '../masks.js';
 import { formatFullDate } from '../format.js';
 import { icon, toast, confirmDialog } from '../ui.js';
 import { offersListHash } from './admin-ofertas.js';
@@ -47,9 +48,8 @@ function back() {
 function phoneNode(phone) {
   const t = String(phone ?? '').trim();
   if (!t) return el('span', 'muted', 'Não informado');
-  const d = phoneDigits(t);
   const a = el('a', '', t);
-  a.href = `tel:${d.length >= 10 && d.length <= 11 ? `+55${d}` : d}`;
+  a.href = telHref(t);
   return a;
 }
 
@@ -91,7 +91,7 @@ function draw() {
   const keptNote = refs?.offerId === offerId && refs.note.dataset.dirty === '1' ? refs.note.value : null;
 
   // <!-- MudStack: back MudLink + MudText Typo.h1 + meta line -->
-  const h1 = el('h1', 't-h1', o.name);
+  const h1 = el('h1', 't-h1', o.name || 'Sem nome');
   h1.tabIndex = -1;
   const meta = el('p', 'meta muted', `${o.id} · ${typeLabel(o, getColaborarPage().types)} · Enviada em ${formatFullDate(o.createdOn)}`);
 
@@ -105,7 +105,14 @@ function draw() {
   contact.append(dl);
   const theirs = panel('Observação de quem ofereceu', 'h-obs');
   theirs.append(o.note ? el('p', 'offer-note', o.note) : el('p', 'offer-note muted', 'Sem observação'));
-  left.append(contact, theirs);
+  left.append(contact);
+  if (o.other) {
+    // The answer to "Como você quer ajudar?" (help type "Outro")
+    const how = panel('Como quer ajudar', 'h-como');
+    how.append(el('p', 'offer-note', o.other));
+    left.append(how);
+  }
+  left.append(theirs);
 
   const side = el('div', 'stack');
   // <!-- MudToggleGroup T="string" SelectionMode.SingleSelection Vertical (role=radiogroup) -->
@@ -161,7 +168,7 @@ function draw() {
   del.append('Apagar oferta');
   del.addEventListener('click', async () => {
     const yes = await confirmDialog({
-      title: `Apagar a oferta de ${o.name}?`,
+      title: `Apagar a oferta de ${o.name || 'Sem nome'}?`,
       body: 'Os dados de contato desta pessoa são apagados de vez. Use quando ela pedir ou quando a oferta for um engano.',
       confirmLabel: 'Apagar',
       danger: true,

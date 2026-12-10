@@ -62,3 +62,80 @@ Helder approved the recommendation above. `design.md §7` updated first, then th
 - Colour-set check: 168 audits, no layout or contrast failures. Both runs also logged `ERR_CONNECTION_REFUSED` for a few script files, different each run: the local Python test server, not the prototype.
 
 Left for the real app: bars versus the on-screen keyboard, safe-area insets, mobile-first CSS authoring.
+
+## Task: Round 2 step 1 — menu, contact page, field settings, masks
+**Plan:** design-stakeholder-round2.md §4 (with §2, §7, §8)
+**Status:** To Review
+**Completed:** 2026-12-10
+
+Menu breakpoint: bottom bar up to 1000 px, top menu from 1001 px. §5 and §6 not built.
+
+### Changed files:
+All under `Docs/Benchmark/prototype/v5/`.
+- New: `js/masks.js`, `js/fields.js`, `js/contact.js`, `js/seed-contact.js`, `js/pages/contato.js`, `js/pages/field-settings.js`, `js/pages/admin-contato.js`, `checks/round2-checks.js`
+- Modified: `index.html`; `js/` main, store, offers, questions, page-rules, seed-offers, seed-pages, seed-projects, shell-public, shell-admin; `js/pages/` projetos, inscricao, colaborar, admin-colaborar, admin-oferta, admin-ofertas, admin-inscricao; `checks/` pair1–pair5, theme-sets
+
+### Verification
+- 30 old sections and 5 new (`r2-rules`, `r2-menu`, `r2-contato`, `r2-colab`, `r2-masks`): 0 failures each.
+- Colour-set check: 184 audits, 0 failures.
+- 11 routes at 360, 390, 768, 1280, light and dark: no horizontal overflow, no page errors.
+- Fixed while testing: a content blocker hid the contact consent box (id `m-consent`, now `m-agree`).
+
+### Changed old assertions (spec changes behaviour)
+- pair1: admin menu links 8 to 9.
+- pair2: copied questions 5 to 7 (bale 4 to 6); progress "de 5" to "de 7"; list heading "O que temos"; two extra "Pular" steps (signup and editor preview); review gains "CEP e endereço", "NIS / CadÚnico".
+- pair3: CSV header and answer order gain the same two questions.
+- pair4: 7 help types and their ids, labels and filter options; "Formação (aulas, oficinas)" is "Formação"; card/tile counts follow ("Outro" last, new type before it, 6 tiles after hiding one); optional "Como você quer ajudar?" label.
+- pair5: link targets gain `#/contato`; title "Quem somos nós"; Quem somos gains a button block (block counts, block order, button targets); 7 services, so list item numbers, focus ids and the removal loop follow.
+- theme-sets: routes `#/contato`, `#/admin/contato` added.
+
+### Design concern
+- `js/pages/termo.js` (version 2026-11) speaks only of signups, not contact messages. Not changed.
+
+---
+## Task: v5 stakeholder round 2, step 2 (document categories)
+**Plan:** design-stakeholder-round2.md §5
+**Status:** To Review
+**Started:** 2026-12-10
+**Completed:** 2026-12-10
+
+### Changed files:
+All under `Docs/Benchmark/prototype/v5/`.
+- New: `js/categories.js`
+- Modified: `index.html`; `js/` store, admin-rules, shell-admin; `js/pages/` admin-editais, admin-configuracoes, transparencia; `checks/` pair1, pair6, round2
+
+### Verification
+- All old sections plus `r2-*` (including new `r2-docs`, seen failing first): 0 failures each.
+- Colour-set check: 184 audits, 0 failures.
+- Documentos and Transparência at 360, 390, 768, 1280, light and dark: no horizontal overflow.
+
+### Changed old assertions (spec changes behaviour)
+- pair1 `editais`: "Editais"/"Novo edital"/"edital" wording is now "Documentos"/"Novo documento"/"documento" (heading, button, field label, error, toasts, delete button, empty state); the new-document flow picks a category.
+- pair1 `transparencia`: year counts and empty title say "documentos".
+- pair6: "Hoje" row says "documento(s) em rascunho" and "Abrir documentos"; PDF size label says "documento".
+
+---
+## Task: v5 stakeholder round 2, step 3 (projects without form, Momentos)
+**Plan:** design-stakeholder-round2.md §6, §8
+**Status:** To Review
+**Started:** 2026-12-10
+**Completed:** 2026-12-10
+
+### Changed files:
+All under `Docs/Benchmark/prototype/v5/`.
+- New: `js/moments.js`, `js/seed-moments.js`; `js/pages/` moment-card, momentos, admin-momentos, admin-momento-editor
+- Modified: `index.html`; `js/` main, page-rules, projects, seed-pages, seed-projects, shell-admin, shell-public, store; `js/pages/` admin-pagina, admin-projeto-editor, admin-projetos, form-builder, inscricao, pagina, projetos; `checks/` pair1, pair2, pair5, round2, theme-sets
+
+### Verification
+- New sections `r2-noform`, `r2-momentos`, `r2-upgrade3` (seen failing first). All 40 sections (pair1-6, round2): 0 failures each.
+- Colour-set check: 216 audits, 0 failures.
+- New screens at 360, 390, 768, 1280, light and dark: no horizontal overflow, at most one bottom bar, no page errors.
+
+### Changed old assertions (spec changes behaviour)
+- pair1: admin menu has 10 links (was 9).
+- pair2: 6 sample projects (was 5), "Jiu-Jitsu" in card titles and the esporte filter, "todos" count 4 (was 3); `builder` reads the three-way signup choice instead of the "Receber inscrições" switch.
+- pair5: new "Momentos" block type and sample block on Início (8 icons, 6 blocks, shifted positions and ids, 14 after adding each type).
+- theme-sets: Momentos and Jiu-Jitsu routes added.
+
+### Design concern
+- The Jiu-Jitsu sample reuses the futsal illustration, which has "Futsal" drawn into it.

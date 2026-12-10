@@ -52,10 +52,10 @@ async (page) => {
         const ctx = (todayIso) => ({ signups: s.getSignups(), offers: s.getOffers(), editais: s.getEditais(), projects: s.getProjects(), todayIso, countFn: s.signupCount });
         let rows = m.todayTasks(ctx('2026-12-05'));
         eq('12-05 kinds', rows.map((r) => r.kind), ['inscricoes', 'ofertas', 'editais']);
-        eq('12-05 texts', rows.map((r) => r.text), ['3 inscrições novas para revisar', '2 ofertas de ajuda sem resposta', '1 edital em rascunho']);
+        eq('12-05 texts', rows.map((r) => r.text), ['3 inscrições novas para revisar', '2 ofertas de ajuda sem resposta', '1 documento em rascunho']);
         eq('12-05 warn', rows.map((r) => r.warn), [true, true, false]);
         eq('12-05 hrefs', rows.map((r) => r.href), ['#/admin/inscricoes?situacao=nova', '#/admin/ofertas?situacao=nova', '#/admin/editais']);
-        eq('12-05 labels', rows.map((r) => r.label), ['Revisar', 'Responder', 'Abrir editais']);
+        eq('12-05 labels', rows.map((r) => r.label), ['Revisar', 'Responder', 'Abrir documentos']);
         rows = m.todayTasks(ctx('2026-12-15'));
         const prazo = rows.find((r) => r.kind === 'prazo');
         const left = 20 - s.signupCount('bale');
@@ -64,9 +64,9 @@ async (page) => {
 
         // singular + empty
         const one = m.todayTasks({ signups: [{ status: 'nova' }], offers: [{ status: 'nova' }], editais: [{ status: 'draft' }, { status: 'published' }], projects: [], todayIso: '2026-12-05', countFn: () => 0 });
-        eq('singular', one.map((r) => r.text), ['1 inscrição nova para revisar', '1 oferta de ajuda sem resposta', '1 edital em rascunho']);
+        eq('singular', one.map((r) => r.text), ['1 inscrição nova para revisar', '1 oferta de ajuda sem resposta', '1 documento em rascunho']);
         const two = m.todayTasks({ signups: [], offers: [], editais: [{ status: 'draft' }, { status: 'draft' }], projects: [], todayIso: '2026-12-05', countFn: () => 0 });
-        eq('plural editais', two.map((r) => r.text), ['2 editais em rascunho']);
+        eq('plural editais', two.map((r) => r.text), ['2 documentos em rascunho']);
         eq('empty', m.todayTasks({ signups: [], offers: [], editais: [], projects: [], todayIso: '2026-12-05', countFn: () => 0 }), []);
 
         // deadline window edges (open project, no vacancy limit)
@@ -229,7 +229,7 @@ async (page) => {
       eq('seed rows', st.rows, [
         ['inscricoes', '3 inscrições novas para revisar', 'Confira os dados e mude a situação.', '#/admin/inscricoes?situacao=nova', 'Revisar'],
         ['ofertas', '2 ofertas de ajuda sem resposta', 'Quem quer ajudar espera um retorno.', '#/admin/ofertas?situacao=nova', 'Responder'],
-        ['editais', '1 edital em rascunho', 'Rascunhos não aparecem em Transparência.', '#/admin/editais', 'Abrir editais'],
+        ['editais', '1 documento em rascunho', 'Rascunhos não aparecem em Transparência.', '#/admin/editais', 'Abrir documentos'],
       ]);
       eq('meters', st.meters, [['Balé infantil', '12', '20', '12 de 20']]);
       eq('nav current', st.cur, 'Hoje');
@@ -315,7 +315,7 @@ async (page) => {
       await page.waitForTimeout(500);
       let st = await read();
       eq('h1', st.h1, 'Configurações');
-      eq('label', st.label, 'Tamanho máximo do PDF do edital (MB)');
+      eq('label', st.label, 'Tamanho máximo do PDF do documento (MB)');
       eq('seed value', st.value, '10');
       eq('nav current', await page.evaluate(() => document.querySelector('[aria-current="page"]')?.textContent.trim()), 'Configurações');
       for (const bad of ['', '0', '51', '2,5', 'abc']) {

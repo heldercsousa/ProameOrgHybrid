@@ -84,7 +84,7 @@ async (page) => {
 
         // store
         const projects = s.getProjects();
-        eq('seed project count', projects.length, 5);
+        eq('seed project count', projects.length, 6);
         const bale = projects.find((x) => x.id === 'bale');
         eq('bale publishable', p.validateForPublish(bale), []);
         eq('bale signups', s.signupCount('bale'), 12);
@@ -99,7 +99,7 @@ async (page) => {
         eq('answeredCount turno', s.answeredCount('bale', turno.id) > 0, true);
 
         localStorage.setItem('proame-v5-projects', '{not json');
-        eq('projects after bad JSON', s.getProjects().length, 5);
+        eq('projects after bad JSON', s.getProjects().length, 6);
 
         const before = localStorage.getItem('proame-v5-projects');
         const origSet = Storage.prototype.setItem;
@@ -182,7 +182,7 @@ async (page) => {
         await wait(300);
         eq('h1', txt(document.querySelector('h1')), 'Projetos');
         const rows = [...document.querySelectorAll('.tbl tbody tr')];
-        eq('row count', rows.length, 5);
+        eq('row count', rows.length, 6);
         const row = (title) => rows.find((r) => txt(r.querySelector('[data-k="Projeto"]'))?.startsWith(title));
         const bale = row('Balé infantil');
         eq('bale tipo', txt(bale?.querySelector('[data-k="Tipo"]')), 'Dança');
@@ -394,18 +394,18 @@ async (page) => {
         document.querySelector('#tab-inscricao').click();
         await wait(150);
 
-        // Switch off → note, form hidden
-        const sw = () => panel().querySelector('[role=switch]');
-        eq('switch off', sw()?.getAttribute('aria-checked'), 'false');
+        // Signups closed → note, form hidden
+        const mode = (id) => panel().querySelector(`#f-signup-${id}`);
+        eq('signups closed', mode('closed')?.checked, true);
         eq('off note', has('O projeto aparece no site sem o botão de inscrição.'), true);
         eq('off no vagas', !!panel().querySelector('#f-vacancies'), false);
         eq('off no list', !!panel().querySelector('#f-questions .qcard, #f-questions .empty'), false);
 
-        // Switch on → settings + empty form + consent footer
-        sw().click();
+        // Signups open → settings + empty form + consent footer
+        mode('open').click();
         await wait(100);
-        eq('switch on', sw()?.getAttribute('aria-checked'), 'true');
-        eq('switch keeps focus', document.activeElement === sw(), true);
+        eq('signups open', mode('open')?.checked, true);
+        eq('choice keeps focus', document.activeElement === mode('open'), true);
         eq('vagas label', txt(panel().querySelector('label[for="f-vacancies"]')), 'Vagas');
         eq('deadline label', txt(panel().querySelector('label[for="f-deadline"]')), 'Inscrições até');
         eq('before label', txt(panel().querySelector('label[for="f-before"]')), 'Antes de começar');
@@ -524,10 +524,10 @@ async (page) => {
         const radio = dlg().querySelector('input[type=radio][value="bale"]');
         radio.click();
         await wait(80);
-        eq('copy preview', [...dlg().querySelectorAll('.copy-preview li')].length, 5);
+        eq('copy preview', [...dlg().querySelectorAll('.copy-preview li')].length, 7);
         btn('Copiar perguntas', dlg()).click();
         await wait(150);
-        eq('copied count', cards().length, n0 + 5);
+        eq('copied count', cards().length, n0 + 7);
         const baleIds = s.getProjects().find((p) => p.id === 'bale').signup.questions.map((q) => q.id);
         eq('copied new ids', cards().slice(n0).every((c) => !baleIds.includes(c.dataset.qid)), true);
 
@@ -535,7 +535,7 @@ async (page) => {
         btn('Salvar').click();
         await wait(250);
         eq('saved snack', snack(), 'Projeto salvo');
-        eq('saved questions', s.getProjects().find((p) => p.id === 'costura').signup.questions.length, n0 + 5);
+        eq('saved questions', s.getProjects().find((p) => p.id === 'costura').signup.questions.length, n0 + 7);
         eq('saved after steps', s.getProjects().find((p) => p.id === 'costura').signup.after, ['Traga RG e comprovante.']);
 
         // Balé: remove Telefone → answered warning; answers survive save
@@ -552,14 +552,14 @@ async (page) => {
         eq('answered warning', txt(dlg()?.querySelector('.dialog-body')), '12 inscrições já responderam esta pergunta. As respostas continuam na lista de inscrições.');
         btn('Remover', dlg()).click();
         await wait(120);
-        eq('bale 4 cards', cards().length, 4);
+        eq('bale 4 cards', cards().length, 6);
         eq('hint after tel removed', has(hint), true);
         btn('Dispensar aviso', panel()).click();
         await wait(80);
         eq('hint dismissed', has(hint), false);
         btn('Salvar e atualizar o site').click();
         await wait(250);
-        eq('bale saved qs', s.getProjects().find((p) => p.id === 'bale').signup.questions.length, 4);
+        eq('bale saved qs', s.getProjects().find((p) => p.id === 'bale').signup.questions.length, 6);
         const sg = s.getSignups('bale');
         eq('signups kept', sg.length, 12);
         eq('answers kept', sg.every((x) => x.answers && x.answers['q-bale-tel'] !== undefined), true);
@@ -588,10 +588,10 @@ async (page) => {
         const s = await import('/v5/js/store.js');
         // List
         await go('#/projetos');
-        eq('list h1', txt(document.querySelector('h1')), 'Projetos');
+        eq('list h1', txt(document.querySelector('h1')), 'O que temos');
         const cards = () => [...document.querySelectorAll('.pcard')].filter((c) => c.offsetParent !== null);
         const ttl = (c) => txt(c.querySelector('.pcard-t'));
-        eq('card titles', cards().map(ttl), ['Balé infantil', 'Futsal na quadra', 'Informática básica']);
+        eq('card titles', cards().map(ttl), ['Balé infantil', 'Futsal na quadra', 'Informática básica', 'Jiu-Jitsu']);
         eq('oficina absent', document.body.textContent.includes('Oficina de costura'), false);
         const done = document.querySelector('#ja-realizados');
         eq('ja realizados heading', txt(done?.querySelector('h2')), 'Já realizados');
@@ -608,11 +608,11 @@ async (page) => {
         eq('todos pressed', chips[0]?.getAttribute('aria-pressed'), 'true');
         chips.find((c) => txt(c) === 'Esporte')?.click();
         await wait(100);
-        eq('filter esporte', cards().map(ttl), ['Futsal na quadra']);
+        eq('filter esporte', cards().map(ttl), ['Futsal na quadra', 'Jiu-Jitsu']);
         eq('esporte pressed', document.querySelector('.filters button[aria-pressed="true"]')?.textContent.trim(), 'Esporte');
         [...document.querySelectorAll('.filters button')].find((c) => txt(c) === 'Todos')?.click();
         await wait(100);
-        eq('filter todos', cards().length, 3);
+        eq('filter todos', cards().length, 4);
 
         // Balé page
         await go('#/projetos/bale');
@@ -710,7 +710,7 @@ async (page) => {
 
         // Question screen
         await go('#/projetos/bale/inscricao');
-        eq('progress 1/5', prog(), 'Pergunta 1 de 5');
+        eq('progress 1/5', prog(), 'Pergunta 1 de 7');
         eq('label is h1', document.querySelector('.sf .q')?.tagName, 'H1');
         eq('q1 label', q(), 'Nome da criança');
         eq('before note', !!document.querySelector('.sf-before'), true);
@@ -719,10 +719,10 @@ async (page) => {
         // required empty → error on Continuar
         await cont();
         eq('required error', txt(document.querySelector('#sf-q-bale-nome-e')), 'Responda esta pergunta para continuar.');
-        eq('still q1', prog(), 'Pergunta 1 de 5');
+        eq('still q1', prog(), 'Pergunta 1 de 7');
         await type('#sf-q-bale-nome', 'Ana Souza');
         await cont();
-        eq('progress 2/5', prog(), 'Pergunta 2 de 5');
+        eq('progress 2/5', prog(), 'Pergunta 2 de 7');
         eq('no before note on q2', document.querySelector('.sf-before'), null);
         await type('#sf-q-bale-nasc', '2010-01-01');
         await cont();
@@ -732,7 +732,7 @@ async (page) => {
         await type('#sf-q-bale-resp', 'Maria Souza');
         // Voltar keeps answers
         btn('Voltar').click(); await wait(120);
-        eq('back to q2', prog(), 'Pergunta 2 de 5');
+        eq('back to q2', prog(), 'Pergunta 2 de 7');
         eq('q2 kept', document.querySelector('#sf-q-bale-nasc')?.value, '2018-03-10');
         await cont();
         eq('q3 kept', document.querySelector('#sf-q-bale-resp')?.value, 'Maria Souza');
@@ -747,7 +747,7 @@ async (page) => {
         eq('phone blur error', txt(document.querySelector('#sf-q-bale-tel-e')), 'Digite o telefone com DDD, só números.');
         eq('phone aria-invalid', tel.getAttribute('aria-invalid'), 'true');
         await cont();
-        eq('phone blocked', prog(), 'Pergunta 4 de 5');
+        eq('phone blocked', prog(), 'Pergunta 4 de 7');
         await type('#sf-q-bale-tel', '61999991234');
         await cont();
         // Single, 2 short options → segmented
@@ -757,14 +757,17 @@ async (page) => {
         radios[1].click(); await wait(60);
         eq('tarde checked', document.querySelector('.sf .seg [data-v="Tarde"]')?.getAttribute('aria-checked'), 'true');
         await cont();
+        // CEP and NIS are optional: skip both
+        btn('Pular').click(); await wait(120);
+        btn('Pular').click(); await wait(120);
         // Review
         eq('review title', q(), 'Confira antes de enviar');
         const rows = () => [...document.querySelectorAll('.review li')];
-        eq('review labels', rows().map((r) => txt(r.querySelector('.k'))), ['Nome da criança', 'Data de nascimento da criança', 'Nome do responsável', 'Telefone do responsável', 'Turno preferido']);
+        eq('review labels', rows().map((r) => txt(r.querySelector('.k'))), ['Nome da criança', 'Data de nascimento da criança', 'Nome do responsável', 'Telefone do responsável', 'Turno preferido', 'CEP e endereço', 'NIS / CadÚnico']);
         eq('review turno', txt(rows()[4]?.querySelector('.v')), 'Tarde');
         // Alterar → that question → Continuar returns to review
         btn('Alterar Nome do responsável').click(); await wait(120);
-        eq('alterar goes to q3', prog(), 'Pergunta 3 de 5');
+        eq('alterar goes to q3', prog(), 'Pergunta 3 de 7');
         await type('#sf-q-bale-resp', 'Maria S. Souza');
         await cont();
         eq('back on review', q(), 'Confira antes de enviar');
@@ -858,7 +861,7 @@ async (page) => {
         eq('preview dialog', !!d, true);
         eq('preview banner', txt(d?.querySelector('.sf-preview strong')), 'Prévia: nada é salvo');
         eq('preview heading h3', d?.querySelector('.sf .q')?.tagName, 'H3');
-        eq('preview progress', prog(d), 'Pergunta 1 de 5');
+        eq('preview progress', prog(d), 'Pergunta 1 de 7');
         // Walk through with valid answers
         const fill = async (sel, v) => { const n = d.querySelector(sel); n.value = v; n.dispatchEvent(new Event('input', { bubbles: true })); await wait(20); };
         await fill('#sf-q-bale-nome', 'Teste'); await cont(d);
@@ -866,6 +869,8 @@ async (page) => {
         await fill('#sf-q-bale-resp', 'Resp'); await cont(d);
         await fill('#sf-q-bale-tel', '61999990000'); await cont(d);
         d.querySelector('.seg [data-v="Manhã"]').click(); await wait(40); await cont(d);
+        btn('Pular', d).click(); await wait(120);
+        btn('Pular', d).click(); await wait(120);
         d.querySelector('#sf-consent').click(); await wait(40);
         btn('Enviar inscrição', d).click(); await wait(200);
         eq('preview done', txt(d.querySelector('.t-h1')), 'Inscrição enviada');

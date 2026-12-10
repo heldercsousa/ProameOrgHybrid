@@ -6,6 +6,7 @@ import { projectState } from '../projects.js';
 import { validateAnswer } from '../questions.js';
 import { TERM_VERSION } from './termo.js';
 import { icon } from '../ui.js';
+import { bindMask, PHONE_HINT } from '../masks.js';
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -171,16 +172,25 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
       inp.setAttribute('aria-labelledby', titleId);
       Object.assign(inp, extra);
       inp.value = answers[q.id] ?? '';
+      // The mask is bound first so the listener below reads the already formatted value.
+      if (['phone', 'cpf', 'nis'].includes(q.kind)) bindMask(inp, q.kind);
       inp.addEventListener('input', () => { answers[q.id] = inp.value; if (!err.hidden) showError(errorOf(q)); });
       inp.addEventListener('blur', () => { if (String(inp.value).trim()) showError(errorOf(q)); });
       return describe(inp);
     };
 
     switch (q.kind) {
-      case 'phone': ctl.append(textInput('tel', { inputMode: 'tel', autocomplete: 'tel' })); break;
+      case 'phone': {
+        const inp = textInput('tel', { autocomplete: 'tel' });
+        const hint = el('div', 'help', PHONE_HINT);
+        hint.id = `sf-${q.id}-f`;
+        inp.setAttribute('aria-describedby', `${hint.id} ${inp.getAttribute('aria-describedby')}`);
+        ctl.append(inp, hint);
+        break;
+      }
       case 'email': ctl.append(textInput('email', { inputMode: 'email', autocomplete: 'email' })); break;
       case 'name': ctl.append(textInput('text', { autocomplete: 'name' })); break;
-      case 'cpf': case 'nis': ctl.append(textInput('text', { inputMode: 'numeric' })); break;
+      case 'cpf': case 'nis': ctl.append(textInput('text')); break;
       case 'number': ctl.append(textInput('text', { inputMode: 'decimal' })); break;
       case 'birthdate': case 'date': ctl.append(textInput('date')); break;
       case 'long': ctl.append(textInput('text')); break;
@@ -196,6 +206,7 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
           lb.htmlFor = inp.id;
           Object.assign(inp, extra);
           inp.value = v[key] ?? '';
+          if (key === 'cep') bindMask(inp, 'cep');
           inp.addEventListener('input', () => { v[key] = inp.value; if (!err.hidden) showError(errorOf(q)); });
           f.append(lb, describe(inp));
           ctl.append(f);
@@ -381,7 +392,9 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
       if (state !== 'open') { closedNotice(container, fresh ?? project, state); return; }
       const out = {};
       for (const q of questions) { const v = valueOf(q); if (display(q, v) !== null) out[q.id] = v; }
-      protocol = addSignup({ projectId: project.id, answers: out, consentVersion: TERM_VERSION }).protocol;
+      const saved = addSignup({ projectId: project.id, answers: out, consentVersion: TERM_VERSION });
+      if (!saved) return; // storage full: the message is already shown and the answers stay on screen
+      protocol = saved.protocol;
     }
     go(n + 1);
   }
@@ -438,8 +451,11 @@ function closedNotice(main, p, state) {
   note.setAttribute('role', 'status');
   note.innerHTML = icon('info');
   const t = el('div');
-  t.append(el('strong', '', state === 'full' ? 'Vagas preenchidas' : 'Inscrições encerradas'),
-    el('span', '', 'Acompanhe esta página: quando abrirmos uma nova turma, as inscrições aparecem aqui.'));
+  const noForm = state === 'continuous' || state === 'noform';
+  t.append(el('strong', '', noForm ? 'Sem inscrição no site' : state === 'full' ? 'Vagas preenchidas' : 'Inscrições encerradas'),
+    el('span', '', noForm
+      ? 'A página do projeto explica como participar.'
+      : 'Acompanhe esta página: quando abrirmos uma nova turma, as inscrições aparecem aqui.'));
   note.append(t);
   main.classList.remove('sf');
   main.replaceChildren(back, h1, note);

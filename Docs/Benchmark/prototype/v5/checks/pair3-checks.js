@@ -70,7 +70,7 @@ async (page) => {
         const csv = m.toCsv(all, projects);
         eq('csv BOM', csv.charCodeAt(0), 0xfeff);
         const lines = csv.slice(1).split('\r\n');
-        eq('csv header', lines[0], 'Protocolo;Projeto;Enviada em;Situação;Consentimento;Nome da criança;Data de nascimento da criança;Nome do responsável;Telefone do responsável;Turno preferido;Respostas a perguntas removidas');
+        eq('csv header', lines[0], 'Protocolo;Projeto;Enviada em;Situação;Consentimento;Nome da criança;Data de nascimento da criança;Nome do responsável;Telefone do responsável;Turno preferido;CEP e endereço;NIS / CadÚnico;Respostas a perguntas removidas');
         eq('csv rows', lines.filter(Boolean).length, 13);
         eq('csv ends CRLF', csv.endsWith('\r\n'), true);
         eq('csv no bare LF', /[^\r]\n/.test(csv), false);
@@ -255,7 +255,7 @@ async (page) => {
         eq('h1', txt(document.querySelector('.main h1')), 'Eduarda Souza');
         eq('project link', document.querySelector('.main .meta a')?.getAttribute('href'), '#/admin/projetos/bale');
         eq('answers order', [...document.querySelectorAll('.main dl.answers:not(.removed) dt')].map(txt),
-          ['Nome da criança', 'Data de nascimento da criança', 'Nome do responsável', 'Telefone do responsável', 'Turno preferido']);
+          ['Nome da criança', 'Data de nascimento da criança', 'Nome do responsável', 'Telefone do responsável', 'Turno preferido', 'CEP e endereço', 'NIS / CadÚnico']);
         eq('tel link', document.querySelector('.main dl.answers a[href^="tel:"]')?.getAttribute('href'), 'tel:+5561991041028');
         eq('note value', document.querySelector('.main textarea')?.value, 'Mãe pediu turma da manhã. Confirmar em fevereiro.');
         eq('consent', txt(document.querySelector('.main .consent')), 'Termo de privacidade, versão 2026-11, aceito em 14 de novembro de 2026');

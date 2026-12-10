@@ -51,10 +51,11 @@ async (page) => {
 
   // AC2: strict audit. A failure counts against cinza only if the current set does not share it.
   const routes = ['#/inicio', '#/quem-somos', '#/o-que-realizamos', '#/projetos', '#/projetos/bale',
-    '#/projetos/bale/inscricao', '#/colaborar', '#/transparencia', '#/termo', '#/acessibilidade',
+    '#/projetos/bale/inscricao', '#/colaborar', '#/transparencia', '#/contato', '#/termo', '#/acessibilidade',
     '#/admin/entrar', '#/admin/hoje', '#/admin/editais', '#/admin/projetos', '#/admin/projetos/bale',
-    '#/admin/inscricoes', '#/admin/ofertas', '#/admin/ofertas/pagina', '#/admin/paginas',
-    '#/admin/configuracoes', '#/admin/administradores'];
+    '#/admin/inscricoes', '#/admin/ofertas', '#/admin/ofertas/pagina', '#/admin/paginas', '#/admin/contato',
+    '#/admin/configuracoes', '#/admin/administradores',
+    '#/momentos', '#/projetos/jiu-jitsu', '#/admin/momentos', '#/admin/momentos/mostra-de-danca'];
   const shared = new Set();
   let audited = 0;
   for (const width of [390, 1280]) {

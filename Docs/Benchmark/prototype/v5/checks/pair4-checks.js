@@ -30,7 +30,7 @@ async (page) => {
         eq('status fallback', m.offerStatusInfo('xyz').id, 'nova');
 
         // seed
-        eq('seed type ids', types.map((t) => t.id), ['dinheiro', 'cesta', 'servico', 'formacao']);
+        eq('seed type ids', types.map((t) => t.id), ['dinheiro', 'cesta', 'alimentos', 'servico', 'voluntariado', 'formacao', 'outro']);
         eq('seed all shown', types.every((t) => t.shown), true);
         eq('seed intro', page0.intro, 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
         eq('seed pix non-empty', page0.pix.trim().length > 0, true);
@@ -59,10 +59,10 @@ async (page) => {
         eq('no either-or message', JSON.stringify(m.validateOffer({}, types)).includes(' ou '), false);
         const hidden = types.map((t) => (t.id === 'formacao' ? { ...t, shown: false } : t));
         eq('hidden type rejected', m.validateOffer({ ...ok, typeId: 'formacao' }, hidden).errors.typeId, 'Escolha um tipo de ajuda.');
-        eq('shownTypes', m.shownTypes(hidden).map((t) => t.id), ['dinheiro', 'cesta', 'servico']);
+        eq('shownTypes', m.shownTypes(hidden).map((t) => t.id), ['dinheiro', 'cesta', 'alimentos', 'servico', 'voluntariado', 'outro']);
 
         // labels and helpers
-        eq('typeLabel', m.typeLabel(offers[2], hidden), 'Formação (aulas, oficinas)');
+        eq('typeLabel', m.typeLabel(offers[2], hidden), 'Formação');
         eq('typeLabel removed', m.typeLabel({ typeId: 'gone' }, types), 'Tipo removido');
         eq('newTypeId', m.newTypeId(types), 'tipo-1');
         eq('newTypeId skips used', m.newTypeId([...types, { id: 'tipo-1' }, { id: 'tipo-3' }]), 'tipo-2');
@@ -146,7 +146,7 @@ async (page) => {
         eq('inscricoes badge still 3', txt(document.querySelector('.side .nav-i[href="#/admin/inscricoes"] .badge')), '3');
         eq('rows newest first', names(), ['Lúcia Helena Prado', 'Mercado Bom Preço', 'Carlos Eduardo Rocha', 'Ana Paula Souza', 'João Batista Lima', 'Maria José Ferreira']);
         const r0 = rows()[0];
-        eq('row tipo', txt(r0?.querySelector('[data-k="Tipo"]')), 'Formação (aulas, oficinas)');
+        eq('row tipo', txt(r0?.querySelector('[data-k="Tipo"]')), 'Formação');
         eq('row enviada', txt(r0?.querySelector('[data-k="Enviada em"]')), '4 de dezembro de 2026');
         eq('row chip', txt(r0?.querySelector('[data-k="Situação"] .chip')), 'Nova');
         const open = r0?.querySelector('a.btn');
@@ -154,7 +154,7 @@ async (page) => {
         eq('abrir label', open?.getAttribute('aria-label'), 'Abrir oferta de Lúcia Helena Prado');
         eq('count', status(), '6 ofertas');
         eq('chip labels', ['', 'nova', 'contato', 'combinada', 'encerrada'].map((v) => txt(chip(v))), ['Todas 6', 'Nova 2', 'Em contato 2', 'Combinada 1', 'Encerrada 1']);
-        eq('tipo options', [...document.querySelectorAll('#f-tipo option')].map((o) => o.textContent), ['Todos os tipos', 'Doação em dinheiro', 'Cesta básica', 'Mão de obra ou serviço', 'Formação (aulas, oficinas)']);
+        eq('tipo options', [...document.querySelectorAll('#f-tipo option')].map((o) => o.textContent), ['Todos os tipos', 'Doação em dinheiro', 'Cesta básica', 'Alimentos ou lanche', 'Mão de obra ou serviço', 'Voluntariado (aulas, monitoria, segurança)', 'Formação', 'Outro']);
 
         setVal('#f-tipo', 'cesta');
         await wait(100);
@@ -208,7 +208,7 @@ async (page) => {
         location.hash = '#/admin/ofertas';
         await wait(300);
         const opt = [...document.querySelectorAll('#f-tipo option')].find((o) => o.value === 'formacao');
-        eq('hidden option label', opt?.textContent, 'Formação (aulas, oficinas) (oculto)');
+        eq('hidden option label', opt?.textContent, 'Formação (oculto)');
         window.__h.setVal('#f-tipo', 'formacao');
         await wait(100);
         eq('hidden type filters', names(), ['Lúcia Helena Prado', 'Ana Paula Souza']);
@@ -275,7 +275,7 @@ async (page) => {
         const pg = s.getColaborarPage();
         s.saveColaborarPage({ ...pg, types: pg.types.map((t) => (t.id === 'formacao' ? { ...t, shown: false } : t)) });
         await wait(150);
-        eq('hidden type label', txt(document.querySelector('.main .meta')).includes('Formação (aulas, oficinas)'), true);
+        eq('hidden type label', txt(document.querySelector('.main .meta')).includes('Formação'), true);
         s.updateOffer('OF-2026-0006', { typeId: 'gone' });
         await wait(150);
         eq('removed type', txt(document.querySelector('.main .meta')).includes('Tipo removido'), true);
@@ -369,7 +369,7 @@ async (page) => {
         eq('back', document.querySelector('.main a.back-link')?.getAttribute('href'), '#/admin/ofertas');
         eq('nav current', document.querySelector('.side .nav-i[href="#/admin/ofertas"]')?.getAttribute('aria-current'), 'page');
         eq('intro', document.querySelector('#c-intro')?.value, 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
-        eq('cards', cards().length, 4);
+        eq('cards', cards().length, 7);
         eq('card 0 name', cards()[0]?.querySelector('input')?.value, 'Doação em dinheiro');
         eq('card 0 desc', cards()[0]?.querySelectorAll('input')[1]?.value, 'Pix ou depósito, qualquer valor.');
         eq('switch on', sw(0)?.getAttribute('aria-checked'), 'true');
@@ -377,13 +377,13 @@ async (page) => {
         eq('pix help', txt(document.querySelector('#c-pix-help')), 'Aparece quando a pessoa escolhe Doação em dinheiro. Deixe vazio para não mostrar.');
 
         // hide all → error, nothing saved
-        for (let i = 0; i < 4; i++) { sw(i).click(); await wait(30); }
-        eq('all off', [0, 1, 2, 3].map((i) => sw(i)?.getAttribute('aria-checked')), ['false', 'false', 'false', 'false']);
+        for (let i = 0; i < 7; i++) { sw(i).click(); await wait(30); }
+        eq('all off', [0, 1, 2, 3, 4, 5, 6].map((i) => sw(i)?.getAttribute('aria-checked')), Array(7).fill('false'));
         btn('Salvar')?.click();
         await wait(150);
         eq('all hidden err', errs(), ['Deixe pelo menos um tipo de ajuda visível no site.']);
         eq('nothing saved', s.getColaborarPage().types.every((t) => t.shown), true);
-        for (let i = 0; i < 3; i++) { sw(i).click(); await wait(30); }
+        for (const i of [0, 1, 2, 3, 4, 6]) { sw(i).click(); await wait(30); } // all but Formação
 
         // hide Formação + edit intro + save → stored
         setVal('#c-intro', 'Ajude o PROAME.');
@@ -392,7 +392,7 @@ async (page) => {
         const saved = s.getColaborarPage();
         eq('intro saved', saved.intro, 'Ajude o PROAME.');
         eq('formacao hidden', saved.types.find((t) => t.id === 'formacao')?.shown, false);
-        eq('others shown', saved.types.filter((t) => t.shown).length, 3);
+        eq('others shown', saved.types.filter((t) => t.shown).length, 6);
         eq('snack', snack(), 'Página Colaborar salva');
         eq('snack link', !![...document.querySelectorAll('#snackbar button')].find((b) => txt(b) === 'Ver no site'), true);
         eq('no errs', errs(), []);
@@ -400,20 +400,20 @@ async (page) => {
         // add type with empty name → error next to it; focus moves there
         btn('Adicionar tipo')?.click();
         await wait(100);
-        eq('5 cards', cards().length, 5);
-        eq('new shown', sw(4)?.getAttribute('aria-checked'), 'true');
-        eq('focus new name', document.activeElement === cards()[4]?.querySelector('input'), true);
+        eq('8 cards', cards().length, 8);
+        eq('new shown', sw(6)?.getAttribute('aria-checked'), 'true');
+        eq('focus new name', document.activeElement === cards()[6]?.querySelector('input'), true);
         btn('Salvar')?.click();
         await wait(150);
         eq('empty name err', errs(), ['Dê um nome a este tipo.']);
-        eq('err invalid', cards()[4]?.querySelector('input')?.getAttribute('aria-invalid'), 'true');
-        eq('not saved', s.getColaborarPage().types.length, 4);
+        eq('err invalid', cards()[6]?.querySelector('input')?.getAttribute('aria-invalid'), 'true');
+        eq('not saved', s.getColaborarPage().types.length, 7);
 
         // escaping: label typed as html stays text
-        setVal(`#${cards()[4].querySelector('input').id}`, '<img src=x onerror="window.__xss=1">');
+        setVal(`#${cards()[6].querySelector('input').id}`, '<img src=x onerror="window.__xss=1">');
         btn('Salvar')?.click();
         await wait(150);
-        const t5 = s.getColaborarPage().types[4];
+        const t5 = s.getColaborarPage().types[6]; // new types go before "Outro"
         eq('xss saved', t5?.label, '<img src=x onerror="window.__xss=1">');
         eq('new id', t5?.id, 'tipo-1');
         eq('xss no img', document.querySelectorAll('.main img').length, 0);
@@ -448,10 +448,10 @@ async (page) => {
         await go('#/colaborar');
         eq('h1', txt(document.querySelector('main h1')), 'Como posso colaborar');
         eq('intro', txt(document.querySelector('main .colab-intro')), 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
-        eq('tiles', tiles().length, 4);
+        eq('tiles', tiles().length, 7);
         eq('none pressed', tiles().every((t) => t.getAttribute('aria-pressed') === 'false'), true);
         eq('pix hidden', pix()?.hidden, true);
-        eq('labels', [...document.querySelectorAll('main .field label')].map(txt), ['Seu nome', 'Telefone', 'E-mail (opcional)', 'Observação (opcional)']);
+        eq('labels', [...document.querySelectorAll('main .field label')].map(txt), ['Como você quer ajudar? (opcional)', 'Seu nome', 'Telefone', 'E-mail (opcional)', 'Observação (opcional)']);
         eq('tel inputmode', document.querySelector('#c-phone')?.inputMode, 'tel');
         eq('email type', document.querySelector('#c-email')?.type, 'email');
         eq('phone help', txt(document.querySelector('#c-phone-help')), 'Usamos só para combinar a ajuda.');
@@ -462,7 +462,7 @@ async (page) => {
 
         // tiles: one choice, pix only for dinheiro
         tile('cesta').click(); await wait(50);
-        eq('cesta pressed', tiles().map((t) => t.getAttribute('aria-pressed')), ['false', 'true', 'false', 'false']);
+        eq('cesta pressed', tiles().map((t) => t.getAttribute('aria-pressed')), ['false', 'true', 'false', 'false', 'false', 'false', 'false']);
         eq('pix still hidden', pix()?.hidden, true);
         tile('dinheiro').click(); await wait(50);
         eq('one pressed', tiles().filter((t) => t.getAttribute('aria-pressed') === 'true').length, 1);
@@ -522,7 +522,7 @@ async (page) => {
         s.saveColaborarPage({ ...pg, intro: 'Ajude o PROAME.', pix: '  ', types: pg.types.map((t) => (t.id === 'formacao' ? { ...t, shown: false } : t)) });
         await go('#/colaborar');
         eq('intro edited', txt(document.querySelector('main .colab-intro')), 'Ajude o PROAME.');
-        eq('3 tiles', tiles().length, 3);
+        eq('6 tiles', tiles().length, 6);
         eq('formacao gone', !!tile('formacao'), false);
         tile('dinheiro').click(); await wait(50);
         eq('empty pix hidden', pix()?.hidden, true);

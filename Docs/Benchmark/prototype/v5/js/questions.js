@@ -1,6 +1,8 @@
 // Signup-form question kinds and answer rules. Stands in for the API's form-field validation service.
 // Every question is fully editable by the admin: no locked fields, no either-or contact rule.
 
+import { validPhone } from './masks.js';
+
 /** Ordered kinds shown in "Adicionar pergunta". Ready kinds pre-fill the label; custom kinds start blank. */
 export const KINDS = [
   { kind: 'name', label: 'Nome completo', group: 'ready', icon: 'person' },
@@ -63,10 +65,8 @@ function ageOn(birthIso, todayIso) {
 export function validateAnswer(q, value, todayIso) {
   if (isEmpty(q, value)) return q.required ? 'Responda esta pergunta para continuar.' : null;
   switch (q.kind) {
-    case 'phone': {
-      const n = digits(value).length;
-      return n === 10 || n === 11 ? null : 'Digite o telefone com DDD, só números.';
-    }
+    case 'phone':
+      return validPhone(value) ? null : 'Digite o telefone com DDD, só números.';
     case 'email':
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(value).trim()) ? null : 'Digite um e-mail como nome@exemplo.com.';
     case 'cpf':

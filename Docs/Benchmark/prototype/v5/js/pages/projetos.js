@@ -2,10 +2,12 @@
 // The list shows published, not-ended projects as cards with a type filter, then "Já realizados".
 // The project page shows cover, facts, vacancy meter, gallery and the sign-up call to action.
 import { addRoute } from '../router.js';
-import { getProjects, onChange, signupCount, today } from '../store.js';
+import { getMoments, getProjects, onChange, signupCount, today } from '../store.js';
 import { projectState, publicChip, remainingVacancies } from '../projects.js';
 import { formatFullDate } from '../format.js';
 import { icon } from '../ui.js';
+import { sortMoments } from '../moments.js';
+import { subtabs, momentList } from './moment-card.js';
 
 let mounted = null;
 let currentId = null; // null = list page
@@ -22,7 +24,7 @@ function el(tag, cls, text) {
 const signupsOff = (p) => !(p.signup?.open);
 
 function chipFor(p, state) {
-  if (state === 'past' || state === 'draft' || signupsOff(p)) return null;
+  if (state === 'past' || state === 'draft' || (state === 'closed' && signupsOff(p))) return null;
   // <!-- MudChip T="string" Size.Small Color per state -->
   const c = publicChip(state);
   const chip = el('span', `chip ${c.cls}`);
@@ -68,10 +70,10 @@ function drawList(main) {
   const live = items.filter((i) => i.state !== 'past');
   const past = items.filter((i) => i.state === 'past');
 
-  const h1 = el('h1', 't-h1', 'Projetos');
+  const h1 = el('h1', 't-h1', 'O que temos');
   h1.tabIndex = -1;
   const intro = el('p', 'muted', 'Cursos, esportes e oficinas gratuitos do PROAME. Escolha um projeto para ver os detalhes e se inscrever.');
-  main.replaceChildren(h1, intro);
+  main.replaceChildren(h1, intro, subtabs('#/projetos'));
 
   if (!live.length) {
     const empty = el('div', 'empty');
@@ -228,6 +230,13 @@ function drawProject(main, id) {
     side.append(note);
   }
 
+  if (state === 'continuous' || state === 'noform') {
+    // <!-- MudStack: MudText Typo.h3 "Como participar" + MudText Typo.body1 (pre-line) -->
+    const how = el('section', 'howto');
+    how.append(el('h2', 't-h3', 'Como participar'), el('p', '', s.howToJoin ?? ''));
+    side.append(how);
+  }
+
   const layout = el('div', 'proj-grid');
   layout.append(head, side);
   if (img) art.append(img);
@@ -248,6 +257,13 @@ function drawProject(main, id) {
     art.append(g);
   }
   main.replaceChildren(back, art);
+  const moments = sortMoments(getMoments().filter((m) => m.published && m.projectId === p.id), today());
+  if (moments.length) {
+    // <!-- MudText Typo.h2 + one MomentCard per moment of this project -->
+    const sec = el('section', 'proj-moments');
+    sec.append(el('h2', 't-h2', 'Momentos'), momentList(moments, [], { lvl: 3, noProjectLink: true }));
+    main.append(sec);
+  }
 }
 
 function draw() {

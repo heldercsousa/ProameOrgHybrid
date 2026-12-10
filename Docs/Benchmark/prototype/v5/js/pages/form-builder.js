@@ -54,6 +54,33 @@ function switchControl(label, checked, onToggle, id) {
   return sw;
 }
 
+const MODES = [
+  { id: 'open', label: 'Abertas pelo site', help: 'O botão Inscrever-se aparece na página do projeto.' },
+  { id: 'closed', label: 'Encerradas', help: 'O projeto aparece no site sem o botão de inscrição.' },
+  { id: 'none', label: 'Sem formulário', help: 'A página do projeto explica como participar. As perguntas ficam guardadas.' },
+];
+const modeOf = (s) => (s.noForm ? 'none' : s.open ? 'open' : 'closed');
+
+/** <!-- MudRadioGroup T="string": one MudRadio per mode, with the chosen mode's help text --> */
+function modeChoice(current, onPick) {
+  const set = el('fieldset', 'opts mode-opts');
+  set.append(el('legend', '', 'Inscrição'));
+  for (const m of MODES) {
+    const lab = el('label', 'opt');
+    const radio = el('input');
+    radio.id = `f-signup-${m.id}`;
+    radio.type = 'radio';
+    radio.name = 'signup-mode';
+    radio.value = m.id;
+    radio.checked = m.id === current;
+    radio.addEventListener('change', () => onPick(m.id));
+    lab.append(radio, el('span', '', m.label));
+    set.append(lab);
+  }
+  set.append(el('p', 'muted', MODES.find((m) => m.id === current).help));
+  return set;
+}
+
 /** <!-- MudTextField Label="..." Variant.Outlined --> */
 function field(id, label, value, { type = 'text', multiline = false, rows = 3, help, onInput } = {}) {
   const wrap = el('div', 'field');
@@ -84,14 +111,19 @@ export function renderInscricaoTab(container, draft, onDirty) {
   function draw(focusSel) {
     const nodes = [];
 
-    const main = switchControl('Receber inscrições', s.open, () => {
-      s.open = !s.open;
+    nodes.push(modeChoice(modeOf(s), (mode) => {
+      s.open = mode === 'open';
+      s.noForm = mode === 'none';
       dirty();
-      draw('#f-signup-open');
-    }, 'f-signup-open');
-    nodes.push(main, el('p', 'muted', s.open
-      ? 'O botão Inscrever-se aparece na página do projeto.'
-      : 'O projeto aparece no site sem o botão de inscrição.'));
+      draw(`#f-signup-${mode}`);
+    }));
+
+    if (s.noForm) {
+      nodes.push(field('f-howToJoin', 'Como participar', s.howToJoin, {
+        multiline: true, rows: 5, help: 'Obrigatório para publicar. Diga onde ir, quando e o que levar.',
+        onInput: (v) => { s.howToJoin = v; dirty(); },
+      }));
+    }
 
     if (s.open) {
       // <!-- MudGrid: MudNumericField Vagas + MudDatePicker Inscrições até -->
