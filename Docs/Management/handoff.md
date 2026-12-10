@@ -19,6 +19,7 @@ Read this file first. Open other files only when the task needs them.
 4. Colour set decision (deferred by Helder).
 5. Accessibility and colour-blindness evaluation: never run, old plan removed, plan afresh when Helder asks. The mobile-first part was done (see task-log).
 6. Before relying on the v3 lawyer-review warning (D17), check v5: a text search for it in `v5/js` found nothing.
+7. `identity/catalog.html` is behind v5: last updated 2026-12-08, though `design.md` says catalog first. Missing at least the new menu labels, the Cerrado Cinza set, document categories and Momentos (text search; no full comparison done).
 
 ## Where things are (v5)
 - Code: `Docs/Benchmark/prototype/v5/` (static ES modules, no build; CSS inline in `index.html`; data in localStorage).
