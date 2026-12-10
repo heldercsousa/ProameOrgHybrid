@@ -1,12 +1,14 @@
 // Admin Colaborar page editor (ColaborarPagina.razor, route /admin/ofertas/pagina).
-// Intro text, help types (name, short description, shown) and the Pix/bank text. Rules live in offers.js.
+// Intro text, help types (name, short description, shown), form fields and the Pix/bank text. Rules live in offers.js.
 // Leaving with unsaved edits is not guarded in the prototype (final code: NavigationLock).
 import { addRoute } from '../router.js';
 import { getColaborarPage, saveColaborarPage, onChange } from '../store.js';
-import { validateColaborarPage, newTypeId } from '../offers.js';
+import { validateColaborarPage, newTypeId, OTHER_ID } from '../offers.js';
+import { switchControl, fieldSettings } from './field-settings.js';
 import { icon, toast } from '../ui.js';
 
 const ROUTE = '#/admin/ofertas/pagina';
+const FIELD_LABELS = [['type', 'Tipo de ajuda'], ['name', 'Nome'], ['phone', 'Telefone'], ['email', 'E-mail'], ['note', 'Observação']];
 let mounted = null;
 let draft = null;
 let dirty = false;
@@ -64,26 +66,6 @@ function textField(id, label, value, onInput, { multiline = false, help = '' } =
   return f;
 }
 
-/** <!-- MudSwitch T="bool" Color.Primary Label="Mostrar no site" --> */
-function switchControl(label, checked, onToggle) {
-  const sw = el('button', 'switch');
-  sw.type = 'button';
-  sw.setAttribute('role', 'switch');
-  sw.setAttribute('aria-checked', String(!!checked));
-  const track = el('span', 'track');
-  track.setAttribute('aria-checked', String(!!checked));
-  track.setAttribute('aria-hidden', 'true');
-  sw.append(el('span', '', label), track);
-  sw.addEventListener('click', () => {
-    const next = sw.getAttribute('aria-checked') !== 'true';
-    sw.setAttribute('aria-checked', String(next));
-    track.setAttribute('aria-checked', String(next));
-    onToggle(next);
-    dirty = true;
-  });
-  return sw;
-}
-
 function panel(title, id) {
   const box = el('section', 'panel');
   const h = el('h2', 't-h3', title);
@@ -99,10 +81,11 @@ function typeCard(t, i) {
   card.dataset.tid = t.id;
   card.setAttribute('role', 'group');
   card.setAttribute('aria-label', `Tipo ${i + 1}`);
+  // "Outro" is built in: fixed name, always last, can be hidden but not removed.
   card.append(
-    textField(`t-${t.id}-label`, 'Nome', t.label, (v) => { t.label = v; }),
+    t.id === OTHER_ID ? el('strong', '', t.label) : textField(`t-${t.id}-label`, 'Nome', t.label, (v) => { t.label = v; }),
     textField(`t-${t.id}-desc`, 'Descrição curta', t.description, (v) => { t.description = v; }),
-    switchControl('Mostrar no site', t.shown, (v) => { t.shown = v; }),
+    switchControl('Mostrar no site', t.shown, (v) => { t.shown = v; dirty = true; }),
   );
   return card;
 }
@@ -123,7 +106,7 @@ function draw(focusSel) {
   intro.append(textField('c-intro', 'Texto de abertura', draft.intro, (v) => { draft.intro = v; }, { multiline: true }));
 
   const types = panel('Tipos de ajuda', 'h-tipos');
-  types.append(el('p', 'muted', 'Cada tipo vira um botão no site. Oculte um tipo em vez de apagá-lo: as ofertas antigas mantêm o nome.'));
+  types.append(el('p', 'muted', 'Cada tipo vira uma opção no site; "Outro" fica sempre por último. Oculte um tipo em vez de apagá-lo: as ofertas antigas mantêm o nome.'));
   const list = el('div', 'type-list');
   draft.types.forEach((t, i) => list.append(typeCard(t, i)));
   types.append(list);
@@ -134,11 +117,17 @@ function draw(focusSel) {
   add.append('Adicionar tipo');
   add.addEventListener('click', () => {
     const t = { id: newTypeId(draft.types), label: '', description: '', shown: true };
-    draft.types.push(t);
+    draft.types.splice(draft.types.findIndex((x) => x.id === OTHER_ID), 0, t);
     dirty = true;
     draw(`#t-${t.id}-label`);
   });
   types.append(add);
+
+  const form = panel('Campos do formulário', 'h-campos');
+  form.append(
+    el('p', 'muted', 'Escolha o que a pessoa preenche. O aceite do termo de privacidade aparece sempre.'),
+    fieldSettings(draft.fields, FIELD_LABELS, () => { dirty = true; }),
+  );
 
   const pix = panel('Dados para doação em dinheiro', 'h-pix');
   pix.append(textField('c-pix', 'Chave Pix ou dados bancários', draft.pix, (v) => { draft.pix = v; },
@@ -158,7 +147,7 @@ function draw(focusSel) {
   bar.append(saveButton());
 
   const page = el('div', 'ed ed-page');
-  page.append(back, h1, lead, intro, types, pix, actions, bar);
+  page.append(back, h1, lead, intro, types, form, pix, actions, bar);
   main.replaceChildren(page);
   if (focusSel) document.querySelector(focusSel)?.focus();
 }
@@ -168,6 +157,7 @@ function saveDraft(typesPanel) {
     intro: draft.intro.trim(),
     pix: draft.pix.trim(),
     types: draft.types.map((t) => ({ ...t, label: t.label.trim(), description: t.description.trim() })),
+    fields: draft.fields,
   };
   const { ok, errors } = validateColaborarPage(page);
   document.getElementById('c-types-err')?.remove();
@@ -189,8 +179,9 @@ function saveDraft(typesPanel) {
   }
   if (!ok) { first?.focus(); return; }
   busy = true;
-  saveColaborarPage(page);
+  const saved = saveColaborarPage(page);
   busy = false;
+  if (!saved) return; // storage full: the store said so and the draft keeps the input
   draft = structuredClone(page);
   dirty = false;
   draw();

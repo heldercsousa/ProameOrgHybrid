@@ -2,11 +2,11 @@
 // MudLayout + MudDrawer (Persistent ≥ 721 px, Temporary below) + MudNavMenu + MudAppBar Dense.
 import { registerShell, rerender, go } from './router.js';
 import { icon, confirmDialog, toast, themeToggle, skipLink } from './ui.js';
-import { resetToSeed, newSignupCount, newOfferCount, onChange, signOut } from './store.js';
+import { resetToSeed, newSignupCount, newOfferCount, newMessageCount, onChange, signOut } from './store.js';
 
 const GROUPS = [
   { name: null, items: [['#/admin/hoje', 'Hoje', 'today']] },
-  { name: 'Pessoas', items: [['#/admin/inscricoes', 'Inscrições', 'inbox'], ['#/admin/ofertas', 'Ofertas', 'heart']] },
+  { name: 'Pessoas', items: [['#/admin/inscricoes', 'Inscrições', 'inbox'], ['#/admin/ofertas', 'Ofertas', 'heart'], ['#/admin/contato', 'Contato', 'mail']] },
   { name: 'Conteúdo', items: [['#/admin/projetos', 'Projetos', 'apps'], ['#/admin/paginas', 'Páginas', 'text'], ['#/admin/editais', 'Editais', 'doc']] },
   { name: 'Sistema', items: [['#/admin/administradores', 'Administradores', 'person'], ['#/admin/configuracoes', 'Configurações', 'gear']] },
 ];
@@ -21,7 +21,7 @@ function navLinks(current) {
 }
 
 /** Nav items with a "new items" count. <!-- MudBadge Content=newCount Color.Secondary on the MudNavLink --> */
-const BADGES = { '#/admin/inscricoes': newSignupCount, '#/admin/ofertas': newOfferCount };
+const BADGES = { '#/admin/inscricoes': newSignupCount, '#/admin/ofertas': newOfferCount, '#/admin/contato': newMessageCount };
 
 function badgeHtml(href) {
   const n = BADGES[href]?.() ?? 0;

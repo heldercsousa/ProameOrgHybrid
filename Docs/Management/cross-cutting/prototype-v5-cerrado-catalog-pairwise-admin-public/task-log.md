@@ -62,3 +62,32 @@ Helder approved the recommendation above. `design.md §7` updated first, then th
 - Colour-set check: 168 audits, no layout or contrast failures. Both runs also logged `ERR_CONNECTION_REFUSED` for a few script files, different each run: the local Python test server, not the prototype.
 
 Left for the real app: bars versus the on-screen keyboard, safe-area insets, mobile-first CSS authoring.
+
+## Task: Round 2 step 1 — menu, contact page, field settings, masks
+**Plan:** design-stakeholder-round2.md §4 (with §2, §7, §8)
+**Status:** To Review
+**Completed:** 2026-12-10
+
+Menu breakpoint: bottom bar up to 1000 px, top menu from 1001 px. §5 and §6 not built.
+
+### Changed files:
+All under `Docs/Benchmark/prototype/v5/`.
+- New: `js/masks.js`, `js/fields.js`, `js/contact.js`, `js/seed-contact.js`, `js/pages/contato.js`, `js/pages/field-settings.js`, `js/pages/admin-contato.js`, `checks/round2-checks.js`
+- Modified: `index.html`; `js/` main, store, offers, questions, page-rules, seed-offers, seed-pages, seed-projects, shell-public, shell-admin; `js/pages/` projetos, inscricao, colaborar, admin-colaborar, admin-oferta, admin-ofertas, admin-inscricao; `checks/` pair1–pair5, theme-sets
+
+### Verification
+- 30 old sections and 5 new (`r2-rules`, `r2-menu`, `r2-contato`, `r2-colab`, `r2-masks`): 0 failures each.
+- Colour-set check: 184 audits, 0 failures.
+- 11 routes at 360, 390, 768, 1280, light and dark: no horizontal overflow, no page errors.
+- Fixed while testing: a content blocker hid the contact consent box (id `m-consent`, now `m-agree`).
+
+### Changed old assertions (spec changes behaviour)
+- pair1: admin menu links 8 to 9.
+- pair2: copied questions 5 to 7 (bale 4 to 6); progress "de 5" to "de 7"; list heading "O que temos"; two extra "Pular" steps (signup and editor preview); review gains "CEP e endereço", "NIS / CadÚnico".
+- pair3: CSV header and answer order gain the same two questions.
+- pair4: 7 help types and their ids, labels and filter options; "Formação (aulas, oficinas)" is "Formação"; card/tile counts follow ("Outro" last, new type before it, 6 tiles after hiding one); optional "Como você quer ajudar?" label.
+- pair5: link targets gain `#/contato`; title "Quem somos nós"; Quem somos gains a button block (block counts, block order, button targets); 7 services, so list item numbers, focus ids and the removal loop follow.
+- theme-sets: routes `#/contato`, `#/admin/contato` added.
+
+### Design concern
+- `js/pages/termo.js` (version 2026-11) speaks only of signups, not contact messages. Not changed.

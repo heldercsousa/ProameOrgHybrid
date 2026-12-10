@@ -1,0 +1,508 @@
+// Stakeholder round 2, step 1 check harness for Playwright MCP `browser_run_code_unsafe` (same shape as pair4-checks.js).
+// Spec: design-stakeholder-round2.md §4. One function expression; `?checks=<section>` selects.
+//   ?checks=r2-rules&hoje=2026-12-05    masks, field switches, offer/contact rules, seed and saved-data upgrade
+//   ?checks=r2-menu&hoje=...            §4.1 top menu, bottom bar "Mais", headings
+//   ?checks=r2-contato&hoje=...         §4.2/§4.3 public Contato, admin list, detail and editor
+//   ?checks=r2-colab&hoje=...           §4.3/§4.5 help types, "Outro", field switches
+//   ?checks=r2-masks&hoje=...           §4.4 typing, pasting and deleting with real keys
+// Returns { section, failures: string[] }.
+async (page) => {
+  const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
+
+  const installHelpers = () => page.evaluate(() => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const txt = (n) => (n?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => [...document.querySelectorAll(s)];
+    const btn = (label, root = document) => [...root.querySelectorAll('button, a')]
+      .find((b) => (b.getAttribute('aria-label') || txt(b)) === label && b.getClientRects().length);
+    const setVal = (sel, v) => { const i = $(sel); if (!i) return; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+    const go = async (h) => { location.hash = '#/x'; await wait(80); location.hash = h; await wait(300); };
+    const eqFactory = (failures) => (label, got, want) => {
+      const g = JSON.stringify(got); const w = JSON.stringify(want);
+      if (g !== w) failures.push(`${label}: got ${g}, want ${w}`);
+    };
+    window.__r = { wait, txt, $, $$, btn, setVal, go, eqFactory };
+  });
+  const inPage = async (fn) => {
+    await installHelpers();
+    return page.evaluate(fn);
+  };
+
+  // ---------- rules ----------
+  if (section === 'r2-rules') {
+    return { section, failures: await inPage(async () => {
+      const failures = []; const eq = window.__r.eqFactory(failures);
+      try {
+        const k = await import('/v5/js/masks.js');
+        const f = await import('/v5/js/fields.js');
+        const o = await import('/v5/js/offers.js');
+        const c = await import('/v5/js/contact.js');
+        const q = await import('/v5/js/questions.js');
+        const s = await import('/v5/js/store.js');
+        s.resetToSeed();
+
+        // masks
+        const m = (kind, v) => k.formatMask(kind, v);
+        eq('phone empty', m('phone', ''), '');
+        eq('phone partial', m('phone', '619'), '(61) 9');
+        eq('phone ddd only', m('phone', '61'), '(61');
+        eq('phone 10', m('phone', '6133334444'), '(61) 3333-4444');
+        eq('phone 11', m('phone', '61999990000'), '(61) 99999-0000');
+        eq('phone 55 prefix', m('phone', '5561999990000'), '(61) 99999-0000');
+        eq('phone plus', m('phone', '+1 (555) 123-4567'), '+1 555 1234567');
+        eq('phone plus max', m('phone', '+1234567890123456').replace(/\D/g, '').length, 15);
+        eq('cpf', m('cpf', '11144477735'), '111.444.777-35');
+        eq('nis', m('nis', '12345678901'), '123.45678.90-1');
+        eq('cep', m('cep', '72400000'), '72400-000');
+        eq('valid plus 8', k.validPhone('+1234 5678'), true);
+        eq('valid plus 7', k.validPhone('+1234567'), false);
+        eq('valid br 10', k.validPhone('(61) 3333-4444'), true);
+        eq('valid br 9', k.validPhone('999990000'), false);
+        eq('hint', k.PHONE_HINT, 'Número de fora do Brasil? Comece com +');
+
+        // signup answers
+        const tel = { kind: 'phone', required: true };
+        eq('answer plus ok', q.validateAnswer(tel, '+351 912 345 678', '2026-12-05'), null);
+        eq('answer plus short', q.validateAnswer(tel, '+12 34', '2026-12-05') !== null, true);
+        eq('answer cpf masked', q.validateAnswer({ kind: 'cpf' }, '111.444.777-35', '2026-12-05'), null);
+        eq('answer cpf check digit', q.validateAnswer({ kind: 'cpf' }, '111.444.777-36', '2026-12-05') !== null, true);
+
+        // field switches
+        const cd = f.normalizeFields(undefined, f.COLAB_FIELDS);
+        const flat = (x) => Object.fromEntries(Object.entries(x).map(([key, v]) => [key, `${+v.show}${+v.required}`]));
+        eq('colab defaults', flat(cd), { type: '11', name: '11', phone: '11', email: '10', note: '10' });
+        const kd = f.normalizeFields(undefined, f.CONTACT_FIELDS);
+        eq('contact defaults', flat(kd), { name: '11', email: '10', phone: '10', message: '11' });
+        eq('hidden never required', f.isRequired({ phone: { show: false, required: true } }, 'phone'), false);
+        eq('shown required', f.isRequired(cd, 'name'), true);
+        eq('partial saved', flat(f.normalizeFields({ email: { show: false } }, f.COLAB_FIELDS)).email, '00');
+        eq('warning text', f.NO_REPLY_WARNING, 'Sem telefone ou e-mail você não consegue responder.');
+        eq('can reply', f.canReply(kd), true);
+        eq('cannot reply', f.canReply({ ...kd, phone: { show: false }, email: { show: false } }), false);
+
+        // offers
+        const types = s.getColaborarPage().types;
+        eq('seed types', types.map((t) => t.id), ['dinheiro', 'cesta', 'alimentos', 'servico', 'voluntariado', 'formacao', 'outro']);
+        eq('seed labels', types.map((t) => t.label), ['Doação em dinheiro', 'Cesta básica', 'Alimentos ou lanche', 'Mão de obra ou serviço',
+          'Voluntariado (aulas, monitoria, segurança)', 'Formação', 'Outro']);
+        const base = { typeId: 'cesta', name: 'Ana', phone: '(61) 99999-0000', email: '', note: '', consent: true };
+        const vo = (patch, fields) => o.validateOffer({ ...base, ...patch }, types, f.normalizeFields(fields, f.COLAB_FIELDS)).errors;
+        eq('offer ok', vo({}), {});
+        eq('offer plus phone', vo({ phone: '+351 912 345 678' }), {});
+        eq('offer hidden name', vo({ name: '' }, { name: { show: false, required: true } }), {});
+        eq('offer optional phone', vo({ phone: '' }, { phone: { show: true, required: false } }), {});
+        eq('offer optional phone still checked', Object.keys(vo({ phone: '99' }, { phone: { show: true, required: false } })), ['phone']);
+        eq('offer hidden phone not checked', vo({ phone: '99' }, { phone: { show: false, required: true } }), {});
+        eq('offer required email', Object.keys(vo({}, { email: { show: true, required: true } })), ['email']);
+        eq('offer required note', Object.keys(vo({}, { note: { show: true, required: true } })), ['note']);
+        eq('offer optional type', vo({ typeId: '' }, { type: { show: true, required: false } }), {});
+        eq('offer consent always', Object.keys(vo({ consent: false })), ['consent']);
+        eq('type label none', o.typeLabel({ typeId: '' }, types), 'Sem tipo');
+        eq('other last', o.withOther([{ id: 'outro', label: 'x', shown: false }, { id: 'a' }]).map((t) => [t.id, t.shown]), [['a', undefined], ['outro', false]]);
+        eq('other added', o.withOther([{ id: 'a' }]).map((t) => t.id), ['a', 'outro']);
+
+        // contact rules and store
+        const msg = { name: 'Ana', email: '', phone: '', message: 'Oi', consent: true };
+        const vm = (patch, fields) => c.validateMessage({ ...msg, ...patch }, f.normalizeFields(fields, f.CONTACT_FIELDS)).errors;
+        eq('msg ok', vm({}), {});
+        eq('msg required', Object.keys(vm({ name: ' ', message: '', consent: false })), ['name', 'message', 'consent']);
+        eq('msg bad optional', Object.keys(vm({ email: 'a@', phone: '12' })), ['email', 'phone']);
+        eq('msg hidden', vm({ name: '' }, { name: { show: false, required: true } }), {});
+        const cp = s.getContactPage();
+        eq('contact sample', [cp.address, cp.phone, cp.email, cp.instagram, cp.youtube],
+          ['Endereço de exemplo, Gama - DF', '(61) 90000-0000', 'contato@exemplo.org', '@exemplo', '@exemplo']);
+        eq('seed messages fictional', s.getMessages().every((x) => !x.email || x.email.includes('exemplo')), true);
+        const before = s.getMessages().length;
+        const id = s.addMessage({ ...msg, consentVersion: '2026-11' });
+        eq('message id', /^MSG-2026-\d{4}$/.test(id), true);
+        eq('message stored', [s.getMessages().length, s.getMessages().find((x) => x.id === id)?.status], [before + 1, 'nova']);
+        s.updateMessage(id, { status: 'respondida' });
+        eq('answered', s.getMessages().find((x) => x.id === id).status, 'respondida');
+        s.deleteMessage(id);
+        eq('deleted', s.getMessages().length, before);
+        eq('id not reused', s.addMessage({ ...msg, consentVersion: '2026-11' }) > id, true);
+
+        // failed save keeps the stored data and says so
+        const real = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+        let r;
+        try {
+          r = [s.addOffer({ ...base, consentVersion: '2026-11' }), s.addMessage({ ...msg, consentVersion: '2026-11' }),
+            s.saveColaborarPage(s.getColaborarPage()), s.saveContactPage(s.getContactPage())];
+        } finally { Storage.prototype.setItem = real; }
+        eq('failed saves', r, [null, null, false, false]);
+
+        // samples
+        s.resetToSeed();
+        for (const p of s.getProjects().filter((x) => x.signup.questions.length)) {
+          const kinds = p.signup.questions.map((x) => x.kind);
+          eq(`${p.id} asks address and nis`, [kinds.includes('address'), kinds.includes('nis')], [true, true]);
+          eq(`${p.id} optional`, p.signup.questions.filter((x) => x.kind === 'address' || x.kind === 'nis').map((x) => x.required), [false, false]);
+        }
+        const bale = s.getSignups('bale')[0].answers;
+        eq('sample answers', [!!bale['q-bale-cep']?.cep, !!bale['q-bale-nis']], [true, true]);
+        const services = JSON.stringify(s.getPage('o-que-realizamos'));
+        for (const w of ['panificação', 'Bazar', 'Jiu-Jitsu', 'Musicalização', 'idosos', 'Informática', 'Recepção']) eq(`service ${w}`, services.toLowerCase().includes(w.toLowerCase()), true);
+        eq('quem somos title', s.getPage('quem-somos').title, 'Quem somos nós');
+        eq('quem ends with contact', [s.getPage('quem-somos').blocks.at(-1).label, s.getPage('quem-somos').blocks.at(-1).link], ['Entre em contato', '#/contato']);
+
+        // saved data from the previous version is upgraded, not broken
+        localStorage.removeItem('proame-v5-round');
+        localStorage.removeItem('proame-v5-contact');
+        localStorage.removeItem('proame-v5-messages');
+        localStorage.setItem('proame-v5-colaborar', JSON.stringify({ intro: 'Antiga', pix: '', types: [{ id: 'cesta', label: 'Cesta', description: '', shown: true }] }));
+        const old = s.getProjects().map((p) => ({ ...p, signup: { ...p.signup, open: false, questions: p.signup.questions.filter((x) => x.kind !== 'address' && x.kind !== 'nis') } }));
+        localStorage.setItem('proame-v5-projects', JSON.stringify(old));
+        s.upgradeSavedData();
+        const up = s.getColaborarPage();
+        eq('old intro kept', up.intro, 'Antiga');
+        eq('old gains outro', up.types.map((t) => [t.id, t.shown]), [['cesta', true], ['outro', true]]);
+        eq('old gains switches', flat(up.fields), flat(cd));
+        eq('old signup switch kept', s.getProjects().every((p) => p.signup.open === false), true);
+        eq('old sample gains questions', s.getProjects().find((p) => p.id === 'bale').signup.questions.length, 7);
+        eq('contact seeded', s.getContactPage().email, 'contato@exemplo.org');
+        s.resetToSeed();
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    }) };
+  }
+
+  // ---------- menu ----------
+  if (section === 'r2-menu') {
+    const failures = [];
+    const eq = (label, got, want) => {
+      if (JSON.stringify(got) !== JSON.stringify(want)) failures.push(`${label}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+    };
+    const visit = async (h) => { await page.evaluate((x) => { location.hash = '#/x'; setTimeout(() => { location.hash = x; }, 40); }, h); await page.waitForTimeout(300); };
+    const state = () => page.evaluate(() => {
+      const t = (n) => (n?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const vis = (n) => !!n && n.getClientRects().length > 0;
+      const more = document.querySelector('.app-bnav .bnav-more');
+      return {
+        top: vis(document.querySelector('.pub-top')), bottom: vis(document.querySelector('.app-bnav')),
+        topLinks: [...document.querySelectorAll('.pub-nav a')].map(t),
+        topRows: new Set([...document.querySelectorAll('.pub-nav a')].map((a) => Math.round(a.getBoundingClientRect().top))).size,
+        bottomItems: [...document.querySelectorAll('.app-bnav > *')].map(t),
+        current: [...document.querySelectorAll('.app-bnav > [aria-current]')].map(t),
+        expanded: more?.getAttribute('aria-expanded'),
+        popup: vis(document.querySelector('#mais-menu')) ? [...document.querySelectorAll('#mais-menu a')].map(t) : null,
+        focus: document.activeElement === more ? 'mais' : t(document.activeElement),
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
+        h1: t(document.querySelector('main h1')),
+      };
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await visit('#/inicio');
+    let st = await state();
+    eq('desktop menu', st.topLinks, ['Início', 'Quem somos', 'Serviços', 'Projetos', 'Colaborar', 'Transparência', 'Contato']);
+    eq('desktop bars', [st.top, st.bottom, st.topRows], [true, false, 1]);
+    eq('home banner', await page.evaluate(() => !!document.querySelector('main .hero-h')), true);
+    for (const w of [1280, 1024, 960, 900, 861, 860, 800, 768, 721, 720, 390, 360]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.waitForTimeout(80);
+      st = await state();
+      eq(`${w}: one menu`, st.top !== st.bottom, true);
+      if (st.top) eq(`${w}: menu one row`, st.topRows, 1);
+      eq(`${w}: no sideways scroll`, st.overflow, false);
+    }
+
+    await page.setViewportSize({ width: 360, height: 740 });
+    await visit('#/inicio');
+    st = await state();
+    eq('bottom items', st.bottomItems, ['Início', 'Projetos', 'Colaborar', 'Transparência', 'Mais']);
+    eq('closed', [st.popup, st.expanded, st.current], [null, 'false', ['Início']]);
+    eq('targets', await page.evaluate(() => [...document.querySelectorAll('.app-bnav > *')].every((n) => n.getBoundingClientRect().height >= 48 && n.getBoundingClientRect().width >= 48)), true);
+    const more = page.locator('.app-bnav .bnav-more');
+    await more.click();
+    st = await state();
+    eq('open', [st.popup, st.expanded], [['Quem somos', 'Serviços', 'Contato'], 'true']);
+    eq('popup above bar', await page.evaluate(() => document.querySelector('#mais-menu').getBoundingClientRect().bottom <= document.querySelector('.app-bnav').getBoundingClientRect().top + 1), true);
+    await page.keyboard.press('Escape');
+    st = await state();
+    eq('escape', [st.popup, st.expanded, st.focus], [null, 'false', 'mais']);
+    await more.click();
+    await page.mouse.click(180, 150);
+    st = await state();
+    eq('outside tap', [st.popup, st.expanded, st.focus], [null, 'false', 'mais']);
+    await more.click();
+    await more.click();
+    eq('toggle closes', (await state()).popup, null);
+    await more.click();
+    await page.locator('#mais-menu a', { hasText: 'Serviços' }).click();
+    await page.waitForTimeout(300);
+    st = await state();
+    eq('choice', [st.popup, st.current, st.h1], [null, ['Mais'], 'O que realizamos']);
+
+    for (const [h, h1] of [['#/quem-somos', 'Quem somos nós'], ['#/o-que-realizamos', 'O que realizamos'], ['#/projetos', 'O que temos'],
+      ['#/colaborar', 'Como posso colaborar'], ['#/transparencia', 'Transparência'], ['#/contato', 'Contato']]) {
+      await visit(h);
+      st = await state();
+      eq(`${h} h1`, st.h1, h1);
+      if (h === '#/contato') eq('contato under Mais', [st.current, st.bottom], [['Mais'], true]);
+    }
+    await visit('#/quem-somos');
+    eq('contact button', await page.evaluate(() => [...document.querySelectorAll('main .pg a')].map((a) => [a.textContent.trim(), a.getAttribute('href')]).at(-1)), ['Entre em contato', '#/contato']);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    return { section, failures };
+  }
+
+  // ---------- contato ----------
+  if (section === 'r2-contato') {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    return { section, failures: await inPage(async () => {
+      const { wait, txt, $, $$, btn, setVal, go, eqFactory } = window.__r;
+      const failures = []; const eq = eqFactory(failures);
+      const errs = () => $$('main .err').filter((n) => n.getClientRects().length).map(txt);
+      const sw = (field, name) => $$(`.main .field-row[data-f="${field}"] [role=switch]`).find((b) => txt(b) === name);
+      try {
+        const s = await import('/v5/js/store.js');
+        await go('#/contato');
+        eq('h1', txt($('main h1')), 'Contato');
+        eq('data', $$('main .contact-data li').map((li) => li.dataset.k), ['address', 'phone', 'email', 'instagram', 'youtube']);
+        eq('labels', $$('main form .field label, main .sf .field label').map(txt), ['Nome', 'E-mail (opcional)', 'Telefone (opcional)', 'Mensagem']);
+        eq('phone hint', txt($('#m-phone-help')), 'Número de fora do Brasil? Comece com +');
+        eq('consent', [!!$('#m-agree'), txt($('#m-agree')?.closest('label')).includes('versão 2026-11')], [true, true]);
+        // content blockers hide ids like #m-consent: the box itself must be rendered
+        eq('consent box rendered', ($('#m-agree')?.getBoundingClientRect().width ?? 0) > 0, true);
+        eq('term', $('main a.sf-term')?.getAttribute('href'), '#/termo');
+        btn('Enviar')?.click(); await wait(100);
+        eq('errors', errs(), ['Escreva seu nome.', 'Escreva sua mensagem.', 'Para enviar, aceite o termo.']);
+        eq('focus', document.activeElement?.id, 'm-name');
+        setVal('#m-name', 'Rosa Teste');
+        setVal('#m-message', 'Quero visitar a sede.');
+        $('#m-agree').click();
+
+        // storage full keeps the input
+        const real = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+        try { btn('Enviar')?.click(); await wait(100); } finally { Storage.prototype.setItem = real; }
+        eq('quota toast', txt($('.snack')).includes('Não foi possível salvar: o navegador ficou sem espaço.'), true);
+        eq('quota keeps', [$('#m-name')?.value, $('#m-message')?.value], ['Rosa Teste', 'Quero visitar a sede.']);
+
+        const n = s.getMessages().length;
+        btn('Enviar')?.click(); await wait(150);
+        eq('success', txt($('main h1')), 'Mensagem enviada');
+        eq('success focus', document.activeElement === $('main h1'), true);
+        eq('stored', [s.getMessages().length, s.getMessages().at(-1).name, s.getMessages().at(-1).consentVersion], [n + 1, 'Rosa Teste', '2026-11']);
+        btn('Enviar outra mensagem')?.click(); await wait(100);
+        eq('reset', [$('#m-name')?.value, $('#m-agree')?.checked], ['', false]);
+
+        // admin list
+        await go('#/admin/contato');
+        eq('admin h1', txt($('.main h1')), 'Contato');
+        eq('nav', !!$('.side .nav-i[href="#/admin/contato"]'), true);
+        const news = s.getMessages().filter((x) => x.status === 'nova').length;
+        eq('badge', txt($('.side .nav-i[href="#/admin/contato"] .badge')), String(news));
+        eq('rows', $$('.main .tbl tbody tr').length, n + 1);
+        eq('newest first', txt($('.main .tbl tbody tr')).includes('Rosa Teste'), true);
+        const id = s.getMessages().at(-1).id;
+        await go(`#/admin/contato/${id}`);
+        eq('detail h1', txt($('.main h1')), 'Rosa Teste');
+        eq('detail message', txt($('.main')).includes('Quero visitar a sede.'), true);
+        btn('Marcar como respondida')?.click(); await wait(150);
+        eq('answered', s.getMessages().at(-1).status, 'respondida');
+        btn('Apagar mensagem')?.click(); await wait(150);
+        eq('confirm', !!$('[role=dialog], dialog[open]'), true);
+        eq('not yet', s.getMessages().length, n + 1);
+        btn('Apagar', $('dialog[open]') ?? $('[role=dialog]'))?.click(); await wait(250);
+        eq('removed', [s.getMessages().length, location.hash.startsWith('#/admin/contato')], [n, true]);
+
+        // no name falls back
+        s.addMessage({ name: '', email: '', phone: '', message: 'Sem assinatura', consentVersion: '2026-11' });
+        await go('#/admin/contato');
+        eq('Sem nome row', txt($('.main .tbl tbody tr')).includes('Sem nome'), true);
+
+        // editor
+        await go('#/admin/contato/pagina');
+        eq('editor values', [$('#k-address')?.value, $('#k-phone')?.value, $('#k-email')?.value], ['Endereço de exemplo, Gama - DF', '(61) 90000-0000', 'contato@exemplo.org']);
+        eq('field rows', $$('.main .field-row').map((r) => r.dataset.f), ['name', 'email', 'phone', 'message']);
+        eq('switch defaults', ['name', 'email'].map((x) => [sw(x, 'Mostrar')?.getAttribute('aria-checked'), sw(x, 'Obrigatório')?.getAttribute('aria-checked')]), [['true', 'true'], ['true', 'false']]);
+        eq('no warning', $('.main .reply-warn')?.hidden, true);
+        sw('phone', 'Mostrar').click(); sw('email', 'Mostrar').click(); await wait(50);
+        eq('warning', [$('.main .reply-warn')?.hidden, txt($('.main .reply-warn'))], [false, 'Sem telefone ou e-mail você não consegue responder.']);
+        eq('hidden cannot be required', sw('email', 'Obrigatório')?.disabled, true);
+        setVal('#k-instagram', ''); setVal('#k-youtube', ''); setVal('#k-intro', 'Fale com a equipe.');
+        btn('Salvar')?.click(); await wait(200);
+        const cfg = s.getContactPage();
+        eq('saved', [cfg.instagram, cfg.intro, cfg.fields.phone.show, cfg.fields.email.show], ['', 'Fale com a equipe.', false, false]);
+
+        await go('#/contato');
+        eq('intro shown', txt($('main .colab-intro')), 'Fale com a equipe.');
+        eq('empty hidden', $$('main .contact-data li').map((li) => li.dataset.k), ['address', 'phone', 'email']);
+        eq('fields hidden', [!!$('#m-phone'), !!$('#m-email'), !!$('#m-agree')], [false, false, true]);
+
+        // escaping
+        setVal('#m-name', '<img src=x onerror="window.__xss=1">'); setVal('#m-message', 'x'); $('#m-agree').click();
+        btn('Enviar')?.click(); await wait(150);
+        await go('#/admin/contato');
+        eq('xss', [$$('.main .tbl img').length, window.__xss], [0, undefined]);
+        s.resetToSeed();
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    }) };
+  }
+
+  // ---------- colaborar ----------
+  if (section === 'r2-colab') {
+    await page.setViewportSize({ width: 390, height: 800 });
+    const failures = await inPage(async () => {
+      const { wait, txt, $, $$, btn, setVal, go, eqFactory } = window.__r;
+      const failures = []; const eq = eqFactory(failures);
+      const tiles = () => $$('main .tile');
+      const tile = (id) => $(`main .tile[data-tid="${id}"]`);
+      const sw = (field, name) => $$(`.main .field-row[data-f="${field}"] [role=switch]`).find((b) => txt(b) === name);
+      const shown = (n) => !!n && n.getClientRects().length > 0;
+      try {
+        const s = await import('/v5/js/store.js');
+        await go('#/colaborar');
+        eq('choices', tiles().length, 7);
+        eq('single column', new Set(tiles().map((t) => Math.round(t.getBoundingClientRect().left))).size, 1);
+        eq('compact', tiles().every((t) => { const h = t.getBoundingClientRect().height; return h >= 48 && h <= 80; }), true);
+        eq('outro last', tiles().at(-1)?.dataset.tid, 'outro');
+        eq('name and line', tiles().slice(0, 1).map((t) => t.children.length >= 2), [true]);
+        eq('other hidden', shown($('#c-other')), false);
+        tile('outro')?.click(); await wait(50);
+        eq('other shown', [shown($('#c-other')), txt($('label[for="c-other"]'))], [true, 'Como você quer ajudar? (opcional)']);
+        setVal('#c-other', 'Posso emprestar um carro');
+        setVal('#c-name', 'Paulo Teste'); setVal('#c-phone', '+351 912 345 678'); $('#c-consent').click();
+        btn('Enviar oferta')?.click(); await wait(150);
+        eq('thanks', txt($('main h1')), 'Obrigado, Paulo!');
+        const o = s.getOffers().at(-1);
+        eq('stored', [o.typeId, o.other, o.phone], ['outro', 'Posso emprestar um carro', '+351 912 345 678']);
+
+        await go('#/admin/ofertas');
+        eq('list shows text', txt($('.main .tbl tbody tr')).includes('Posso emprestar um carro'), true);
+        await go(`#/admin/ofertas/${o.id}`);
+        eq('detail shows text', txt($('.main')).includes('Posso emprestar um carro'), true);
+        eq('plus tel link', $$('.main a[href^="tel:"]').map((a) => a.getAttribute('href')), ['tel:+351912345678']);
+
+        // editor
+        await go('#/admin/ofertas/pagina');
+        eq('field rows', $$('.main .field-row').map((r) => r.dataset.f), ['type', 'name', 'phone', 'email', 'note']);
+        eq('outro fixed name', !!$('#t-outro-label'), false);
+        eq('outro card last', $$('.main .type-card').at(-1)?.dataset.tid, 'outro');
+        btn('Adicionar tipo')?.click(); await wait(100);
+        eq('new before outro', $$('.main .type-card').slice(-2).map((c) => c.dataset.tid), ['tipo-1', 'outro']);
+        setVal('#t-tipo-1-label', 'Transporte');
+        sw('name', 'Mostrar').click(); sw('phone', 'Mostrar').click(); sw('type', 'Obrigatório').click(); await wait(50);
+        eq('no warning yet', $('.main .reply-warn')?.hidden, true);
+        sw('email', 'Mostrar').click(); await wait(50);
+        eq('warning', [$('.main .reply-warn')?.hidden, txt($('.main .reply-warn'))], [false, 'Sem telefone ou e-mail você não consegue responder.']);
+        btn('Salvar')?.click(); await wait(200);
+        const cfg = s.getColaborarPage();
+        eq('saved switches', [cfg.fields.name.show, cfg.fields.phone.show, cfg.fields.email.show, cfg.fields.type.required], [false, false, false, false]);
+        eq('saved types', cfg.types.slice(-2).map((t) => t.id), ['tipo-1', 'outro']);
+
+        // public with hidden fields, nothing chosen
+        await go('#/colaborar');
+        eq('hidden fields', [!!$('#c-name'), !!$('#c-phone'), !!$('#c-email'), !!$('#c-note')], [false, false, false, true]);
+        const n = s.getOffers().length;
+        $('#c-consent').click(); btn('Enviar oferta')?.click(); await wait(150);
+        eq('sends without type or name', [s.getOffers().length, txt($('main h1'))], [n + 1, 'Obrigado!']);
+        await go('#/admin/ofertas');
+        eq('Sem nome', txt($('.main .tbl tbody tr')).includes('Sem nome'), true);
+        eq('Sem tipo', txt($('.main .tbl tbody tr')).includes('Sem tipo'), true);
+        await go(`#/admin/ofertas/${s.getOffers().at(-1).id}`);
+        eq('detail Sem nome', txt($('.main h1')), 'Sem nome');
+
+        // outro can be hidden
+        s.saveColaborarPage({ ...cfg, types: cfg.types.map((t) => (t.id === 'outro' ? { ...t, shown: false } : t)) });
+        await go('#/colaborar');
+        eq('outro hidden', !!tile('outro'), false);
+        s.resetToSeed();
+
+        // signup phone hint and optional sample questions
+        await go('#/projetos/futsal/inscricao');
+      } catch (e) { failures.push(`exception: ${e.message}`); }
+      return failures;
+    });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    return { section, failures };
+  }
+
+  // ---------- masks (real keys) ----------
+  if (section === 'r2-masks') {
+    const failures = [];
+    const eq = (label, got, want) => {
+      if (JSON.stringify(got) !== JSON.stringify(want)) failures.push(`${label}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);
+    };
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const visit = async (h) => { await page.evaluate((x) => { location.hash = '#/x'; setTimeout(() => { location.hash = x; }, 40); }, h); await page.waitForTimeout(300); };
+    await visit('#/colaborar');
+    const tel = page.locator('#c-phone');
+    const val = () => tel.evaluate((i) => [i.value, i.selectionStart]);
+    const caret = (n) => tel.evaluate((i, p) => { i.focus(); i.setSelectionRange(p, p); }, n);
+    const clear = async () => { await tel.fill(''); };
+    try {
+      await tel.click({ timeout: 3000 });
+      await page.keyboard.type('6133334444');
+      eq('typed 10', (await val())[0], '(61) 3333-4444');
+      await caret(5);
+      await page.keyboard.type('9');
+      eq('insert in middle', await val(), ['(61) 93333-4444', 6]);
+      await page.keyboard.type('7');
+      eq('full: extra digit ignored', await val(), ['(61) 93333-4444', 6]);
+      await caret(5);
+      await page.keyboard.press('Backspace');
+      eq('backspace over literal', await val(), ['(69) 3333-4444', 2]);
+      await caret(3);
+      await page.keyboard.press('Delete');
+      eq('delete over literal', await val(), ['(69) 3334-444', 3]);
+      await caret(6);
+      await page.keyboard.press('Backspace');
+      eq('backspace digit', (await val())[0], '(69) 3344-44');
+      await clear();
+      await page.keyboard.insertText('5561999990000');
+      eq('paste with country code', (await val())[0], '(61) 99999-0000');
+      await clear();
+      await page.keyboard.insertText('+351 912-345-678');
+      eq('paste plus', (await val())[0], '+351 912345678');
+      await caret(4);
+      await page.keyboard.type('0');
+      eq('plus insert in middle', await val(), ['+3510 912345678', 5]);
+      await clear();
+      await page.keyboard.type('61999');
+      await caret(0);
+      await page.keyboard.type('+');
+      eq('turn into plus', (await val())[0].startsWith('+'), true);
+      eq('turn into plus keeps digits', (await val())[0].replace(/\D/g, ''), '61999');
+
+      await visit('#/projetos/futsal/inscricao');
+      const next = async () => { await page.locator('main button:visible', { hasText: /^(Começar|Continuar|Próxima|Pular)$/ }).first().click(); await page.waitForTimeout(250); };
+      const input = (id) => page.locator(`#sf-${id}`);
+      const reach = async (sel) => { for (let i = 0; i < 4 && !(await page.locator(sel).count()); i++) await next(); };
+      await reach('#sf-q-fut-nome');
+      await input('q-fut-nome').fill('Pedro Teste'); await next();
+      await input('q-fut-nasc').fill('2012-03-10'); await next();
+      eq('signup phone hint', (await page.locator('#sf-q-fut-tel-f').textContent({ timeout: 3000 })).trim(), 'Número de fora do Brasil? Comece com +');
+      await input('q-fut-tel').click(); await page.keyboard.type('61999990000');
+      eq('signup phone mask', await input('q-fut-tel').inputValue(), '(61) 99999-0000');
+      await next();
+      const cep = page.locator('#sf-q-fut-cep-cep');
+      await cep.click({ timeout: 3000 }); await page.keyboard.type('72400000');
+      eq('cep mask', await cep.inputValue(), '72400-000');
+      await page.locator('#sf-q-fut-cep-street').fill('Quadra 1');
+      await next();
+      await page.locator('#sf-q-fut-nis').click({ timeout: 3000 }); await page.keyboard.type('12345678901');
+      eq('nis mask', await page.locator('#sf-q-fut-nis').inputValue(), '123.45678.90-1');
+
+      // CPF mask on an admin-chosen question
+      await page.evaluate(async () => {
+        const s = await import('/v5/js/store.js');
+        const p = s.getProjects().find((x) => x.id === 'futsal');
+        p.signup.questions = [{ id: 'q-cpf', kind: 'cpf', label: 'CPF', help: '', required: true }];
+        s.saveProject(p);
+      });
+      await visit('#/projetos/futsal/inscricao');
+      await reach('#sf-q-cpf');
+      await page.locator('#sf-q-cpf').click({ timeout: 3000 }); await page.keyboard.type('11144477735');
+      eq('cpf mask', await page.locator('#sf-q-cpf').inputValue(), '111.444.777-35');
+    } catch (e) { failures.push(`exception: ${e.message.split('\n')[0]}`); }
+    await page.evaluate(async () => (await import('/v5/js/store.js')).resetToSeed());
+    return { section, failures };
+  }
+
+  return { section, failures: [`unknown section "${section}"`] };
+}

@@ -27,6 +27,7 @@ export const LINK_TARGETS = [
   ['#/transparencia', 'Transparência'],
   ['#/quem-somos', 'Quem somos'],
   ['#/o-que-realizamos', 'O que realizamos'],
+  ['#/contato', 'Contato'],
 ];
 
 const FIELDS = {

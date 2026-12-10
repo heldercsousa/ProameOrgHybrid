@@ -543,6 +543,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "checks", "checks", "{CF3D6B
 		Docs\Benchmark\prototype\v5\checks\pair5-checks.js = Docs\Benchmark\prototype\v5\checks\pair5-checks.js
 		Docs\Benchmark\prototype\v5\checks\pair6-checks.js = Docs\Benchmark\prototype\v5\checks\pair6-checks.js
 		Docs\Benchmark\prototype\v5\checks\theme-sets-checks.js = Docs\Benchmark\prototype\v5\checks\theme-sets-checks.js
+		Docs\Benchmark\prototype\v5\checks\round2-checks.js = Docs\Benchmark\prototype\v5\checks\round2-checks.js
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-59CE-A71B-8B4B859A42EB}"
@@ -563,6 +564,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-
 		Docs\Benchmark\prototype\v5\js\page-rules.js = Docs\Benchmark\prototype\v5\js\page-rules.js
 		Docs\Benchmark\prototype\v5\js\seed-pages.js = Docs\Benchmark\prototype\v5\js\seed-pages.js
 		Docs\Benchmark\prototype\v5\js\admin-rules.js = Docs\Benchmark\prototype\v5\js\admin-rules.js
+		Docs\Benchmark\prototype\v5\js\masks.js = Docs\Benchmark\prototype\v5\js\masks.js
+		Docs\Benchmark\prototype\v5\js\fields.js = Docs\Benchmark\prototype\v5\js\fields.js
+		Docs\Benchmark\prototype\v5\js\contact.js = Docs\Benchmark\prototype\v5\js\contact.js
+		Docs\Benchmark\prototype\v5\js\seed-contact.js = Docs\Benchmark\prototype\v5\js\seed-contact.js
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A-3AAC-5BD3-A403-0D726A7F4013}"
@@ -589,6 +594,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A
 		Docs\Benchmark\prototype\v5\js\pages\admin-hoje.js = Docs\Benchmark\prototype\v5\js\pages\admin-hoje.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-configuracoes.js = Docs\Benchmark\prototype\v5\js\pages\admin-configuracoes.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-administradores.js = Docs\Benchmark\prototype\v5\js\pages\admin-administradores.js
+		Docs\Benchmark\prototype\v5\js\pages\contato.js = Docs\Benchmark\prototype\v5\js\pages\contato.js
+		Docs\Benchmark\prototype\v5\js\pages\field-settings.js = Docs\Benchmark\prototype\v5\js\pages\field-settings.js
+		Docs\Benchmark\prototype\v5\js\pages\admin-contato.js = Docs\Benchmark\prototype\v5\js\pages\admin-contato.js
 	EndProjectSection
 EndProject
 Global

@@ -200,9 +200,12 @@ function row(o, types) {
   open.href = `${BASE}/${encodeURIComponent(o.id)}`;
   open.innerHTML = icon('chev');
   open.append('Abrir');
-  open.setAttribute('aria-label', `Abrir oferta de ${o.name}`);
+  const name = o.name || 'Sem nome';
+  open.setAttribute('aria-label', `Abrir oferta de ${name}`);
   acts.append(open);
-  tr.append(cell('Nome', el('strong', '', o.name)), cell('Tipo', typeLabel(o, types)),
+  const type = el('span', '', typeLabel(o, types));
+  if (o.other) type.append(el('span', 'meta muted', ` · ${o.other}`));
+  tr.append(cell('Nome', el('strong', '', name)), cell('Tipo', type),
     cell('Enviada em', formatFullDate(o.createdOn)), cell('Situação', chip), acts);
   return tr;
 }

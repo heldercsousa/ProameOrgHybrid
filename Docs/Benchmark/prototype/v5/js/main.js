@@ -1,5 +1,5 @@
 // Entry point for prototype v5. Stands in for Program.cs / MauiProgram.cs wiring.
-import { resetToSeed, getSession, getAdmins, signIn, signOut } from './store.js';
+import { resetToSeed, upgradeSavedData, getSession, getAdmins, signIn, signOut } from './store.js';
 import { startRouter, setGate } from './router.js';
 import './shell-admin.js';
 import './shell-public.js';
@@ -18,6 +18,8 @@ import './pages/admin-ofertas.js';
 import './pages/admin-colaborar.js';
 import './pages/admin-oferta.js';
 import './pages/colaborar.js';
+import './pages/contato.js';
+import './pages/admin-contato.js';
 import './pages/admin-paginas.js';
 import './pages/admin-pagina.js';
 import './pages/pagina.js';
@@ -27,6 +29,7 @@ import './pages/admin-configuracoes.js';
 import './pages/admin-administradores.js';
 
 const url = new URL(location.href);
+upgradeSavedData();
 if (url.searchParams.has('reset')) {
   resetToSeed();
   signOut();

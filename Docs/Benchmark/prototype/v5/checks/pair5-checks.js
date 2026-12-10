@@ -27,17 +27,17 @@ async (page) => {
         eq('block ids', m.BLOCK_TYPES.map((t) => t.id), ['faixa', 'titulo', 'texto', 'imagem', 'botao', 'lista', 'projetos']);
         eq('block labels', m.BLOCK_TYPES.map((t) => t.label), ['Faixa de destaque', 'Título', 'Texto', 'Imagem', 'Botão', 'Lista de itens', 'Projetos abertos']);
         eq('icons distinct', new Set(m.BLOCK_TYPES.map((t) => t.icon)).size, 7);
-        eq('LINK_TARGETS hashes', m.LINK_TARGETS.map((t) => t[0]), ['#/inicio', '#/projetos', '#/colaborar', '#/transparencia', '#/quem-somos', '#/o-que-realizamos']);
+        eq('LINK_TARGETS hashes', m.LINK_TARGETS.map((t) => t[0]), ['#/inicio', '#/projetos', '#/colaborar', '#/transparencia', '#/quem-somos', '#/o-que-realizamos', '#/contato']);
         eq('routes', m.PAGE_IDS.map((id) => m.PAGE_ROUTES[id]), ['#/inicio', '#/quem-somos', '#/o-que-realizamos']);
 
         // seed
         const pages = s.getPages();
         eq('seed ids', pages.map((p) => p.id), m.PAGE_IDS);
-        eq('seed titles', pages.map((p) => p.title), ['Início', 'Quem somos', 'O que realizamos']);
+        eq('seed titles', pages.map((p) => p.title), ['Início', 'Quem somos nós', 'O que realizamos']);
         eq('inicio types', pages[0].blocks.map((b) => b.type), ['faixa', 'projetos', 'titulo', 'texto', 'botao']);
-        eq('quem types', pages[1].blocks.map((b) => b.type), ['texto', 'imagem', 'titulo', 'texto', 'botao']);
+        eq('quem types', pages[1].blocks.map((b) => b.type), ['texto', 'imagem', 'titulo', 'texto', 'botao', 'botao']);
         eq('realizamos types', pages[2].blocks.map((b) => b.type), ['texto', 'lista', 'imagem', 'botao']);
-        eq('lista 4 items', pages[2].blocks[1].items.map((i) => i.title), ['Esporte', 'Arte e cultura', 'Cursos e formação', 'Apoio às famílias']);
+        eq('lista 7 items', pages[2].blocks[1].items.map((i) => i.title), ['Cozinha e panificação', 'Bazar solidário', 'Jiu-Jitsu', 'Musicalização e canto', 'Cuidador de idosos', 'Informática', 'Recepção']);
         eq('seed all valid', pages.map((p) => m.validatePage(p).ok), [true, true, true]);
         eq('seed images from samples', pages.flatMap((p) => p.blocks).filter((b) => b.type === 'imagem').every((b) => b.src.startsWith('assets/samples/')), true);
         eq('seed links are targets', pages.flatMap((p) => p.blocks).filter((b) => b.type === 'botao').every((b) => m.LINK_TARGETS.some((t) => t[0] === b.link)), true);
@@ -100,7 +100,7 @@ async (page) => {
         localStorage.setItem('proame-v5-pages', JSON.stringify([{ id: 'inicio', title: 'x', nextSeq: 1, blocks: [] }]));
         eq('missing page falls back', s.getPages().length, 3);
         s.resetToSeed();
-        eq('reset restores', s.getPage('quem-somos').title, 'Quem somos');
+        eq('reset restores', s.getPage('quem-somos').title, 'Quem somos nós');
       } catch (e) { failures.push('exception: ' + e.message); }
       return { section: 'data5', failures };
     });
@@ -133,10 +133,10 @@ async (page) => {
         eq('lead', txt(document.querySelector('.main .main-top .muted')), 'As páginas fixas do site. Cada uma é montada com blocos.');
         eq('nav current', document.querySelector('.side .nav-i[href="#/admin/paginas"]')?.getAttribute('aria-current'), 'page');
         eq('no stub', document.querySelector('.main .empty'), null);
-        eq('names', rows().map((r) => txt(r.querySelector('[data-k="Página"]'))), ['Início', 'Quem somos', 'O que realizamos']);
-        eq('counts', rows().map((r) => txt(r.querySelector('[data-k="Conteúdo"]'))), ['5 blocos', '5 blocos', '4 blocos']);
+        eq('names', rows().map((r) => txt(r.querySelector('[data-k="Página"]'))), ['Início', 'Quem somos nós', 'O que realizamos']);
+        eq('counts', rows().map((r) => txt(r.querySelector('[data-k="Conteúdo"]'))), ['5 blocos', '6 blocos', '4 blocos']);
         eq('edit links', rows().map((r) => r.querySelector('a.btn--tonal')?.getAttribute('href')), ['#/admin/paginas/inicio', '#/admin/paginas/quem-somos', '#/admin/paginas/o-que-realizamos']);
-        eq('edit label', btn('Editar Quem somos')?.getAttribute('href'), '#/admin/paginas/quem-somos');
+        eq('edit label', btn('Editar Quem somos nós')?.getAttribute('href'), '#/admin/paginas/quem-somos');
         eq('site links', rows().map((r) => r.querySelector('a.btn--text')?.getAttribute('href')), ['#/inicio', '#/quem-somos', '#/o-que-realizamos']);
         eq('site label', !!btn('Ver Início no site'), true);
         // store change re-renders the list
@@ -188,7 +188,7 @@ async (page) => {
         eq('aria label', !!btn('Subir bloco 2: Projetos abertos'), true);
         eq('faixa labels', [...$('#blk-b-1').querySelectorAll('label')].map(txt), ['Título', 'Texto', 'Texto do botão (opcional)', 'Destino do botão']);
         eq('projetos note', txt($('#blk-b-2 .note')), 'Mostra sozinho até 3 projetos com inscrições abertas. Muda quando os projetos mudam.');
-        eq('botao select 6', [...$('#f-b-5-link').options].map((o) => o.textContent), ['Início', 'Projetos', 'Como posso colaborar', 'Transparência', 'Quem somos', 'O que realizamos']);
+        eq('botao select 6', [...$('#f-b-5-link').options].map((o) => o.textContent), ['Início', 'Projetos', 'Como posso colaborar', 'Transparência', 'Quem somos', 'O que realizamos', 'Contato']);
         eq('botao select value', $('#f-b-5-link').value, '#/quem-somos');
         eq('site link', $('.pg-ed .ed-head a.btn')?.getAttribute('href'), '#/inicio');
 
@@ -247,7 +247,7 @@ async (page) => {
         eq('invalid set', [`f-${im}-src`, `f-${im}-alt`, `f-${li}-items-0-title`, `f-${bo}-label`, `f-${fa}-title`].map((i) => document.getElementById(i)?.getAttribute('aria-invalid')), ['true', 'true', 'true', 'true', 'true']);
         eq('focus first invalid', ae(), `f-${im}-src`);
         eq('img err', txt(document.getElementById(`f-${im}-src-err`)), 'Escolha uma imagem ou remova o bloco.');
-        eq('nothing saved', s.getPage('quem-somos').blocks.length, 5);
+        eq('nothing saved', s.getPage('quem-somos').blocks.length, 6);
         // removing invalid blocks clears their errors
         for (const id of [fa, bo, li, im]) { document.getElementById(`act-${id}-rm`).click(); await wait(20); }
         eq('errors gone with blocks', document.querySelectorAll('[aria-invalid="true"]').length, 0);
@@ -279,15 +279,15 @@ async (page) => {
         // lista items
         await go('o-que-realizamos');
         const items = () => $('#blk-b-2').querySelectorAll('.list-item').length;
-        eq('4 items', items(), 4);
+        eq('7 items', items(), 7);
         btn('Adicionar item', $('#blk-b-2')).click(); await wait(30);
-        eq('5 items', items(), 5);
-        eq('focus new item', ae(), 'f-b-2-items-4-title');
+        eq('8 items', items(), 8);
+        eq('focus new item', ae(), 'f-b-2-items-7-title');
         btn('Remover item 2', $('#blk-b-2')).click(); await wait(30);
         eq('focus next item', ae(), 'f-b-2-items-1-title');
-        btn('Remover item 4', $('#blk-b-2')).click(); await wait(30);
-        eq('focus prev item', ae(), 'f-b-2-items-2-title');
-        for (let k = 0; k < 3; k++) { btn('Remover item 1', $('#blk-b-2')).click(); await wait(20); }
+        btn('Remover item 7', $('#blk-b-2')).click(); await wait(30);
+        eq('focus prev item', ae(), 'f-b-2-items-5-title');
+        for (let k = 0; k < 6; k++) { btn('Remover item 1', $('#blk-b-2')).click(); await wait(20); }
         eq('focus add item', ae(), 'act-b-2-item-add');
         await save();
         eq('empty list err', $('#act-b-2-item-add')?.getAttribute('aria-invalid'), 'true');
@@ -385,9 +385,9 @@ async (page) => {
 
         // Quem somos
         await go('#/quem-somos');
-        eq('quem h1', [txt($('main h1')), $('main h1')?.classList.contains('vh')], ['Quem somos', false]);
+        eq('quem h1', [txt($('main h1')), $('main h1')?.classList.contains('vh')], ['Quem somos nós', false]);
         eq('quem order', [...$('main .pg').children].map((n) => n.tagName + (n.className ? '.' + n.className.split(' ')[0] : '')),
-          ['H1.t-h1', 'P', 'P', 'FIGURE.pg-img', 'H2.t-h2', 'P', 'P', 'A.btn']);
+          ['H1.t-h1', 'P', 'P', 'FIGURE.pg-img', 'H2.t-h2', 'P', 'P', 'A.btn', 'A.btn']);
         eq('img alt', $('main .pg-img img')?.getAttribute('alt'), 'Crianças jogando futsal na quadra da sede');
         eq('caption', txt($('main .pg-img figcaption')), 'Treino de futsal na quadra da sede.');
         noSkip('quem');
@@ -397,7 +397,7 @@ async (page) => {
         // O que realizamos
         await go('#/o-que-realizamos');
         eq('real h1', txt($('main h1')), 'O que realizamos');
-        eq('list h2 (no Título before)', $$('main .svc li h2').map(txt), ['Esporte', 'Arte e cultura', 'Cursos e formação', 'Apoio às famílias']);
+        eq('list h2 (no Título before)', $$('main .svc li h2').map(txt), ['Cozinha e panificação', 'Bazar solidário', 'Jiu-Jitsu', 'Musicalização e canto', 'Cuidador de idosos', 'Informática', 'Recepção']);
         eq('no caption', $('main .pg-img figcaption'), null);
         noSkip('realizamos');
         eq('footer real current', $('.pub-foot a[href="#/o-que-realizamos"]')?.getAttribute('aria-current'), 'page');
@@ -409,7 +409,7 @@ async (page) => {
         p.blocks[0].text = 'Primeiro <img src=x onerror=window.__x=1>\n\nSegundo';
         p.nextSeq = 10;
         s.savePage(p); await wait(150);
-        eq('list h3 after Título', $$('main .svc li h3').map(txt).length, 4);
+        eq('list h3 after Título', $$('main .svc li h3').map(txt).length, 7);
         eq('two paragraphs', $$('main .pg > p').map(txt), ['Primeiro <img src=x onerror=window.__x=1>', 'Segundo']);
         eq('xss inert', [window.__x, $('main .pg > p img')], [undefined, null]);
         noSkip('realizamos edited');

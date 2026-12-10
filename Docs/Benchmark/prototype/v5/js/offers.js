@@ -1,6 +1,20 @@
 // Collaborator offer rules: statuses, help types, validation and filtering.
 // Stands in for the API's offer service. Pages only render and bind.
+import { COLAB_FIELDS, isRequired, normalizeFields } from './fields.js';
+import { phoneDigits, validPhone } from './masks.js';
 import { fold } from './signups.js';
+
+export { phoneDigits };
+
+/** Built-in help type: always last, may be hidden, never deleted. */
+export const OTHER_ID = 'outro';
+export const otherType = () => ({ id: OTHER_ID, label: 'Outro', description: 'Outro jeito de ajudar.', shown: true });
+
+/** `types` with "Outro" last, adding it when absent. */
+export const withOther = (types) => [
+  ...types.filter((t) => t.id !== OTHER_ID),
+  types.find((t) => t.id === OTHER_ID) ?? otherType(),
+];
 
 /** Ordered statuses. <!-- MudChip T="string" Color per status --> */
 export const OFFER_STATUSES = [
@@ -14,27 +28,28 @@ export const offerStatusInfo = (id) => OFFER_STATUSES.find((s) => s.id === id) ?
 
 export const shownTypes = (types) => types.filter((t) => t.shown);
 
-/** Label of the offer's type, shown or hidden; a type that no longer exists reads "Tipo removido". */
-export const typeLabel = (offer, types) => types.find((t) => t.id === offer.typeId)?.label || 'Tipo removido';
-
-/** Brazilian phone: digits only, an optional leading 55 country code dropped, then DDD + 8 or 9 digits. */
-export function phoneDigits(phone) {
-  let d = String(phone ?? '').replace(/\D/g, '');
-  if ((d.length === 12 || d.length === 13) && d.startsWith('55')) d = d.slice(2);
-  return d;
-}
+/** Label of the offer's type, shown or hidden; no type (field off or optional) reads "Sem tipo". */
+export const typeLabel = (offer, types) => (offer.typeId ? types.find((t) => t.id === offer.typeId)?.label || 'Tipo removido' : 'Sem tipo');
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Field errors in pt-BR, keyed by field. Telefone is required; e-mail is optional but checked when filled. */
-export function validateOffer({ typeId, name, phone, email, consent } = {}, types = []) {
+/** Field errors in pt-BR, keyed by field. Hidden fields are not validated; filled optional ones are. */
+export function validateOffer(data = {}, types = [], fields = normalizeFields(undefined, COLAB_FIELDS)) {
   const errors = {};
-  if (!shownTypes(types).some((t) => t.id === typeId)) errors.typeId = 'Escolha um tipo de ajuda.';
-  if (!String(name ?? '').trim()) errors.name = 'Escreva seu nome.';
-  const d = phoneDigits(phone);
-  if (d.length < 10 || d.length > 11) errors.phone = 'Escreva um telefone com DDD.';
-  const mail = String(email ?? '').trim();
-  if (mail && !EMAIL.test(mail)) errors.email = 'Confira o e-mail.';
+  const { typeId, consent } = data;
+  if (fields.type.show && (typeId ? !shownTypes(types).some((t) => t.id === typeId) : isRequired(fields, 'type'))) {
+    errors.typeId = 'Escolha um tipo de ajuda.';
+  }
+  const check = (key, emptyText, isValid, badText) => {
+    if (!fields[key].show) return;
+    const value = String(data[key] ?? '').trim();
+    if (!value) { if (isRequired(fields, key)) errors[key] = emptyText; }
+    else if (isValid && !isValid(value)) errors[key] = badText;
+  };
+  check('name', 'Escreva seu nome.');
+  check('phone', 'Escreva um telefone com DDD.', validPhone, 'Escreva um telefone com DDD.');
+  check('email', 'Escreva seu e-mail.', (v) => EMAIL.test(v), 'Confira o e-mail.');
+  check('note', 'Escreva uma observação.');
   if (!consent) errors.consent = 'Para enviar, aceite o termo.';
   return { ok: !Object.keys(errors).length, errors };
 }
@@ -44,7 +59,7 @@ export function validateColaborarPage(page) {
   const errors = {};
   const types = page?.types ?? [];
   for (const t of types) if (!String(t.label ?? '').trim()) errors[t.id] = 'Dê um nome a este tipo.';
-  if (!shownTypes(types).length) errors.types = 'Deixe pelo menos um tipo de ajuda visível no site.';
+  if (page?.fields?.type?.show !== false && !shownTypes(types).length) errors.types = 'Deixe pelo menos um tipo de ajuda visível no site.';
   return { ok: !Object.keys(errors).length, errors };
 }
 

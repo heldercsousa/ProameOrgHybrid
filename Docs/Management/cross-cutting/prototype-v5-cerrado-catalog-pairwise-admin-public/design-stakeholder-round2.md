@@ -61,6 +61,8 @@ Close the gap between the stakeholder's notes and v5, and let the NGO record ong
 - Every sample project with signup asks "CEP e endereço" and "NIS / CadÚnico" (optional), and sample signups carry fictional answers for them.
 - Home, Quem somos and O que realizamos texts are rewritten: association supporting families in Gama with food baskets, health and emotional care referrals, courses and help to homeless people; kept by donations and volunteers. Services: cozinha e panificação, bazar solidário, Jiu-Jitsu, musicalização e canto, cuidador de idosos, informática, recepção.
 
+> **Spec updated [2026-12-10]:** builder calls: the help type list is headed "Escolha o tipo de ajuda"; with no phone or e-mail given, success reads "Sua oferta foi registrada."; "Outro" keeps a fixed name with an editable description; its text shows in the admin list type cell and in a "Como quer ajudar" panel on the detail.
+
 ## 5. Step 2 — document categories
 - Each document has exactly one category. The admin picks one or chooses "Nova categoria" and types it in the same form. Names are unique ignoring case and accents ("Já existe uma categoria com esse nome").
 - The admin can rename a category, and delete it only when no document uses it.

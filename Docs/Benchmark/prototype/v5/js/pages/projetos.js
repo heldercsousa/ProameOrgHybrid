@@ -68,7 +68,7 @@ function drawList(main) {
   const live = items.filter((i) => i.state !== 'past');
   const past = items.filter((i) => i.state === 'past');
 
-  const h1 = el('h1', 't-h1', 'Projetos');
+  const h1 = el('h1', 't-h1', 'O que temos');
   h1.tabIndex = -1;
   const intro = el('p', 'muted', 'Cursos, esportes e oficinas gratuitos do PROAME. Escolha um projeto para ver os detalhes e se inscrever.');
   main.replaceChildren(h1, intro);

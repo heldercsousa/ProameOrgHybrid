@@ -7,13 +7,20 @@ import { countsTowardVacancy } from './signups.js';
 import { seedColaborarPage, seedOffers } from './seed-offers.js';
 import { seedPages } from './seed-pages.js';
 import { isPage, PAGE_IDS } from './page-rules.js';
+import { seedContactPage, seedMessages } from './seed-contact.js';
+import { COLAB_FIELDS, CONTACT_FIELDS, normalizeFields } from './fields.js';
+import { OTHER_ID, withOther } from './offers.js';
 
 const KEYS = {
   editais: 'proame-v5-editais', settings: 'proame-v5-settings',
   projects: 'proame-v5-projects', types: 'proame-v5-types', signups: 'proame-v5-signups', signupSeq: 'proame-v5-signup-seq',
   offers: 'proame-v5-offers', offerSeq: 'proame-v5-offer-seq', colaborar: 'proame-v5-colaborar',
   pages: 'proame-v5-pages', admins: 'proame-v5-admins',
+  contact: 'proame-v5-contact', messages: 'proame-v5-messages', messageSeq: 'proame-v5-message-seq', round: 'proame-v5-round',
 };
+
+/** Bumped when saved data needs `upgradeSavedData`. */
+const ROUND = '2';
 
 /** sessionStorage key holding the signed-in admin id (closing the tab signs out). */
 const SESSION = 'proame-v5-session';
@@ -40,6 +47,20 @@ const seedAdmins = () => [
   { id: 'adm-1', name: 'Maria Aparecida', email: 'maria@proame.org' },
   { id: 'adm-2', name: 'João Pedro', email: 'joao@proame.org' },
 ];
+
+const FULL = 'Não foi possível salvar: o navegador ficou sem espaço. Use uma foto menor.';
+
+/** Writes the keys; a full localStorage says so and returns false, so the page keeps what the person typed. */
+function trySet(...entries) {
+  try {
+    for (const [key, value] of entries) localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    toast(FULL);
+    return false;
+  }
+  notify();
+  return true;
+}
 
 const listeners = [];
 const notify = () => listeners.forEach((fn) => fn());
@@ -126,14 +147,7 @@ export function saveProject(p) {
   const list = getProjects();
   const i = list.findIndex((x) => x.id === p.id);
   if (i >= 0) list[i] = p; else list.push(p);
-  try {
-    localStorage.setItem(KEYS.projects, JSON.stringify(list));
-  } catch {
-    toast('Não foi possível salvar: o navegador ficou sem espaço. Use uma foto menor.');
-    return false;
-  }
-  notify();
-  return true;
+  return trySet([KEYS.projects, list]);
 }
 
 export function deleteProject(id) {
@@ -164,15 +178,15 @@ const writeSignups = (all) => { localStorage.setItem(KEYS.signups, JSON.stringif
 
 const seqOf = (protocol) => Number(String(protocol).split('-')[2]) || 0;
 
-/** Stores a signup and returns it with its protocol: PRO-<year>-<next sequence, 4 digits>. A deleted number is never reused. */
+/** Stores a signup and returns it with its protocol: PRO-<year>-<next sequence, 4 digits>; null when it cannot be saved.
+ *  A deleted number is never reused. */
 export function addSignup({ projectId, answers, consentVersion }) {
   const all = getSignups();
   const year = today().slice(0, 4);
   const high = Math.max(Number(localStorage.getItem(KEYS.signupSeq)) || 0, ...all.map((x) => seqOf(x.protocol)), 0) + 1;
-  localStorage.setItem(KEYS.signupSeq, String(high));
   const signup = { protocol: `PRO-${year}-${String(high).padStart(4, '0')}`, projectId, createdOn: today(), answers, consentVersion, status: 'nova', note: '' };
   all.push(signup);
-  writeSignups(all);
+  if (!trySet([KEYS.signupSeq, high], [KEYS.signups, all])) return null;
   return signup;
 }
 
@@ -202,22 +216,21 @@ export const answeredCount = (projectId, questionId) => getSignups(projectId).fi
 
 /** Collaborator offers with `status` (default 'nova') and the team's internal `teamNote` (default ''). */
 export function getOffers() {
-  return load(KEYS.offers, seedOffers, Array.isArray).map((x) => ({ status: 'nova', note: '', teamNote: '', email: '', ...x }));
+  return load(KEYS.offers, seedOffers, Array.isArray).map((x) => ({ status: 'nova', note: '', teamNote: '', email: '', other: '', ...x }));
 }
 
 const writeOffers = (all) => { localStorage.setItem(KEYS.offers, JSON.stringify(all)); notify(); };
 
-/** Stores an offer and returns its id: OF-<year>-<next sequence, 4 digits>. A deleted number is never reused. */
-export function addOffer({ typeId, name, phone, email, note, consentVersion }) {
+/** Stores an offer and returns its id (OF-<year>-<4 digits>, never reused), or null when the save failed. */
+export function addOffer({ typeId, other, name, phone, email, note, consentVersion }) {
   const all = getOffers();
   const year = today().slice(0, 4);
   const high = Math.max(Number(localStorage.getItem(KEYS.offerSeq)) || 0, ...all.map((x) => seqOf(x.id)), 0) + 1;
-  localStorage.setItem(KEYS.offerSeq, String(high));
   const id = `OF-${year}-${String(high).padStart(4, '0')}`;
-  all.push({ id, typeId, name: String(name).trim(), phone: String(phone).trim(), email: String(email ?? '').trim(), note: String(note ?? '').trim(),
-    teamNote: '', createdOn: today(), status: 'nova', consentVersion });
-  writeOffers(all);
-  return id;
+  const text = (v) => String(v ?? '').trim();
+  all.push({ id, typeId: typeId ?? '', other: typeId === OTHER_ID ? text(other) : '', name: text(name), phone: text(phone), email: text(email),
+    note: text(note), teamNote: '', createdOn: today(), status: 'nova', consentVersion });
+  return trySet([KEYS.offers, all], [KEYS.offerSeq, high]) ? id : null;
 }
 
 /** Merges `patch` (status and/or teamNote) into the offer; false when the id does not exist. */
@@ -237,12 +250,68 @@ export function deleteOffer(id) {
 export const newOfferCount = () => getOffers().filter((x) => x.status === 'nova').length;
 
 export function getColaborarPage() {
-  return load(KEYS.colaborar, seedColaborarPage, (v) => v && typeof v.intro === 'string' && Array.isArray(v.types) && typeof v.pix === 'string');
+  const page = load(KEYS.colaborar, seedColaborarPage, (v) => v && typeof v.intro === 'string' && Array.isArray(v.types) && typeof v.pix === 'string');
+  return { ...page, types: withOther(page.types), fields: normalizeFields(page.fields, COLAB_FIELDS) };
 }
 
-export function saveColaborarPage(page) {
-  localStorage.setItem(KEYS.colaborar, JSON.stringify(page));
-  notify();
+export const saveColaborarPage = (page) => trySet([KEYS.colaborar, page]);
+
+/** Public contact data, intro and form settings. */
+export function getContactPage() {
+  const page = load(KEYS.contact, seedContactPage, (v) => v && typeof v.intro === 'string');
+  return { ...page, fields: normalizeFields(page.fields, CONTACT_FIELDS) };
+}
+
+export const saveContactPage = (page) => trySet([KEYS.contact, page]);
+
+/** Contact messages (personal data: admin only). */
+export const getMessages = () => load(KEYS.messages, seedMessages, Array.isArray);
+
+const writeMessages = (all) => { localStorage.setItem(KEYS.messages, JSON.stringify(all)); notify(); };
+
+/** Stores a message and returns its id (MSG-<year>-<4 digits>, never reused), or null when the save failed. */
+export function addMessage({ name, email, phone, message, consentVersion }) {
+  const all = getMessages();
+  const high = Math.max(Number(localStorage.getItem(KEYS.messageSeq)) || 0, ...all.map((x) => seqOf(x.id)), 0) + 1;
+  const id = `MSG-${today().slice(0, 4)}-${String(high).padStart(4, '0')}`;
+  const text = (v) => String(v ?? '').trim();
+  all.push({ id, name: text(name), email: text(email), phone: text(phone), message: text(message), createdOn: today(), status: 'nova', consentVersion });
+  return trySet([KEYS.messages, all], [KEYS.messageSeq, high]) ? id : null;
+}
+
+/** Merges `patch` (status) into the message; false when the id does not exist. */
+export function updateMessage(id, patch) {
+  const all = getMessages();
+  const i = all.findIndex((x) => x.id === id);
+  if (i < 0) return false;
+  all[i] = { ...all[i], ...patch };
+  writeMessages(all);
+  return true;
+}
+
+export const deleteMessage = (id) => writeMessages(getMessages().filter((x) => x.id !== id));
+
+export const newMessageCount = () => getMessages().filter((x) => x.status === 'nova').length;
+
+/**
+ * One-time upgrade of data saved by the previous version: the rewritten site pages are reseeded and the sample
+ * projects gain the new optional questions (signup switches untouched). Missing contact data is seeded on read,
+ * and the collaboration settings gain "Outro" and the field switches on read.
+ */
+export function upgradeSavedData() {
+  if (localStorage.getItem(KEYS.round) === ROUND) return;
+  localStorage.removeItem(KEYS.pages);
+  if (localStorage.getItem(KEYS.colaborar) !== null) saveColaborarPage(getColaborarPage());
+  if (localStorage.getItem(KEYS.projects) !== null) {
+    const samples = seedProjects();
+    const added = (p) => {
+      const extra = samples.find((s) => s.id === p.id)?.signup.questions.filter((q) => (q.kind === 'address' || q.kind === 'nis')
+        && !p.signup.questions.some((own) => own.kind === q.kind || own.id === q.id)) ?? [];
+      return extra.length && p.signup.questions.length ? { ...p, signup: { ...p.signup, questions: [...p.signup.questions, ...extra] } } : p;
+    };
+    trySet([KEYS.projects, getProjects().map(added)]);
+  }
+  localStorage.setItem(KEYS.round, ROUND);
 }
 
 /** The fixed site pages (Início, Quem somos, O que realizamos), each a list of blocks. */
@@ -267,6 +336,10 @@ export function resetToSeed() {
   localStorage.setItem(KEYS.colaborar, JSON.stringify(seedColaborarPage()));
   localStorage.setItem(KEYS.pages, JSON.stringify(seedPages()));
   localStorage.setItem(KEYS.admins, JSON.stringify(seedAdmins()));
+  localStorage.setItem(KEYS.contact, JSON.stringify(seedContactPage()));
+  localStorage.setItem(KEYS.messages, JSON.stringify(seedMessages()));
+  localStorage.setItem(KEYS.messageSeq, String(seedMessages().length));
+  localStorage.setItem(KEYS.round, ROUND);
   notify();
 }
 

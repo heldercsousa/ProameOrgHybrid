@@ -1,13 +1,20 @@
 // Seed Colaborar page (intro, help types, Pix text) and collaborator offers for prototype v5 (restored by ?reset=1).
 
+import { COLAB_FIELDS, normalizeFields } from './fields.js';
+import { otherType } from './offers.js';
+
 export const seedColaborarPage = () => ({
   intro: 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.',
   types: [
     { id: 'dinheiro', label: 'Doação em dinheiro', description: 'Pix ou depósito, qualquer valor.', shown: true },
     { id: 'cesta', label: 'Cesta básica', description: 'Alimentos para as famílias atendidas.', shown: true },
+    { id: 'alimentos', label: 'Alimentos ou lanche', description: 'Frutas, pães e lanche para as turmas.', shown: true },
     { id: 'servico', label: 'Mão de obra ou serviço', description: 'Reparos, transporte, cozinha e outros.', shown: true },
-    { id: 'formacao', label: 'Formação (aulas, oficinas)', description: 'Ensinar o que você sabe.', shown: true },
+    { id: 'voluntariado', label: 'Voluntariado (aulas, monitoria, segurança)', description: 'Doar algumas horas do seu tempo.', shown: true },
+    { id: 'formacao', label: 'Formação', description: 'Ensinar o que você sabe.', shown: true },
+    otherType(),
   ],
+  fields: normalizeFields(undefined, COLAB_FIELDS),
   // Sample data, not PROAME's real key.
   pix: 'Chave Pix (CNPJ): 00.000.000/0001-00 — PROAME. Depois de doar, avise pelo formulário para a equipe agradecer.',
 });

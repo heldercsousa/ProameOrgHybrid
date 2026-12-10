@@ -4,6 +4,9 @@ export const seedTypes = () => ['Dança', 'Esporte', 'Curso', 'Reforço escolar'
 
 const q = (id, kind, label, extra = {}) => ({ id, kind, label, help: '', required: false, ...extra });
 
+/** Optional "CEP e endereço" and "NIS / CadÚnico", asked by every sample form. */
+const social = (prefix) => [q(`${prefix}-cep`, 'address', 'CEP e endereço'), q(`${prefix}-nis`, 'nis', 'NIS / CadÚnico')];
+
 const project = (o) => ({
   description: '', when: '', where: 'Sede do PROAME, Gama (DF)', audience: '',
   startDate: '', endDate: '', photos: [], status: 'published', updatedOn: '2026-11-20',
@@ -31,6 +34,7 @@ export function seedProjects() {
           q('q-bale-resp', 'short', 'Nome do responsável', { required: true }),
           q('q-bale-tel', 'phone', 'Telefone do responsável', { required: true, help: 'Usamos para avisar sobre as aulas.' }),
           q('q-bale-turno', 'single', 'Turno preferido', { required: true, options: ['Manhã', 'Tarde'], allowOther: false }),
+          ...social('q-bale'),
         ],
       },
     }),
@@ -45,6 +49,7 @@ export function seedProjects() {
           q('q-fut-nome', 'name', 'Nome completo', { required: true }),
           q('q-fut-nasc', 'birthdate', 'Data de nascimento', { required: true, minAge: 12, maxAge: 17 }),
           q('q-fut-tel', 'phone', 'Telefone', { required: true }),
+          ...social('q-fut'),
         ],
       },
     }),
@@ -55,7 +60,7 @@ export function seedProjects() {
       photos: [{ src: 'assets/samples/informatica-1.jpg', alt: 'Alunos adultos usando computadores no laboratório' }],
       signup: {
         open: true, vacancies: 15, deadline: '2026-11-30',
-        questions: [q('q-inf-nome', 'name', 'Nome completo', { required: true }), q('q-inf-tel', 'phone', 'Telefone', { required: true })],
+        questions: [q('q-inf-nome', 'name', 'Nome completo', { required: true }), q('q-inf-tel', 'phone', 'Telefone', { required: true }), ...social('q-inf')],
       },
     }),
     project({
@@ -87,6 +92,9 @@ export function seedSignups() {
       'q-bale-resp': `Responsável de ${name}`,
       'q-bale-tel': `(61) 9 9${String(100 + i).padStart(3, '0')}-${String(1000 + i * 7)}`,
       'q-bale-turno': i % 3 === 0 ? 'Tarde' : 'Manhã',
+      // Fictional values.
+      'q-bale-cep': { cep: '72400-000', street: `Rua de exemplo, casa ${i + 1}` },
+      'q-bale-nis': `000.00000.${String(i + 1).padStart(2, '0')}-0`,
     },
   }));
 }
