@@ -2,31 +2,92 @@
 
 ![Símbolo do PROAME](Docs/Benchmark/prototype/assets/logo/logo-symbol@1x.png)
 
-O PROAME está desenvolvendo um portal para aproximar a comunidade do Gama (DF) de seus projetos, inscrições e formas de colaborar. A solução também prevê uma área administrativa para organizar projetos, configurar formulários de inscrição e publicar editais.
+O PROAME está criando um novo portal para aproximar a comunidade do Gama (DF) dos seus projetos, inscrições e formas de colaborar. A equipe do PROAME terá uma área própria para atualizar o conteúdo com autonomia.
 
-## Aplicativo e plataformas
+## Acesse o protótipo (versão 5)
 
-A solução será desenvolvida com **.NET MAUI 10 (Blazor Hybrid)**, **MudBlazor** e **PostgreSQL**. Cidadãos e colaboradores do PROAME poderão usar o aplicativo no navegador ou em dispositivos Android e iOS, com a mesma interface, experiência de uso e acesso às mesmas informações, de acordo com seu perfil.
+| | Link | Para quem |
+| --- | --- | --- |
+| 🌿 | **[Abrir a área pública](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/inicio)** | O que a comunidade, as famílias e os colaboradores vão ver. |
+| 🔑 | **[Abrir a área administrativa](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/admin/hoje)** | O que a equipe do PROAME vai usar no dia a dia. |
 
-A previsão é lançar primeiro a versão **Web**. A versão **Android** virá em seguida, idealmente junto com a Web. A versão **iOS** será lançada por último.
+Não precisa instalar nada. Funciona no celular e no computador.
 
-## Experimente o protótipo v5
+**Para entrar na área administrativa:** use o e-mail `maria@proame.org` e digite qualquer senha. É um acesso de demonstração.
 
-A **v5** é a versão em desenvolvimento. As telas abaixo já podem ser exploradas no GitHub Pages, sem instalar nada:
+## Antes de testar
 
-| Tela | O que experimentar |
+- Um **protótipo** é uma maquete que dá para clicar. Serve para decidirmos como o portal deve ser, antes de construí-lo.
+- Os projetos, as pessoas e os documentos são **exemplos fictícios**.
+- **Não digite dados reais** de pessoas (nome, endereço, telefone, CadÚnico).
+- Nenhum e-mail é enviado.
+- O que você alterar fica salvo só no seu aparelho. Outras pessoas não veem.
+- Para começar de novo, use **Restaurar dados de exemplo** no menu da área administrativa.
+
+## O que experimentar
+
+### Área pública
+
+- Conhecer o PROAME: [Quem somos](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/quem-somos) e [O que realizamos](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/o-que-realizamos).
+- Ver os [projetos](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/projetos) e fazer uma inscrição de teste.
+- Oferecer ajuda em [Como posso colaborar](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/colaborar).
+- Consultar e baixar editais em [Transparência](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/transparencia).
+
+### Área administrativa
+
+| Menu | O que a equipe faz ali |
 | --- | --- |
-| [Transparência](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/transparencia) | Consulte os editais públicos e abra um PDF de exemplo. |
-| [Administração de editais](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/admin/editais) | Publique ou despublique um edital de exemplo e confira o resultado em Transparência. |
-| [Administração de projetos](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/admin/projetos) | Explore a lista de projetos e abra um deles para edição. |
-| [Editor de projeto: Balé infantil](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/admin/projetos/bale) | Edite o projeto ou abra a aba **Inscrição** para experimentar o construtor de formulários. |
+| Hoje | Vê o que precisa de atenção. |
+| Inscrições | Acompanha quem se inscreveu nos projetos. |
+| Ofertas | Acompanha quem se ofereceu para ajudar. |
+| Projetos | Cria e edita projetos e escolhe as perguntas da inscrição. |
+| Páginas | Altera os textos e as imagens do site. |
+| Editais | Envia, publica e retira editais. |
+| Administradores | Escolhe quem pode usar a área administrativa. |
+| Configurações | Ajusta o tamanho máximo dos arquivos de editais. |
 
-Os dados são fictícios. As alterações feitas na demo ficam no seu navegador e não afetam a versão publicada.
+### Um teste completo em 5 minutos
+
+1. Na área pública, abra um projeto com inscrições abertas e envie uma inscrição de teste.
+2. Entre na área administrativa e encontre essa inscrição em **Inscrições**.
+3. Em **Editais**, publique um edital e confira se ele apareceu em **Transparência**.
+
+## Escolha as cores
+
+No topo da tela há dois botões: o de **paleta** troca o conjunto de cores e o outro alterna entre **claro e escuro**. O verde do PROAME continua presente nas duas opções.
+
+| Opção | Como é |
+| --- | --- |
+| [Cerrado (atual)](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=cerrado#/inicio) | Fundo branco no claro e verde profundo no escuro. |
+| [Cerrado Cinza](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=cinza#/inicio) | Fundo cinza claro no claro e grafite no escuro. |
+
+Diga qual você prefere. Se você tem daltonismo ou baixa visão, sua opinião é especialmente importante.
+
+## O que queremos ouvir de você
+
+- Foi fácil encontrar o que procurava?
+- Alguma palavra ou tela causou dúvida?
+- Falta alguma informação na inscrição ou na oferta de ajuda?
+- A equipe conseguiria fazer as tarefas do dia a dia sem ajuda?
+
+## Próximos passos
+
+1. Verificar se as cores funcionam bem para pessoas com daltonismo.
+2. Revisar a experiência no celular, que é a prioridade.
+3. Ouvir o PROAME e ajustar o protótipo.
+4. Depois da aprovação, construir o portal definitivo: primeiro para navegadores, em seguida para Android e, por último, para iPhone.
+
+O texto do termo de consentimento ainda é provisório. A versão final deve ser revisada pelo apoio jurídico do PROAME.
 
 ## Identidade visual
 
-O [Catálogo de identidade visual — Cerrado](https://heldercsousa.github.io/ProameOrgHybrid/identity/catalog.html) reúne as cores, a tipografia e os componentes da interface em temas claro e escuro. As telas do catálogo são referências de design; os fluxos navegáveis estão na demo v5.
+O [catálogo Cerrado](https://heldercsousa.github.io/ProameOrgHybrid/identity/catalog.html) mostra as cores, as letras e os elementos usados nas telas.
 
-## Versões anteriores
+## Versões
 
-[v4](https://heldercsousa.github.io/ProameOrgHybrid/v4/index.html) · [v3](https://heldercsousa.github.io/ProameOrgHybrid/v3/index.html) · [v2](https://heldercsousa.github.io/ProameOrgHybrid/v2/index.html) · [v1](https://heldercsousa.github.io/ProameOrgHybrid/index.html)
+| Versão | O que é |
+| --- | --- |
+| [**5 (atual)**](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html) | A versão para avaliar. |
+| [4](https://heldercsousa.github.io/ProameOrgHybrid/v4/index.html) (reúne a 3 e a 4) | Etapa anterior, guardada para consulta. |
+| [2](https://heldercsousa.github.io/ProameOrgHybrid/v2/index.html) | Segundo estudo. |
+| [1](https://heldercsousa.github.io/ProameOrgHybrid/index.html) | Primeiro estudo. |
