@@ -43,15 +43,15 @@ Automated first; manual only where it cannot be automated.
 
 ### Task 2: Mobile-first posture audit
 
-- [ ] Step 1: List every `max-width` rule in `index.html` and classify it as "desktop default undone for mobile" or "genuine".
-- [ ] Step 2: For each public and admin page, note whether the mobile layout was designed first or derived (shrunk) from desktop.
-- [ ] Step 3: Capture 360×640, 390×844, 768 and 1280 screenshots in light and dark. Check thumb reach of primary actions, 48 px targets, safe-area insets (notches), keyboard overlap on forms, and horizontal scroll.
-- [ ] Step 4: Write a recommendation, not applied:
+- [x] Step 1: List every `max-width` rule in `index.html` and classify it as "desktop default undone for mobile" or "genuine".
+- [x] Step 2: For each public and admin page, note whether the mobile layout was designed first or derived (shrunk) from desktop.
+- [ ] Step 3: Capture 360×640, 390×844, 768 and 1280 screenshots in light and dark. Check thumb reach of primary actions, 48 px targets, safe-area insets (notches), keyboard overlap on forms, and horizontal scroll. (Partly done: see task-log; full screenshot set not captured.)
+- [x] Step 4: Write a recommendation, not applied:
   - author the base CSS for mobile and widen with `min-width` (about 600/960);
   - review each page's mobile design before its desktop one;
   - align with the MudBlazor `xs`-first breakpoints so it survives into the Razor Class Library;
   - propose wording for a `design.md §7` rule (amendment path is Helder's).
-- [ ] Step 5: Record in `task-log.md`. Commit (docs).
+- [x] Step 5: Record in `task-log.md`. Commit (docs).
 
 ### Task 3: Light theme colour analysis (light-gray background)
 

@@ -145,14 +145,20 @@ function draw(focusSel) {
     { multiline: true, help: 'Aparece quando a pessoa escolhe Doação em dinheiro. Deixe vazio para não mostrar.' }));
 
   // <!-- MudButton Variant.Filled OnClick=Save -->
-  const bar = el('div', 'actions-row');
-  const save = el('button', 'btn btn--filled', 'Salvar');
-  save.type = 'button';
-  save.addEventListener('click', () => saveDraft(types));
-  bar.append(save);
+  const saveButton = () => {
+    const b = el('button', 'btn btn--filled', 'Salvar');
+    b.type = 'button';
+    b.addEventListener('click', () => saveDraft(types));
+    return b;
+  };
+  const actions = el('div', 'actions-row ed-save-inline');
+  actions.append(saveButton());
+  // <!-- Mobile: bottom action bar (MudAppBar Bottom) -->
+  const bar = el('div', 'ed-bar');
+  bar.append(saveButton());
 
-  const page = el('div', 'ed-page');
-  page.append(back, h1, lead, intro, types, pix, bar);
+  const page = el('div', 'ed ed-page');
+  page.append(back, h1, lead, intro, types, pix, actions, bar);
   main.replaceChildren(page);
   if (focusSel) document.querySelector(focusSel)?.focus();
 }
