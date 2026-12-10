@@ -7,7 +7,7 @@ import { resetToSeed, newSignupCount, newOfferCount, newMessageCount, onChange, 
 const GROUPS = [
   { name: null, items: [['#/admin/hoje', 'Hoje', 'today']] },
   { name: 'Pessoas', items: [['#/admin/inscricoes', 'Inscrições', 'inbox'], ['#/admin/ofertas', 'Ofertas', 'heart'], ['#/admin/contato', 'Contato', 'mail']] },
-  { name: 'Conteúdo', items: [['#/admin/projetos', 'Projetos', 'apps'], ['#/admin/paginas', 'Páginas', 'text'], ['#/admin/editais', 'Documentos', 'doc']] },
+  { name: 'Conteúdo', items: [['#/admin/projetos', 'Projetos', 'apps'], ['#/admin/momentos', 'Momentos', 'cal'], ['#/admin/paginas', 'Páginas', 'text'], ['#/admin/editais', 'Documentos', 'doc']] },
   { name: 'Sistema', items: [['#/admin/administradores', 'Administradores', 'person'], ['#/admin/configuracoes', 'Configurações', 'gear']] },
 ];
 

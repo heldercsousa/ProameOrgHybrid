@@ -82,7 +82,8 @@ function moreMenu(current) {
 }
 
 /** Builds the public chrome around `current` and returns the `<main>` outlet. */
-export function renderPublicShell(app, current) {
+export function renderPublicShell(app, path) {
+  const current = path === '#/momentos' ? '#/projetos' : path; // Momentos is a tab of Projetos
   const wrap = document.createElement('div');
   wrap.className = 'pub';
 

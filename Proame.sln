@@ -570,6 +570,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-
 		Docs\Benchmark\prototype\v5\js\contact.js = Docs\Benchmark\prototype\v5\js\contact.js
 		Docs\Benchmark\prototype\v5\js\seed-contact.js = Docs\Benchmark\prototype\v5\js\seed-contact.js
 		Docs\Benchmark\prototype\v5\js\categories.js = Docs\Benchmark\prototype\v5\js\categories.js
+		Docs\Benchmark\prototype\v5\js\moments.js = Docs\Benchmark\prototype\v5\js\moments.js
+		Docs\Benchmark\prototype\v5\js\seed-moments.js = Docs\Benchmark\prototype\v5\js\seed-moments.js
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A-3AAC-5BD3-A403-0D726A7F4013}"
@@ -598,6 +600,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A
 		Docs\Benchmark\prototype\v5\js\pages\admin-administradores.js = Docs\Benchmark\prototype\v5\js\pages\admin-administradores.js
 		Docs\Benchmark\prototype\v5\js\pages\contato.js = Docs\Benchmark\prototype\v5\js\pages\contato.js
 		Docs\Benchmark\prototype\v5\js\pages\field-settings.js = Docs\Benchmark\prototype\v5\js\pages\field-settings.js
+		Docs\Benchmark\prototype\v5\js\pages\moment-card.js = Docs\Benchmark\prototype\v5\js\pages\moment-card.js
+		Docs\Benchmark\prototype\v5\js\pages\momentos.js = Docs\Benchmark\prototype\v5\js\pages\momentos.js
+		Docs\Benchmark\prototype\v5\js\pages\admin-momentos.js = Docs\Benchmark\prototype\v5\js\pages\admin-momentos.js
+		Docs\Benchmark\prototype\v5\js\pages\admin-momento-editor.js = Docs\Benchmark\prototype\v5\js\pages\admin-momento-editor.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-contato.js = Docs\Benchmark\prototype\v5\js\pages\admin-contato.js
 	EndProjectSection
 EndProject

@@ -213,7 +213,7 @@ async (page) => {
       verSite: [...document.querySelectorAll('.a-top a, .a-top button')].some((b) => b.textContent.trim() === 'Ver site'),
       theme: !!document.querySelector('.a-top [data-theme-toggle]'),
     }));
-    if (a1.links !== 9) failures.push(`admin 1280: ${a1.links} nav links, want 9`);
+    if (a1.links !== 10) failures.push(`admin 1280: ${a1.links} nav links, want 10`);
     if (a1.cur.length !== 1 || a1.cur[0] !== '#/admin/hoje') failures.push(`admin 1280: current ${JSON.stringify(a1.cur)}`);
     if (!(await shown('.a-top'))) failures.push('admin 1280: top bar hidden');
     if (!a1.verSite) failures.push('admin 1280: no "Ver site" in top bar');
@@ -238,7 +238,7 @@ async (page) => {
         };
       });
       if (!d.open) failures.push('admin 390: drawer did not open');
-      if (d.links !== 9) failures.push(`admin 390: drawer has ${d.links} links, want 9`);
+      if (d.links !== 10) failures.push(`admin 390: drawer has ${d.links} links, want 10`);
       if (!d.verSite) failures.push('admin 390: drawer has no "Ver site"');
       if (d.exp !== 'true') failures.push(`admin 390: aria-expanded=${d.exp}`);
       await page.keyboard.press('Escape');

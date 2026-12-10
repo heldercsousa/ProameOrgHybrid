@@ -4,11 +4,12 @@ export function seedPages() {
   return [
     {
       id: 'inicio',
-      nextSeq: 6,
+      nextSeq: 7,
       title: 'Início',
       blocks: [
         { id: 'b-1', type: 'faixa', title: 'Tem vaga para você.', text: 'Projetos gratuitos de esporte, arte e formação em Gama. A inscrição é feita pelo celular.', buttonLabel: 'Ver projetos', buttonLink: '#/projetos' },
         { id: 'b-2', type: 'projetos' },
+        { id: 'b-6', type: 'momentos' },
         { id: 'b-3', type: 'titulo', text: 'Quem somos' },
         { id: 'b-4', type: 'texto', text: 'Uma organização de Gama (DF) que apoia famílias com cestas básicas, cursos e encaminhamento para cuidados de saúde e apoio emocional, e ajuda pessoas em situação de rua. Vivemos de doações e do trabalho voluntário.' },
         { id: 'b-5', type: 'botao', label: 'Conheça o PROAME', link: '#/quem-somos' },

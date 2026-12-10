@@ -24,9 +24,9 @@ async (page) => {
 
         // types and targets
         eq('PAGE_IDS', m.PAGE_IDS, ['inicio', 'quem-somos', 'o-que-realizamos']);
-        eq('block ids', m.BLOCK_TYPES.map((t) => t.id), ['faixa', 'titulo', 'texto', 'imagem', 'botao', 'lista', 'projetos']);
-        eq('block labels', m.BLOCK_TYPES.map((t) => t.label), ['Faixa de destaque', 'Título', 'Texto', 'Imagem', 'Botão', 'Lista de itens', 'Projetos abertos']);
-        eq('icons distinct', new Set(m.BLOCK_TYPES.map((t) => t.icon)).size, 7);
+        eq('block ids', m.BLOCK_TYPES.map((t) => t.id), ['faixa', 'titulo', 'texto', 'imagem', 'botao', 'lista', 'projetos', 'momentos']);
+        eq('block labels', m.BLOCK_TYPES.map((t) => t.label), ['Faixa de destaque', 'Título', 'Texto', 'Imagem', 'Botão', 'Lista de itens', 'Projetos abertos', 'Momentos']);
+        eq('icons distinct', new Set(m.BLOCK_TYPES.map((t) => t.icon)).size, 8);
         eq('LINK_TARGETS hashes', m.LINK_TARGETS.map((t) => t[0]), ['#/inicio', '#/projetos', '#/colaborar', '#/transparencia', '#/quem-somos', '#/o-que-realizamos', '#/contato']);
         eq('routes', m.PAGE_IDS.map((id) => m.PAGE_ROUTES[id]), ['#/inicio', '#/quem-somos', '#/o-que-realizamos']);
 
@@ -34,7 +34,7 @@ async (page) => {
         const pages = s.getPages();
         eq('seed ids', pages.map((p) => p.id), m.PAGE_IDS);
         eq('seed titles', pages.map((p) => p.title), ['Início', 'Quem somos nós', 'O que realizamos']);
-        eq('inicio types', pages[0].blocks.map((b) => b.type), ['faixa', 'projetos', 'titulo', 'texto', 'botao']);
+        eq('inicio types', pages[0].blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
         eq('quem types', pages[1].blocks.map((b) => b.type), ['texto', 'imagem', 'titulo', 'texto', 'botao', 'botao']);
         eq('realizamos types', pages[2].blocks.map((b) => b.type), ['texto', 'lista', 'imagem', 'botao']);
         eq('lista 7 items', pages[2].blocks[1].items.map((i) => i.title), ['Cozinha e panificação', 'Bazar solidário', 'Jiu-Jitsu', 'Musicalização e canto', 'Cuidador de idosos', 'Informática', 'Recepção']);
@@ -45,12 +45,12 @@ async (page) => {
         // newBlock: defaults and ids never reissued
         const draft = structuredClone(pages[0]);
         const b1 = m.newBlock('texto', draft);
-        eq('new id', b1.id, 'b-6');
+        eq('new id', b1.id, 'b-7');
         eq('new texto fields', { text: b1.text, type: b1.type }, { text: '', type: 'texto' });
         draft.blocks.push(b1);
-        draft.blocks = draft.blocks.filter((b) => b.id !== 'b-6'); // removed (Desfazer could bring it back)
+        draft.blocks = draft.blocks.filter((b) => b.id !== 'b-7'); // removed (Desfazer could bring it back)
         const b2 = m.newBlock('botao', draft);
-        eq('id not reissued', b2.id, 'b-7');
+        eq('id not reissued', b2.id, 'b-8');
         eq('botao default link', b2.link, '#/projetos');
         eq('lista default one item', m.newBlock('lista', draft).items.length, 1);
         eq('imagem defaults', (({ src, alt, caption }) => ({ src, alt, caption }))(m.newBlock('imagem', draft)), { src: '', alt: '', caption: '' });
@@ -93,7 +93,7 @@ async (page) => {
         qs.title = 'Quem somos nós';
         s.savePage(qs);
         eq('savePage persists', s.getPage('quem-somos').title, 'Quem somos nós');
-        eq('others untouched', s.getPage('inicio').blocks.length, 5);
+        eq('others untouched', s.getPage('inicio').blocks.length, 6);
         eq('unknown page', s.getPage('nada'), null);
         localStorage.setItem('proame-v5-pages', '{"broken":');
         eq('corrupt falls back', s.getPages().length, 3);
@@ -134,7 +134,7 @@ async (page) => {
         eq('nav current', document.querySelector('.side .nav-i[href="#/admin/paginas"]')?.getAttribute('aria-current'), 'page');
         eq('no stub', document.querySelector('.main .empty'), null);
         eq('names', rows().map((r) => txt(r.querySelector('[data-k="Página"]'))), ['Início', 'Quem somos nós', 'O que realizamos']);
-        eq('counts', rows().map((r) => txt(r.querySelector('[data-k="Conteúdo"]'))), ['5 blocos', '6 blocos', '4 blocos']);
+        eq('counts', rows().map((r) => txt(r.querySelector('[data-k="Conteúdo"]'))), ['6 blocos', '6 blocos', '4 blocos']);
         eq('edit links', rows().map((r) => r.querySelector('a.btn--tonal')?.getAttribute('href')), ['#/admin/paginas/inicio', '#/admin/paginas/quem-somos', '#/admin/paginas/o-que-realizamos']);
         eq('edit label', btn('Editar Quem somos nós')?.getAttribute('href'), '#/admin/paginas/quem-somos');
         eq('site links', rows().map((r) => r.querySelector('a.btn--text')?.getAttribute('href')), ['#/inicio', '#/quem-somos', '#/o-que-realizamos']);
@@ -181,7 +181,7 @@ async (page) => {
         eq('back', $('.pg-ed .back-link')?.getAttribute('href'), '#/admin/paginas');
         eq('title value', $('#pg-title')?.value, 'Início');
         eq('inicio help', txt($('#pg-title-help')), 'No Início, o título não aparece na tela; leitores de tela o anunciam.');
-        eq('kinds', kinds(), ['faixa', 'projetos', 'titulo', 'texto', 'botao']);
+        eq('kinds', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
         eq('kind label', txt($('#blk-b-1 .block-kind')), '1. Faixa de destaque');
         eq('no up on first', $('#act-b-1-up'), null);
         eq('no down on last', $('#act-b-5-dn'), null);
@@ -194,27 +194,27 @@ async (page) => {
 
         // move keeps focus
         btn('Descer bloco 1: Faixa de destaque').click(); await wait(50);
-        eq('moved down', kinds(), ['projetos', 'faixa', 'titulo', 'texto', 'botao']);
+        eq('moved down', kinds(), ['projetos', 'faixa', 'momentos', 'titulo', 'texto', 'botao']);
         eq('focus after down', ae(), 'act-b-1-dn');
         btn('Subir bloco 2: Faixa de destaque').click(); await wait(50);
-        eq('moved up', kinds(), ['faixa', 'projetos', 'titulo', 'texto', 'botao']);
+        eq('moved up', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
         eq('focus at edge', ae(), 'act-b-1-dn');
 
         // remove + undo
-        btn('Remover bloco 3: Título').click(); await wait(50);
-        eq('removed', kinds(), ['faixa', 'projetos', 'texto', 'botao']);
+        btn('Remover bloco 4: Título').click(); await wait(50);
+        eq('removed', kinds(), ['faixa', 'projetos', 'momentos', 'texto', 'botao']);
         eq('focus next rm', ae(), 'act-b-4-rm');
         eq('toast', snack(), 'Bloco removido');
         $('#snackbar button').click(); await wait(50);
-        eq('undone', kinds(), ['faixa', 'projetos', 'titulo', 'texto', 'botao']);
+        eq('undone', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
         eq('focus undone', ae(), 'act-b-3-rm');
-        btn('Remover bloco 5: Botão').click(); await wait(50);
+        btn('Remover bloco 6: Botão').click(); await wait(50);
         eq('focus prev rm', ae(), 'act-b-4-rm');
-        eq('store untouched', s.getPage('inicio').blocks.map((b) => b.type), ['faixa', 'projetos', 'titulo', 'texto', 'botao']);
+        eq('store untouched', s.getPage('inicio').blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
 
         // add each type
         await go('inicio');
-        const want = { faixa: 'INPUT', titulo: 'INPUT', texto: 'TEXTAREA', imagem: 'BUTTON', botao: 'INPUT', lista: 'INPUT', projetos: 'rm' };
+        const want = { faixa: 'INPUT', titulo: 'INPUT', texto: 'TEXTAREA', imagem: 'BUTTON', botao: 'INPUT', lista: 'INPUT', projetos: 'rm', momentos: 'rm' };
         for (const [t, tag] of Object.entries(want)) {
           $(`.add-block [data-add="${t}"]`).click(); await wait(30);
           const id = lastId();
@@ -222,7 +222,7 @@ async (page) => {
           const a = document.activeElement;
           eq(`focus ${t}`, tag === 'rm' ? a?.id : [a?.tagName, a?.closest('li.block')?.id], tag === 'rm' ? `act-${id}-rm` : [tag, `blk-${id}`]);
         }
-        eq('add count', kinds().length, 12);
+        eq('add count', kinds().length, 14);
 
         // validation: empty texto
         await go('quem-somos');
@@ -299,7 +299,7 @@ async (page) => {
         setVal('#f-b-3-text', evil);
         setVal('#pg-title', evil);
         await save();
-        eq('xss stored', [s.getPage('inicio').blocks[2].text, s.getPage('inicio').title], [evil, evil]);
+        eq('xss stored', [s.getPage('inicio').blocks[3].text, s.getPage('inicio').title], [evil, evil]);
         eq('xss h1 text', $('h1')?.textContent, evil);
         eq('xss no img', document.querySelectorAll('.main img').length, 0);
         eq('xss not run', window.__xss, undefined);
@@ -317,7 +317,7 @@ async (page) => {
         s.resetToSeed();
         await go('inicio');
         setVal('#f-b-4-text', 'Rascunho');
-        eq('store keeps seed', s.getPage('inicio').blocks[3].text.startsWith('Uma organização'), true);
+        eq('store keeps seed', s.getPage('inicio').blocks[4].text.startsWith('Uma organização'), true);
         const p1 = s.getPage('inicio'); p1.title = 'Outro'; s.savePage(p1); await wait(100);
         eq('dirty kept', [$('#f-b-4-text')?.value, $('#pg-title')?.value], ['Rascunho', 'Início']);
         await go('inicio');

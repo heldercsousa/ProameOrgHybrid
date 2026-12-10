@@ -486,18 +486,24 @@ function render(main, params) {
     replace(`#/admin/projetos/${encodeURIComponent(draft.id)}`);
   }
 
+  /** Shows what blocks the change as links to the fields; true when something does. */
+  function blocked(errors) {
+    publishErrors = errors;
+    if (!errors.length) return false;
+    drawNotes();
+    drawBadges();
+    notes.querySelector('a')?.focus();
+    return true;
+  }
+
   function save_() {
+    // A project already on the site cannot lose the only way to take part.
+    if (draft.status === 'published' && blocked(validateForPublish(draft).filter((e) => e.field === 'howToJoin'))) return;
     if (persist()) after('Projeto salvo');
   }
 
   function publish() {
-    publishErrors = validateForPublish(draft);
-    if (publishErrors.length) {
-      drawNotes();
-      drawBadges();
-      notes.querySelector('a')?.focus();
-      return;
-    }
+    if (blocked(validateForPublish(draft))) return;
     const prev = draft.status;
     draft.status = 'published';
     if (!persist()) { draft.status = prev; return; }

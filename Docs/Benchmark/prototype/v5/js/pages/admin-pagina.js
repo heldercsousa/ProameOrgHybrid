@@ -215,6 +215,13 @@ function blockFields(b) {
       n.append(el('span', '', 'Mostra sozinho até 3 projetos com inscrições abertas. Muda quando os projetos mudam.'));
       return [n];
     }
+    case 'momentos': {
+      // <!-- MudAlert Severity.Info Variant.Text -->
+      const n = el('p', 'note');
+      n.innerHTML = icon('info');
+      n.append(el('span', '', 'Mostra sozinho os 3 momentos mais recentes publicados. Sem momentos, o bloco não aparece.'));
+      return [n];
+    }
     default: return [];
   }
 }

@@ -84,7 +84,7 @@ async (page) => {
 
         // store
         const projects = s.getProjects();
-        eq('seed project count', projects.length, 5);
+        eq('seed project count', projects.length, 6);
         const bale = projects.find((x) => x.id === 'bale');
         eq('bale publishable', p.validateForPublish(bale), []);
         eq('bale signups', s.signupCount('bale'), 12);
@@ -99,7 +99,7 @@ async (page) => {
         eq('answeredCount turno', s.answeredCount('bale', turno.id) > 0, true);
 
         localStorage.setItem('proame-v5-projects', '{not json');
-        eq('projects after bad JSON', s.getProjects().length, 5);
+        eq('projects after bad JSON', s.getProjects().length, 6);
 
         const before = localStorage.getItem('proame-v5-projects');
         const origSet = Storage.prototype.setItem;
@@ -182,7 +182,7 @@ async (page) => {
         await wait(300);
         eq('h1', txt(document.querySelector('h1')), 'Projetos');
         const rows = [...document.querySelectorAll('.tbl tbody tr')];
-        eq('row count', rows.length, 5);
+        eq('row count', rows.length, 6);
         const row = (title) => rows.find((r) => txt(r.querySelector('[data-k="Projeto"]'))?.startsWith(title));
         const bale = row('Balé infantil');
         eq('bale tipo', txt(bale?.querySelector('[data-k="Tipo"]')), 'Dança');
@@ -394,18 +394,18 @@ async (page) => {
         document.querySelector('#tab-inscricao').click();
         await wait(150);
 
-        // Switch off → note, form hidden
-        const sw = () => panel().querySelector('[role=switch]');
-        eq('switch off', sw()?.getAttribute('aria-checked'), 'false');
+        // Signups closed → note, form hidden
+        const mode = (id) => panel().querySelector(`#f-signup-${id}`);
+        eq('signups closed', mode('closed')?.checked, true);
         eq('off note', has('O projeto aparece no site sem o botão de inscrição.'), true);
         eq('off no vagas', !!panel().querySelector('#f-vacancies'), false);
         eq('off no list', !!panel().querySelector('#f-questions .qcard, #f-questions .empty'), false);
 
-        // Switch on → settings + empty form + consent footer
-        sw().click();
+        // Signups open → settings + empty form + consent footer
+        mode('open').click();
         await wait(100);
-        eq('switch on', sw()?.getAttribute('aria-checked'), 'true');
-        eq('switch keeps focus', document.activeElement === sw(), true);
+        eq('signups open', mode('open')?.checked, true);
+        eq('choice keeps focus', document.activeElement === mode('open'), true);
         eq('vagas label', txt(panel().querySelector('label[for="f-vacancies"]')), 'Vagas');
         eq('deadline label', txt(panel().querySelector('label[for="f-deadline"]')), 'Inscrições até');
         eq('before label', txt(panel().querySelector('label[for="f-before"]')), 'Antes de começar');
@@ -591,7 +591,7 @@ async (page) => {
         eq('list h1', txt(document.querySelector('h1')), 'O que temos');
         const cards = () => [...document.querySelectorAll('.pcard')].filter((c) => c.offsetParent !== null);
         const ttl = (c) => txt(c.querySelector('.pcard-t'));
-        eq('card titles', cards().map(ttl), ['Balé infantil', 'Futsal na quadra', 'Informática básica']);
+        eq('card titles', cards().map(ttl), ['Balé infantil', 'Futsal na quadra', 'Informática básica', 'Jiu-Jitsu']);
         eq('oficina absent', document.body.textContent.includes('Oficina de costura'), false);
         const done = document.querySelector('#ja-realizados');
         eq('ja realizados heading', txt(done?.querySelector('h2')), 'Já realizados');
@@ -608,11 +608,11 @@ async (page) => {
         eq('todos pressed', chips[0]?.getAttribute('aria-pressed'), 'true');
         chips.find((c) => txt(c) === 'Esporte')?.click();
         await wait(100);
-        eq('filter esporte', cards().map(ttl), ['Futsal na quadra']);
+        eq('filter esporte', cards().map(ttl), ['Futsal na quadra', 'Jiu-Jitsu']);
         eq('esporte pressed', document.querySelector('.filters button[aria-pressed="true"]')?.textContent.trim(), 'Esporte');
         [...document.querySelectorAll('.filters button')].find((c) => txt(c) === 'Todos')?.click();
         await wait(100);
-        eq('filter todos', cards().length, 3);
+        eq('filter todos', cards().length, 4);
 
         // Balé page
         await go('#/projetos/bale');

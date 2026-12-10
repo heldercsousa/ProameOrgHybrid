@@ -87,6 +87,7 @@ Close the gap between the stakeholder's notes and v5, and let the NGO record ong
 - Admin area "Momentos": list and editor, same patterns as projects. Deleting a project keeps its moments, without the link.
 - Page editor gains a block type "Momentos" showing the latest 3 published moments (hidden when none); the sample Home has one.
 - Samples: at least two past and one upcoming, fictional.
+> **Spec updated [2026-12-10]:** builder calls: stored as `signup.noForm` + `signup.howToJoin`; a published project cannot be saved without "Como participar"; a moment needs date, title and, if filled, a valid video link to be saved, and photo descriptions once published; the editor has a "published" switch and one "Salvar"; no delete action for moments; the signup address of a project without form says "Sem inscrição no site".
 
 ## 7. Verification
 - New `checks/round2-checks.js`, one section per step, covering each rule in §4–§6, in the style of the existing pair checks.

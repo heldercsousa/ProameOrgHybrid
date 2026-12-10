@@ -1,10 +1,12 @@
 // Public content pages (Pagina.razor, static SSR): Início, Quem somos, O que realizamos.
 // Each page is the admin's list of blocks rendered in order. All admin text goes through textContent.
 import { addRoute } from '../router.js';
-import { getPage, getProjects, onChange, signupCount, today } from '../store.js';
+import { getPage, getProjects, getMoments, onChange, signupCount, today } from '../store.js';
 import { PAGE_ROUTES, openProjects, paragraphs } from '../page-rules.js';
 import { projectState, publicChip, remainingVacancies } from '../projects.js';
 import { icon } from '../ui.js';
+import { latestMoments } from '../moments.js';
+import { momentList } from './moment-card.js';
 
 let mounted = null;
 let currentId = null;
@@ -147,6 +149,17 @@ function projetos(lvl) {
   return [sec];
 }
 
+function momentos() {
+  // <!-- MudText Typo.h2 + three MomentCards + MudLink; the whole block is left out when there is nothing -->
+  const list = latestMoments(getMoments());
+  if (!list.length) return [];
+  const sec = el('section', 'pg-moments');
+  const all = el('a', '', 'Ver todos os momentos');
+  all.href = '#/momentos';
+  sec.append(el('h2', 't-h2', 'Momentos'), momentList(list, getProjects(), { lvl: 3, compact: true }), all);
+  return [sec];
+}
+
 /** Renders one block. `lvl` = heading level for headings inside the block (2, or 3 after a Título). */
 function block(b, lvl) {
   switch (b.type) {
@@ -157,6 +170,7 @@ function block(b, lvl) {
     case 'botao': return String(b.label ?? '').trim() ? [button(b.label, b.link)] : [];
     case 'lista': return lista(b, lvl);
     case 'projetos': return projetos(lvl);
+    case 'momentos': return momentos();
     default: return [];
   }
 }

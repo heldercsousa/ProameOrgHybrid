@@ -15,6 +15,7 @@ export const BLOCK_TYPES = [
   { id: 'botao', label: 'Botão', icon: 'chev' },
   { id: 'lista', label: 'Lista de itens', icon: 'check-c' },
   { id: 'projetos', label: 'Projetos abertos', icon: 'apps' },
+  { id: 'momentos', label: 'Momentos', icon: 'cal' },
 ];
 
 export const blockType = (id) => BLOCK_TYPES.find((t) => t.id === id);
@@ -38,6 +39,7 @@ const FIELDS = {
   botao: () => ({ label: '', link: '#/projetos' }),
   lista: () => ({ items: [{ title: '', text: '' }] }),
   projetos: () => ({}),
+  momentos: () => ({}),
 };
 
 /**

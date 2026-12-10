@@ -1,11 +1,14 @@
 // Stakeholder round 2 check harness for Playwright MCP `browser_run_code_unsafe` (same shape as pair4-checks.js).
-// Spec: design-stakeholder-round2.md §4 and §5. One function expression; `?checks=<section>` selects.
+// Spec: design-stakeholder-round2.md §4 to §6. One function expression; `?checks=<section>` selects.
 //   ?checks=r2-rules&hoje=2026-12-05    masks, field switches, offer/contact rules, seed and saved-data upgrade
 //   ?checks=r2-menu&hoje=...            §4.1 top menu, bottom bar "Mais", headings
 //   ?checks=r2-contato&hoje=...         §4.2/§4.3 public Contato, admin list, detail and editor
 //   ?checks=r2-colab&hoje=...           §4.3/§4.5 help types, "Outro", field switches
 //   ?checks=r2-masks&hoje=...           §4.4 typing, pasting and deleting with real keys
 //   ?checks=r2-docs&hoje=...            §5 document categories: data upgrade, admin Documentos, public filter
+//   ?checks=r2-noform&hoje=...          §6.1 projects without a signup form
+//   ?checks=r2-momentos&hoje=...        §6.2 Momentos: rules, public, Home block, admin
+//   ?checks=r2-upgrade3&hoje=...        §6 saved data from round 2 is upgraded, not discarded
 // Returns { section, failures: string[] }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -637,6 +640,261 @@ async (page) => {
         eq('hoje row', txt($('main')).includes('1 documento em rascunho'), true);
         await go('#/admin/configuracoes');
         eq('settings label', txt($('main label')), 'Tamanho máximo do PDF do documento (MB)');
+      } catch (e) { failures.push(`exception: ${e.message.split('\n')[0]}`); }
+      (await import('/v5/js/store.js')).resetToSeed();
+      return failures;
+    }) };
+  }
+
+  // ---------- §6.1 projects without a signup form ----------
+  if (section === 'r2-noform') {
+    return { section, failures: await inPage(async () => {
+      const { wait, txt, $, $$, btn, setVal, go, eqFactory } = window.__r;
+      const failures = []; const eq = eqFactory(failures);
+      const click = async (n) => { if (!n) { failures.push('missing control'); return; } n.click(); await wait(250); };
+      try {
+        const s = await import('/v5/js/store.js');
+        const p = await import('/v5/js/projects.js');
+        s.resetToSeed();
+
+        const base = { status: 'published', endDate: '', signup: { open: false, noForm: true, howToJoin: 'x', questions: [] } };
+        const state = (patch) => p.projectState({ ...base, ...patch }, '2026-12-05', 0);
+        eq('state continuous', state({}), 'continuous');
+        eq('state future end', state({ endDate: '2026-12-20' }), 'noform');
+        eq('state ends today', state({ endDate: '2026-12-05' }), 'noform');
+        eq('state ended', state({ endDate: '2026-12-04' }), 'past');
+        eq('state draft', state({ status: 'draft' }), 'draft');
+        eq('state switch off keeps closed', p.projectState({ ...base, signup: { open: false } }, '2026-12-05', 0), 'closed');
+        eq('public chips', [p.publicChip('continuous').label, p.publicChip('noform').label], ['Atividade contínua', 'Sem inscrição no site']);
+        eq('admin chips', [p.adminChip('continuous').label, p.adminChip('noform').label], ['Atividade contínua', 'Sem inscrição no site']);
+        const full = { title: 'a', type: 'b', photos: [{ src: 'x', alt: 'y' }] };
+        eq('how to join required', p.validateForPublish({ ...full, signup: { open: false, noForm: true, howToJoin: '  ' } })
+          .map((e) => [e.tab, e.field]), [['inscricao', 'howToJoin']]);
+        eq('how to join given', p.validateForPublish({ ...full, signup: { open: false, noForm: true, howToJoin: 'Venha.' } }), []);
+
+        const jj = s.getProjects().find((x) => x.id === 'jiu-jitsu');
+        eq('sample', [jj?.title, jj?.signup.noForm, jj?.endDate, jj?.status], ['Jiu-Jitsu', true, '', 'published']);
+        eq('sample state', jj && p.projectState(jj, s.today(), 0), 'continuous');
+
+        // public
+        await go('#/projetos');
+        const card = () => $$('.pcard').find((c) => txt(c.querySelector('.pcard-t')) === 'Jiu-Jitsu');
+        eq('card chip', txt(card()?.querySelector('.chip')), 'Atividade contínua');
+        await go('#/projetos/jiu-jitsu');
+        eq('page chip', txt($('main .chip')), 'Atividade contínua');
+        eq('how heading', $$('main h2').map(txt).includes('Como participar'), true);
+        eq('how text', txt($('main')).includes(jj.signup.howToJoin), true);
+        eq('no signup button', !!btn('Quero me inscrever', $('main')), false);
+        eq('no closed note', !!$('main .proj-closed'), false);
+        await go('#/projetos/jiu-jitsu/inscricao');
+        eq('no form by address', !!$('main .q'), false);
+        s.saveProject({ ...jj, endDate: '2026-12-30' }); await go('#/projetos/jiu-jitsu');
+        eq('future end chip', txt($('main .chip')), 'Sem inscrição no site');
+        s.saveProject({ ...jj, endDate: '2026-11-01' }); await go('#/projetos');
+        eq('ended goes to past', [!!card(), txt($('#ja-realizados')).includes('Jiu-Jitsu')], [false, true]);
+        s.resetToSeed();
+
+        // admin
+        await go('#/admin/entrar');
+        if ($('#l-mail')) { setVal('#l-mail', 'maria@proame.org'); setVal('#l-pw', 'x'); $('#l-mail').closest('form').requestSubmit(); await wait(300); }
+        await go('#/admin/projetos');
+        eq('list state', txt($$('main tr').find((r) => txt(r).includes('Jiu-Jitsu'))).includes('Atividade contínua'), true);
+
+        await go('#/admin/projetos/bale');
+        const before = s.getProjects().find((x) => x.id === 'bale').signup.questions.length;
+        await click($('#tab-inscricao'));
+        const choice = () => $$('#panel-inscricao input[name="signup-mode"]');
+        eq('choices', choice().map((r) => txt(r.closest('label'))), ['Abertas pelo site', 'Encerradas', 'Sem formulário']);
+        eq('open selected', $('#f-signup-open')?.checked, true);
+        eq('choice height', choice().every((r) => r.closest('label').getBoundingClientRect().height >= 48), true);
+        await click($('#f-signup-none'));
+        eq('focus stays', document.activeElement?.id, 'f-signup-none');
+        eq('how field', !!$('#f-howToJoin'), true);
+        eq('questions hidden', [!!$('#panel-inscricao .fb-consent'), !!$('#f-vacancies'), $('#panel-inscricao .ed-preview').hidden], [false, false, true]);
+        await click($('#f-signup-closed'));
+        eq('closed hides all', [!!$('#f-howToJoin'), !!$('#f-vacancies')], [false, false]);
+        await click($('#f-signup-open'));
+        eq('questions back', !!$('#f-vacancies'), true);
+        await click($('#f-signup-none'));
+        await click(btn('Salvar e atualizar o site', $('main')));
+        eq('published needs text', s.getProjects().find((x) => x.id === 'bale').signup.noForm || false, false);
+        eq('note', txt($('main .ed-notes')).includes('Escreva como participar.'), true);
+        setVal('#f-howToJoin', 'Fale com a equipe na sede.');
+        await click(btn('Salvar e atualizar o site', $('main')));
+        const saved = s.getProjects().find((x) => x.id === 'bale').signup;
+        eq('saved', [saved.open, saved.noForm, saved.howToJoin, saved.questions.length], [false, true, 'Fale com a equipe na sede.', before]);
+        await go('#/admin/projetos/bale'); await click($('#tab-inscricao'));
+        eq('reload keeps choice', [$('#f-signup-none')?.checked, $('#f-howToJoin')?.value], [true, 'Fale com a equipe na sede.']);
+        await click($('#f-signup-open'));
+        await click(btn('Salvar e atualizar o site', $('main')));
+        eq('back to form', [s.getProjects().find((x) => x.id === 'bale').signup.noForm, s.getProjects().find((x) => x.id === 'bale').signup.open], [false, true]);
+      } catch (e) { failures.push(`exception: ${e.message.split('\n')[0]}`); }
+      (await import('/v5/js/store.js')).resetToSeed();
+      return failures;
+    }) };
+  }
+
+  // ---------- §6.2 Momentos ----------
+  if (section === 'r2-momentos') {
+    return { section, failures: await inPage(async () => {
+      const { wait, txt, $, $$, btn, setVal, go, eqFactory } = window.__r;
+      const failures = []; const eq = eqFactory(failures);
+      const click = async (n) => { if (!n) { failures.push('missing control'); return; } n.click(); await wait(250); };
+      try {
+        const s = await import('/v5/js/store.js');
+        const m = await import('/v5/js/moments.js');
+        const r = await import('/v5/js/page-rules.js');
+        s.resetToSeed();
+
+        // rules
+        eq('today is upcoming', [m.momentWhen('2026-12-05', '2026-12-05'), m.momentWhen('2026-12-04', '2026-12-05')], ['upcoming', 'past']);
+        eq('labels', [m.whenLabel('upcoming'), m.whenLabel('past')], ['Vai acontecer', 'Já aconteceu']);
+        for (const u of ['https://www.youtube.com/watch?v=exemplo', 'https://youtube.com/shorts/abc', 'https://m.youtube.com/watch?v=a', 'https://youtu.be/abc']) eq(`yt ok ${u}`, m.isYouTubeUrl(u), true);
+        for (const u of ['http://www.youtube.com/watch?v=a', 'https://vimeo.com/1', 'https://youtube.com.example.org/a', 'https://example.org/?u=youtube.com', 'https://youtube.com@example.org/a', 'javascript:alert(1)', 'youtu.be/abc', '']) eq(`yt bad ${u}`, m.isYouTubeUrl(u), false);
+        const fields = (x) => m.validateMoment(x).map((e) => e.field);
+        eq('required', fields({ date: '', title: ' ', photos: [] }), ['date', 'title']);
+        eq('impossible date', fields({ date: '2026-02-31', title: 'a', photos: [] }), ['date']);
+        eq('optional empty', fields({ date: '2026-01-01', title: 'a', text: '', photos: [], video: '', projectId: '' }), []);
+        eq('video checked', fields({ date: '2026-01-01', title: 'a', photos: [], video: 'http://youtu.be/a' }), ['video']);
+        eq('alt required to publish', fields({ date: '2026-01-01', title: 'a', published: true, photos: [{ src: 'x', alt: '' }] }), ['photo-0']);
+        eq('alt not required in draft', fields({ date: '2026-01-01', title: 'a', published: false, photos: [{ src: 'x', alt: '' }] }), []);
+        const mk = (id, date, published = true) => ({ id, date, published });
+        const list = [mk('p1', '2026-01-01'), mk('u2', '2027-02-01'), mk('p2', '2026-11-01'), mk('u1', '2026-12-05'), mk('d', '2026-12-30', false)];
+        eq('page order', m.sortMoments(list.filter((x) => x.published), '2026-12-05').map((x) => x.id), ['u1', 'u2', 'p2', 'p1']);
+        eq('latest three', m.latestMoments(list).map((x) => x.id), ['u2', 'u1', 'p2']);
+
+        const seed = s.getMoments();
+        eq('samples', [seed.filter((x) => x.published && x.date < s.today()).length >= 2, seed.filter((x) => x.published && x.date >= s.today()).length >= 1], [true, true]);
+        eq('sample photos', seed.flatMap((x) => x.photos).every((ph) => ph.src.startsWith('assets/samples/') && ph.alt), true);
+        eq('block type', r.BLOCK_TYPES.map((b) => b.label).includes('Momentos'), true);
+        eq('home sample', s.getPage('inicio').blocks.filter((b) => b.type === 'momentos').length, 1);
+
+        // public
+        const subtabs = () => $$('main .subtabs a').map((a) => [txt(a), a.getAttribute('href'), a.getAttribute('aria-current')]);
+        await go('#/projetos');
+        eq('tabs on projetos', subtabs(), [['Projetos', '#/projetos', 'page'], ['Momentos', '#/momentos', null]]);
+        eq('tab height', $$('main .subtabs a').every((a) => a.getBoundingClientRect().height >= 48), true);
+        await go('#/momentos');
+        eq('tabs on momentos', subtabs(), [['Projetos', '#/projetos', null], ['Momentos', '#/momentos', 'page']]);
+        eq('menu keeps Projetos', $$('header a[aria-current="page"], nav a[aria-current="page"]').filter((a) => !a.closest('main')).map((a) => a.getAttribute('href')).every((h) => h === '#/projetos'), true);
+        eq('menu has current', $$('a[aria-current="page"]').some((a) => !a.closest('main') && a.getAttribute('href') === '#/projetos'), true);
+        const cards = () => $$('main .moment');
+        const titles = () => cards().map((c) => txt(c.querySelector('.moment-t')));
+        const expected = m.sortMoments(seed.filter((x) => x.published), s.today()).map((x) => x.title);
+        eq('order', titles(), expected);
+        eq('when labels', [txt(cards()[0]?.querySelector('.chip')), txt(cards().at(-1)?.querySelector('.chip'))], ['Vai acontecer', 'Já aconteceu']);
+        const yt = $('main .moment a[href^="https://www.youtube.com/"]');
+        eq('video link', [yt?.target, yt?.rel], ['_blank', 'noopener noreferrer']);
+        eq('no embed', $$('iframe, embed, object, video').length, 0);
+        eq('no outside request', performance.getEntriesByType('resource').map((e) => e.name).filter((n) => /youtu|ytimg|googlevideo/.test(n)), []);
+        const withProject = seed.find((x) => x.published && x.projectId);
+        eq('project link', !!$(`main .moment a[href="#/projetos/${withProject.projectId}"]`), true);
+        await go(`#/projetos/${withProject.projectId}`);
+        eq('project page moments', titles(), m.sortMoments(seed.filter((x) => x.published && x.projectId === withProject.projectId), s.today()).map((x) => x.title));
+        await go('#/projetos/informatica');
+        eq('project without moments', [cards().length, $$('main h2').map(txt).includes('Momentos')], [seed.filter((x) => x.projectId === 'informatica').length, seed.some((x) => x.projectId === 'informatica')]);
+        s.saveMoment({ ...withProject, published: false }); await go('#/momentos');
+        eq('draft hidden', titles().includes(withProject.title), false);
+        s.getMoments().forEach((x) => s.saveMoment({ ...x, published: false })); await go('#/momentos');
+        eq('empty', [cards().length, txt($('main .empty .t-h3'))], [0, 'Nenhum momento publicado ainda']);
+        await go('#/');
+        eq('block hidden when none', [cards().length, $$('main h2').map(txt).includes('Momentos')], [0, false]);
+        s.resetToSeed();
+        s.saveMoment({ id: 'x-old', date: '2020-01-01', title: 'Momento antigo', text: '', photos: [], projectId: '', video: '', published: true });
+        await go('#/');
+        eq('home latest 3', titles(), m.latestMoments(s.getMoments()).map((x) => x.title));
+        eq('home count', cards().length, 3);
+        eq('home link', !!$('main a[href="#/momentos"]'), true);
+        s.resetToSeed();
+
+        // deleting a project keeps its moments
+        const n = s.getMoments().length;
+        s.deleteProject(withProject.projectId);
+        eq('moments kept', [s.getMoments().length, s.getMoments().find((x) => x.id === withProject.id)?.projectId], [n, '']);
+        s.resetToSeed();
+
+        // admin
+        await go('#/admin/entrar');
+        if ($('#l-mail')) { setVal('#l-mail', 'maria@proame.org'); setVal('#l-pw', 'x'); $('#l-mail').closest('form').requestSubmit(); await wait(300); }
+        await go('#/admin/momentos');
+        eq('nav', $$('a[href="#/admin/momentos"]').some((a) => txt(a) === 'Momentos' && a.getAttribute('aria-current') === 'page'), true);
+        eq('heading', txt($('main h1')), 'Momentos');
+        eq('rows', $$('main tbody tr').length, seed.length);
+        await click(btn('Novo momento', $('main')));
+        await wait(200);
+        eq('new heading', [location.hash, txt($('main h1'))], ['#/admin/momentos/novo', 'Novo momento']);
+        eq('fields', ['f-m-date', 'f-m-title', 'f-m-text', 'f-m-project', 'f-m-video', 'f-m-photos', 'f-m-published'].filter((id) => !document.getElementById(id)), []);
+        const save = () => click(btn('Salvar', $('main')));
+        await save();
+        eq('required errors', [$('#f-m-date').getAttribute('aria-invalid'), $('#f-m-title').getAttribute('aria-invalid'), s.getMoments().length], ['true', 'true', seed.length]);
+        setVal('#f-m-date', '2026-12-20'); setVal('#f-m-title', 'Bazar de fim de ano (exemplo)');
+        setVal('#f-m-video', 'http://youtu.be/abc'); await save();
+        eq('video error', [$('#f-m-video').getAttribute('aria-invalid'), s.getMoments().length], ['true', seed.length]);
+        setVal('#f-m-video', 'https://youtu.be/exemplo');
+        const dt = new DataTransfer();
+        for (let i = 0; i < 7; i += 1) dt.items.add(new File([new Uint8Array([137, 80, 78, 71])], `f${i}.png`, { type: 'image/png' }));
+        $('#f-m-photos').files = dt.files; $('#f-m-photos').dispatchEvent(new Event('change', { bubbles: true })); await wait(500);
+        eq('six photos', [$$('main .photo-card').length, txt($('#f-m-photos-err'))], [6, 'Até 6 fotos por momento.']);
+        await click($('#f-m-published'));
+        eq('switch', $('#f-m-published').getAttribute('aria-checked'), 'true');
+        await save();
+        eq('alt blocks publish', [$('#f-m-photo-0')?.getAttribute('aria-invalid'), s.getMoments().length], ['true', seed.length]);
+        for (let i = 0; i < 6; i += 1) setVal(`#f-m-photo-${i}`, `Foto de exemplo ${i + 1}`);
+        const original = Storage.prototype.setItem;
+        Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); };
+        await save();
+        Storage.prototype.setItem = original;
+        eq('full storage message', txt(document.body).includes('Não foi possível salvar: o navegador ficou sem espaço.'), true);
+        eq('input kept', [$('#f-m-title').value, $$('main .photo-card').length, s.getMoments().length], ['Bazar de fim de ano (exemplo)', 6, seed.length]);
+        $('#f-m-project').value = 'bale'; $('#f-m-project').dispatchEvent(new Event('change', { bubbles: true }));
+        await save();
+        const made = s.getMoments().find((x) => x.title === 'Bazar de fim de ano (exemplo)');
+        eq('saved', made && [made.date, made.published, made.projectId, made.video, made.photos.length], ['2026-12-20', true, 'bale', 'https://youtu.be/exemplo', 6]);
+        eq('address after save', location.hash, `#/admin/momentos/${made?.id}`);
+
+        // leave guard and delete
+        setVal('#f-m-title', 'Outro nome'); location.hash = '#/admin/momentos'; await wait(300);
+        eq('leave asks', txt($('dialog[open] h2, [role=dialog] h2')), 'Sair sem salvar?');
+        await click(btn('Sair sem salvar'));
+        await wait(200);
+        eq('left', location.hash, '#/admin/momentos');
+        eq('list row', txt($$('main tbody tr').find((x) => txt(x).includes('Bazar de fim de ano'))).includes('Vai acontecer'), true);
+      } catch (e) { failures.push(`exception: ${e.message.split('\n')[0]}`); }
+      (await import('/v5/js/store.js')).resetToSeed();
+      return failures;
+    }) };
+  }
+
+  // ---------- §6 saved data from round 2 ----------
+  if (section === 'r2-upgrade3') {
+    return { section, failures: await inPage(async () => {
+      const failures = []; const eq = window.__r.eqFactory(failures);
+      try {
+        const s = await import('/v5/js/store.js');
+        s.resetToSeed();
+        const projects = s.getProjects().filter((p) => p.id !== 'jiu-jitsu');
+        projects[0] = { ...projects[0], title: 'Balé (meu nome)', signup: { ...projects[0].signup, open: false } };
+        localStorage.setItem('proame-v5-projects', JSON.stringify(projects));
+        const pages = s.getPages().map((pg) => ({ ...pg, blocks: pg.blocks.filter((b) => b.type !== 'momentos') }));
+        pages[0].blocks[0] = { ...pages[0].blocks[0], title: 'Meu título' };
+        localStorage.setItem('proame-v5-pages', JSON.stringify(pages));
+        localStorage.removeItem('proame-v5-moments');
+        localStorage.setItem('proame-v5-round', '2');
+        s.upgradeSavedData();
+        const home = s.getPage('inicio');
+        eq('page edits kept', home.blocks[0].title, 'Meu título');
+        eq('home gains block', home.blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
+        eq('block ids unique', new Set(home.blocks.map((b) => b.id)).size, home.blocks.length);
+        eq('next id free', home.blocks.every((b) => Number(b.id.slice(2)) < home.nextSeq), true);
+        eq('project edits kept', [s.getProjects()[0].title, s.getProjects()[0].signup.open], ['Balé (meu nome)', false]);
+        eq('sample added once', s.getProjects().filter((p) => p.id === 'jiu-jitsu').length, 1);
+        eq('moments seeded', s.getMoments().length >= 3, true);
+        eq('round', localStorage.getItem('proame-v5-round'), '3');
+        s.saveProject({ ...s.getProjects().find((p) => p.id === 'jiu-jitsu'), title: 'Jiu (meu)' });
+        s.upgradeSavedData();
+        eq('runs once', [s.getProjects().find((p) => p.id === 'jiu-jitsu').title, s.getPage('inicio').blocks.length], ['Jiu (meu)', 6]);
+        localStorage.setItem('proame-v5-moments', '{bad');
+        eq('bad moments reseed', s.getMoments().length >= 3, true);
       } catch (e) { failures.push(`exception: ${e.message.split('\n')[0]}`); }
       (await import('/v5/js/store.js')).resetToSeed();
       return failures;

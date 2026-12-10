@@ -113,3 +113,29 @@ All under `Docs/Benchmark/prototype/v5/`.
 - pair1 `editais`: "Editais"/"Novo edital"/"edital" wording is now "Documentos"/"Novo documento"/"documento" (heading, button, field label, error, toasts, delete button, empty state); the new-document flow picks a category.
 - pair1 `transparencia`: year counts and empty title say "documentos".
 - pair6: "Hoje" row says "documento(s) em rascunho" and "Abrir documentos"; PDF size label says "documento".
+
+---
+## Task: v5 stakeholder round 2, step 3 (projects without form, Momentos)
+**Plan:** design-stakeholder-round2.md §6, §8
+**Status:** To Review
+**Started:** 2026-12-10
+**Completed:** 2026-12-10
+
+### Changed files:
+All under `Docs/Benchmark/prototype/v5/`.
+- New: `js/moments.js`, `js/seed-moments.js`; `js/pages/` moment-card, momentos, admin-momentos, admin-momento-editor
+- Modified: `index.html`; `js/` main, page-rules, projects, seed-pages, seed-projects, shell-admin, shell-public, store; `js/pages/` admin-pagina, admin-projeto-editor, admin-projetos, form-builder, inscricao, pagina, projetos; `checks/` pair1, pair2, pair5, round2, theme-sets
+
+### Verification
+- New sections `r2-noform`, `r2-momentos`, `r2-upgrade3` (seen failing first). All 40 sections (pair1-6, round2): 0 failures each.
+- Colour-set check: 216 audits, 0 failures.
+- New screens at 360, 390, 768, 1280, light and dark: no horizontal overflow, at most one bottom bar, no page errors.
+
+### Changed old assertions (spec changes behaviour)
+- pair1: admin menu has 10 links (was 9).
+- pair2: 6 sample projects (was 5), "Jiu-Jitsu" in card titles and the esporte filter, "todos" count 4 (was 3); `builder` reads the three-way signup choice instead of the "Receber inscrições" switch.
+- pair5: new "Momentos" block type and sample block on Início (8 icons, 6 blocks, shifted positions and ids, 14 after adding each type).
+- theme-sets: Momentos and Jiu-Jitsu routes added.
+
+### Design concern
+- The Jiu-Jitsu sample reuses the futsal illustration, which has "Futsal" drawn into it.

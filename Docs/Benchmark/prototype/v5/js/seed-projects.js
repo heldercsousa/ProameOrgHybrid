@@ -73,6 +73,16 @@ export function seedProjects() {
       id: 'costura', title: 'Oficina de costura', type: 'Oficina', status: 'draft',
       description: 'Costura básica com máquina doméstica.', updatedOn: '2026-12-01',
     }),
+    project({
+      id: 'jiu-jitsu', title: 'Jiu-Jitsu', type: 'Esporte',
+      description: 'Treinos de Jiu-Jitsu com foco em respeito, disciplina e convivência.',
+      when: 'Terças e quintas, 18h às 19h', audience: 'Crianças e adolescentes de 8 a 17 anos', startDate: '2026-03-03',
+      photos: [{ src: 'assets/samples/futsal-1.jpg', alt: 'Ilustração de exemplo de uma turma de esporte' }],
+      signup: {
+        open: false, noForm: true, vacancies: null, deadline: '', before: '', after: [], questions: [],
+        howToJoin: 'Venha à sede do PROAME em um dia de treino, com um responsável. Não há inscrição pelo site.',
+      },
+    }),
   ];
 }
 

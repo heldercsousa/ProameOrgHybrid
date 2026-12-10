@@ -451,8 +451,11 @@ function closedNotice(main, p, state) {
   note.setAttribute('role', 'status');
   note.innerHTML = icon('info');
   const t = el('div');
-  t.append(el('strong', '', state === 'full' ? 'Vagas preenchidas' : 'Inscrições encerradas'),
-    el('span', '', 'Acompanhe esta página: quando abrirmos uma nova turma, as inscrições aparecem aqui.'));
+  const noForm = state === 'continuous' || state === 'noform';
+  t.append(el('strong', '', noForm ? 'Sem inscrição no site' : state === 'full' ? 'Vagas preenchidas' : 'Inscrições encerradas'),
+    el('span', '', noForm
+      ? 'A página do projeto explica como participar.'
+      : 'Acompanhe esta página: quando abrirmos uma nova turma, as inscrições aparecem aqui.'));
   note.append(t);
   main.classList.remove('sf');
   main.replaceChildren(back, h1, note);

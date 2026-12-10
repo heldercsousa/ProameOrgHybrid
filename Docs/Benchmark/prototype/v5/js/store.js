@@ -6,7 +6,8 @@ import { toast } from './ui.js';
 import { countsTowardVacancy } from './signups.js';
 import { seedColaborarPage, seedOffers } from './seed-offers.js';
 import { seedPages } from './seed-pages.js';
-import { isPage, PAGE_IDS } from './page-rules.js';
+import { isPage, PAGE_IDS, newBlock } from './page-rules.js';
+import { seedMoments } from './seed-moments.js';
 import { seedContactPage, seedMessages } from './seed-contact.js';
 import { COLAB_FIELDS, CONTACT_FIELDS, normalizeFields } from './fields.js';
 import { OTHER_ID, withOther } from './offers.js';
@@ -17,11 +18,12 @@ const KEYS = {
   projects: 'proame-v5-projects', types: 'proame-v5-types', signups: 'proame-v5-signups', signupSeq: 'proame-v5-signup-seq',
   offers: 'proame-v5-offers', offerSeq: 'proame-v5-offer-seq', colaborar: 'proame-v5-colaborar',
   pages: 'proame-v5-pages', admins: 'proame-v5-admins',
+  moments: 'proame-v5-moments',
   contact: 'proame-v5-contact', messages: 'proame-v5-messages', messageSeq: 'proame-v5-message-seq', round: 'proame-v5-round',
 };
 
 /** Bumped when saved data needs `upgradeSavedData`. */
-const ROUND = '2';
+const ROUND = '3';
 
 /** sessionStorage key holding the signed-in admin id (closing the tab signs out). */
 const SESSION = 'proame-v5-session';
@@ -174,9 +176,23 @@ export function saveProject(p) {
   return trySet([KEYS.projects, list]);
 }
 
+/** The project's moments stay, without the link. */
 export function deleteProject(id) {
   localStorage.setItem(KEYS.projects, JSON.stringify(getProjects().filter((x) => x.id !== id)));
+  localStorage.setItem(KEYS.moments, JSON.stringify(getMoments().map((m) => (m.projectId === id ? { ...m, projectId: '' } : m))));
   notify();
+}
+
+export function getMoments() {
+  return load(KEYS.moments, seedMoments, Array.isArray);
+}
+
+/** Upsert by id; false (nothing written) when the browser storage is full. */
+export function saveMoment(m) {
+  const list = getMoments();
+  const i = list.findIndex((x) => x.id === m.id);
+  if (i >= 0) list[i] = m; else list.push(m);
+  return trySet([KEYS.moments, list]);
 }
 
 export function getTypes() {
@@ -318,12 +334,10 @@ export const deleteMessage = (id) => writeMessages(getMessages().filter((x) => x
 export const newMessageCount = () => getMessages().filter((x) => x.status === 'nova').length;
 
 /**
- * One-time upgrade of data saved by the previous version: the rewritten site pages are reseeded and the sample
- * projects gain the new optional questions (signup switches untouched). Missing contact data is seeded on read,
- * and the collaboration settings gain "Outro" and the field switches on read.
+ * Round 2: the rewritten site pages are reseeded and the sample projects gain the new optional questions (signup
+ * switches untouched). The collaboration settings gain "Outro" and the field switches on read.
  */
-export function upgradeSavedData() {
-  if (localStorage.getItem(KEYS.round) === ROUND) return;
+function upgradeToRound2() {
   localStorage.removeItem(KEYS.pages);
   if (localStorage.getItem(KEYS.colaborar) !== null) saveColaborarPage(getColaborarPage());
   if (localStorage.getItem(KEYS.projects) !== null) {
@@ -335,6 +349,31 @@ export function upgradeSavedData() {
     };
     trySet([KEYS.projects, getProjects().map(added)]);
   }
+}
+
+/** Round 3: the saved Home gains the Momentos block and the saved projects gain the sample without a form. */
+function upgradeToRound3() {
+  if (localStorage.getItem(KEYS.pages) !== null) {
+    const pages = getPages();
+    const home = pages.find((p) => p.id === 'inicio');
+    if (home && !home.blocks.some((b) => b.type === 'momentos')) {
+      const after = home.blocks.findIndex((b) => b.type === 'projetos');
+      home.blocks.splice(after < 0 ? home.blocks.length : after + 1, 0, newBlock('momentos', home));
+      trySet([KEYS.pages, pages]);
+    }
+  }
+  if (localStorage.getItem(KEYS.projects) !== null) {
+    const projects = getProjects();
+    if (!projects.some((p) => p.id === 'jiu-jitsu')) trySet([KEYS.projects, [...projects, seedProjects().find((p) => p.id === 'jiu-jitsu')]]);
+  }
+}
+
+/** One-time upgrade of data saved by an earlier version. Missing contact, category and moment data is seeded on read. */
+export function upgradeSavedData() {
+  const saved = localStorage.getItem(KEYS.round);
+  if (saved === ROUND) return;
+  if (saved !== '2') upgradeToRound2();
+  upgradeToRound3();
   localStorage.setItem(KEYS.round, ROUND);
 }
 
@@ -360,6 +399,7 @@ export function resetToSeed() {
   localStorage.setItem(KEYS.offerSeq, String(seedOffers().length));
   localStorage.setItem(KEYS.colaborar, JSON.stringify(seedColaborarPage()));
   localStorage.setItem(KEYS.pages, JSON.stringify(seedPages()));
+  localStorage.setItem(KEYS.moments, JSON.stringify(seedMoments()));
   localStorage.setItem(KEYS.admins, JSON.stringify(seedAdmins()));
   localStorage.setItem(KEYS.contact, JSON.stringify(seedContactPage()));
   localStorage.setItem(KEYS.messages, JSON.stringify(seedMessages()));
