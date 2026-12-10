@@ -248,3 +248,27 @@ Plan: `plan-pair-6.md` (reviewed by plan-reviewer, findings applied). Built inli
 - Admin e-mail uniqueness through a `citext` column (no C#-side normalization).
 - Roles: none in the prototype. Every admin can do everything.
 - Acessibilidade and Termo are fixed pages. They may move to Páginas so the NGO can edit them. The final Termo text comes from PROAME's legal support.
+
+## Theme sets: Cerrado and Cerrado Cinza (Done)
+
+Spec: `design-theme-sets.md`. A review-only selector offers two ready-made colour sets. There is no free colour editing, and the current set stays the default.
+
+### Changed files (theme sets)
+- `v5/index.html` (`?tema` pre-paint script, selector styles, `[data-set="cinza"]` light and dark tokens, `i-palette` symbol)
+- `v5/js/ui.js` (palette button beside light/dark, "Conjunto de cores" dialog)
+- `v5/checks/theme-sets-checks.js` (new), `design.md` (pointer), `design-theme-sets.md` (new), `plan-pair-7-evaluation.md` (new, next session), `Proame.sln`
+
+### Verification evidence (2026-12-10, Playwright against 127.0.0.1:8765)
+| AC | Criterion | Implementation | Check | Result |
+|----|-----------|----------------|-------|--------|
+| AC1 | Current set unchanged | `index.html` (new rules scoped to `data-set` or the selector) | `theme-sets-checks.js` token values | Pass |
+| AC2 | Cinza passes strict contrast, light and dark | `index.html` `[data-set="cinza"]` | `theme-sets-checks.js`: 168 audits (21 routes, 2 sets, 2 themes, 390 and 1280) | 0 failures |
+| AC3 | Choice survives reload, URL wins | `index.html` script, `ui.js` | `theme-sets-checks.js` selector section | Pass |
+| AC4 | Existing checks still pass | all of the above | 30 sections, pair1 to pair6, default set | 0 failures |
+
+- Selector dialog audited at 390 and 1280, both sets, light and dark: 0 failures, focus starts on the set in use.
+- The 30 sections ran before the last two selector-only edits (initial focus and row focus ring). The theme-sets check and the dialog audit ran after them.
+- Fixed during verification: the gray set also repainted the amber warning dot on Painel Hoje (1.14:1 in dark). Also fixed: the selector rows had no row-level focus ring.
+
+### Carried to final code
+- The selector does not ship. If the stakeholders pick Cinza, its tokens go into `ProameTheme.cs`.

@@ -135,6 +135,8 @@ The pairs are planned, reviewed, built and verified one at a time.
 5. **Páginas (blocks) → Início, Quem somos, O que realizamos.**
 6. **Admin-only:** login, Painel "Hoje", Configurações, Administradores. **Public-only:** Acessibilidade, Termo de privacidade.
 
+After pair 6: additive colour sets with a review selector, in `design-theme-sets.md` (Helder, 2026-12-10).
+
 ## 7. Verification (every pair)
 
 Playwright at 1280 and 390, light and dark:

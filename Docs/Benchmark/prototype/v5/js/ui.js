@@ -114,6 +114,46 @@ function syncThemeToggles() {
   }
 }
 
+const SET_KEY = 'proame-v5-set';
+const SETS = [
+  ['cerrado', 'Cerrado (atual)', 'Fundo branco no claro e verde profundo no escuro.'],
+  ['cinza', 'Cerrado Cinza', 'Fundo cinza claro ou grafite, com o verde nos botões e destaques.'],
+];
+
+function applySet(set) {
+  if (set === 'cinza') document.documentElement.setAttribute('data-set', set);
+  else document.documentElement.removeAttribute('data-set');
+  try { localStorage.setItem(SET_KEY, set); } catch { /* storage blocked: applies until reload */ }
+  const url = new URL(location.href); // a leftover ?tema= would override the new choice on reload
+  url.searchParams.delete('tema');
+  history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+}
+
+/** Prototype review tool only (not an app feature): picks one of the ready-made colour sets. */
+function openSetDialog() {
+  const current = document.documentElement.getAttribute('data-set') || 'cerrado';
+  const body = document.createElement('fieldset');
+  body.style.cssText = 'border:0;margin:0;padding:0';
+  body.innerHTML = '<legend>Ferramenta de avaliação do protótipo. Não fará parte do app final.</legend>'
+    + SETS.map(([id, name, desc]) => `<label class="set-opt"><input type="radio" name="color-set" value="${id}"${id === current ? ' checked' : ''}>`
+      + `<span><strong>${name}</strong><span>${desc}</span></span></label>`).join('');
+  body.addEventListener('change', (e) => applySet(e.target.value));
+  openDialog({ title: 'Conjunto de cores', body, actions: [{ label: 'Fechar', variant: 'filled' }] });
+  // Start keyboard users on the set in use, not on the first radio.
+  body.querySelector('input:checked').focus();
+}
+
+function setButton() {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn btn--text btn--icon';
+  b.setAttribute('data-set-picker', '');
+  b.setAttribute('aria-label', 'Escolher conjunto de cores');
+  b.innerHTML = icon('palette');
+  b.addEventListener('click', openSetDialog);
+  return b;
+}
+
 /** Theme switch (MudThemeProvider IsDarkMode, bound to a MudIconButton). The choice is saved. */
 export function themeToggle() {
   // <!-- MudIconButton Icon="@(_dark ? LightMode : DarkMode)" -->
@@ -131,7 +171,10 @@ export function themeToggle() {
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
   b.setAttribute('aria-label', dark ? 'Usar tema claro' : 'Usar tema escuro');
   b.innerHTML = icon(dark ? 'sun' : 'moon');
-  return b;
+  const tools = document.createElement('span');
+  tools.className = 'theme-tools';
+  tools.append(setButton(), b);
+  return tools;
 }
 
 /** Skip link (first focusable element of each layout). Moves focus without touching the hash route. */
