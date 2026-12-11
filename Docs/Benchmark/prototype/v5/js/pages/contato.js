@@ -182,7 +182,7 @@ function drawForm(errors = {}) {
   main.replaceChildren(wrap);
 
   const first = [...FORM.map((s) => s.key), 'consent'].find((k) => errors[k]);
-  if (first) main.querySelector(`#m-${first}`)?.focus();
+  if (first) main.querySelector(`#m-${first === 'consent' ? 'agree' : first}`)?.focus();
 }
 
 function submit() {
