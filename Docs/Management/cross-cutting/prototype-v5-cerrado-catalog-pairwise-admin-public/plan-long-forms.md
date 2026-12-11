@@ -33,9 +33,9 @@ Spec sections "Admin section list" and "Project" (routes `#/admin/projetos/:id/:
 - [x] Checks: `long-forms-checks.js`, update `pair2`, `round2`.
 
 ## Task 6 — Verify (verifier, haiku)
-- [ ] Compare the diff with `design-long-forms.md`.
+- [x] Compare the diff with `design-long-forms.md`.
 
 ## Task 7 — Close (main session)
-- [ ] Run every suite; screenshots at 390 px; MD3 recheck with Context7; task-log, handoff; push `develop`.
+- [x] Run every suite; screenshots at 390 px; MD3 recheck with Context7; task-log, handoff; push `develop`.
 
 Order: 2 → 3 → 4 → 5 → 6 → 7.

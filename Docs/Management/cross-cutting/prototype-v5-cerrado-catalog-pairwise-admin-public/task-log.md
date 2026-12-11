@@ -241,3 +241,9 @@ Asked by Helder. Spec: `design.md`, question card.
 - The "Próximo: monte o formulário" hint was removed, because the chain replaces it.
 - A published project keeps "Mais ações" in the header on phones.
 - Tab badges appear only after a "Publicar" attempt.
+
+## Long forms — Tasks 6–7 (2026-12-11)
+- Independent review of `2face38..1a079aa` against `design-long-forms.md`: PASS. One minor gap left as is: in Admin Colaborar, the "no type shown" error also blocks saving "Campos do formulário", but only the "Tipos" row shows the missing marker. A try to mark both rows was reverted because an empty type name must not mark "Campos" (check `lf-sec-colab` encodes this).
+- Suites at 1280 px: long-forms 6, pair1 5, pair2 6, pair3 4, pair4 5, pair5 4, pair6 6, round2 9 sections, 0 failures. `theme-sets` not run (lists editor routes only). Screenshot at 390 px of `#/colaborar/oferta/financeiro`: floating toolbar, no bottom nav.
+- MD3 (Context7): floating toolbar ≥16dp margin, fit-to-content width, never with a navigation bar. GOV.UK task list: any order, status per row, return to the list.
+- Handoff not edited: `handoff.md` had another session's uncommitted edits.
