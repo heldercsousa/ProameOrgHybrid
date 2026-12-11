@@ -165,10 +165,14 @@ async (page) => {
       const eq = window.__h.eqFactory(failures);
       const $ = (sel) => document.querySelector(sel);
       const ae = () => document.activeElement?.id || document.activeElement?.tagName;
-      const kinds = () => [...document.querySelectorAll('.blocks > li.block')].map((li) => li.dataset.type);
-      const ids = () => [...document.querySelectorAll('.blocks > li.block')].map((li) => li.id.slice(4));
-      const go = async (id) => { location.hash = '#/admin/paginas'; await wait(150); location.hash = `#/admin/paginas/${id}`; await wait(250); };
-      const save = async () => { btn('Salvar').click(); await wait(150); };
+      const kinds = () => [...document.querySelectorAll('main .sec-list > li[data-type]')].map((li) => li.dataset.type);
+      const ids = () => [...document.querySelectorAll('main .sec-list > li[data-type]')].map((li) => li.id.slice(4));
+      const go = async (path) => {
+        location.hash = '#/admin/paginas'; await wait(150);
+        btn('Sair sem salvar')?.click(); await wait(50);
+        location.hash = `#/admin/paginas/${path}`; await wait(250);
+      };
+      const save = async () => { btn('Salvar').click(); await wait(200); };
       const lastId = () => ids().at(-1);
       try {
         const s = await import('/v5/js/store.js');
@@ -177,22 +181,26 @@ async (page) => {
         // seed load and header
         await go('inicio');
         eq('h1', txt($('h1')), 'Início');
-        eq('lead', txt($('.pg-ed > .muted')), 'Monte a página com blocos. As mudanças aparecem no site depois de salvar.');
+        eq('lead', txt($('.pg-ed > .muted')), 'Monte a página com blocos. Mover e remover valem na hora; o conteúdo de um bloco, ao salvar.');
         eq('back', $('.pg-ed .back-link')?.getAttribute('href'), '#/admin/paginas');
-        eq('title value', $('#pg-title')?.value, 'Início');
-        eq('inicio help', txt($('#pg-title-help')), 'No Início, o título não aparece na tela; leitores de tela o anunciam.');
         eq('kinds', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
-        eq('kind label', txt($('#blk-b-1 .block-kind')), '1. Faixa de destaque');
+        eq('kind label', txt($('#blk-b-1 strong')), '1. Faixa de destaque');
         eq('no up on first', $('#act-b-1-up'), null);
         eq('no down on last', $('#act-b-5-dn'), null);
         eq('aria label', !!btn('Subir bloco 2: Projetos abertos'), true);
-        eq('faixa labels', [...$('#blk-b-1').querySelectorAll('label')].map(txt), ['Título', 'Texto', 'Texto do botão (opcional)', 'Destino do botão']);
-        eq('projetos note', txt($('#blk-b-2 .note')), 'Mostra sozinho até 3 projetos com inscrições abertas. Muda quando os projetos mudam.');
+        eq('projetos note', txt($('#blk-b-2 .txt > span')), 'Mostra sozinho até 3 projetos com inscrições abertas. Muda quando os projetos mudam.');
+        eq('site link', $('.pg-ed .ed-head a.btn')?.getAttribute('href'), '#/inicio');
+        await go('inicio/_titulo');
+        eq('title value', $('#pg-title')?.value, 'Início');
+        eq('inicio help', txt($('#pg-title-help')), 'No Início, o título não aparece na tela; leitores de tela o anunciam.');
+        await go('inicio/b-1');
+        eq('faixa labels', [...document.querySelectorAll('main .panel label')].map(txt), ['Título', 'Texto', 'Texto do botão (opcional)', 'Destino do botão']);
+        await go('inicio/b-5');
         eq('botao select 6', [...$('#f-b-5-link').options].map((o) => o.textContent), ['Início', 'Projetos', 'Como posso colaborar', 'Transparência', 'Quem somos', 'O que realizamos', 'Contato']);
         eq('botao select value', $('#f-b-5-link').value, '#/quem-somos');
-        eq('site link', $('.pg-ed .ed-head a.btn')?.getAttribute('href'), '#/inicio');
 
         // move keeps focus
+        await go('inicio');
         btn('Descer bloco 1: Faixa de destaque').click(); await wait(50);
         eq('moved down', kinds(), ['projetos', 'faixa', 'momentos', 'titulo', 'texto', 'botao']);
         eq('focus after down', ae(), 'act-b-1-dn');
@@ -210,23 +218,32 @@ async (page) => {
         eq('focus undone', ae(), 'act-b-3-rm');
         btn('Remover bloco 6: Botão').click(); await wait(50);
         eq('focus prev rm', ae(), 'act-b-4-rm');
-        eq('store untouched', s.getPage('inicio').blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
+        eq('store follows', s.getPage('inicio').blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'texto']);
 
-        // add each type
-        await go('inicio');
-        const want = { faixa: 'INPUT', titulo: 'INPUT', texto: 'TEXTAREA', imagem: 'BUTTON', botao: 'INPUT', lista: 'INPUT', projetos: 'rm', momentos: 'rm' };
+        // add each type: with fields opens its own page (stored only on save), without fields acts at once
+        s.resetToSeed();
+        const want = { faixa: 'INPUT', titulo: 'INPUT', texto: 'TEXTAREA', imagem: 'BUTTON', botao: 'INPUT', lista: 'INPUT' };
         for (const [t, tag] of Object.entries(want)) {
-          $(`.add-block [data-add="${t}"]`).click(); await wait(30);
-          const id = lastId();
-          eq(`add ${t}`, kinds().at(-1), t);
-          const a = document.activeElement;
-          eq(`focus ${t}`, tag === 'rm' ? a?.id : [a?.tagName, a?.closest('li.block')?.id], tag === 'rm' ? `act-${id}-rm` : [tag, `blk-${id}`]);
+          await go('inicio');
+          $(`.add-block [data-add="${t}"]`).click(); await wait(250);
+          eq(`add ${t}`, location.hash, `#/admin/paginas/inicio/novo/${t}`);
+          eq(`first control ${t}`, $('main .panel :is(input:not([type=file]), textarea, select, button)')?.tagName, tag);
+          eq(`focus ${t}`, document.activeElement?.tagName, 'H1');
+          eq(`not stored ${t}`, s.getPage('inicio').blocks.length, 6);
         }
-        eq('add count', kinds().length, 14);
+        await go('inicio');
+        for (const t of ['projetos', 'momentos']) {
+          $(`.add-block [data-add="${t}"]`).click(); await wait(30);
+          eq(`add ${t}`, kinds().at(-1), t);
+          eq(`focus ${t}`, document.activeElement?.id, `act-${lastId()}-rm`);
+        }
+        eq('add count', [kinds().length, s.getPage('inicio').blocks.length], [8, 8]);
+        s.resetToSeed();
 
         // validation: empty texto
-        await go('quem-somos');
+        await go('quem-somos/_titulo');
         eq('no help elsewhere', $('#pg-title-help'), null);
+        await go('quem-somos/b-1');
         const before = s.getPage('quem-somos').blocks[0].text;
         setVal('#f-b-1-text', '  ');
         await save();
@@ -239,32 +256,33 @@ async (page) => {
         eq('not saved', s.getPage('quem-somos').blocks[0].text, before);
 
         // validation: new imagem, lista, botao, faixa all empty
+        const count = s.getPage('quem-somos').blocks.length;
+        const empty = { imagem: ['src', 'alt'], lista: ['items-0-title'], botao: ['label'], faixa: ['title'] };
+        for (const [t, keys] of Object.entries(empty)) {
+          await go(`quem-somos/novo/${t}`);
+          await save();
+          eq(`summary ${t}`, txt($('#pg-sum')), keys.length === 1 ? 'Falta corrigir 1 item.' : 'Faltam corrigir 2 itens.');
+          const bad = [...document.querySelectorAll('main [aria-invalid="true"]')].map((n) => n.id.replace(/^f-b-\d+-/, ''));
+          eq(`invalid set ${t}`, bad, keys);
+          eq(`focus first invalid ${t}`, ae().replace(/^f-b-\d+-/, ''), keys[0]);
+          if (t === 'imagem') eq('img err', txt($('main [id$="-src-err"]')), 'Escolha uma imagem ou remova o bloco.');
+        }
+        eq('nothing saved', s.getPage('quem-somos').blocks.length, count);
         await go('quem-somos');
-        for (const t of ['imagem', 'lista', 'botao', 'faixa']) { $(`.add-block [data-add="${t}"]`).click(); await wait(30); }
-        const [im, li, bo, fa] = ids().slice(-4);
-        await save();
-        eq('summary 5', txt($('#pg-sum')), 'Faltam corrigir 5 itens.');
-        eq('invalid set', [`f-${im}-src`, `f-${im}-alt`, `f-${li}-items-0-title`, `f-${bo}-label`, `f-${fa}-title`].map((i) => document.getElementById(i)?.getAttribute('aria-invalid')), ['true', 'true', 'true', 'true', 'true']);
-        eq('focus first invalid', ae(), `f-${im}-src`);
-        eq('img err', txt(document.getElementById(`f-${im}-src-err`)), 'Escolha uma imagem ou remova o bloco.');
-        eq('nothing saved', s.getPage('quem-somos').blocks.length, 6);
-        // removing invalid blocks clears their errors
-        for (const id of [fa, bo, li, im]) { document.getElementById(`act-${id}-rm`).click(); await wait(20); }
-        eq('errors gone with blocks', document.querySelectorAll('[aria-invalid="true"]').length, 0);
+        eq('errors gone with the page', document.querySelectorAll('[aria-invalid="true"]').length, 0);
 
         // imagem from a sample file
-        await go('quem-somos');
-        $('.add-block [data-add="imagem"]').click(); await wait(30);
-        const img = lastId();
+        await go('quem-somos/novo/imagem');
         const blob = await (await fetch('/v5/assets/samples/bale-1.jpg')).blob();
         const dt = new DataTransfer();
         dt.items.add(new File([blob], 'bale-1.jpg', { type: 'image/jpeg' }));
-        const fin = document.getElementById(`f-${img}-file`);
+        const fin = $('main input[type=file]');
+        const img = fin.id.slice(2, -5);
         eq('accept', fin?.accept, 'image/*');
         fin.files = dt.files;
         fin.dispatchEvent(new Event('change', { bubbles: true }));
         await wait(400);
-        eq('preview', ($(`#blk-${img} .block-img`)?.src || '').startsWith('data:image/jpeg'), true);
+        eq('preview', ($('main .block-img')?.src || '').startsWith('data:image/jpeg'), true);
         eq('pick relabel', txt(document.getElementById(`f-${img}-src`)), 'Trocar imagem');
         eq('focus pick', ae(), `f-${img}-src`);
         setVal(`#f-${img}-alt`, 'Aula de balé');
@@ -274,29 +292,33 @@ async (page) => {
         const savedImg = s.getPage('quem-somos').blocks.at(-1);
         eq('saved image', [savedImg.type, savedImg.src.startsWith('data:image/jpeg'), savedImg.alt], ['imagem', true, 'Aula de balé']);
         eq('summary gone', $('#pg-sum'), null);
+        eq('back on overview', location.hash, '#/admin/paginas/quem-somos');
         eq('focus h1 after save', document.activeElement?.tagName, 'H1');
 
         // lista items
-        await go('o-que-realizamos');
-        const items = () => $('#blk-b-2').querySelectorAll('.list-item').length;
+        await go('o-que-realizamos/b-2');
+        const box = () => $('main .panel');
+        const items = () => box().querySelectorAll('.list-item').length;
         eq('7 items', items(), 7);
-        btn('Adicionar item', $('#blk-b-2')).click(); await wait(30);
+        btn('Adicionar item', box()).click(); await wait(30);
         eq('8 items', items(), 8);
         eq('focus new item', ae(), 'f-b-2-items-7-title');
-        btn('Remover item 2', $('#blk-b-2')).click(); await wait(30);
+        btn('Remover item 2', box()).click(); await wait(30);
         eq('focus next item', ae(), 'f-b-2-items-1-title');
-        btn('Remover item 7', $('#blk-b-2')).click(); await wait(30);
+        btn('Remover item 7', box()).click(); await wait(30);
         eq('focus prev item', ae(), 'f-b-2-items-5-title');
-        for (let k = 0; k < 6; k++) { btn('Remover item 1', $('#blk-b-2')).click(); await wait(20); }
+        for (let k = 0; k < 6; k++) { btn('Remover item 1', box()).click(); await wait(20); }
         eq('focus add item', ae(), 'act-b-2-item-add');
         await save();
         eq('empty list err', $('#act-b-2-item-add')?.getAttribute('aria-invalid'), 'true');
         eq('empty list msg', txt($('#act-b-2-item-add-err')), 'Adicione pelo menos um item ou remova o bloco.');
 
         // markup is saved as text
-        await go('inicio');
         const evil = '<img src=x onerror="window.__xss=1">';
+        await go('inicio/b-3');
         setVal('#f-b-3-text', evil);
+        await save();
+        await go('inicio/_titulo');
         setVal('#pg-title', evil);
         await save();
         eq('xss stored', [s.getPage('inicio').blocks[3].text, s.getPage('inicio').title], [evil, evil]);
@@ -307,22 +329,25 @@ async (page) => {
         eq('toast goes to site', location.hash, '#/inicio');
 
         // title required
-        await go('inicio');
+        await go('inicio/_titulo');
         setVal('#pg-title', '');
         await save();
         eq('title invalid', $('#pg-title')?.getAttribute('aria-invalid'), 'true');
         eq('title msg', txt($('#pg-title-err')), 'Escreva o título da página.');
 
         // unsaved edit stays out of the store; external change ignored while dirty, shown when clean
+        await go('inicio/b-4');
         s.resetToSeed();
-        await go('inicio');
+        await go('inicio/b-4');
         setVal('#f-b-4-text', 'Rascunho');
         eq('store keeps seed', s.getPage('inicio').blocks[4].text.startsWith('Uma organização'), true);
         const p1 = s.getPage('inicio'); p1.title = 'Outro'; s.savePage(p1); await wait(100);
-        eq('dirty kept', [$('#f-b-4-text')?.value, $('#pg-title')?.value], ['Rascunho', 'Início']);
-        await go('inicio');
+        eq('dirty kept', [$('#f-b-4-text')?.value, txt($('.pg-ed .back-link'))], ['Rascunho', 'Início']);
+        await go('inicio/_titulo');
         const p2 = s.getPage('inicio'); p2.title = 'Novo título'; s.savePage(p2); await wait(100);
-        eq('clean redraw', [txt($('h1')), $('#pg-title')?.value], ['Novo título', 'Novo título']);
+        eq('clean redraw', [txt($('.pg-ed .back-link')), $('#pg-title')?.value], ['Novo título', 'Novo título']);
+        await go('inicio');
+        eq('overview title', txt($('h1')), 'Novo título');
 
         // unknown id
         location.hash = '#/admin/paginas/nada'; await wait(200);

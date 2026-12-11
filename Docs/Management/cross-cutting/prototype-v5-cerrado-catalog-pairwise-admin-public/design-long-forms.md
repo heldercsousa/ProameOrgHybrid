@@ -70,12 +70,16 @@ Admin editors (project, institutional pages, Colaborar page) are too tall, and t
 | `campos` | Campos do formulário |
 | `pix` | Dados para doação em dinheiro |
 
+> **Spec updated [2026-12-11]:** the "at least one type shown" error blocks saving in `tipos` and in `campos`, because the help-type question lives in `campos`. <!-- impl decision: either section can leave the question on with no type -->
+
 ### Pages (Início, Quem somos, O que realizamos) — `#/admin/paginas/:id/:bloco`
 - Rows: "Título da página" (key `_titulo`) and one per block (key = block id), named by the block type with its first text as summary.
 - Move and remove (with "Desfazer") act at once on the stored page *(my call)*.
 - Adding a block with no fields (projetos, momentos) also acts at once; these have no section page.
 - Adding a block that has fields opens `#/admin/paginas/:id/novo/:tipo`; the block is stored only when saved.
 - "Ver no site" stays on the overview.
+
+> **Spec updated [2026-12-11]:** a block with no fields has no link; its explanation is the row summary. A new block gets its id when saved, and its page opens with focus on the h1. <!-- impl decision: nothing is stored before "Salvar" -->
 
 ### Project — `#/admin/projetos/:id/:secao`
 | Tab | Key | Section | Fields |
@@ -96,6 +100,8 @@ Admin editors (project, institutional pages, Colaborar page) are too tall, and t
 
 ## Short editors
 Contato page (`#/admin/contato/pagina`) and Momento editor stay one page, with "Cancelar · Salvar" in the toolbar on phone. In the Contato editor "Cancelar" is new, and so is the leave guard.
+
+> **Spec updated [2026-12-11]:** when wide, the Contato editor also shows "Cancelar" beside the inline "Salvar". <!-- impl decision: same action pair as the section pages -->
 
 ## What this replaces
 - `design-stakeholder-round2.md`: the bottom-bar rule approved 2026-12-10 (Colaborar and Contato kept the navigation bar with the send button at the end).

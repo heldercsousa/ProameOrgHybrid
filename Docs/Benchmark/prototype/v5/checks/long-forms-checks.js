@@ -3,6 +3,9 @@
 //   ?checks=lf-colab&hoje=2026-12-05     Colaborar: primary page, offer page, "Sair sem enviar?"
 //   ?checks=lf-contato&hoje=...          Contato: primary page, message page, "Sair sem enviar?"
 //   ?checks=lf-bar&hoje=...              floating toolbar at 390, 800 and 1280 px
+//   ?checks=lf-sec-colab&hoje=...        admin Colaborar page: section list and the four sections
+//   ?checks=lf-sec-pag&hoje=...          admin site pages: section list, block pages, new block, move and remove
+//   ?checks=lf-short&hoje=...            admin Contato page and Momento editor: "Cancelar", leave guard
 // Returns { section, failures: string[] }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -216,7 +219,11 @@ async (page) => {
       ['#/colaborar', null], ['#/contato', null],
       ['#/colaborar/oferta/cesta', 'main .p-sticky'], ['#/contato/mensagem', 'main .p-sticky'],
       ['#/projetos/bale', 'main .p-sticky'], ['#/projetos/bale/inscricao', 'main .p-sticky'],
-      ['#/admin/contato/pagina', '.ed-bar'], ['#/admin/ofertas/pagina', '.ed-bar'], ['#/admin/momentos/mostra-de-danca', '.ed-bar'],
+      ['#/admin/contato/pagina', '.ed-bar'], ['#/admin/momentos/mostra-de-danca', '.ed-bar'],
+      ['#/admin/ofertas/pagina', ''], ['#/admin/paginas/inicio', ''], // '' = admin overview: no toolbar
+      ['#/admin/ofertas/pagina/texto', '.ed-bar'], ['#/admin/ofertas/pagina/tipos', '.ed-bar'], ['#/admin/ofertas/pagina/campos', '.ed-bar'],
+      ['#/admin/ofertas/pagina/pix', '.ed-bar'], ['#/admin/paginas/inicio/_titulo', '.ed-bar'], ['#/admin/paginas/inicio/b-1', '.ed-bar'],
+      ['#/admin/paginas/inicio/novo/lista', '.ed-bar'],
     ];
     for (const width of [390, 800, 1280]) {
       await page.setViewportSize({ width, height: 700 });
@@ -258,6 +265,10 @@ async (page) => {
         const floats = sel === '.ed-bar' ? width <= 720 : sel ? width <= 1000 : false;
         if (!r.found) { bad('no toolbar element'); continue; }
         if (r.nav && r.floating) bad('navigation bar together with a toolbar');
+        if (sel === '') {
+          if (r.floating) bad('toolbar on an overview');
+          continue;
+        }
         if (!sel) {
           if (r.nav !== (width <= 1000)) bad('navigation bar on a primary page');
           if (r.floating) bad('toolbar on a primary page');
@@ -278,6 +289,205 @@ async (page) => {
       }
     }
     return { section, failures };
+  }
+
+  // ---------- admin sections (lf-sec-colab, lf-sec-pag, lf-short) ----------
+  if (['lf-sec-colab', 'lf-sec-pag', 'lf-short'].includes(section)) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installHelpers();
+    await page.evaluate(async () => {
+      const { txt, $$, shown, dialog } = window.__lf;
+      const f = [];
+      const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) f.push(`${label}: got ${g}, want ${w}`); };
+      const s = await import('/v5/js/store.js');
+      const rows = () => $$('main .sec-list > li');
+      const barNodes = () => $$('main .ed-bar .btn');
+      const bar = () => barNodes().map(txt);
+      const barBtn = (t) => barNodes().find((b) => txt(b) === t);
+      const toast = () => txt(document.querySelector('#snackbar .msg'));
+      const asked = () => txt(dialog()).includes('Sair sem salvar?');
+      window.__lfa = { f, eq, s, rows, bar, barBtn, toast, asked, shown };
+    });
+    const collect = () => page.evaluate(() => window.__lfa.f);
+
+    if (section === 'lf-sec-colab') {
+      await page.evaluate(async () => {
+        const { wait, txt, $, $$, setVal, click, go, dialog, dlgBtn } = window.__lf;
+        const { f, eq, s, rows, bar, barBtn, toast, asked } = window.__lfa;
+        try {
+          const base = '#/admin/ofertas/pagina';
+          await go(base);
+          eq('h1', txt($('main h1')), 'Página Colaborar');
+          eq('rows', rows().map((li) => [txt(li.querySelector('strong')), li.querySelector('a')?.getAttribute('href')]), [
+            ['Texto de abertura', `${base}/texto`], ['Tipos de ajuda', `${base}/tipos`],
+            ['Campos do formulário', `${base}/campos`], ['Dados para doação em dinheiro', `${base}/pix`]]);
+          eq('summaries', rows().map((li) => txt(li).length > txt(li.querySelector('strong')).length), [true, true, true, true]);
+          eq('overview has no field or toolbar', [$$('main input, main textarea').length, bar()], [0, []]);
+          eq('nothing missing', $$('main .sec-list .miss').length, 0);
+
+          await click($(`main .sec-list a[href="${base}/texto"]`));
+          eq('section', [location.hash, txt($('main h1')), $('main a.back-link')?.getAttribute('href')], [`${base}/texto`, 'Texto de abertura', base]);
+          eq('section toolbar', bar(), ['Cancelar', 'Salvar']);
+          eq('only own fields', $$('main input, main textarea').map((n) => n.id), ['c-intro']);
+          await click(barBtn('Cancelar'));
+          eq('cancel untouched', [!!dialog(), location.hash], [false, base]);
+
+          await click($(`main .sec-list a[href="${base}/texto"]`));
+          setVal('#c-intro', 'Ajude o PROAME.');
+          await click(barBtn('Cancelar'));
+          eq('cancel changed asks', asked(), true);
+          await click(dlgBtn('Continuar editando'));
+          eq('stays', [location.hash, $('#c-intro')?.value], [`${base}/texto`, 'Ajude o PROAME.']);
+          await click(barBtn('Salvar'));
+          eq('saved', [location.hash, s.getColaborarPage().intro, toast()], [base, 'Ajude o PROAME.', 'Página Colaborar salva']);
+          eq('summary follows', txt(rows()[0]).includes('Ajude o PROAME.'), true);
+
+          await go(`${base}/pix`);
+          setVal('#c-pix', 'Chave Pix: teste@example.org');
+          $('main a.back-link').click(); await wait(350);
+          eq('back changed asks', asked(), true);
+          await click(dlgBtn('Sair sem salvar'));
+          eq('left', [location.hash, s.getColaborarPage().pix.includes('teste@')], [base, false]);
+
+          // a section saves only its own part and is not blocked by another section's error
+          const broken = s.getColaborarPage();
+          broken.types[0].label = '';
+          s.saveColaborarPage(broken);
+          await go(base);
+          eq('missing shown', rows().map((li) => txt(li.querySelector('.miss'))), ['', 'Dê um nome a este tipo.', '', '']);
+          await go(`${base}/pix`);
+          setVal('#c-pix', 'Chave Pix: nova@example.org');
+          await click(barBtn('Salvar'));
+          eq('saved despite other error', [location.hash, s.getColaborarPage().pix, s.getColaborarPage().types[0].label], [base, 'Chave Pix: nova@example.org', '']);
+          await go(`${base}/tipos`);
+          await click(barBtn('Salvar'));
+          eq('own error blocks', [location.hash, $$('main .err').map(txt)], [`${base}/tipos`, ['Dê um nome a este tipo.']]);
+
+          await go(`${base}/nada`);
+          eq('unknown section shows overview', [txt($('main h1')), rows().length], ['Página Colaborar', 4]);
+          s.resetToSeed();
+        } catch (e) { f.push(`exception: ${e.message}`); }
+      });
+      return { section, failures: await collect() };
+    }
+
+    if (section === 'lf-sec-pag') {
+      await page.evaluate(async () => {
+        const { wait, txt, $, $$, shown, setVal, click, go, dialog, dlgBtn } = window.__lf;
+        const { f, eq, s, rows, bar, barBtn, toast, asked } = window.__lfa;
+        try {
+          const base = '#/admin/paginas/inicio';
+          const ids = () => s.getPage('inicio').blocks.map((b) => b.id);
+          const seed = ids();
+          await go(base);
+          eq('h1', txt($('main h1')), 'Início');
+          eq('rows', rows().length, seed.length + 1);
+          eq('title row', [txt(rows()[0].querySelector('strong')), rows()[0].querySelector('a')?.getAttribute('href')], ['Título da página', `${base}/_titulo`]);
+          eq('block row', [txt(rows()[1].querySelector('strong')), rows()[1].querySelector('a')?.getAttribute('href')], ['1. Faixa de destaque', `${base}/${seed[0]}`]);
+          eq('summary is first text', txt(rows()[1]).includes(s.getPage('inicio').blocks[0].title), true);
+          eq('no-field blocks have no link', rows().filter((li) => ['projetos', 'momentos'].includes(li.dataset.type)).map((li) => !!li.querySelector('a')), [false, false]);
+          eq('see site on phone', shown($(`main a.btn[href="#/inicio"]`)), true);
+          eq('no field or toolbar', [$$('main input, main textarea').length, bar()], [0, []]);
+
+          // move and remove act at once
+          await click($(`#act-${seed[0]}-dn`));
+          eq('moved in store', ids().slice(0, 2), [seed[1], seed[0]]);
+          await click($(`#act-${seed[0]}-up`));
+          eq('moved back', ids(), seed);
+          await click($(`#act-${seed[3]}-rm`));
+          eq('removed in store', ids().includes(seed[3]), false);
+          await click($('#snackbar button'));
+          eq('undone in store', ids(), seed);
+
+          // block page
+          const text = s.getPage('inicio').blocks[4];
+          await click($(`main .sec-list a[href="${base}/${text.id}"]`));
+          eq('block page', [location.hash, $('main a.back-link')?.getAttribute('href'), bar()], [`${base}/${text.id}`, base, ['Cancelar', 'Salvar']]);
+          eq('only own fields', $$('main input, main textarea, main select').map((n) => n.id), [`f-${text.id}-text`]);
+          setVal(`#f-${text.id}-text`, '');
+          await click(barBtn('Salvar'));
+          eq('own error', [location.hash, txt($(`#f-${text.id}-text-err`)), s.getPage('inicio').blocks[4].text], [`${base}/${text.id}`, 'Escreva o texto ou remova o bloco.', text.text]);
+          setVal(`#f-${text.id}-text`, 'Texto novo.');
+          await click(barBtn('Salvar'));
+          eq('saved', [location.hash, s.getPage('inicio').blocks[4].text, toast()], [base, 'Texto novo.', 'Página salva']);
+
+          // title page, not blocked by another block's error
+          const p = s.getPage('inicio');
+          p.blocks[0].title = '';
+          s.savePage(p);
+          await go(base);
+          eq('missing shown', txt(rows()[1].querySelector('.miss')), 'Escreva o título da faixa.');
+          await go(`${base}/_titulo`);
+          setVal('#pg-title', 'Começo');
+          await click(barBtn('Cancelar'));
+          eq('cancel changed asks', asked(), true);
+          await click(dlgBtn('Continuar editando'));
+          await click(barBtn('Salvar'));
+          eq('title saved', [location.hash, s.getPage('inicio').title], [base, 'Começo']);
+
+          // new block with fields: stored only when saved
+          const before = ids();
+          await click($('main .add-block [data-add="botao"]'));
+          eq('new route', [location.hash, ids()], [`${base}/novo/botao`, before]);
+          await click(barBtn('Cancelar'));
+          eq('cancel new', [!!dialog(), location.hash, ids()], [false, base, before]);
+          await click($('main .add-block [data-add="botao"]'));
+          await click(barBtn('Salvar'));
+          eq('new validates', [location.hash, ids()], [`${base}/novo/botao`, before]);
+          setVal('main input.input', 'Ver projetos');
+          await click(barBtn('Salvar'));
+          const added = s.getPage('inicio').blocks.at(-1);
+          eq('new stored', [location.hash, ids().length, added.type, added.label, before.includes(added.id)], [base, before.length + 1, 'botao', 'Ver projetos', false]);
+
+          // new block without fields acts at once
+          await click($('main .add-block [data-add="momentos"]'));
+          const last = s.getPage('inicio').blocks.at(-1);
+          eq('added at once', [location.hash, ids().length, last.type, document.activeElement?.id], [base, before.length + 2, 'momentos', `act-${last.id}-rm`]);
+
+          for (const bad of ['nada', 'novo/nada', 'novo/momentos', last.id]) {
+            await go(`${base}/${bad}`);
+            eq(`overview for ${bad}`, [rows().length, bar()], [ids().length + 1, []]);
+          }
+          s.resetToSeed();
+        } catch (e) { f.push(`exception: ${e.message}`); }
+      });
+      return { section, failures: await collect() };
+    }
+
+    await page.evaluate(async () => {
+      const { txt, $, setVal, click, go, dialog, dlgBtn } = window.__lf;
+      const { f, eq, s, bar, barBtn, asked } = window.__lfa;
+      try {
+        await go('#/admin/contato/pagina');
+        eq('contato toolbar', bar(), ['Cancelar', 'Salvar']);
+        eq('contato inline', [...document.querySelectorAll('main .ed-save-inline .btn')].map(txt), ['Cancelar', 'Salvar']);
+        await click(barBtn('Cancelar'));
+        eq('contato cancel untouched', [!!dialog(), location.hash], [false, '#/admin/contato']);
+        await go('#/admin/contato/pagina');
+        const was = s.getContactPage().phone;
+        setVal('#k-address', 'Rua de teste, 1');
+        await click(barBtn('Cancelar'));
+        eq('contato cancel changed asks', asked(), true);
+        await click(dlgBtn('Continuar editando'));
+        eq('contato stays', [location.hash, $('#k-address').value], ['#/admin/contato/pagina', 'Rua de teste, 1']);
+        await click(barBtn('Salvar'));
+        await click(barBtn('Cancelar'));
+        eq('contato after save asks nothing', [!!dialog(), location.hash, s.getContactPage().address, s.getContactPage().phone], [false, '#/admin/contato', 'Rua de teste, 1', was]);
+
+        await go('#/admin/momentos/mostra-de-danca');
+        eq('momento toolbar', bar(), ['Cancelar', 'Salvar']);
+        await click(barBtn('Cancelar'));
+        eq('momento cancel untouched', [!!dialog(), location.hash], [false, '#/admin/momentos']);
+        await go('#/admin/momentos/mostra-de-danca');
+        setVal('main input[type="text"]', 'Outro nome');
+        await click(barBtn('Cancelar'));
+        eq('momento cancel changed asks', asked(), true);
+        await click(dlgBtn('Sair sem salvar'));
+        eq('momento left', location.hash, '#/admin/momentos');
+        s.resetToSeed();
+      } catch (e) { f.push(`exception: ${e.message}`); }
+    });
+    return { section, failures: await collect() };
   }
 
   return { section, failures: [`unknown section "${section}"`] };

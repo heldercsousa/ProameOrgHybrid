@@ -360,66 +360,76 @@ async (page) => {
       const eq = window.__h.eqFactory(failures);
       try {
         const s = await import('/v5/js/store.js');
-        location.hash = '#/admin/ofertas/pagina';
-        await wait(300);
+        const go = async (key = '') => {
+          location.hash = '#/admin/ofertas'; await wait(150);
+          btn('Sair sem salvar')?.click(); await wait(50);
+          location.hash = `#/admin/ofertas/pagina${key}`; await wait(250);
+        };
         const cards = () => [...document.querySelectorAll('.main .type-card')];
         const sw = (i) => cards()[i]?.querySelector('[role=switch]');
         const errs = () => [...document.querySelectorAll('.main .err')].map(txt);
+        const save = async () => { btn('Salvar')?.click(); await wait(200); };
+        await go();
         eq('h1', txt(document.querySelector('.main h1')), 'Página Colaborar');
         eq('back', document.querySelector('.main a.back-link')?.getAttribute('href'), '#/admin/ofertas');
         eq('nav current', document.querySelector('.side .nav-i[href="#/admin/ofertas"]')?.getAttribute('aria-current'), 'page');
+        eq('rows', [...document.querySelectorAll('.main .sec-list a')].map((a) => a.getAttribute('href').split('/').at(-1)), ['texto', 'tipos', 'campos', 'pix']);
+        await go('/texto');
         eq('intro', document.querySelector('#c-intro')?.value, 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
+        await go('/pix');
+        eq('pix', document.querySelector('#c-pix')?.value.startsWith('Chave Pix'), true);
+        eq('pix help', txt(document.querySelector('#c-pix-help')), 'Aparece quando a pessoa escolhe Doação em dinheiro. Deixe vazio para não mostrar.');
+        await go('/tipos');
         eq('cards', cards().length, 7);
         eq('card 0 name', cards()[0]?.querySelector('input')?.value, 'Doação em dinheiro');
         eq('card 0 desc', cards()[0]?.querySelectorAll('input')[1]?.value, 'Pix ou depósito, qualquer valor.');
         eq('switch on', sw(0)?.getAttribute('aria-checked'), 'true');
-        eq('pix', document.querySelector('#c-pix')?.value.startsWith('Chave Pix'), true);
-        eq('pix help', txt(document.querySelector('#c-pix-help')), 'Aparece quando a pessoa escolhe Doação em dinheiro. Deixe vazio para não mostrar.');
 
         // hide all → error, nothing saved
         for (let i = 0; i < 7; i++) { sw(i).click(); await wait(30); }
         eq('all off', [0, 1, 2, 3, 4, 5, 6].map((i) => sw(i)?.getAttribute('aria-checked')), Array(7).fill('false'));
-        btn('Salvar')?.click();
-        await wait(150);
+        await save();
         eq('all hidden err', errs(), ['Deixe pelo menos um tipo de ajuda visível no site.']);
         eq('nothing saved', s.getColaborarPage().types.every((t) => t.shown), true);
         for (const i of [0, 1, 2, 3, 4, 6]) { sw(i).click(); await wait(30); } // all but Formação
 
-        // hide Formação + edit intro + save → stored
+        // hide Formação + save, then edit intro + save → both stored
+        await save();
+        eq('snack', snack(), 'Página Colaborar salva');
+        eq('snack link', !![...document.querySelectorAll('#snackbar button')].find((b) => txt(b) === 'Ver no site'), true);
+        eq('no errs', errs(), []);
+        await go('/texto');
         setVal('#c-intro', 'Ajude o PROAME.');
-        btn('Salvar')?.click();
-        await wait(150);
+        await save();
         const saved = s.getColaborarPage();
         eq('intro saved', saved.intro, 'Ajude o PROAME.');
         eq('formacao hidden', saved.types.find((t) => t.id === 'formacao')?.shown, false);
         eq('others shown', saved.types.filter((t) => t.shown).length, 6);
-        eq('snack', snack(), 'Página Colaborar salva');
-        eq('snack link', !![...document.querySelectorAll('#snackbar button')].find((b) => txt(b) === 'Ver no site'), true);
-        eq('no errs', errs(), []);
 
         // add type with empty name → error next to it; focus moves there
+        await go('/tipos');
         btn('Adicionar tipo')?.click();
         await wait(100);
         eq('8 cards', cards().length, 8);
         eq('new shown', sw(6)?.getAttribute('aria-checked'), 'true');
         eq('focus new name', document.activeElement === cards()[6]?.querySelector('input'), true);
-        btn('Salvar')?.click();
-        await wait(150);
+        await save();
         eq('empty name err', errs(), ['Dê um nome a este tipo.']);
         eq('err invalid', cards()[6]?.querySelector('input')?.getAttribute('aria-invalid'), 'true');
         eq('not saved', s.getColaborarPage().types.length, 7);
 
         // escaping: label typed as html stays text
         setVal(`#${cards()[6].querySelector('input').id}`, '<img src=x onerror="window.__xss=1">');
-        btn('Salvar')?.click();
-        await wait(150);
+        await save();
         const t5 = s.getColaborarPage().types[6]; // new types go before "Outro"
         eq('xss saved', t5?.label, '<img src=x onerror="window.__xss=1">');
         eq('new id', t5?.id, 'tipo-1');
+        await go('/tipos');
         eq('xss no img', document.querySelectorAll('.main img').length, 0);
         eq('xss not run', window.__xss, undefined);
 
         // external change redraws when not dirty
+        await go('/texto');
         s.saveColaborarPage({ ...s.getColaborarPage(), intro: 'Outra' });
         await wait(150);
         eq('redraw', document.querySelector('#c-intro')?.value, 'Outra');

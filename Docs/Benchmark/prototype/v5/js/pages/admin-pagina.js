@@ -1,14 +1,25 @@
-// Admin page editor (PaginaEditor.razor, route /admin/paginas/{id}).
-// A page is a title plus an ordered list of blocks. Rules (types, new block, validation, move) live in page-rules.js.
-// Leaving with unsaved edits is not guarded in the prototype (final code: NavigationLock).
-import { addRoute } from '../router.js';
+// Admin page editor (PaginaEditor.razor, routes /admin/paginas/{id}, /{id}/{bloco} and /{id}/novo/{tipo}).
+// A page is a title plus an ordered list of blocks. The overview lists them; moving and removing are stored at once.
+// The title and each block have their own page, which validates and saves only that part. Rules live in page-rules.js.
+import { addRoute, go } from '../router.js';
 import { getPage, savePage, onChange } from '../store.js';
 import { BLOCK_TYPES, blockType, LINK_TARGETS, PAGE_ROUTES, newBlock, validatePage, moveBlock } from '../page-rules.js';
+import { sectionList, snippet, editActions, guardLeave } from './section-list.js';
 import { icon, toast } from '../ui.js';
 
+const TITLE_KEY = '_titulo';
+/** Blocks with nothing to fill: no page of their own, only this explanation. */
+const NOTES = {
+  projetos: 'Mostra sozinho até 3 projetos com inscrições abertas. Muda quando os projetos mudam.',
+  momentos: 'Mostra sozinho os 3 momentos mais recentes publicados. Sem momentos, o bloco não aparece.',
+};
+
 let mounted = null;
+let mountedHash = '';
+let params = {};
 let pageId = null;
-let draft = null;
+let view = 'overview'; // 'overview' | 'title' | 'block' | 'new'
+let draft = null; // section pages only: { title } or one block
 let errors = {};
 let dirty = false;
 let busy = false;
@@ -24,13 +35,37 @@ const route = () => `#/admin/paginas/${pageId}`;
 /** Error key (`title`, `<blockId>.<field>`, `<blockId>.items.<i>.title`) → control id. */
 const ctlId = (key) => (key === 'title' ? 'pg-title' : `f-${key.replaceAll('.', '-')}`);
 
-function render(main, params) {
-  mounted = main;
-  pageId = params.id;
+function load() {
   const stored = getPage(pageId);
-  draft = stored ? structuredClone(stored) : null;
+  view = 'overview';
+  draft = null;
   errors = {};
   dirty = false;
+  if (!stored) return;
+  if (params.tipo) {
+    if (BLOCK_TYPES.some((t) => t.id === params.tipo) && !NOTES[params.tipo]) {
+      view = 'new';
+      draft = newBlock(params.tipo, structuredClone(stored)); // the real id is given when saved
+    }
+  } else if (params.bloco === TITLE_KEY) {
+    view = 'title';
+    draft = { title: stored.title };
+  } else if (params.bloco) {
+    const b = stored.blocks.find((x) => x.id === params.bloco);
+    if (b && !NOTES[b.type]) {
+      view = 'block';
+      draft = structuredClone(b);
+    }
+  }
+}
+
+function render(main, routeParams) {
+  mounted = main;
+  mountedHash = location.hash.split('?')[0];
+  params = routeParams;
+  pageId = params.id;
+  load();
+  if (view !== 'overview') guardLeave(() => dirty);
   draw();
 }
 
@@ -208,148 +243,125 @@ function blockFields(b) {
       linkSelect(`${b.id}.link`, 'Destino', b.link, (v) => { b.link = v; }),
     ];
     case 'lista': return listFields(b);
-    case 'projetos': {
-      // <!-- MudAlert Severity.Info Variant.Text -->
-      const n = el('p', 'note');
-      n.innerHTML = icon('info');
-      n.append(el('span', '', 'Mostra sozinho até 3 projetos com inscrições abertas. Muda quando os projetos mudam.'));
-      return [n];
-    }
-    case 'momentos': {
-      // <!-- MudAlert Severity.Info Variant.Text -->
-      const n = el('p', 'note');
-      n.innerHTML = icon('info');
-      n.append(el('span', '', 'Mostra sozinho os 3 momentos mais recentes publicados. Sem momentos, o bloco não aparece.'));
-      return [n];
-    }
     default: return [];
   }
 }
 
-function blockItem(b, i, count) {
-  // <!-- MudPaper Outlined (one block): kind label + fields | MudIconButton Subir / Descer / Remover -->
+/** The stored page, changed and saved: moving, removing and adding a block with no fields act at once. */
+function commit(id, change) {
+  const stored = getPage(id);
+  if (!stored) return;
+  const page = structuredClone(stored);
+  change(page);
+  busy = true;
+  savePage(page);
+  busy = false;
+}
+
+function firstText(b) {
+  if (NOTES[b.type]) return NOTES[b.type];
+  if (b.type === 'faixa') return snippet(b.title || b.text);
+  if (b.type === 'botao') return snippet(b.label);
+  if (b.type === 'lista') return snippet(b.items[0]?.title);
+  if (b.type === 'imagem') return snippet(b.alt || b.caption) || (b.src ? 'Imagem sem descrição' : 'Sem imagem');
+  return snippet(b.text);
+}
+
+function blockRow(b, i, count, missing) {
   const t = blockType(b.type);
   const name = `bloco ${i + 1}: ${t.label}`;
-  const li = el('li', 'block');
-  li.id = `blk-${b.id}`;
-  li.dataset.type = b.type;
-  const body = el('div', 'block-body');
-  const kind = el('p', 'block-kind');
-  kind.id = `blk-${b.id}-kind`;
-  kind.innerHTML = icon(t.icon);
-  kind.append(el('span', '', `${i + 1}. ${t.label}`));
-  li.setAttribute('aria-labelledby', kind.id);
-  body.append(kind, ...blockFields(b));
-
-  const acts = el('div', 'block-acts');
   const move = (delta, ownSel, otherSel) => {
-    draft.blocks = moveBlock(draft.blocks, i, delta);
-    dirty = true;
+    commit(pageId, (page) => { page.blocks = moveBlock(page.blocks, i, delta); });
     const j = i + delta;
-    const edge = delta < 0 ? j === 0 : j === draft.blocks.length - 1;
+    const edge = delta < 0 ? j === 0 : j === count - 1;
     draw(edge ? otherSel : ownSel);
   };
-  if (i > 0) acts.append(iconButton(`act-${b.id}-up`, 'up', `Subir ${name}`, () => move(-1, `#act-${b.id}-up`, `#act-${b.id}-dn`)));
-  if (i < count - 1) acts.append(iconButton(`act-${b.id}-dn`, 'dn', `Descer ${name}`, () => move(1, `#act-${b.id}-dn`, `#act-${b.id}-up`)));
-  acts.append(iconButton(`act-${b.id}-rm`, 'trash', `Remover ${name}`, () => removeBlock(i)));
-  li.append(body, acts);
-  return li;
+  const actions = [];
+  if (i > 0) actions.push(iconButton(`act-${b.id}-up`, 'up', `Subir ${name}`, () => move(-1, `#act-${b.id}-up`, `#act-${b.id}-dn`)));
+  if (i < count - 1) actions.push(iconButton(`act-${b.id}-dn`, 'dn', `Descer ${name}`, () => move(1, `#act-${b.id}-dn`, `#act-${b.id}-up`)));
+  actions.push(iconButton(`act-${b.id}-rm`, 'trash', `Remover ${name}`, () => removeBlock(i)));
+  return {
+    id: `blk-${b.id}`,
+    type: b.type,
+    href: NOTES[b.type] ? '' : `${route()}/${b.id}`,
+    title: `${i + 1}. ${t.label}`,
+    summary: firstText(b),
+    missing,
+    actions,
+  };
 }
 
 function removeBlock(i) {
-  const [gone] = draft.blocks.splice(i, 1);
-  const owner = draft;
-  dirty = true;
-  const next = draft.blocks[i] ?? draft.blocks[i - 1];
+  const owner = pageId;
+  let gone = null;
+  commit(owner, (page) => { [gone] = page.blocks.splice(i, 1); });
+  if (!gone) return;
+  const blocks = getPage(owner).blocks;
+  const next = blocks[i] ?? blocks[i - 1];
   draw(next ? `#act-${next.id}-rm` : '.add-block .btn');
   toast('Bloco removido', {
     label: 'Desfazer',
     onClick: () => {
-      if (owner !== draft || !mounted?.isConnected) return;
-      draft.blocks.splice(Math.min(i, draft.blocks.length), 0, gone);
-      draw(`#act-${gone.id}-rm`);
+      commit(owner, (page) => {
+        if (!page.blocks.some((b) => b.id === gone.id)) page.blocks.splice(Math.min(i, page.blocks.length), 0, gone);
+      });
+      if (pageId === owner && view === 'overview' && location.hash.split('?')[0] === mountedHash) draw(`#act-${gone.id}-rm`);
     },
   });
 }
 
 function addBlock(type) {
-  const b = newBlock(type, draft);
-  draft.blocks.push(b);
-  dirty = true;
-  draw();
-  const li = document.getElementById(`blk-${b.id}`);
-  (li?.querySelector('.block-body .input, .block-body button') ?? document.getElementById(`act-${b.id}-rm`))?.focus();
+  if (!NOTES[type]) { go(`${route()}/novo/${type}`); return; }
+  let added = null;
+  commit(pageId, (page) => {
+    added = newBlock(type, page);
+    page.blocks.push(added);
+  });
+  draw(`#act-${added.id}-rm`);
 }
 
-function actionButtons() {
-  const site = el('a', 'btn btn--text');
+function backLink(href, label) {
+  const back = el('a', 'back-link');
+  back.href = href;
+  back.innerHTML = icon('back');
+  back.append(label);
+  return back;
+}
+
+function heading(text) {
+  const h1 = el('h1', 't-h1', text);
+  h1.id = 'h-pg';
+  h1.tabIndex = -1;
+  return h1;
+}
+
+function notFound() {
+  const wrap = el('div', 'ed-page');
+  wrap.append(backLink('#/admin/paginas', 'Páginas'), heading('Página não encontrada'),
+    el('p', 'muted', 'Esta página não existe. Volte à lista de páginas.'));
+  return wrap;
+}
+
+function overview(stored) {
+  const found = validatePage(stored).errors;
+  const missingOf = (b) => [...new Set(Object.entries(found).filter(([k]) => k.startsWith(`${b.id}.`)).map(([, msg]) => msg))];
+
+  const head = el('div', 'ed-head');
+  const site = el('a', 'btn btn--text'); // not in .acts: stays visible on phones
   site.href = PAGE_ROUTES[pageId];
   site.innerHTML = icon('eye');
   site.append('Ver no site');
-  // <!-- MudButton Variant.Filled OnClick=Save -->
-  const save = el('button', 'btn btn--filled', 'Salvar');
-  save.type = 'button';
-  save.dataset.act = 'save';
-  save.addEventListener('click', saveDraft);
-  return [site, save];
-}
+  head.append(heading(stored.title || 'Sem título'), site);
 
-function drawNotFound(main) {
-  const back = el('a', 'back-link');
-  back.href = '#/admin/paginas';
-  back.innerHTML = icon('back');
-  back.append('Páginas');
-  const h1 = el('h1', 't-h1', 'Página não encontrada');
-  h1.tabIndex = -1;
-  const p = el('p', 'muted', 'Esta página não existe. Volte à lista de páginas.');
-  const wrap = el('div', 'ed-page');
-  wrap.append(back, h1, p);
-  main.replaceChildren(wrap);
-}
-
-function draw(focusSel) {
-  const main = mounted;
-  if (!main?.isConnected) return;
-  if (!draft) { drawNotFound(main); return; }
-
-  const back = el('a', 'back-link');
-  back.href = '#/admin/paginas';
-  back.innerHTML = icon('back');
-  back.append('Páginas');
-
-  const head = el('div', 'ed-head');
-  const h1 = el('h1', 't-h1', getPage(pageId)?.title || 'Sem título');
-  h1.tabIndex = -1;
-  const acts = el('div', 'acts');
-  acts.append(...actionButtons());
-  head.append(h1, acts);
-  const lead = el('p', 'muted', 'Monte a página com blocos. As mudanças aparecem no site depois de salvar.');
-
-  const wrap = el('div', 'ed ed-page pg-ed');
-  wrap.append(back, head, lead);
-
-  const nErr = Object.keys(errors).length;
-  if (nErr) {
-    // <!-- MudAlert Severity.Error (error summary) -->
-    const sum = el('div', 'note note--err');
-    sum.id = 'pg-sum';
-    sum.setAttribute('role', 'alert');
-    sum.innerHTML = icon('err');
-    sum.append(el('span', '', nErr === 1 ? 'Falta corrigir 1 item.' : `Faltam corrigir ${nErr} itens.`));
-    wrap.append(sum);
-  }
-
-  const titleBox = el('section', 'panel');
-  titleBox.setAttribute('aria-label', 'Título da página');
-  titleBox.append(textField('title', 'Título da página', draft.title, (v) => { draft.title = v; },
-    { help: pageId === 'inicio' ? 'No Início, o título não aparece na tela; leitores de tela o anunciam.' : '' }));
+  const titleRow = sectionList([{
+    href: `${route()}/${TITLE_KEY}`, title: 'Título da página', summary: snippet(stored.title) || 'Sem título', missing: found.title,
+  }], { label: 'Título' });
 
   const hb = el('h2', 't-h3', 'Blocos');
-  hb.id = 'h-blocos';
-  const ol = el('ol', 'blocks');
-  ol.setAttribute('aria-labelledby', hb.id);
-  draft.blocks.forEach((b, i) => ol.append(blockItem(b, i, draft.blocks.length)));
-  if (!draft.blocks.length) ol.append(el('li', 'muted', 'A página está sem blocos. Adicione o primeiro abaixo.'));
+  const count = stored.blocks.length;
+  const blocks = count
+    ? sectionList(stored.blocks.map((b, i) => blockRow(b, i, count, missingOf(b))), { ordered: true, label: 'Blocos' })
+    : el('p', 'muted', 'A página está sem blocos. Adicione o primeiro abaixo.');
 
   // <!-- MudStack Row Wrap: one MudButton Variant.Filled Color.Secondary (tonal) per block type -->
   const add = el('div', 'add-block');
@@ -368,12 +380,50 @@ function draw(focusSel) {
     add.append(b);
   }
 
-  // <!-- Mobile: bottom action bar (MudAppBar Bottom) repeating the head actions -->
-  const bar = el('div', 'ed-bar');
-  bar.append(...actionButtons());
+  const wrap = el('div', 'ed-page pg-ed');
+  wrap.append(backLink('#/admin/paginas', 'Páginas'), head,
+    el('p', 'muted', 'Monte a página com blocos. Mover e remover valem na hora; o conteúdo de um bloco, ao salvar.'),
+    titleRow, hb, blocks, add);
+  return wrap;
+}
 
-  wrap.append(titleBox, hb, ol, add, bar);
-  main.replaceChildren(wrap);
+function sectionPage(stored) {
+  let name = 'Título da página';
+  if (view === 'new') name = `Novo bloco: ${blockType(draft.type).label}`;
+  if (view === 'block') name = `Bloco ${stored.blocks.findIndex((b) => b.id === draft.id) + 1}: ${blockType(draft.type).label}`;
+
+  const wrap = el('div', 'ed ed-page pg-ed');
+  wrap.append(backLink(route(), stored.title || 'Sem título'), heading(name));
+
+  const nErr = Object.keys(errors).length;
+  if (nErr) {
+    // <!-- MudAlert Severity.Error (error summary) -->
+    const sum = el('div', 'note note--err');
+    sum.id = 'pg-sum';
+    sum.setAttribute('role', 'alert');
+    sum.innerHTML = icon('err');
+    sum.append(el('span', '', nErr === 1 ? 'Falta corrigir 1 item.' : `Faltam corrigir ${nErr} itens.`));
+    wrap.append(sum);
+  }
+
+  const box = el('section', 'panel');
+  box.setAttribute('aria-labelledby', 'h-pg');
+  if (view === 'title') {
+    box.append(textField('title', 'Título da página', draft.title, (v) => { draft.title = v; },
+      { help: pageId === 'inicio' ? 'No Início, o título não aparece na tela; leitores de tela o anunciam.' : '' }));
+  } else {
+    box.append(...blockFields(draft));
+  }
+  wrap.append(box, ...editActions(route(), saveSection));
+  return wrap;
+}
+
+function draw(focusSel) {
+  const main = mounted;
+  if (!main?.isConnected) return;
+  const stored = getPage(pageId);
+  if (!stored) main.replaceChildren(notFound());
+  else main.replaceChildren(view === 'overview' ? overview(stored) : sectionPage(stored));
   if (focusSel) document.querySelector(focusSel)?.focus();
 }
 
@@ -384,32 +434,35 @@ const trimBlock = (b) => {
   return out;
 };
 
-function saveDraft() {
-  const page = { ...draft, title: draft.title.trim(), blocks: draft.blocks.map(trimBlock) };
-  const res = validatePage(page);
+function saveSection() {
+  const part = view === 'title' ? { title: draft.title.trim() } : trimBlock(draft);
+  const res = validatePage(view === 'title' ? { title: part.title, blocks: [] } : { title: '-', blocks: [part] });
   errors = res.errors;
   if (!res.ok) {
     draw();
     mounted.querySelector('[aria-invalid="true"]')?.focus();
     return;
   }
-  busy = true;
-  savePage(page);
-  busy = false;
-  draft = structuredClone(page);
+  // The stored page with only this part replaced.
+  commit(pageId, (page) => {
+    if (view === 'title') { page.title = part.title; return; }
+    if (view === 'new') { page.blocks.push({ ...part, id: newBlock(part.type, page).id }); return; }
+    const i = page.blocks.findIndex((b) => b.id === part.id);
+    if (i < 0) page.blocks.push(part); else page.blocks[i] = part;
+  });
   dirty = false;
-  draw();
-  mounted.querySelector('h1')?.focus();
-  toast('Página salva', { label: 'Ver no site', onClick: () => { location.hash = PAGE_ROUTES[pageId]; } });
+  const id = pageId;
+  go(route());
+  toast('Página salva', { label: 'Ver no site', onClick: () => { location.hash = PAGE_ROUTES[id]; } });
 }
 
 // Another tab or page changed the store: show it unless the admin is mid-edit.
 onChange(() => {
-  if (busy || dirty || !mounted?.isConnected || !pageId || location.hash.split('?')[0] !== route()) return;
-  const stored = getPage(pageId);
-  draft = stored ? structuredClone(stored) : null;
-  errors = {};
+  if (busy || dirty || !mounted?.isConnected || !pageId || location.hash.split('?')[0] !== mountedHash) return;
+  load();
   draw();
 });
 
+addRoute('#/admin/paginas/:id/novo/:tipo', render, 'admin');
+addRoute('#/admin/paginas/:id/:bloco', render, 'admin');
 addRoute('#/admin/paginas/:id', render, 'admin');

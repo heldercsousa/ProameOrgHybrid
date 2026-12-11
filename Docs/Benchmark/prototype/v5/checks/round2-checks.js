@@ -385,13 +385,15 @@ async (page) => {
         eq('plus tel link', $$('.main a[href^="tel:"]').map((a) => a.getAttribute('href')), ['tel:+351912345678']);
 
         // editor
-        await go('#/admin/ofertas/pagina');
-        eq('field rows', $$('.main .field-row').map((r) => r.dataset.f), ['type', 'name', 'phone', 'email', 'note']);
+        await go('#/admin/ofertas/pagina/tipos');
         eq('outro fixed name', !!$('#t-outro-label'), false);
         eq('outro card last', $$('.main .type-card').at(-1)?.dataset.tid, 'outro');
         btn('Adicionar tipo')?.click(); await wait(100);
         eq('new before outro', $$('.main .type-card').slice(-2).map((c) => c.dataset.tid), ['tipo-1', 'outro']);
         setVal('#t-tipo-1-label', 'Transporte');
+        btn('Salvar')?.click(); await wait(200);
+        await go('#/admin/ofertas/pagina/campos');
+        eq('field rows', $$('.main .field-row').map((r) => r.dataset.f), ['type', 'name', 'phone', 'email', 'note']);
         sw('name', 'Mostrar').click(); sw('phone', 'Mostrar').click(); sw('type', 'Obrigatório').click(); await wait(50);
         eq('no warning yet', $('.main .reply-warn')?.hidden, true);
         sw('email', 'Mostrar').click(); await wait(50);

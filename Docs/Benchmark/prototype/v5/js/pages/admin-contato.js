@@ -7,6 +7,7 @@ import { telHref } from '../masks.js';
 import { formatFullDate } from '../format.js';
 import { icon, toast, confirmDialog } from '../ui.js';
 import { fieldSettings } from './field-settings.js';
+import { editActions, guardLeave } from './section-list.js';
 
 const BASE = '#/admin/contato';
 const EDITOR = `${BASE}/pagina`;
@@ -267,6 +268,7 @@ let editor = null; // { main, draft, dirty }
 
 function renderEditor(main) {
   editor = { main, draft: structuredClone(getContactPage()), dirty: false };
+  guardLeave(() => editor.dirty, 'As alterações desta página ainda não foram salvas.');
   drawEditor();
 }
 
@@ -304,21 +306,9 @@ function drawEditor() {
   fields.append(el('p', 'muted', 'O aceite do termo de privacidade aparece sempre e é obrigatório.'),
     fieldSettings(draft.fields, LABELS, () => { editor.dirty = true; }));
 
-  // <!-- MudButton Variant.Filled OnClick=Save -->
-  const saveButton = () => {
-    const b = el('button', 'btn btn--filled', 'Salvar');
-    b.type = 'button';
-    b.addEventListener('click', saveEditor);
-    return b;
-  };
-  const actions = el('div', 'actions-row ed-save-inline');
-  actions.append(saveButton());
-  const bar = el('div', 'ed-bar'); // <!-- Mobile: bottom action bar (MudAppBar Bottom) -->
-  bar.append(saveButton());
-
   const page = el('div', 'ed ed-page');
   page.append(back(BASE, 'Contato'), title('Página Contato'), el('p', 'muted', 'O que aparece na página Contato do site.'),
-    intro, data, fields, actions, bar);
+    intro, data, fields, ...editActions(BASE, saveEditor));
   main.replaceChildren(page);
 }
 

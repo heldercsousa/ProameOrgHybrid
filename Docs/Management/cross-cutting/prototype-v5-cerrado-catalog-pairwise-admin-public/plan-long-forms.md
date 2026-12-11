@@ -20,11 +20,11 @@ Serve `Docs/Benchmark/prototype` with `python -m http.server 8765 --bind 127.0.0
 
 ## Task 4 — Admin sections: Colaborar page and pages; short editors (sonnet, medium)
 Spec sections "Admin section list", "Página Colaborar", "Pages", "Short editors". Section pages: own-part save, inline buttons when wide and toolbar on phone, unknown key → overview, section routes registered before `:id` routes.
-- [ ] Shared section-list row builder and its CSS (new `V/js/pages/section-list.js`, used again in Task 5).
-- [ ] `admin-colaborar.js`: overview and the four sections (`#/admin/ofertas/pagina/:secao`).
-- [ ] `admin-pagina.js`: overview, block sections (`#/admin/paginas/:id/:bloco`), new-block route (`#/admin/paginas/:id/novo/:tipo`); move, remove and no-field add act at once.
-- [ ] `admin-contato.js` (toolbar, "Cancelar", leave guard), `admin-momento-editor.js` ("Cancelar" in toolbar).
-- [ ] Checks: `long-forms-checks.js`, update `pair4`, `pair5`, `round2`.
+- [x] Shared section-list row builder and its CSS (new `V/js/pages/section-list.js`, used again in Task 5).
+- [x] `admin-colaborar.js`: overview and the four sections (`#/admin/ofertas/pagina/:secao`).
+- [x] `admin-pagina.js`: overview, block sections (`#/admin/paginas/:id/:bloco`), new-block route (`#/admin/paginas/:id/novo/:tipo`); move, remove and no-field add act at once.
+- [x] `admin-contato.js` (toolbar, "Cancelar", leave guard), `admin-momento-editor.js` ("Cancelar" in toolbar).
+- [x] Checks: `long-forms-checks.js`, update `pair4`, `pair5`, `round2`.
 
 ## Task 5 — Project editor sections (sonnet, high)
 Spec sections "Admin section list" and "Project" (routes `#/admin/projetos/:id/:secao[/continuar]`, publish-blocker field → section map, published-project button and block, return tab, phone "Publicar" toolbar).

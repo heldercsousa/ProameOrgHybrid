@@ -192,3 +192,24 @@ Asked by Helder. Spec: `design.md`, question card.
 
 ### Noticed, not fixed
 - `contato.js`: a consent-only error focuses `#m-consent`, but the checkbox id is `m-agree`.
+
+## Task: Long forms, Task 4 — section lists for the Colaborar page and site pages (2026-12-11)
+
+**Plan:** `plan-long-forms.md`, Task 4. Spec: `design-long-forms.md`.
+**Status:** To Review
+
+### Changed files:
+- `Docs/Benchmark/prototype/v5/index.html`
+- `Docs/Benchmark/prototype/v5/js/pages/section-list.js` (new), `admin-colaborar.js`, `admin-pagina.js`, `admin-contato.js`, `admin-momento-editor.js`
+- `Docs/Benchmark/prototype/v5/checks/long-forms-checks.js`, `pair4-checks.js`, `pair5-checks.js`, `round2-checks.js`
+- `design-long-forms.md` (three spec notes), `plan-long-forms.md`, `Proame.sln`
+
+### Verification
+- New cases seen failing before the code, then passing. long-forms 6, pair1 6, pair2 6, pair3 4, pair4 5, pair5 4, pair6 6, round2 9 sections: no failures.
+- In the full run `pair1 ui` and `round2 r2-colab` failed once (local server dropped connections, `ERR_NO_BUFFER_SPACE` seen); both passed on rerun.
+- Strict audit of `pair1-checks.js` on 27 section routes, 390 and 1280, light and dark: no failures. `theme-sets-checks.js` not run.
+
+### Changed old assertions (spec changes behaviour)
+- Colaborar admin: intro and "Formação" are saved in two section saves.
+- Page editor: remove acts at once ("store untouched" became "store follows"); adding a block with fields asserts the `/novo/<type>` route, focus on the h1 and nothing stored (was: focus on the new block's first control); the five-error summary is split by new-block page; "errors gone with blocks" became "errors gone with the page"; "dirty kept" and "clean redraw" use the back link.
+- `r2-colab`: re-pointed to the section routes.
