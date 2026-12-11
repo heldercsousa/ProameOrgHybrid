@@ -38,6 +38,7 @@ Admin editors (project, institutional pages, Colaborar page) are too tall, and t
 - The page gets bottom padding and fields get `scroll-margin-bottom`, so nothing hides behind it.
 - Public pages with a `.p-sticky` hide `.app-bnav` up to 1000 px (`:has()`).
 - Wider than those limits: buttons stay inline in the page, as today.
+- Existing CSS changes with it: the public `.p-sticky` fixed and nav-hiding rules move from the 720 px block to the 1000 px one; both bars lose their full width (`left:0; right:0`) and `flex:1` on their buttons.
 
 ## Public pages
 | Route | Content | Bottom (up to 1000 px) |
@@ -47,7 +48,7 @@ Admin editors (project, institutional pages, Colaborar page) are too tall, and t
 | `#/contato` | h1, intro, contact data, button "Enviar mensagem" | navigation bar |
 | `#/contato/mensagem` | back link, the message form | "Cancelar · Enviar" |
 
-- "Cancelar" and the back link go to the primary page. If anything was typed, ask "Sair sem enviar?" first. A preselected type alone is not typed data.
+- "Cancelar" and the back link go to the primary page. If anything was typed, ask "Sair sem enviar?" first. "Typed" means any field, checkbox or selection that differs from the form's initial values (a preselected type is an initial value).
 - After sending, the thank-you view replaces the form on the same route, with no toolbar and with the navigation bar; leaving asks nothing.
 - On the signup flow and the open project page, the existing `.p-sticky` takes the same style.
 
@@ -69,8 +70,9 @@ Admin editors (project, institutional pages, Colaborar page) are too tall, and t
 
 ### Pages (Início, Quem somos, O que realizamos) — `#/admin/paginas/:id/:bloco`
 - Rows: "Título da página" (key `_titulo`) and one per block (key = block id), named by the block type with its first text as summary.
-- Move, remove (with "Desfazer") and add act at once on the stored page *(my call)*.
-- Adding a block that has fields opens `#/admin/paginas/:id/novo/:tipo`; the block is stored only when saved. Blocks with no fields (projetos, momentos) are added at once and have no section page.
+- Move and remove (with "Desfazer") act at once on the stored page *(my call)*.
+- Adding a block with no fields (projetos, momentos) also acts at once; these have no section page.
+- Adding a block that has fields opens `#/admin/paginas/:id/novo/:tipo`; the block is stored only when saved.
 - "Ver no site" stays on the overview.
 
 ### Project — `#/admin/projetos/:id/:secao`
@@ -84,23 +86,24 @@ Admin editors (project, institutional pages, Colaborar page) are too tall, and t
 | Inscrição | `perguntas` | Perguntas | questions, copy from another project, preview, consent note |
 
 - The overview keeps the two tabs, the header with back, title, status chip, "Publicar" and the "Tirar do site" menu. Returning from a section opens the tab it belongs to.
-- Rows show what is missing, from `validateForPublish`; the publish blockers link to the section and field.
+- Rows show what is missing, from `validateForPublish`; the publish blockers link to the section and field. Its fields map to sections: `title`, `type` → `dados`; `photos`, `photo-{i}` → `fotos`; `howToJoin` → `inscricao`; `questions` → `perguntas`.
 - On phone the overview of an unpublished project has a toolbar with "Publicar"; a published one has none *(my call)*.
-- In a published project the section button reads "Salvar e atualizar o site" and the `howToJoin` check still blocks. A draft needs only the title to be saved.
+- In a published project the section button reads "Salvar e atualizar o site", and saving the `inscricao` section is still blocked by the `howToJoin` check.
+- Save rules for any project are today's `validateForSave`: the title is required (section `dados`) and the end date is not before the start date (section `datas`).
 - New project: `#/admin/projetos/novo` shows "Nome e descrição" with "Salvar e continuar", then Fotos, then Datas e local (same button, via `#/admin/projetos/:id/:secao/continuar`), then the overview.
 
 ## Short editors
-Contato page (`#/admin/contato/pagina`) and Momento editor stay one page, with "Cancelar · Salvar" in the toolbar on phone. Contato gains the leave guard.
+Contato page (`#/admin/contato/pagina`) and Momento editor stay one page, with "Cancelar · Salvar" in the toolbar on phone. In the Contato editor "Cancelar" is new, and so is the leave guard.
 
 ## What this replaces
 - `design-stakeholder-round2.md`: the bottom-bar rule approved 2026-12-10 (Colaborar and Contato kept the navigation bar with the send button at the end).
 - `design.md` anti-goal "Publishing that needs a trip to another step or tab": now save the section, then publish from the overview.
 
 ## Catalog first
-`identity/catalog.html` shows the section list and the floating toolbar before v5 uses them.
+`Docs/Benchmark/prototype/identity/catalog.html` shows the section list and the floating toolbar before v5 uses them.
 
 ## Verification
-- All `V/checks/` suites pass, including the new `long-forms-checks.js`.
+- All `V/checks/` suites pass, including the new `long-forms-checks.js`. Each task updates the existing cases to the new routes and behaviour, keeping equivalent assertions.
 - At 390, 800 and 1280 px: no navigation bar together with a toolbar; the toolbar covers no field; overview and sections round-trip; publishing works.
 
 ## Left to the builder
