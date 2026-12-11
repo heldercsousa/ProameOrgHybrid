@@ -139,3 +139,35 @@ All under `Docs/Benchmark/prototype/v5/`.
 
 ### Design concern
 - The Jiu-Jitsu sample reuses the futsal illustration, which has "Futsal" drawn into it.
+
+## Task: Momentos as a section of "O que temos" (2026-12-10)
+
+Asked by Helder. Inline, no subagent. Spec: `design-stakeholder-round2.md` §6.2.
+
+### Changed files:
+- `identity/catalog.html` ("O que temos" figure, `.jump`, `.moment`)
+- `v5/js/pages/projetos.js`, `momentos.js`, `moment-card.js`, `admin-momentos.js`, `v5/index.html`
+- `v5/checks/round2-checks.js`
+
+### Verification
+- `r2-momentos`: no failures at 1280. `theme-sets`: 216 screens audited, no layout or colour failures (one refused connection from the local server in the console).
+- Screenshots checked at 390 and 1280.
+
+### Changed old assertions (spec changes behaviour)
+- `r2-momentos`: the "Projetos | Momentos" tab assertions were replaced by section, jump link and back link assertions.
+
+## Task: "Data de nascimento" merged into "Data" (2026-12-10)
+
+Asked by Helder. Spec: `design.md`, question card.
+
+### Changed files:
+- `identity/catalog.html`
+- `v5/js/questions.js`, `pages/form-builder.js`, `seed-projects.js`
+- `v5/checks/pair2-checks.js`
+
+### Verification
+- pair2 (`data2`, `admin-list`, `editor`, `builder`, `public`, `signup`) and pair3 (`data3`, `inscricoes`, `detalhe`, `export`): no failures.
+
+### Changed old assertions (spec changes behaviour)
+- Question types 14 → 13; "Prontas" tiles 7 → 6; the age card is now added with the "Data" tile.
+- Questions saved earlier as `birthdate` in a browser still open and validate.

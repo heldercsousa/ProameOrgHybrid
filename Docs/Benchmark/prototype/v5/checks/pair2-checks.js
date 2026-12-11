@@ -30,8 +30,8 @@ async (page) => {
         const r = await import('/v5/js/router.js');
 
         // questions.js
-        eq('KINDS count', q.KINDS.length, 14);
-        eq('KINDS ready', q.KINDS.filter((k) => k.group === 'ready').map((k) => k.kind), ['name', 'phone', 'email', 'cpf', 'nis', 'address', 'birthdate']);
+        eq('KINDS count', q.KINDS.length, 13);
+        eq('KINDS ready', q.KINDS.filter((k) => k.group === 'ready').map((k) => k.kind), ['name', 'phone', 'email', 'cpf', 'nis', 'address']);
         const nq = q.newQuestion('single');
         eq('newQuestion single', [nq.kind, nq.label, nq.required, nq.options, nq.allowOther], ['single', '', false, ['Opção 1', 'Opção 2'], false]);
         eq('newQuestion phone label', q.newQuestion('phone').label, 'Telefone');
@@ -45,8 +45,13 @@ async (page) => {
         eq('cpf bad', V('cpf', '111.111.111-11'), 'Este CPF não é válido. Confira os números.');
         eq('address ok', V('address', { cep: '72400-000', street: 'Q. 1' }), null);
         eq('address bad cep', V('address', { cep: '724', street: 'Q. 1' }), 'Digite os 8 números do CEP.');
-        eq('birthdate ok', V('birthdate', '2018-01-10', { minAge: 6, maxAge: 12 }), null);
-        eq('birthdate age', V('birthdate', '2010-01-10', { minAge: 6, maxAge: 12 }), 'A idade aceita é de 6 a 12 anos.');
+        eq('date with age ok', V('date', '2018-01-10', { minAge: 6, maxAge: 12 }), null);
+        eq('date with age outside', V('date', '2010-01-10', { minAge: 6, maxAge: 12 }), 'A idade aceita é de 6 a 12 anos.');
+        eq('date with age future', V('date', '2099-01-10', { minAge: 6 }), 'Digite uma data de nascimento válida.');
+        eq('date without age future', V('date', '2099-01-10'), null);
+        eq('date bad', V('date', '10/01/2018'), 'Digite uma data válida.');
+        eq('saved birthdate still checked', V('birthdate', '2099-01-10'), 'Digite uma data de nascimento válida.');
+        eq('saved birthdate reads as Data', q.kindInfo('birthdate').label, 'Data');
         eq('number range', V('number', 7, { min: 1, max: 5 }), 'Digite um número de 1 a 5.');
         eq('required empty', V('short', ''), 'Responda esta pergunta para continuar.');
         eq('optional empty', V('short', '', { required: false }), null);
@@ -442,7 +447,7 @@ async (page) => {
         await wait(120);
         eq('add dialog', txt(dlg()?.querySelector('h2')), 'Adicionar pergunta');
         eq('groups', [...(dlg()?.querySelectorAll('h3') ?? [])].map(txt), ['Prontas', 'Do seu jeito']);
-        eq('tile counts', [...(dlg()?.querySelectorAll('.grid2') ?? [])].map((g) => g.querySelectorAll('.tile').length), [7, 7]);
+        eq('tile counts', [...(dlg()?.querySelectorAll('.grid2') ?? [])].map((g) => g.querySelectorAll('.tile').length), [6, 7]);
         tile('Escolha uma opção').click();
         await wait(150);
         eq('dialog closed', !!dlg(), false);
@@ -463,10 +468,10 @@ async (page) => {
         setVal(`#q-${q1}-label`, 'Qual turno?');
         eq('hint shown', has(hint), true);
 
-        // Birthdate card: age range; opening it closes the other card
+        // Date card: age range; opening it closes the other card
         btn('Adicionar pergunta', panel()).click();
         await wait(120);
-        tile('Data de nascimento').click();
+        tile('Data').click();
         await wait(150);
         eq('2 cards', cards().length, 2);
         eq('one open', document.querySelectorAll('#f-questions .qcard--open').length, 1);

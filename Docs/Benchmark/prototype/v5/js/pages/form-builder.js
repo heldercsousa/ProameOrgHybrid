@@ -7,7 +7,7 @@ import { icon, openDialog, confirmDialog, toast } from '../ui.js';
 
 // Question-kind icon → sprite icon.
 const KIND_ICON = {
-  person: 'person', phone: 'text', mail: 'text', badge: 'doc', home: 'place', cake: 'cal',
+  person: 'person', phone: 'text', mail: 'text', badge: 'doc', home: 'place',
   short: 'text', long: 'text', radio: 'check-c', check: 'check', toggle: 'check-c', number: 'text', calendar: 'cal',
 };
 const kindIcon = (kind) => icon(KIND_ICON[kindInfo(kind)?.icon] ?? 'text');
@@ -266,7 +266,7 @@ export function renderInscricaoTab(container, draft, onDirty) {
     );
 
     if (q.kind === 'single' || q.kind === 'multi') card.append(optionsEditor(q));
-    if (q.kind === 'birthdate') card.append(ageEditor(q));
+    if (q.kind === 'date' || q.kind === 'birthdate') card.append(ageEditor(q));
     if (q.kind === 'number') {
       const pair = el('div', 'field-pair');
       pair.append(

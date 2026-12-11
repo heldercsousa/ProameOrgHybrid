@@ -11,7 +11,6 @@ export const KINDS = [
   { kind: 'cpf', label: 'CPF', group: 'ready', icon: 'badge' },
   { kind: 'nis', label: 'NIS / CadÚnico', group: 'ready', icon: 'badge' },
   { kind: 'address', label: 'CEP e endereço', group: 'ready', icon: 'home' },
-  { kind: 'birthdate', label: 'Data de nascimento', group: 'ready', icon: 'cake' },
   { kind: 'short', label: 'Resposta curta', group: 'custom', icon: 'short' },
   { kind: 'long', label: 'Resposta longa', group: 'custom', icon: 'long' },
   { kind: 'single', label: 'Escolha uma opção', group: 'custom', icon: 'radio' },
@@ -21,7 +20,7 @@ export const KINDS = [
   { kind: 'date', label: 'Data', group: 'custom', icon: 'calendar' },
 ];
 
-export const kindInfo = (kind) => KINDS.find((k) => k.kind === kind);
+export const kindInfo = (kind) => KINDS.find((k) => k.kind === (kind === 'birthdate' ? 'date' : kind));
 
 let seq = 0;
 const newId = () => `q-${Date.now().toString(36)}-${(++seq).toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -76,10 +75,15 @@ export function validateAnswer(q, value, todayIso) {
     case 'address':
       if (digits(value.cep).length !== 8) return 'Digite os 8 números do CEP.';
       return String(value.street ?? '').trim() ? null : 'Digite a rua, quadra ou conjunto.';
-    case 'birthdate': {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value > todayIso) return 'Digite uma data de nascimento válida.';
-      const age = ageOn(value, todayIso);
+    // 'birthdate' is what answers saved before the merge into 'date' still use.
+    case 'birthdate':
+    case 'date': {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Digite uma data válida.';
       const hasMin = Number.isFinite(q.minAge); const hasMax = Number.isFinite(q.maxAge);
+      // Without an age limit any date is accepted; with one, it is a birth date.
+      if (q.kind === 'date' && !hasMin && !hasMax) return null;
+      if (value > todayIso) return 'Digite uma data de nascimento válida.';
+      const age = ageOn(value, todayIso);
       if ((hasMin && age < q.minAge) || (hasMax && age > q.maxAge)) {
         if (hasMin && hasMax) return `A idade aceita é de ${q.minAge} a ${q.maxAge} anos.`;
         return hasMin ? `A idade mínima é ${q.minAge} anos.` : `A idade máxima é ${q.maxAge} anos.`;
@@ -96,8 +100,6 @@ export function validateAnswer(q, value, todayIso) {
       }
       return null;
     }
-    case 'date':
-      return /^\d{4}-\d{2}-\d{2}$/.test(value) ? null : 'Digite uma data válida.';
     default:
       return null;
   }
