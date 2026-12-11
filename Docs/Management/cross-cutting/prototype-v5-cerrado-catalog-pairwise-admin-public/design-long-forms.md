@@ -98,6 +98,8 @@ Admin editors (project, institutional pages, Colaborar page) are too tall, and t
 - Save rules for any project are today's `validateForSave`: the title is required (section `dados`) and the end date is not before the start date (section `datas`).
 - New project: `#/admin/projetos/novo` shows "Nome e descrição" with "Salvar e continuar", then Fotos, then Datas e local (same button, via `#/admin/projetos/:id/:secao/continuar`), then the overview.
 
+> **Spec updated [2026-12-11]:** "Depois do envio" and "Perguntas" stay available when signups are not open, with an info note on top; the preview shows only when signups are open and questions exist. <!-- impl decision: the admin can prepare the form before opening signups -->
+
 ## Short editors
 Contato page (`#/admin/contato/pagina`) and Momento editor stay one page, with "Cancelar · Salvar" in the toolbar on phone. In the Contato editor "Cancelar" is new, and so is the leave guard.
 

@@ -55,11 +55,11 @@ export function sectionList(rows, { ordered = false, label = '' } = {}) {
 }
 
 /** "Cancelar · Salvar" twice: inline for wide screens and in the floating toolbar for phones. */
-export function editActions(cancelHref, onSave) {
+export function editActions(cancelHref, onSave, saveLabel = 'Salvar') {
   const pair = () => {
     const cancel = el('a', 'btn btn--text', 'Cancelar');
     cancel.href = cancelHref;
-    const save = el('button', 'btn btn--filled', 'Salvar');
+    const save = el('button', 'btn btn--filled', saveLabel);
     save.type = 'button';
     save.dataset.act = 'save';
     save.addEventListener('click', onSave);

@@ -28,9 +28,9 @@ Spec sections "Admin section list", "Página Colaborar", "Pages", "Short editors
 
 ## Task 5 — Project editor sections (sonnet, high)
 Spec sections "Admin section list" and "Project" (routes `#/admin/projetos/:id/:secao[/continuar]`, publish-blocker field → section map, published-project button and block, return tab, phone "Publicar" toolbar).
-- [ ] `form-builder.js`: `renderInscricaoTab(container, draft, onDirty, part)` with `part` = `inscricao` | `depois` | `perguntas`.
-- [ ] `admin-projeto-editor.js`: overview, six sections, new-project chain, publish blockers linking to section and field.
-- [ ] Checks: `long-forms-checks.js`, update `pair2`, `round2`.
+- [x] `form-builder.js`: `renderInscricaoTab(container, draft, onDirty, part)` with `part` = `inscricao` | `depois` | `perguntas`.
+- [x] `admin-projeto-editor.js`: overview, six sections, new-project chain, publish blockers linking to section and field.
+- [x] Checks: `long-forms-checks.js`, update `pair2`, `round2`.
 
 ## Task 6 — Verify (verifier, haiku)
 - [ ] Compare the diff with `design-long-forms.md`.

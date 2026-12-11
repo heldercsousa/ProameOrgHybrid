@@ -705,17 +705,16 @@ async (page) => {
         await go('#/admin/projetos');
         eq('list state', txt($$('main tr').find((r) => txt(r).includes('Jiu-Jitsu'))).includes('Atividade contínua'), true);
 
-        await go('#/admin/projetos/bale');
+        await go('#/admin/projetos/bale/inscricao');
         const before = s.getProjects().find((x) => x.id === 'bale').signup.questions.length;
-        await click($('#tab-inscricao'));
-        const choice = () => $$('#panel-inscricao input[name="signup-mode"]');
+        const choice = () => $$('main input[name="signup-mode"]');
         eq('choices', choice().map((r) => txt(r.closest('label'))), ['Abertas pelo site', 'Encerradas', 'Sem formulário']);
         eq('open selected', $('#f-signup-open')?.checked, true);
         eq('choice height', choice().every((r) => r.closest('label').getBoundingClientRect().height >= 48), true);
         await click($('#f-signup-none'));
         eq('focus stays', document.activeElement?.id, 'f-signup-none');
         eq('how field', !!$('#f-howToJoin'), true);
-        eq('questions hidden', [!!$('#panel-inscricao .fb-consent'), !!$('#f-vacancies'), $('#panel-inscricao .ed-preview').hidden], [false, false, true]);
+        eq('questions hidden', [!!$('main .fb-consent'), !!$('#f-vacancies'), !!$('main .ed-preview')], [false, false, false]);
         await click($('#f-signup-closed'));
         eq('closed hides all', [!!$('#f-howToJoin'), !!$('#f-vacancies')], [false, false]);
         await click($('#f-signup-open'));
@@ -728,7 +727,9 @@ async (page) => {
         await click(btn('Salvar e atualizar o site', $('main')));
         const saved = s.getProjects().find((x) => x.id === 'bale').signup;
         eq('saved', [saved.open, saved.noForm, saved.howToJoin, saved.questions.length], [false, true, 'Fale com a equipe na sede.', before]);
-        await go('#/admin/projetos/bale'); await click($('#tab-inscricao'));
+        await go('#/admin/projetos/bale/perguntas');
+        eq('perguntas kept, preview hidden', [$$('main .qcard').length, $('main .ed-preview').hidden, txt($('main .note')).includes('As inscrições não estão abertas pelo site.')], [before, true, true]);
+        await go('#/admin/projetos/bale/inscricao');
         eq('reload keeps choice', [$('#f-signup-none')?.checked, $('#f-howToJoin')?.value], [true, 'Fale com a equipe na sede.']);
         await click($('#f-signup-open'));
         await click(btn('Salvar e atualizar o site', $('main')));

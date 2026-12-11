@@ -219,39 +219,47 @@ async (page) => {
       const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) failures.push(`${label}: got ${g}, want ${w}`); };
       const projects = () => JSON.parse(localStorage.getItem('proame-v5-projects'));
       try {
-        // New project: Projeto tab first, next-step hint
+        // New project: the first section alone (no tabs), saving goes on to the next one
         location.hash = '#/admin/projetos/novo';
         await wait(300);
-        eq('new h1', txt(document.querySelector('h1')), 'Novo projeto');
-        eq('projeto tab selected', document.querySelector('#tab-projeto')?.getAttribute('aria-selected'), 'true');
-        eq('hint', !!txt(document.querySelector('.ed'))?.includes('Próximo: monte o formulário de inscrição'), true);
+        eq('new h1', txt(document.querySelector('h1')), 'Nome e descrição');
+        eq('new has no tabs', document.querySelector('#tab-projeto'), null);
+        eq('new next step', !!btn('Salvar e continuar'), true);
 
-        // Salvar with empty title → inline error, nothing saved
+        // Empty title → inline error, nothing saved
         const before = projects().length;
-        btn('Salvar').click();
+        btn('Salvar e continuar').click();
         await wait(150);
         eq('title err', txt(document.querySelector('#f-title-err')), 'Dê um título ao projeto.');
         eq('title invalid', document.querySelector('#f-title').getAttribute('aria-invalid'), 'true');
         eq('nothing saved', projects().length, before);
 
-        // End date before start
+        // With a title → saved as draft, URL gets the id, goes on to Fotos and then Datas
         setVal('#f-title', 'Capoeira para jovens');
-        setVal('#f-start', '2027-03-01');
-        setVal('#f-end', '2027-02-01');
-        btn('Salvar').click();
-        await wait(150);
-        eq('end err', txt(document.querySelector('#f-end-err')), 'A data de término vem depois do início.');
-        eq('still nothing saved', projects().length, before);
-        setVal('#f-end', '2027-12-01');
-
-        // Salvar with a title → saved as draft, URL gets the id
-        btn('Salvar').click();
+        btn('Salvar e continuar').click();
         await wait(300);
         eq('saved count', projects().length, before + 1);
         eq('snack saved', snack(), 'Projeto salvo');
         const created = projects().at(-1);
+        const base = `#/admin/projetos/${created.id}`;
+        const stored = () => projects().find((p) => p.id === created.id);
         eq('created status', created.status, 'draft');
-        eq('url has id', location.hash, `#/admin/projetos/${created.id}`);
+        eq('url has id', location.hash, `${base}/fotos/continuar`);
+        btn('Salvar e continuar').click();
+        await wait(300);
+        eq('chain to dates', location.hash, `${base}/datas/continuar`);
+
+        // End date before start
+        setVal('#f-start', '2027-03-01');
+        setVal('#f-end', '2027-02-01');
+        btn('Salvar e continuar').click();
+        await wait(150);
+        eq('end err', txt(document.querySelector('#f-end-err')), 'A data de término vem depois do início.');
+        eq('dates not saved', [stored().startDate, stored().endDate], ['', '']);
+        setVal('#f-end', '2027-12-01');
+        btn('Salvar e continuar').click();
+        await wait(300);
+        eq('chain ends on overview', location.hash, base);
         eq('h1 after save', txt(document.querySelector('h1')), 'Capoeira para jovens');
         eq('chip after save', txt(document.querySelector('.ed-head .chip')), 'Rascunho');
 
@@ -261,12 +269,15 @@ async (page) => {
         const sum = document.querySelector('.note--err');
         eq('summary links', [...(sum?.querySelectorAll('a') ?? [])].map(txt), ['Escolha um Tipo para o projeto.', 'Adicione uma foto de capa.']);
         eq('projeto badge', txt(document.querySelector('#tab-projeto .tab-badge')), '2');
-        eq('still draft', projects().at(-1).status, 'draft');
+        eq('still draft', stored().status, 'draft');
         sum.querySelectorAll('a')[0].click();
-        await wait(100);
+        await wait(300);
+        eq('link opens section', location.hash, `${base}/dados`);
         eq('link focuses type', document.activeElement?.id, 'f-type');
 
-        // Summary link to the other tab switches tab (via signup with no questions)
+        // Back on the overview the tabs switch
+        document.querySelector('main a.back-link').click();
+        await wait(300);
         document.querySelector('#tab-inscricao').click();
         await wait(100);
         eq('inscricao tab selected', document.querySelector('#tab-inscricao')?.getAttribute('aria-selected'), 'true');
@@ -274,6 +285,8 @@ async (page) => {
         await wait(100);
 
         // Novo tipo dialog → adds and selects
+        location.hash = `${base}/dados`;
+        await wait(300);
         btn('Novo tipo').click();
         await wait(100);
         eq('type dialog', txt(dlg()?.querySelector('h2')), 'Novo tipo');
@@ -282,8 +295,13 @@ async (page) => {
         await wait(150);
         eq('type selected', document.querySelector('#f-type').value, 'Capoeira');
         eq('type stored', JSON.parse(localStorage.getItem('proame-v5-types')).includes('Capoeira'), true);
+        btn('Salvar').click();
+        await wait(300);
+        eq('type saved on the project', stored().type, 'Capoeira');
 
         // Photos: upload, cover label, alt field, reorder, remove w/ confirm, limit 6
+        location.hash = `${base}/fotos`;
+        await wait(300);
         await upload(['futsal-1.jpg']);
         let cards = [...document.querySelectorAll('.photo-card')];
         eq('1 card', cards.length, 1);
@@ -330,21 +348,23 @@ async (page) => {
         eq('guard actions', [...(dlg()?.querySelectorAll('.dialog-actions button') ?? [])].map(txt), ['Continuar editando', 'Sair sem salvar']);
         btn('Continuar editando', dlg()).click();
         await wait(200);
-        eq('stayed', location.hash, `#/admin/projetos/${created.id}`);
+        eq('stayed', location.hash, `${base}/fotos`);
         // Browser back → dialog; Sair sem salvar leaves
         history.back();
         await wait(300);
         eq('guard on back', txt(dlg()?.querySelector('h2')), 'Sair sem salvar?');
         btn('Sair sem salvar', dlg()).click();
         await wait(300);
-        eq('left editor', location.hash !== `#/admin/projetos/${created.id}`, true);
-        eq('draft photos not saved', projects().find((p) => p.id === created.id).photos.length, 0);
+        eq('left editor', location.hash !== `${base}/fotos`, true);
+        eq('draft photos not saved', stored().photos.length, 0);
 
-        // Published project: primary label, Tirar do site via menu
+        // Published project: sections update the site, Tirar do site via menu on the overview
+        location.hash = '#/admin/projetos/bale/dados';
+        await wait(300);
+        eq('bale primary', !!btn('Salvar e atualizar o site'), true);
         location.hash = '#/admin/projetos/bale';
         await wait(300);
         eq('bale h1', txt(document.querySelector('h1')), 'Balé infantil');
-        eq('bale primary', !!btn('Salvar e atualizar o site'), true);
         eq('bale no publicar', !!btn('Publicar'), false);
         btn('Mais ações').click();
         await wait(100);
@@ -386,7 +406,7 @@ async (page) => {
         const g = JSON.stringify(got); const w = JSON.stringify(want);
         if (g !== w) failures.push(`${label}: got ${g}, want ${w}`);
       };
-      const panel = () => document.querySelector('#panel-inscricao');
+      const panel = () => document.querySelector('main section.panel');
       const cards = () => [...document.querySelectorAll('#f-questions .qcard')];
       const openCard = () => document.querySelector('#f-questions .qcard--open');
       const has = (t) => (panel()?.textContent ?? '').includes(t);
@@ -394,10 +414,9 @@ async (page) => {
       const hint = 'Este formulário não pede telefone nem e-mail. Como a equipe vai avisar a família?';
       try {
         const s = await import('/v5/js/store.js');
-        location.hash = '#/admin/projetos/costura';
-        await wait(300);
-        document.querySelector('#tab-inscricao').click();
-        await wait(150);
+        const open = async (hash) => { location.hash = hash; await wait(300); };
+        const costura = () => s.getProjects().find((p) => p.id === 'costura');
+        await open('#/admin/projetos/costura/inscricao');
 
         // Signups closed → note, form hidden
         const mode = (id) => panel().querySelector(`#f-signup-${id}`);
@@ -406,7 +425,7 @@ async (page) => {
         eq('off no vagas', !!panel().querySelector('#f-vacancies'), false);
         eq('off no list', !!panel().querySelector('#f-questions .qcard, #f-questions .empty'), false);
 
-        // Signups open → settings + empty form + consent footer
+        // Signups open → settings, saved by this section
         mode('open').click();
         await wait(100);
         eq('signups open', mode('open')?.checked, true);
@@ -414,22 +433,22 @@ async (page) => {
         eq('vagas label', txt(panel().querySelector('label[for="f-vacancies"]')), 'Vagas');
         eq('deadline label', txt(panel().querySelector('label[for="f-deadline"]')), 'Inscrições até');
         eq('before label', txt(panel().querySelector('label[for="f-before"]')), 'Antes de começar');
-        eq('after heading', has('Depois do envio'), true);
-        eq('empty title', has('Este formulário ainda não tem perguntas'), true);
-        eq('empty add', !!btn('Adicionar pergunta', panel()), true);
-        eq('empty copy', !!btn('Copiar de outro projeto', panel()), true);
-        eq('consent footer', txt(panel().querySelector('.fb-consent')), 'No fim, a família confirma os dados e aceita o termo de privacidade.');
-        eq('no hint when empty', has(hint), false);
+        btn('Salvar').click();
+        await wait(300);
+        eq('open saved', costura().signup.open, true);
 
         // Publish blocked: signup on with 0 questions
+        await open('#/admin/projetos/costura');
         btn('Publicar').click();
         await wait(150);
         const links = [...(document.querySelector('.note--err')?.querySelectorAll('a') ?? [])].map(txt);
         eq('publish blocked msg', links.includes('Adicione pelo menos uma pergunta ou desligue as inscrições.'), true);
         eq('inscricao badge', !!document.querySelector('#tab-inscricao .tab-badge'), true);
-        eq('still draft', s.getProjects().find((p) => p.id === 'costura').status, 'draft');
+        eq('still draft', costura().status, 'draft');
 
         // Depois do envio steps: add two, remove one
+        await open('#/admin/projetos/costura/depois');
+        eq('after heading', txt(document.querySelector('h1')), 'Depois do envio');
         btn('Adicionar passo', panel()).click();
         await wait(80);
         eq('step focus', document.activeElement?.id, 'f-after-0');
@@ -441,6 +460,16 @@ async (page) => {
         btn('Remover passo 1', panel()).click();
         await wait(80);
         eq('1 step left', [...panel().querySelectorAll('.fb-steps input')].map((i) => i.value), ['Traga RG e comprovante.']);
+        btn('Salvar').click();
+        await wait(300);
+
+        // Perguntas: empty form + consent footer
+        await open('#/admin/projetos/costura/perguntas');
+        eq('empty title', has('Este formulário ainda não tem perguntas'), true);
+        eq('empty add', !!btn('Adicionar pergunta', panel()), true);
+        eq('empty copy', !!btn('Copiar de outro projeto', panel()), true);
+        eq('consent footer', txt(panel().querySelector('.fb-consent')), 'No fim, a família confirma os dados e aceita o termo de privacidade.');
+        eq('no hint when empty', has(hint), false);
 
         // Add dialog: groups + tiles
         btn('Adicionar pergunta', panel()).click();
@@ -544,10 +573,7 @@ async (page) => {
         eq('saved after steps', s.getProjects().find((p) => p.id === 'costura').signup.after, ['Traga RG e comprovante.']);
 
         // Balé: remove Telefone → answered warning; answers survive save
-        location.hash = '#/admin/projetos/bale';
-        await wait(300);
-        document.querySelector('#tab-inscricao').click();
-        await wait(150);
+        await open('#/admin/projetos/bale/perguntas');
         const tel = cards().find((c) => c.dataset.qid === 'q-bale-tel');
         tel.querySelector('.qcard-head').click();
         await wait(100);
@@ -858,8 +884,7 @@ async (page) => {
         bale.signup.vacancies = 20;
         s.saveProject(bale);
         const before = { n: s.getSignups().length, projects: localStorage.getItem('proame-v5-projects') };
-        await go('#/admin/projetos/bale');
-        document.querySelector('#tab-inscricao').click(); await wait(150);
+        await go('#/admin/projetos/bale/perguntas');
         eq('preview row', !!btn('Ver como a família vê'), true);
         btn('Ver como a família vê').click(); await wait(200);
         const d = dlg();

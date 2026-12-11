@@ -1,4 +1,4 @@
-// Inscrição tab of the project editor (ProjectSignupForm.razor): signup settings + free form builder.
+// Inscrição sections of the project editor (ProjectSignupForm.razor): signup settings, next steps, form builder.
 // Business rules (publish checks, answer validation) live in projects.js / questions.js, never here.
 
 import { KINDS, kindInfo, newQuestion, summary } from '../questions.js';
@@ -60,6 +60,7 @@ const MODES = [
   { id: 'none', label: 'Sem formulário', help: 'A página do projeto explica como participar. As perguntas ficam guardadas.' },
 ];
 const modeOf = (s) => (s.noForm ? 'none' : s.open ? 'open' : 'closed');
+export const modeLabel = (s) => MODES.find((m) => m.id === modeOf(s)).label;
 
 /** <!-- MudRadioGroup T="string": one MudRadio per mode, with the chosen mode's help text --> */
 function modeChoice(current, onPick) {
@@ -99,8 +100,8 @@ function field(id, label, value, { type = 'text', multiline = false, rows = 3, h
 
 const numOrNull = (v) => (v === '' ? null : Number(v));
 
-/** Renders `draft.signup` into `container`; calls `onDirty()` after every change. */
-export function renderInscricaoTab(container, draft, onDirty) {
+/** Renders one part of `draft.signup` ('inscricao' | 'depois' | 'perguntas'); calls `onDirty()` after every change. */
+export function renderInscricaoTab(container, draft, onDirty, part) {
   const s = draft.signup;
   let openId = null;
   let hintDismissed = false;
@@ -108,15 +109,13 @@ export function renderInscricaoTab(container, draft, onDirty) {
   const dirty = () => onDirty();
   const indexOf = (id) => s.questions.findIndex((q) => q.id === id);
 
-  function draw(focusSel) {
-    const nodes = [];
-
-    nodes.push(modeChoice(modeOf(s), (mode) => {
+  function settingsNodes() {
+    const nodes = [modeChoice(modeOf(s), (mode) => {
       s.open = mode === 'open';
       s.noForm = mode === 'none';
       dirty();
       draw(`#f-signup-${mode}`);
-    }));
+    })];
 
     if (s.noForm) {
       nodes.push(field('f-howToJoin', 'Como participar', s.howToJoin, {
@@ -137,24 +136,29 @@ export function renderInscricaoTab(container, draft, onDirty) {
         multiline: true, rows: 4, help: 'Aparece no topo do formulário. Diga o que a família precisa ter em mãos.',
         onInput: (v) => { s.before = v; dirty(); },
       }));
-      nodes.push(stepsSection());
-      nodes.push(questionsSection());
-      // <!-- MudStack Row: MudIcon Lock + MudText Typo.body2 -->
-      const consent = el('p', 'fb-consent');
-      consent.innerHTML = icon('lock');
-      consent.append(el('span', '', CONSENT));
-      nodes.push(consent);
     }
+    return nodes;
+  }
 
-    container.replaceChildren(...nodes);
+  function questionNodes() {
+    // <!-- MudStack Row: MudIcon Lock + MudText Typo.body2 -->
+    const consent = el('p', 'fb-consent');
+    consent.innerHTML = icon('lock');
+    consent.append(el('span', '', CONSENT));
+    return [questionsSection(), consent];
+  }
+
+  const PARTS = { inscricao: settingsNodes, depois: () => [stepsSection()], perguntas: questionNodes };
+
+  function draw(focusSel) {
+    container.replaceChildren(...PARTS[part]());
     if (focusSel) container.querySelector(focusSel)?.focus();
   }
 
   // ---------- Depois do envio ----------
   function stepsSection() {
     const sec = el('section', 'ed-col');
-    sec.append(el('h3', 't-h3', 'Depois do envio'),
-      el('p', 'help', 'Os próximos passos que a família vê depois de enviar.'));
+    sec.append(el('p', 'help', 'Os próximos passos que a família vê depois de enviar.'));
     if (s.after.length) {
       // <!-- MudList: one MudTextField per step -->
       const ol = el('ol', 'fb-steps');
@@ -192,7 +196,6 @@ export function renderInscricaoTab(container, draft, onDirty) {
 
   function questionsSection() {
     const sec = el('section', 'ed-col');
-    sec.append(el('h3', 't-h3', 'Perguntas'));
 
     const noContact = s.questions.length > 0 && !s.questions.some((q) => q.kind === 'phone' || q.kind === 'email');
     if (noContact && !hintDismissed) {

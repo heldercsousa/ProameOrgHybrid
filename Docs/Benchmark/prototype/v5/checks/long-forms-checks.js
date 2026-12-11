@@ -5,6 +5,7 @@
 //   ?checks=lf-bar&hoje=...              floating toolbar at 390, 800 and 1280 px
 //   ?checks=lf-sec-colab&hoje=...        admin Colaborar page: section list and the four sections
 //   ?checks=lf-sec-pag&hoje=...          admin site pages: section list, block pages, new block, move and remove
+//   ?checks=lf-sec-proj&hoje=...         admin project editor: section list, six sections, new project, publish
 //   ?checks=lf-short&hoje=...            admin Contato page and Momento editor: "Cancelar", leave guard
 // Returns { section, failures: string[] }.
 async (page) => {
@@ -224,6 +225,9 @@ async (page) => {
       ['#/admin/ofertas/pagina/texto', '.ed-bar'], ['#/admin/ofertas/pagina/tipos', '.ed-bar'], ['#/admin/ofertas/pagina/campos', '.ed-bar'],
       ['#/admin/ofertas/pagina/pix', '.ed-bar'], ['#/admin/paginas/inicio/_titulo', '.ed-bar'], ['#/admin/paginas/inicio/b-1', '.ed-bar'],
       ['#/admin/paginas/inicio/novo/lista', '.ed-bar'],
+      ['#/admin/projetos/costura', '.ed-bar'], ['#/admin/projetos/bale', ''], ['#/admin/projetos/novo', '.ed-bar'],
+      ['#/admin/projetos/bale/dados', '.ed-bar'], ['#/admin/projetos/bale/datas', '.ed-bar'], ['#/admin/projetos/bale/fotos', '.ed-bar'],
+      ['#/admin/projetos/bale/inscricao', '.ed-bar'], ['#/admin/projetos/bale/depois', '.ed-bar'], ['#/admin/projetos/bale/perguntas', '.ed-bar'],
     ];
     for (const width of [390, 800, 1280]) {
       await page.setViewportSize({ width, height: 700 });
@@ -291,8 +295,8 @@ async (page) => {
     return { section, failures };
   }
 
-  // ---------- admin sections (lf-sec-colab, lf-sec-pag, lf-short) ----------
-  if (['lf-sec-colab', 'lf-sec-pag', 'lf-short'].includes(section)) {
+  // ---------- admin sections (lf-sec-colab, lf-sec-pag, lf-sec-proj, lf-short) ----------
+  if (['lf-sec-colab', 'lf-sec-pag', 'lf-sec-proj', 'lf-short'].includes(section)) {
     await page.setViewportSize({ width: 390, height: 844 });
     await installHelpers();
     await page.evaluate(async () => {
@@ -450,6 +454,188 @@ async (page) => {
           }
           s.resetToSeed();
         } catch (e) { f.push(`exception: ${e.message}`); }
+      });
+      return { section, failures: await collect() };
+    }
+
+    if (section === 'lf-sec-proj') {
+      await page.evaluate(async () => {
+        const { wait, txt, $, $$, shown, setVal, click, go, dialog, dlgBtn } = window.__lf;
+        const { f, eq, s, bar, barBtn, toast, asked } = window.__lfa;
+        try {
+          const project = (id) => s.getProjects().find((p) => p.id === id);
+          const patch = (id, fn) => { const p = structuredClone(project(id)); fn(p); s.saveProject(p); };
+          const rows = (tab) => $$(`#panel-${tab} .sec-list > li`);
+          const titles = (tab) => rows(tab).map((li) => txt(li.querySelector('strong')));
+          const hrefs = (tab) => rows(tab).map((li) => li.querySelector('a')?.getAttribute('href'));
+          const missing = (tab) => rows(tab).map((li) => txt(li.querySelector('.miss')));
+          const selected = () => $('main [role="tab"][aria-selected="true"]')?.id;
+          const fields = () => $$('main input:not([type="radio"]), main textarea, main select').map((n) => n.id);
+          const headBtns = () => $$('main .ed-head .acts button').filter(shown).map((n) => n.getAttribute('aria-label') || txt(n));
+          const page_ = () => [location.hash, txt($('main h1')), $('main a.back-link')?.getAttribute('href')];
+          const blockers = () => $$('main .ed-notes a').map((a) => [txt(a), a.getAttribute('href')]);
+
+          // overview of a published project
+          const base = '#/admin/projetos/bale';
+          await go(base);
+          eq('head', [txt($('main h1')), !!$('main .ed-head .chip'), $('main a.back-link')?.getAttribute('href')], ['Balé infantil', true, '#/admin/projetos']);
+          eq('tabs', [$$('main [role="tab"]').map((t) => t.id), selected()], [['tab-projeto', 'tab-inscricao'], 'tab-projeto']);
+          eq('projeto rows', [titles('projeto'), hrefs('projeto')], [['Nome e descrição', 'Datas e local', 'Fotos'], [`${base}/dados`, `${base}/datas`, `${base}/fotos`]]);
+          eq('inscricao rows', [titles('inscricao'), hrefs('inscricao')], [['Como se inscrever', 'Depois do envio', 'Perguntas'], [`${base}/inscricao`, `${base}/depois`, `${base}/perguntas`]]);
+          eq('summaries', ['projeto', 'inscricao'].flatMap((t) => rows(t).map((li) => txt(li).length > txt(li.querySelector('strong')).length)), Array(6).fill(true));
+          eq('overview has no field', $$('main input, main textarea, main select').length, 0);
+          eq('published: menu, no toolbar', [bar(), headBtns()], [[], ['Mais ações']]);
+
+          // each section page has only its own fields and returns to its tab
+          const after = project('bale').signup.after.map((_, i) => `f-after-${i}`);
+          const sections = [
+            ['dados', 'Nome e descrição', ['f-title', 'f-type', 'f-description', 'f-audience'], 'tab-projeto'],
+            ['datas', 'Datas e local', ['f-when', 'f-where', 'f-start', 'f-end'], 'tab-projeto'],
+            ['fotos', 'Fotos', ['f-photos', 'f-photo-0', 'f-photo-1'], 'tab-projeto'],
+            ['inscricao', 'Como se inscrever', ['f-vacancies', 'f-deadline', 'f-before'], 'tab-inscricao'],
+            ['depois', 'Depois do envio', after, 'tab-inscricao'],
+            ['perguntas', 'Perguntas', [], 'tab-inscricao'],
+          ];
+          for (const [key, title, ids, tab] of sections) {
+            await go(base);
+            $(`#${tab}`).click();
+            await click($(`main .sec-list a[href="${base}/${key}"]`));
+            eq(`${key} page`, page_(), [`${base}/${key}`, title, base]);
+            eq(`${key} fields`, fields(), ids);
+            eq(`${key} toolbar`, bar(), ['Cancelar', 'Salvar e atualizar o site']);
+            eq(`${key} no tabs`, $$('main [role="tab"]').length, 0);
+            await click(barBtn('Cancelar'));
+            eq(`${key} cancel returns to its tab`, [!!dialog(), location.hash, selected()], [false, base, tab]);
+          }
+          await go(`${base}/perguntas`);
+          eq('perguntas content', [$$('main #f-questions .qcard').length, shown($('main .fb-consent')), shown($('main .ed-preview'))], [7, true, true]);
+
+          // leave guard
+          await go(`${base}/dados`);
+          setVal('#f-description', 'Outro texto.');
+          $('main a.back-link').click(); await wait(350);
+          eq('back changed asks', asked(), true);
+          await click(dlgBtn('Continuar editando'));
+          eq('stays', [location.hash, $('#f-description')?.value], [`${base}/dados`, 'Outro texto.']);
+          await click(barBtn('Cancelar'));
+          await click(dlgBtn('Sair sem salvar'));
+          eq('left unsaved', [location.hash, project('bale').description === 'Outro texto.'], [base, false]);
+
+          // a section saves only its own part, and another section's error does not block it
+          await go(`${base}/datas`);
+          patch('bale', (p) => { p.title = ''; p.description = 'Mudou em outra aba.'; });
+          setVal('#f-where', 'Quadra');
+          await click(barBtn('Salvar e atualizar o site'));
+          eq('own part only', [location.hash, project('bale').where, project('bale').title, project('bale').description, toast()], [base, 'Quadra', '', 'Mudou em outra aba.', 'Projeto salvo']);
+          eq('missing on its row', missing('projeto'), ['Preencha o campo Título.', '', '']);
+          eq('summary follows', txt(rows('projeto')[1]).includes('Quadra'), true);
+          s.resetToSeed();
+
+          // published: "Como se inscrever" is blocked by the how-to-join check
+          await go(`${base}/inscricao`);
+          await click($('#f-signup-none'));
+          await click(barBtn('Salvar e atualizar o site'));
+          eq('howToJoin blocks', [location.hash, txt($('main .ed-notes')).includes('Escreva como participar.'), project('bale').signup.open], [`${base}/inscricao`, true, true]);
+          setVal('#f-howToJoin', 'Venha à sede.');
+          await click(barBtn('Salvar e atualizar o site'));
+          const bs = project('bale').signup;
+          eq('saved mode', [location.hash, bs.open, bs.noForm, bs.howToJoin, bs.questions.length], [base, false, true, 'Venha à sede.', 7]);
+          eq('mode in summary', txt(rows('inscricao')[0]).includes('Sem formulário'), true);
+          await go(`${base}/perguntas`);
+          eq('closed: questions kept, note, no preview', [$$('main #f-questions .qcard').length, txt($('main .note')).includes('não estão abertas'), shown($('main .ed-preview'))], [7, true, false]);
+          await go(`${base}/depois`);
+          eq('closed: depois note', txt($('main .note')).includes('não estão abertas'), true);
+          s.resetToSeed();
+
+          // draft: save rules
+          const draft = '#/admin/projetos/costura';
+          await go(`${draft}/dados`);
+          eq('draft toolbar', bar(), ['Cancelar', 'Salvar']);
+          setVal('#f-title', '');
+          await click(barBtn('Salvar'));
+          eq('title required', [location.hash, txt($('#f-title-err')), project('costura').title], [`${draft}/dados`, 'Dê um título ao projeto.', 'Oficina de costura']);
+          setVal('#f-title', 'Costura criativa');
+          await click(barBtn('Salvar'));
+          eq('draft saved', [location.hash, project('costura').title, project('costura').status, txt($('main h1'))], [draft, 'Costura criativa', 'draft', 'Costura criativa']);
+          await go(`${draft}/datas`);
+          setVal('#f-start', '2027-03-01');
+          setVal('#f-end', '2027-02-01');
+          await click(barBtn('Salvar'));
+          eq('end before start', [location.hash, txt($('#f-end-err')), project('costura').startDate], [`${draft}/datas`, 'A data de término vem depois do início.', '']);
+          s.resetToSeed();
+
+          // draft overview and publish blockers
+          await go(draft);
+          eq('draft overview', [bar(), headBtns(), $$('main .tab-badge').filter(shown).length], [['Publicar'], [], 0]);
+          eq('draft missing', [missing('projeto'), missing('inscricao')], [['', '', 'Adicione uma foto de capa.'], ['', '', '']]);
+          await click(barBtn('Publicar'));
+          eq('blocker', [blockers(), txt($('#tab-projeto .tab-badge')), project('costura').status], [[['Adicione uma foto de capa.', `${draft}/fotos`]], '1', 'draft']);
+          await click($('main .ed-notes a'));
+          eq('blocker goes to field', [location.hash, document.activeElement?.id], [`${draft}/fotos`, 'f-photos']);
+
+          const cover = project('bale').photos[0];
+          const cases = [
+            ['type', 'dados', 'f-type', (p) => { p.type = ''; p.photos = [cover]; }],
+            ['alt', 'fotos', 'f-photo-0', (p) => { p.photos = [{ ...cover, alt: '' }]; }],
+            ['questions', 'perguntas', 'f-questions', (p) => { p.photos = [cover]; p.signup.open = true; }],
+            ['howToJoin', 'inscricao', 'f-howToJoin', (p) => { p.photos = [cover]; p.signup.noForm = true; }],
+          ];
+          for (const [name, key, field, fn] of cases) {
+            s.resetToSeed();
+            patch('costura', fn);
+            await go(draft);
+            await click(barBtn('Publicar'));
+            eq(`${name} blocker link`, blockers().map((b) => b[1]), [`${draft}/${key}`]);
+            await click($('main .ed-notes a'));
+            eq(`${name} focus`, [location.hash, document.activeElement?.id], [`${draft}/${key}`, field]);
+          }
+
+          // publish and take down
+          s.resetToSeed();
+          patch('costura', (p) => { p.photos = [cover]; });
+          await go(draft);
+          await click(barBtn('Publicar'));
+          eq('published', [location.hash, project('costura').status, toast(), $('#snackbar a')?.getAttribute('href')], [draft, 'published', 'Projeto publicado', '#/projetos/costura']);
+          eq('after publish', [bar(), headBtns()], [[], ['Mais ações']]);
+          await click($('main .ed-head [aria-label="Mais ações"]'));
+          await click($('main .ed-head [role="menuitem"]'));
+          await click(dlgBtn('Tirar do site'));
+          eq('taken down', [project('costura').status, bar()], ['draft', ['Publicar']]);
+
+          // unknown section keys and ids
+          for (const bad of ['nada', 'nada/continuar', 'dados/continuar']) {
+            await go(`${base}/${bad}`);
+            eq(`overview for ${bad}`, [rows('projeto').length, rows('inscricao').length], [3, 3]);
+          }
+          await go('#/admin/projetos/nao-existe/dados');
+          eq('unknown project', txt($('main h1')), 'Projeto não encontrado');
+
+          // new project: three pages, then the overview
+          s.resetToSeed();
+          const count = s.getProjects().length;
+          await go('#/admin/projetos/novo');
+          eq('novo', page_(), ['#/admin/projetos/novo', 'Nome e descrição', '#/admin/projetos']);
+          eq('novo fields', [fields(), bar()], [['f-title', 'f-type', 'f-description', 'f-audience'], ['Cancelar', 'Salvar e continuar']]);
+          await click(barBtn('Salvar e continuar'));
+          eq('novo needs title', [location.hash, !!$('#f-title-err'), s.getProjects().length], ['#/admin/projetos/novo', true, count]);
+          setVal('#f-title', 'Oficina de teste');
+          await click(barBtn('Cancelar'));
+          eq('novo cancel asks', asked(), true);
+          await click(dlgBtn('Continuar editando'));
+          await click(barBtn('Salvar e continuar'));
+          const made = '#/admin/projetos/oficina-de-teste';
+          eq('then fotos', [...page_(), bar(), toast()], [`${made}/fotos/continuar`, 'Fotos', made, ['Cancelar', 'Salvar e continuar'], 'Projeto salvo']);
+          eq('stored as draft', [s.getProjects().length, project('oficina-de-teste')?.status], [count + 1, 'draft']);
+          await click(barBtn('Salvar e continuar'));
+          eq('then datas', [...page_(), bar()], [`${made}/datas/continuar`, 'Datas e local', made, ['Cancelar', 'Salvar e continuar']]);
+          setVal('#f-when', 'Sábados');
+          await click(barBtn('Salvar e continuar'));
+          eq('then overview', [location.hash, rows('projeto').length, selected(), txt($('main .ed-head .chip')), project('oficina-de-teste').when], [made, 3, 'tab-projeto', 'Rascunho', 'Sábados']);
+          await go(`${made}/fotos/continuar`);
+          await click(barBtn('Cancelar'));
+          eq('cancel in the chain goes to overview', [!!dialog(), location.hash], [false, made]);
+          s.resetToSeed();
+        } catch (e) { f.push(`exception: ${e.message} ${e.stack?.split('\n')[1] ?? ''}`); }
       });
       return { section, failures: await collect() };
     }

@@ -213,3 +213,31 @@ Asked by Helder. Spec: `design.md`, question card.
 - Colaborar admin: intro and "Formação" are saved in two section saves.
 - Page editor: remove acts at once ("store untouched" became "store follows"); adding a block with fields asserts the `/novo/<type>` route, focus on the h1 and nothing stored (was: focus on the new block's first control); the five-error summary is split by new-block page; "errors gone with blocks" became "errors gone with the page"; "dirty kept" and "clean redraw" use the back link.
 - `r2-colab`: re-pointed to the section routes.
+
+## Task: Long forms, Task 5 — project editor split into sections (2026-12-11)
+
+**Plan:** `plan-long-forms.md`, Task 5. Spec: `design-long-forms.md`.
+**Status:** To Review
+
+### Changed files:
+- `Docs/Benchmark/prototype/v5/index.html`
+- `Docs/Benchmark/prototype/v5/js/pages/admin-projeto-editor.js`, `form-builder.js`, `section-list.js`
+- `Docs/Benchmark/prototype/v5/checks/long-forms-checks.js`, `pair2-checks.js`, `round2-checks.js`
+- `design-long-forms.md` (one spec note), `plan-long-forms.md`
+
+### Verification
+- New `lf-sec-proj` cases and the project cases of `lf-bar` seen failing before the code, then passing.
+- Full run: long-forms 7 sections, pair1 5, pair2 6, pair3 4, pair4 5, pair5 4, pair6 6, round2 9: no failures. `theme-sets-checks.js` not run (it only lists editor routes).
+- Screenshots of the overview and a section at 390 px and wide, checked by eye.
+
+### Changed old assertions (spec changes behaviour)
+- `pair2 editor`: walks the new-project chain (dados, fotos, datas, overview), the section routes, the publish blockers linking to section and field, and the published "Salvar e atualizar o site" button.
+- `pair2 builder` and `signup`: the Inscrição tab content is now on the `inscricao`, `depois` and `perguntas` section pages; the preview is on `perguntas`.
+- `round2 r2-noform`: signup mode on `bale/inscricao`; with signups closed there are no questions, vacancies or preview there, and the closed-signup note shows on `bale/perguntas`.
+
+### Calls beyond the spec
+- `depois` and `perguntas` stay reachable when signups are not open, with an info note on top; the preview is hidden unless signups are open and questions exist.
+- The slug `novo` is reserved so a project cannot take the new-project route.
+- The "Próximo: monte o formulário" hint was removed, because the chain replaces it.
+- A published project keeps "Mais ações" in the header on phones.
+- Tab badges appear only after a "Publicar" attempt.
