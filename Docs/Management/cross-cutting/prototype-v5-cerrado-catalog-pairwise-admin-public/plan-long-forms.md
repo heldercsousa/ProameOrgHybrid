@@ -10,7 +10,7 @@ Serve `Docs/Benchmark/prototype` with `python -m http.server 8765 --bind 127.0.0
 `js/router.js` (`addRoute`, `setLeaveGuard`, `go`, `replace`); `js/ui.js` (`confirmDialog`, `toast`, `icon`); `validatePage` (`page-rules.js`), `validateColaborarPage`, `validateOffer`, `showPix` (`offers.js`), `validateForPublish` (`projects.js`), `validateMessage` (`contact.js`); `validateForSave` (`admin-projeto-editor.js`: title required → `dados`, end not before start → `datas`); `savePage`, `saveProject`, `saveColaborarPage`, `saveContactPage` (`store.js`).
 
 ## Task 2 — Catalog (sonnet, low)
-- [ ] `identity/catalog.html`: add a section-list specimen (rows with title, summary, missing status) and a floating-toolbar specimen ("Cancelar · Salvar"), in light and dark, using existing tokens only.
+- [x] `identity/catalog.html`: add a section-list specimen (rows with title, summary, missing status) and a floating-toolbar specimen ("Cancelar · Salvar"), in light and dark, using existing tokens only.
 
 ## Task 3 — Toolbar style and public split (sonnet, medium)
 - [x] `V/index.html`: floating toolbar style for `.ed-bar` (≤720) and `.p-sticky` (≤1000); hide `.app-bnav` ≤1000 when `.pub-main .p-sticky` exists (move the public fixed and nav-hiding rules from the 720 block to the 1000 block); drop `left:0; right:0` on both bars and `flex:1` on their buttons; padding and `scroll-margin-bottom`.
