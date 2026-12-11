@@ -1,11 +1,12 @@
-// Public Contato page (Contato.razor, route /contato): contact data and message form.
+// Public Contato pages: Contato.razor (route /contato, contact data) and
+// ContatoMensagem.razor (route /contato/mensagem, the message form with its own toolbar).
 // Rules live in contact.js / fields.js; the page only renders and binds. Messages are never shown back publicly.
-import { addRoute } from '../router.js';
+import { addRoute, setLeaveGuard } from '../router.js';
 import { getContactPage, addMessage } from '../store.js';
 import { validateMessage } from '../contact.js';
 import { isRequired } from '../fields.js';
 import { bindMask, PHONE_HINT } from '../masks.js';
-import { icon } from '../ui.js';
+import { icon, confirmDialog } from '../ui.js';
 import { TERM_VERSION } from './termo.js';
 
 const CONTACT_DATA = [['address', 'Endereço'], ['phone', 'Telefone'], ['email', 'E-mail'], ['instagram', 'Instagram'], ['youtube', 'YouTube']];
@@ -28,9 +29,30 @@ function el(tag, cls, text) {
 
 const blank = () => ({ name: '', email: '', phone: '', message: '', consent: false });
 
-function render(main) {
+function renderHome(main) {
+  const page = getContactPage();
+  const wrap = el('div', 'sf colab');
+  const h1 = el('h1', 't-h1', 'Contato');
+  h1.tabIndex = -1;
+  // <!-- MudButton Variant.Filled Href -->
+  const write = el('a', 'btn btn--filled', 'Enviar mensagem');
+  write.href = '#/contato/mensagem';
+  const bar = el('div', 'p-inline');
+  bar.append(write);
+  wrap.append(h1, el('p', 'colab-intro', page.intro), contactData(page), bar);
+  main.replaceChildren(wrap);
+}
+
+function renderMessage(main) {
   mounted = main;
+  openForm();
+}
+
+function openForm() {
   form = blank();
+  // <!-- NavigationLock OnBeforeInternalNavigation + MudMessageBox -->
+  setLeaveGuard(() => Object.entries(blank()).every(([k, v]) => form[k] === v)
+    || confirmDialog({ title: 'Sair sem enviar?', body: 'O que você escreveu não será enviado.', confirmLabel: 'Sair' }));
   drawForm();
 }
 
@@ -104,9 +126,13 @@ function drawForm(errors = {}) {
   const page = getContactPage();
 
   const wrap = el('div', 'sf colab');
-  const h1 = el('h1', 't-h1', 'Contato');
+  const back = el('a', 'back-link');
+  back.href = '#/contato';
+  back.innerHTML = icon('back');
+  back.append('Contato');
+  const h1 = el('h1', 't-h1', 'Enviar mensagem');
   h1.tabIndex = -1;
-  wrap.append(h1, el('p', 'colab-intro', page.intro), contactData(page));
+  wrap.append(back, h1);
 
   const count = Object.keys(errors).length;
   if (count) {
@@ -143,12 +169,14 @@ function drawForm(errors = {}) {
   }
   consent.append(term);
 
-  // <!-- MudButton Variant.Filled (end of form; the bottom destinations stay) -->
-  const bar = el('div', 'p-inline');
+  // <!-- MudPaper + MudToolBar: floating toolbar up to 1000 px, inline when wider -->
+  const bar = el('div', 'p-sticky');
+  const cancel = el('a', 'btn btn--text', 'Cancelar');
+  cancel.href = '#/contato';
   const send = el('button', 'btn btn--filled', 'Enviar');
   send.type = 'button';
   send.addEventListener('click', submit);
-  bar.append(send);
+  bar.append(cancel, send);
 
   wrap.append(fields, consent, bar);
   main.replaceChildren(wrap);
@@ -171,6 +199,7 @@ function submit() {
 function drawSent() {
   const main = mounted;
   if (!main?.isConnected) return;
+  setLeaveGuard(null); // sent: nothing left to lose
   const wrap = el('div', 'sf colab');
   const mark = el('div', 'done-mark');
   mark.innerHTML = icon('check');
@@ -179,7 +208,7 @@ function drawSent() {
   // <!-- MudButton Variant.Outlined OnClick=Reset -->
   const again = el('button', 'btn btn--outlined', 'Enviar outra mensagem');
   again.type = 'button';
-  again.addEventListener('click', () => { form = blank(); drawForm(); main.querySelector('h1')?.focus(); });
+  again.addEventListener('click', () => { openForm(); main.querySelector('h1')?.focus(); });
   const bar = el('div', 'p-inline');
   bar.append(again);
   wrap.append(mark, h, el('p', '', 'Obrigado. A equipe vai responder assim que puder.'), bar);
@@ -187,4 +216,5 @@ function drawSent() {
   h.focus();
 }
 
-addRoute('#/contato', render, 'public');
+addRoute('#/contato', renderHome, 'public');
+addRoute('#/contato/mensagem', renderMessage, 'public');

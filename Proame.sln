@@ -547,6 +547,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "checks", "checks", "{CF3D6B
 		Docs\Benchmark\prototype\v5\checks\pair6-checks.js = Docs\Benchmark\prototype\v5\checks\pair6-checks.js
 		Docs\Benchmark\prototype\v5\checks\theme-sets-checks.js = Docs\Benchmark\prototype\v5\checks\theme-sets-checks.js
 		Docs\Benchmark\prototype\v5\checks\round2-checks.js = Docs\Benchmark\prototype\v5\checks\round2-checks.js
+		Docs\Benchmark\prototype\v5\checks\long-forms-checks.js = Docs\Benchmark\prototype\v5\checks\long-forms-checks.js
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-59CE-A71B-8B4B859A42EB}"

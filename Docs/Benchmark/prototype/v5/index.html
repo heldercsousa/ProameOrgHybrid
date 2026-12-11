@@ -570,6 +570,7 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
 .colab-fields { display: flex; flex-direction: column; gap: 16px; }
 .colab-consent { display: flex; flex-direction: column; gap: 4px; }
 .colab .tile { overflow-wrap: anywhere; min-width: 0; }
+.colab a.tile { color: inherit; text-decoration: none; }
 /* Compact help-type choice (MudList / MudRadioGroup): one column, name plus one line */
 .colab .tiles.tiles--list { grid-template-columns: 1fr; gap: 8px; }
 .colab .tiles--list .tile { gap: 2px; min-height: 56px; padding: 8px 52px 8px 16px; justify-content: center; line-height: 1.25; }
@@ -669,6 +670,15 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
   .mais-menu a { display: flex; align-items: center; min-height: 48px; padding: 0 20px; font-weight: 700; color: var(--mud-palette-text-primary); text-decoration: none; }
   .mais-menu a[aria-current="page"] { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
   .mais-menu a:focus-visible { outline-offset: -3px; }
+  /* Floating toolbar (design-long-forms.md): a page with its own actions hides the destinations */
+  .pub:has(.pub-main .p-sticky) .app-bnav { display: none; }
+  .pub:has(.pub-main .p-sticky) .pub-foot { padding-bottom: calc(80px + 16px); }
+  body:has(.pub-main .p-sticky) .snack:not(.snack--demo) { bottom: calc(80px + 8px); }
+  .pub-main:has(.p-sticky) { padding-bottom: 96px; }
+  .pub-main:has(.p-sticky) :is(input, textarea, select, button, a) { scroll-margin-bottom: 96px; }
+  .pub-main .proj-side .p-sticky, .pub-main .sf .p-sticky { position: fixed; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 35; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: fit-content; max-width: calc(100% - 32px); margin-inline: auto; padding: 8px; border: 0; border-radius: var(--r-pill); background: var(--pro-surface-2); box-shadow: var(--pro-shadow-float); }
+  .pub-main .p-sticky--col { flex-direction: row; align-items: center; }
+  .pub-main .p-sticky .btn { flex: 0 1 auto; }
 }
 @media (max-width: 720px) {
   .wrap { padding: 0 16px; }
@@ -680,24 +690,16 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
   .a-top { display: none; }
   .pub-main { padding: 24px 16px 32px; }
   .ed-head .acts { display: none; }
-  .ed { padding-bottom: 72px; } /* ed-bar */
+  .ed { padding-bottom: 96px; } /* ed-bar */
+  .ed :is(input, textarea, select, button, a) { scroll-margin-bottom: 96px; }
   .ed-page .ed-save-inline { display: none; } /* beats .ed-page .actions-row */
-  .ed-bar { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; padding: 8px 16px; background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
-  .ed-bar > .btn { flex: 1; }
+  .ed-bar { position: fixed; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 35; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: fit-content; max-width: calc(100% - 32px); margin-inline: auto; padding: 8px; border: 0; border-radius: var(--r-pill); background: var(--pro-surface-2); box-shadow: var(--pro-shadow-float); }
   .block { grid-template-columns: 1fr; }
   .block-acts { flex-direction: row; justify-content: flex-end; }
   .field-pair { grid-template-columns: 1fr; }
   .pgrid { grid-template-columns: 1fr; }
   .proj-grid { grid-template-columns: 1fr; gap: 20px; }
   .proj-cover { border-radius: var(--r-card); }
-  .proj:has(.p-sticky) { padding-bottom: 80px; }
-  /* One bottom bar: a page with its own actions hides the destinations */
-  .pub:has(.pub-main .p-sticky) .app-bnav { display: none; }
-  .pub:has(.pub-main .p-sticky) .pub-foot { padding-bottom: calc(72px + 16px); }
-  .proj-side .p-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; padding: 8px 16px; background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
-  .pub-main:has(.sf .p-sticky) { padding-bottom: 88px; }
-  .pub-main .sf .p-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; padding: 8px 16px; background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
-  .pub-main .sf .p-sticky--col { flex-direction: row; }
   .scrim .dialog--full { max-width: none; width: 100%; height: 100%; max-height: none; border-radius: 0; }
   .scrim:has(.dialog--full) { padding: 0; }
 }

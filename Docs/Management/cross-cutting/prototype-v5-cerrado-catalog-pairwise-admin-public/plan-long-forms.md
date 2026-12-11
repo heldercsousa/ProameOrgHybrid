@@ -13,10 +13,10 @@ Serve `Docs/Benchmark/prototype` with `python -m http.server 8765 --bind 127.0.0
 - [ ] `identity/catalog.html`: add a section-list specimen (rows with title, summary, missing status) and a floating-toolbar specimen ("Cancelar · Salvar"), in light and dark, using existing tokens only.
 
 ## Task 3 — Toolbar style and public split (sonnet, medium)
-- [ ] `V/index.html`: floating toolbar style for `.ed-bar` (≤720) and `.p-sticky` (≤1000); hide `.app-bnav` ≤1000 when `.pub-main .p-sticky` exists (move the public fixed and nav-hiding rules from the 720 block to the 1000 block); drop `left:0; right:0` on both bars and `flex:1` on their buttons; padding and `scroll-margin-bottom`.
-- [ ] `V/js/pages/colaborar.js`: primary page and `#/colaborar/oferta/:tipo`, leave guard ("typed" as defined in the spec).
-- [ ] `V/js/pages/contato.js`: public primary page and `#/contato/mensagem`, leave guard.
-- [ ] Checks: `long-forms-checks.js` (new), update `pair4`, `round2`, `pair1`, `pair2`, `pair6`.
+- [x] `V/index.html`: floating toolbar style for `.ed-bar` (≤720) and `.p-sticky` (≤1000); hide `.app-bnav` ≤1000 when `.pub-main .p-sticky` exists (move the public fixed and nav-hiding rules from the 720 block to the 1000 block); drop `left:0; right:0` on both bars and `flex:1` on their buttons; padding and `scroll-margin-bottom`.
+- [x] `V/js/pages/colaborar.js`: primary page and `#/colaborar/oferta/:tipo`, leave guard ("typed" as defined in the spec).
+- [x] `V/js/pages/contato.js`: public primary page and `#/contato/mensagem`, leave guard.
+- [x] Checks: `long-forms-checks.js` (new), update `pair4`, `round2`, `pair1`, `pair2`, `pair6`.
 
 ## Task 4 — Admin sections: Colaborar page and pages; short editors (sonnet, medium)
 Spec sections "Admin section list", "Página Colaborar", "Pages", "Short editors". Section pages: own-part save, inline buttons when wide and toolbar on phone, unknown key → overview, section routes registered before `:id` routes.

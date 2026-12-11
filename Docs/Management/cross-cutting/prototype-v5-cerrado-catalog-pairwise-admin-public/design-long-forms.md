@@ -52,6 +52,8 @@ Admin editors (project, institutional pages, Colaborar page) are too tall, and t
 - After sending, the thank-you view replaces the form on the same route, with no toolbar and with the navigation bar; leaving asks nothing.
 - On the signup flow and the open project page, the existing `.p-sticky` takes the same style.
 
+> **Spec updated [2026-12-11]:** when the help-type question is off (no types to list), `#/colaborar` shows one button "Fazer uma oferta" to `#/colaborar/oferta/livre`. <!-- impl decision: the form must stay reachable without type links -->
+
 ## Admin section list
 - Overview: one row per section — title, short summary, and what is missing when something is. The whole row is a link. MudBlazor mapping: `MudList` with `MudListItem Href`; toolbar: own-styled `MudPaper` + `MudToolBar` (no `MudStepper`).
 - A section page: back link, h1, its fields, "Cancelar" and "Salvar" (inline when wide, toolbar on phone).

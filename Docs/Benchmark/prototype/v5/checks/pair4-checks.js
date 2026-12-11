@@ -439,7 +439,8 @@ async (page) => {
       const eq = window.__h.eqFactory(failures);
       try {
         const s = await import('/v5/js/store.js');
-        const go = async (h) => { location.hash = '#/x'; await wait(80); location.hash = h; await wait(300); };
+        const { go: nav } = await import('/v5/js/router.js'); // skips the "Sair sem enviar?" guard
+        const go = async (h) => { nav('#/x'); await wait(80); nav(h); await wait(300); };
         const tiles = () => [...document.querySelectorAll('main .tile')];
         const tile = (id) => document.querySelector(`main .tile[data-tid="${id}"]`);
         const errs = () => [...document.querySelectorAll('main .err')].map(txt);
@@ -448,6 +449,7 @@ async (page) => {
         await go('#/colaborar');
         eq('h1', txt(document.querySelector('main h1')), 'Como posso colaborar');
         eq('intro', txt(document.querySelector('main .colab-intro')), 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
+        await go('#/colaborar/oferta/x');
         eq('tiles', tiles().length, 7);
         eq('none pressed', tiles().every((t) => t.getAttribute('aria-pressed') === 'false'), true);
         eq('pix hidden', pix()?.hidden, true);
@@ -471,7 +473,7 @@ async (page) => {
 
         // all errors at once, focus to first
         const pg = s.getColaborarPage();
-        await go('#/colaborar');
+        await go('#/colaborar/oferta/x');
         btn('Enviar oferta')?.click(); await wait(100);
         eq('all errs', errs(), ['Escolha um tipo de ajuda.', 'Escreva seu nome.', 'Escreva um telefone com DDD.', 'Para enviar, aceite o termo.']);
         eq('summary', !!document.querySelector('main [role=alert]'), true);
@@ -522,6 +524,8 @@ async (page) => {
         s.saveColaborarPage({ ...pg, intro: 'Ajude o PROAME.', pix: '  ', types: pg.types.map((t) => (t.id === 'formacao' ? { ...t, shown: false } : t)) });
         await go('#/colaborar');
         eq('intro edited', txt(document.querySelector('main .colab-intro')), 'Ajude o PROAME.');
+        eq('6 links', tiles().length, 6);
+        await go('#/colaborar/oferta/x');
         eq('6 tiles', tiles().length, 6);
         eq('formacao gone', !!tile('formacao'), false);
         tile('dinheiro').click(); await wait(50);
@@ -529,7 +533,7 @@ async (page) => {
 
         // escaping
         s.saveColaborarPage(pg);
-        await go('#/colaborar');
+        await go('#/colaborar/oferta/x');
         tile('servico').click();
         setVal('#c-name', '<img src=x onerror="window.__xss=1"> Ana');
         setVal('#c-phone', '61999990000');

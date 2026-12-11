@@ -171,3 +171,24 @@ Asked by Helder. Spec: `design.md`, question card.
 ### Changed old assertions (spec changes behaviour)
 - Question types 14 → 13; "Prontas" tiles 7 → 6; the age card is now added with the "Data" tile.
 - Questions saved earlier as `birthdate` in a browser still open and validate.
+
+## Task: Long forms, Task 3 — floating toolbar and split Colaborar/Contato pages (2026-12-11)
+
+**Plan:** `plan-long-forms.md`, Task 3. Spec: `design-long-forms.md`.
+**Status:** To Review
+
+### Changed files:
+- `Docs/Benchmark/prototype/v5/index.html`
+- `Docs/Benchmark/prototype/v5/js/pages/colaborar.js`, `contato.js`
+- `Docs/Benchmark/prototype/v5/checks/long-forms-checks.js` (new), `pair4-checks.js`, `pair6-checks.js`, `round2-checks.js`
+- `design-long-forms.md` (one spec note), `Proame.sln`
+
+### Verification
+- long-forms (`lf-colab`, `lf-contato`, `lf-bar`): 3 sections, no failures. pair1, pair2, pair4, pair6, round2: 31 sections, no failures.
+- Screenshot of the offer form at 390 px checked.
+
+### Changed old assertions (spec changes behaviour)
+- Offer and message form assertions moved to `#/colaborar/oferta/:tipo` and `#/contato/mensagem`; `r2-masks` empties the phone before leaving the offer form (new leave guard).
+
+### Noticed, not fixed
+- `contato.js`: a consent-only error focuses `#m-consent`, but the checkbox id is `m-agree`.

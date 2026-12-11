@@ -265,6 +265,7 @@ async (page) => {
         await go('#/contato');
         eq('h1', txt($('main h1')), 'Contato');
         eq('data', $$('main .contact-data li').map((li) => li.dataset.k), ['address', 'phone', 'email', 'instagram', 'youtube']);
+        await go('#/contato/mensagem');
         eq('labels', $$('main form .field label, main .sf .field label').map(txt), ['Nome', 'E-mail (opcional)', 'Telefone (opcional)', 'Mensagem']);
         eq('phone hint', txt($('#m-phone-help')), 'Número de fora do Brasil? Comece com +');
         eq('consent', [!!$('#m-agree'), txt($('#m-agree')?.closest('label')).includes('versão 2026-11')], [true, true]);
@@ -335,6 +336,7 @@ async (page) => {
         await go('#/contato');
         eq('intro shown', txt($('main .colab-intro')), 'Fale com a equipe.');
         eq('empty hidden', $$('main .contact-data li').map((li) => li.dataset.k), ['address', 'phone', 'email']);
+        await go('#/contato/mensagem');
         eq('fields hidden', [!!$('#m-phone'), !!$('#m-email'), !!$('#m-agree')], [false, false, true]);
 
         // escaping
@@ -360,7 +362,7 @@ async (page) => {
       const shown = (n) => !!n && n.getClientRects().length > 0;
       try {
         const s = await import('/v5/js/store.js');
-        await go('#/colaborar');
+        await go('#/colaborar/oferta/x');
         eq('choices', tiles().length, 7);
         eq('single column', new Set(tiles().map((t) => Math.round(t.getBoundingClientRect().left))).size, 1);
         eq('compact', tiles().every((t) => { const h = t.getBoundingClientRect().height; return h >= 48 && h <= 80; }), true);
@@ -400,7 +402,7 @@ async (page) => {
         eq('saved types', cfg.types.slice(-2).map((t) => t.id), ['tipo-1', 'outro']);
 
         // public with hidden fields, nothing chosen
-        await go('#/colaborar');
+        await go('#/colaborar/oferta/x');
         eq('hidden fields', [!!$('#c-name'), !!$('#c-phone'), !!$('#c-email'), !!$('#c-note')], [false, false, false, true]);
         const n = s.getOffers().length;
         $('#c-consent').click(); btn('Enviar oferta')?.click(); await wait(150);
@@ -413,7 +415,7 @@ async (page) => {
 
         // outro can be hidden
         s.saveColaborarPage({ ...cfg, types: cfg.types.map((t) => (t.id === 'outro' ? { ...t, shown: false } : t)) });
-        await go('#/colaborar');
+        await go('#/colaborar/oferta/x');
         eq('outro hidden', !!tile('outro'), false);
         s.resetToSeed();
 
@@ -434,7 +436,7 @@ async (page) => {
     };
     await page.setViewportSize({ width: 1280, height: 800 });
     const visit = async (h) => { await page.evaluate((x) => { location.hash = '#/x'; setTimeout(() => { location.hash = x; }, 40); }, h); await page.waitForTimeout(300); };
-    await visit('#/colaborar');
+    await visit('#/colaborar/oferta/x');
     const tel = page.locator('#c-phone');
     const val = () => tel.evaluate((i) => [i.value, i.selectionStart]);
     const caret = (n) => tel.evaluate((i, p) => { i.focus(); i.setSelectionRange(p, p); }, n);
@@ -472,6 +474,7 @@ async (page) => {
       await page.keyboard.type('+');
       eq('turn into plus', (await val())[0].startsWith('+'), true);
       eq('turn into plus keeps digits', (await val())[0].replace(/\D/g, ''), '61999');
+      await clear(); // an untouched offer form leaves without the "Sair sem enviar?" dialog
 
       await visit('#/projetos/futsal/inscricao');
       const next = async () => { await page.locator('main button:visible', { hasText: /^(Começar|Continuar|Próxima|Pular)$/ }).first().click(); await page.waitForTimeout(250); };
