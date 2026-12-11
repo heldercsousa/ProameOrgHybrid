@@ -1,8 +1,9 @@
-// Public Momentos (Momentos.razor): the second tab of the Projetos page. Upcoming first, then past.
+// Public Momentos (Momentos.razor): the full list behind "O que temos". Upcoming first, then past.
 import { addRoute } from '../router.js';
 import { getMoments, getProjects, onChange, today } from '../store.js';
 import { sortMoments } from '../moments.js';
-import { subtabs, momentList } from './moment-card.js';
+import { icon } from '../ui.js';
+import { momentList } from './moment-card.js';
 
 let mounted = null;
 
@@ -14,9 +15,13 @@ function el(tag, cls, text) {
 }
 
 function draw() {
-  const h1 = el('h1', 't-h1', 'O que temos');
+  const back = el('a', 'back-link');
+  back.href = '#/projetos';
+  back.innerHTML = icon('back');
+  back.append('O que temos');
+  const h1 = el('h1', 't-h1', 'Momentos');
   h1.tabIndex = -1;
-  mounted.replaceChildren(h1, el('p', 'muted', 'O que já aconteceu e o que vem por aí no PROAME.'), subtabs('#/momentos'));
+  mounted.replaceChildren(back, h1, el('p', 'muted', 'O que já aconteceu e o que vem por aí no PROAME.'));
   const list = sortMoments(getMoments().filter((m) => m.published), today());
   if (!list.length) {
     const empty = el('div', 'empty');

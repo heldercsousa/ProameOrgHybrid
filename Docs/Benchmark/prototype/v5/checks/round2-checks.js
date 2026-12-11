@@ -770,12 +770,22 @@ async (page) => {
         eq('home sample', s.getPage('inicio').blocks.filter((b) => b.type === 'momentos').length, 1);
 
         // public
-        const subtabs = () => $$('main .subtabs a').map((a) => [txt(a), a.getAttribute('href'), a.getAttribute('aria-current')]);
         await go('#/projetos');
-        eq('tabs on projetos', subtabs(), [['Projetos', '#/projetos', 'page'], ['Momentos', '#/momentos', null]]);
-        eq('tab height', $$('main .subtabs a').every((a) => a.getBoundingClientRect().height >= 48), true);
+        const pub = m.sortMoments(seed.filter((x) => x.published), s.today()).map((x) => x.title);
+        eq('no tabs', $$('main .subtabs').length, 0);
+        eq('preview is first three', $$('main .list-moments .moment-t').map(txt), pub.slice(0, 3));
+        const order = $$('main .pgrid, main .list-moments, main #ja-realizados').map((n) => n.id || n.className);
+        eq('section order', order, ['pgrid', 'list-moments', 'ja-realizados']);
+        const jumps = $$('main .jump');
+        eq('links', jumps.map((a) => [a.firstChild.textContent, a.getAttribute('href')]), [['Ver momentos', '#/projetos'], ['Ver todos os momentos', '#/momentos']]);
+        eq('link height', jumps.every((a) => a.getBoundingClientRect().height >= 48), true);
+        window.scrollTo(0, 0); jumps[0].click(); await wait(2000);
+        const head = $('#momentos-h');
+        eq('jump focuses heading', [location.hash, document.activeElement === head], ['#/projetos', true]);
+        const top = head.getBoundingClientRect().top;
+        eq('heading clear of top bar', [top >= ($('header')?.getBoundingClientRect().bottom ?? 0), top < innerHeight], [true, true]);
         await go('#/momentos');
-        eq('tabs on momentos', subtabs(), [['Projetos', '#/projetos', null], ['Momentos', '#/momentos', 'page']]);
+        eq('back link', [txt($('main .back-link')), $('main .back-link')?.getAttribute('href'), txt($('main h1'))], ['O que temos', '#/projetos', 'Momentos']);
         eq('menu keeps Projetos', $$('header a[aria-current="page"], nav a[aria-current="page"]').filter((a) => !a.closest('main')).map((a) => a.getAttribute('href')).every((h) => h === '#/projetos'), true);
         eq('menu has current', $$('a[aria-current="page"]').some((a) => !a.closest('main') && a.getAttribute('href') === '#/projetos'), true);
         const cards = () => $$('main .moment');
@@ -797,6 +807,8 @@ async (page) => {
         eq('draft hidden', titles().includes(withProject.title), false);
         s.getMoments().forEach((x) => s.saveMoment({ ...x, published: false })); await go('#/momentos');
         eq('empty', [cards().length, txt($('main .empty .t-h3'))], [0, 'Nenhum momento publicado ainda']);
+        await go('#/projetos');
+        eq('preview hidden when none', $$('main .jump, main .list-moments').length, 0);
         await go('#/');
         eq('block hidden when none', [cards().length, $$('main h2').map(txt).includes('Momentos')], [0, false]);
         s.resetToSeed();

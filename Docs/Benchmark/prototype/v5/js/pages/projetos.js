@@ -1,5 +1,5 @@
 // Public Projetos list (Projetos.razor) and project page (Projeto.razor), static SSR.
-// The list shows published, not-ended projects as cards with a type filter, then "Já realizados".
+// The list shows published, not-ended projects as cards with a type filter, then Momentos, then "Já realizados".
 // The project page shows cover, facts, vacancy meter, gallery and the sign-up call to action.
 import { addRoute } from '../router.js';
 import { getMoments, getProjects, onChange, signupCount, today } from '../store.js';
@@ -7,7 +7,7 @@ import { projectState, publicChip, remainingVacancies } from '../projects.js';
 import { formatFullDate } from '../format.js';
 import { icon } from '../ui.js';
 import { sortMoments } from '../moments.js';
-import { subtabs, momentList } from './moment-card.js';
+import { momentList } from './moment-card.js';
 
 let mounted = null;
 let currentId = null; // null = list page
@@ -63,6 +63,33 @@ function card(p, state, count) {
   return li;
 }
 
+/** Up to 3 published moments, and the link under the intro that jumps to them. Null when there is none. */
+function momentsPreview() {
+  const list = sortMoments(getMoments().filter((m) => m.published), today()).slice(0, 3);
+  if (!list.length) return null;
+  // <!-- MudText Typo.h2 + MudGrid of MomentCard + MudLink -->
+  const section = el('section', 'list-moments');
+  const h2 = el('h2', 't-h2', 'Momentos');
+  h2.id = 'momentos-h';
+  h2.tabIndex = -1;
+  section.setAttribute('aria-labelledby', h2.id);
+  const all = el('a', 'jump', 'Ver todos os momentos');
+  all.href = '#/momentos';
+  all.insertAdjacentHTML('beforeend', '<span aria-hidden="true">→</span>');
+  section.append(h2, momentList(list, getProjects(), { lvl: 3, compact: true }), all);
+
+  const jump = el('a', 'jump', 'Ver momentos');
+  jump.href = '#/projetos'; // the hash routes pages, so the scroll is done here
+  jump.insertAdjacentHTML('beforeend', '<span aria-hidden="true">↓</span>');
+  jump.addEventListener('click', (e) => {
+    e.preventDefault();
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    h2.focus({ preventScroll: true });
+    h2.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  });
+  return { section, jump };
+}
+
 function drawList(main) {
   const now = today();
   const items = getProjects().filter((p) => p.status === 'published')
@@ -73,7 +100,9 @@ function drawList(main) {
   const h1 = el('h1', 't-h1', 'O que temos');
   h1.tabIndex = -1;
   const intro = el('p', 'muted', 'Cursos, esportes e oficinas gratuitos do PROAME. Escolha um projeto para ver os detalhes e se inscrever.');
-  main.replaceChildren(h1, intro, subtabs('#/projetos'));
+  const moments = momentsPreview();
+  main.replaceChildren(h1, intro);
+  if (moments) main.append(moments.jump);
 
   if (!live.length) {
     const empty = el('div', 'empty');
@@ -106,6 +135,8 @@ function drawList(main) {
     main.append(bar, list);
     apply();
   }
+
+  if (moments) main.append(moments.section);
 
   if (past.length) {
     // <!-- MudText Typo.h2 + MudList: one MudListItem Href per past project -->

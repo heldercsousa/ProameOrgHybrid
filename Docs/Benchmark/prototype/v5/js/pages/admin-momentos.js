@@ -65,7 +65,7 @@ function draw() {
   const head = el('div');
   const h1 = el('h1', 't-h1', 'Momentos');
   h1.tabIndex = -1;
-  head.append(h1, el('p', 'muted', 'Fotos e notícias das atividades, na aba Momentos de O que temos.'));
+  head.append(h1, el('p', 'muted', 'Fotos e notícias das atividades, na seção Momentos de O que temos.'));
   top.append(head, list.length ? addLink() : '');
   if (!list.length) {
     const empty = el('div', 'empty');

@@ -318,6 +318,10 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .row-link .txt { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .row-link .ttl { font-weight: 700; }
 .row-link .ico-end { color: var(--mud-palette-text-secondary); }
+.jump { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 48px; font-weight: 700; }
+.moment { overflow: hidden; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
+.moment-img { aspect-ratio: 4 / 3; }
+.moment-b { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; }
 /* content pages (Quem somos / O que realizamos) */
 .pg-img { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .pg-img .ph, .pg-img img { width: 100%; border-radius: var(--r-card); }
@@ -960,6 +964,34 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <figcaption><strong>Quem somos / O que realizamos</strong>Páginas montadas em blocos pelo admin: título, texto, imagem com legenda, lista de itens e botão. Uma lista sem título antes usa h2 nos itens; depois de um título, h3.</figcaption>
       </figure>
 
+      <!-- Projects list with the Momentos section -->
+      <figure class="screen-fig">
+        <div class="phone">
+          <div class="p-bar"><img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME"></div>
+          <div class="p-body">
+            <p class="t-h1" style="font-size:2.25rem;margin:0">O que temos</p>
+            <p>Cursos, esportes e oficinas gratuitos do PROAME.</p>
+            <!-- MudLink: scrolls to the section and focuses its heading -->
+            <a class="jump" href="#telas">Ver momentos <span aria-hidden="true">↓</span></a>
+            <ul class="rows">
+              <li><a class="row-link" href="#telas"><span class="ph ph--a thumb" aria-hidden="true"></span><span class="txt"><span class="ttl">Balé infantil</span><span class="chip chip--open" style="align-self:flex-start"><svg class="ico"><use href="#i-check-c"/></svg>Inscrições abertas</span></span><svg class="ico ico-end"><use href="#i-chev"/></svg></a></li>
+            </ul>
+            <p class="t-h2" style="margin:8px 0 0">Momentos</p>
+            <!-- MudCard Elevation=0: MudCardMedia + MudChip + MudText -->
+            <div class="moment">
+              <div class="ph ph--c moment-img" role="img" aria-label="Foto da mostra de dança"></div>
+              <div class="moment-b">
+                <span class="chip chip--ok">Vai acontecer</span>
+                <p class="t-h3" style="margin:0">Mostra de dança</p>
+              </div>
+            </div>
+            <a class="jump" href="#telas">Ver todos os momentos <span aria-hidden="true">→</span></a>
+            <p class="t-h2" style="margin:8px 0 0">Já realizados</p>
+          </div>
+        </div>
+        <figcaption><strong>O que temos</strong>Projetos primeiro, depois três momentos, depois o que já foi realizado. Um link com seta no topo leva até Momentos; sem momento publicado, o link e a seção não aparecem.</figcaption>
+      </figure>
+
       <!-- Project -->
       <figure class="screen-fig">
         <div class="phone">
@@ -1205,7 +1237,6 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
                 <button class="tile" type="button"><svg class="ico"><use href="#i-person"/></svg>Nome completo</button>
                 <button class="tile" type="button"><svg class="ico"><use href="#i-info"/></svg>Telefone</button>
                 <button class="tile" type="button"><svg class="ico"><use href="#i-text"/></svg>E-mail</button>
-                <button class="tile" type="button"><svg class="ico"><use href="#i-cal"/></svg>Data de nascimento</button>
               </div>
               <span class="t-small muted">Do seu jeito</span>
               <div class="grid2">

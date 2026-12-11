@@ -474,9 +474,8 @@ main:focus { outline: none; }
 .filters button[aria-pressed="true"] { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); border-color: transparent; }
 .filters button[aria-pressed="true"] .ico { display: inline-block; }
 /* ---------- momentos ---------- */
-.subtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--mud-palette-lines-default); }
-.subtabs a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; font-weight: 700; text-decoration: none; color: var(--mud-palette-text-secondary); border-bottom: 3px solid transparent; margin-bottom: -1px; }
-.subtabs a[aria-current="page"] { color: var(--mud-palette-text-primary); border-bottom-color: var(--mud-palette-primary); }
+.jump { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; min-height: 48px; font-weight: 700; }
+.list-moments { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .moments { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; align-items: start; }
 .moment { display: flex; flex-direction: column; overflow: hidden; border-radius: var(--r-card); background: var(--mud-palette-background-gray); min-width: 0; }
 .moment-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
@@ -488,7 +487,7 @@ main:focus { outline: none; }
 .moment-links { display: flex; flex-wrap: wrap; column-gap: 16px; }
 .moment-links a, .pg-moments > a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 700; }
 .pg-moments, .proj-moments { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.pg-moments .moments, .proj-moments .moments { width: 100%; }
+.pg-moments .moments, .proj-moments .moments, .list-moments .moments { width: 100%; }
 /* ---------- admin documentos: category list ---------- */
 .cats { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
 .cat-list { list-style: none; margin: 0; padding: 0; }
