@@ -30,3 +30,18 @@ Let stakeholders compare colour sets in the live prototype: a gray-background va
 - AC2: the cinza set passes the strict contrast rules of `design.md §7` in light and dark.
 - AC3: the choice survives reload; the URL parameter wins over the saved choice.
 - AC4: the existing check sections still pass.
+
+## Trial sets (added 2026-12-12, not decided)
+Two more sets, to compare where green sits under the 60-30-10 heuristic. Same mechanism and acceptance criteria as above; `cerrado` stays unchanged and default.
+
+| Set | Idea | Main action |
+|-----|------|-------------|
+| `coral` — "Creme e Coral" | cream page, green as the structural colour | coral |
+| `sobrio` — "Grafite e Esmeralda" | neutral page and hero, green only on actions and links | emerald |
+
+Both also make table row buttons quiet (no tonal fill). They add prototype-only tokens (`--pro-cta*`, `--pro-hero*`); their MudTheme mapping is decided only if a set is chosen.
+
+### How to test
+- Open `v5/index.html?tema=coral` or `?tema=sobrio`, or use the palette button. `identity/catalog.html` takes the same parameter.
+- Compare with `?tema=cerrado` on Home, Quem somos, Colaborar and admin Inscrições, in light and dark, on a phone and a wide screen.
+- Judge: is the main action found first on each screen; do status chips and the selected menu item still read as different from buttons.

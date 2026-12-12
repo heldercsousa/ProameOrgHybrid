@@ -118,10 +118,12 @@ const SET_KEY = 'proame-v5-set';
 const SETS = [
   ['cerrado', 'Cerrado (atual)', 'Fundo branco no claro e verde profundo no escuro.'],
   ['cinza', 'Cerrado Cinza', 'Fundo cinza claro ou grafite, com o verde nos botões e destaques.'],
+  ['coral', 'Creme e Coral', 'Fundo creme, verde na estrutura e coral só na ação principal.'],
+  ['sobrio', 'Grafite e Esmeralda', 'Base neutra, com o verde só na ação e nos links.'],
 ];
 
 function applySet(set) {
-  if (set === 'cinza') document.documentElement.setAttribute('data-set', set);
+  if (set !== 'cerrado') document.documentElement.setAttribute('data-set', set);
   else document.documentElement.removeAttribute('data-set');
   try { localStorage.setItem(SET_KEY, set); } catch { /* storage blocked: applies until reload */ }
   const url = new URL(location.href); // a leftover ?tema= would override the new choice on reload
