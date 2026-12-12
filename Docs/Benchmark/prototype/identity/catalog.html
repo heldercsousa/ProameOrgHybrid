@@ -15,6 +15,10 @@
     try { t = localStorage.getItem('proame-catalog2-theme'); } catch (e) { t = null; }
     if (t !== 'light' && t !== 'dark') { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
     document.documentElement.setAttribute('data-theme', t);
+    var q = new URLSearchParams(location.search).get('tema');
+    var set = q;
+    try { if (set !== 'cinza' && set !== 'cerrado') { set = localStorage.getItem('proame-catalog2-set'); } } catch (e) { set = null; }
+    if (set === 'cinza') { document.documentElement.setAttribute('data-set', 'cinza'); }
   })();
 </script>
 <style>
@@ -58,7 +62,7 @@
 
   --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --r-input: 12px; --r-card: 20px; --r-sheet: 32px; --r-pill: 999px;
+  --r-sm: 4px; --r-input: 12px; --r-card: 20px; --r-sheet: 32px; --r-pill: 999px;
   --ease: cubic-bezier(.2, 0, 0, 1); --dur: 200ms;
   color-scheme: light;
 }
@@ -185,10 +189,10 @@ code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-siz
 
 /* ---------- components ---------- */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: var(--r-pill); border: 1px solid transparent; font-weight: 700; font-size: 1rem; line-height: 1.2; text-decoration: none; cursor: pointer; background: transparent; color: var(--mud-palette-primary); transition: background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-.btn:hover { background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 9%, transparent)); }
+.btn:hover { background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent)); }
+.btn:focus-visible, .btn:active { background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 10%, transparent)); }
 .btn--filled { background-color: var(--mud-palette-primary); color: var(--mud-palette-primary-text); }
 .btn--tonal { background-color: var(--pro-tonal); color: var(--mud-palette-primary); }
-[data-theme="light"] .btn--tonal { color: var(--mud-palette-primary); }
 .btn--outlined { border-color: var(--mud-palette-lines-inputs); }
 .btn--text { padding: 0 14px; }
 .btn--danger { background-color: var(--mud-palette-error); color: var(--mud-palette-error-text); }
@@ -279,12 +283,15 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 
 /* bottom navigation (custom, governed) */
-.bnav { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); padding: 6px 4px 10px; }
+.bnav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); padding: 6px 4px 10px; }
 .bnav button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 4px 2px; border: 0; background: transparent; cursor: pointer; font-size: .8125rem; font-weight: 700; color: var(--mud-palette-text-secondary); border-radius: 16px; }
 .bnav .pill { display: grid; place-content: center; width: 60px; height: 32px; border-radius: var(--r-pill); }
-.bnav [aria-current="page"] { color: var(--mud-palette-text-primary); }
-.bnav [aria-current="page"] .pill { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.bnav [aria-current] { color: var(--mud-palette-text-primary); }
+.bnav [aria-current] .pill { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
 .bnav-float { box-shadow: var(--pro-shadow-float); border-radius: var(--r-card); border: 0; }
+/* Five destinations: 12px labels and a pill that shrinks, so the bar fits 360px. */
+.bnav:has(> :nth-child(5)) > * { font-size: .75rem; }
+.bnav:has(> :nth-child(5)) .pill { width: min(60px, 100%); }
 
 /* photo placeholders (illustrated, brand constants) */
 .ph { border-radius: var(--r-card); aspect-ratio: 16 / 10; width: 100%; }
@@ -463,6 +470,58 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
 .foot { padding: 40px 0 56px; border-top: 1px solid var(--mud-palette-lines-default); font-size: .9375rem; color: var(--mud-palette-text-secondary); }
 
+/* ---------- patterns added from the v5 prototype ---------- */
+.mais-demo { position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.mais-demo .bnav { width: 100%; }
+.mais-menu { display: flex; flex-direction: column; min-width: 220px; padding: 8px 0; border-radius: var(--r-card); background: var(--pro-surface-2); border: 1px solid var(--mud-palette-lines-default); box-shadow: var(--pro-shadow-float); }
+.mais-menu[hidden] { display: none; }
+.mais-menu a { display: flex; align-items: center; min-height: 48px; padding: 0 20px; font-weight: 700; color: var(--mud-palette-text-primary); text-decoration: none; }
+.mais-menu a:hover { background: var(--pro-tonal); }
+.drawer-stage { position: relative; width: 100%; max-width: 420px; height: 620px; overflow: hidden; border-radius: var(--r-card); border: 1px solid var(--mud-palette-lines-default); }
+.drawer-stage .drawer-scrim { position: absolute; inset: 0; background: var(--pro-scrim); }
+.drawer-stage .side { display: flex; position: absolute; top: 0; bottom: 0; left: 0; width: min(300px, 86%); height: auto; overflow-y: auto; border-radius: 0 var(--r-card) var(--r-card) 0; }
+.drawer-close { align-self: flex-end; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters button { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-pill); background: transparent; color: var(--mud-palette-text-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.filters button .ico { display: none; width: 18px; height: 18px; }
+.filters button[aria-pressed="true"] { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); border-color: transparent; }
+.filters button[aria-pressed="true"] .ico { display: block; }
+.filters .n { font-weight: 400; }
+.cat-list { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 640px; }
+.cat-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
+.cat-txt { flex: 1 1 100px; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.moments-demo { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; align-items: start; }
+.moments-demo .moment { display: flex; flex-direction: column; min-width: 0; }
+.moments-demo .moment-img { border-radius: 0; }
+.moment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.moment-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+.moment-more .ph { aspect-ratio: 1; border-radius: 12px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 16px; width: 100%; }
+.gallery .ph { aspect-ratio: 4 / 3; }
+.copy-list { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 520px; border: 0; margin: 0; padding: 0; }
+.copy-opt { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 12px; border-radius: var(--r-input); cursor: pointer; }
+.copy-opt:has(input:checked) { background: var(--pro-tonal); }
+.copy-opt input { width: 20px; height: 20px; accent-color: var(--mud-palette-primary); }
+.copy-opt span span { display: block; font-size: .9375rem; }
+.set-pick { border: 0; margin: 0; padding: 0; }
+.set-opt { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 8px 0; cursor: pointer; }
+.set-opt:has(input:focus-visible), .copy-opt:has(input:focus-visible) { outline: 3px solid var(--pro-focus); outline-offset: 2px; border-radius: var(--r-sm); }
+.set-opt input { width: 24px; height: 24px; accent-color: var(--mud-palette-primary); }
+.set-opt span span { display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
+.auth-card { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px; padding: 28px 24px; border-radius: var(--r-card); background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); }
+.auth-card > .btn--filled { width: 100%; }
+.auth-card .btn--text { align-self: center; }
+
+/* ---------- colour set "Cerrado Cinza" (colour decision still open) ---------- */
+[data-set="cinza"][data-theme="light"] { --mud-palette-background: #F0F1EE; --mud-palette-lines-default: #D3D7CF; --pro-accent-fill: #EEF5E0; }
+[data-set="cinza"][data-theme="dark"] { --mud-palette-background: #121312; --mud-palette-background-gray: #1D1F1D; --mud-palette-surface: #1D1F1D; --pro-surface-2: #272A27; --mud-palette-text-primary: #ECEEEA; --mud-palette-text-secondary: #BCC1B9; --mud-palette-text-disabled: #989E95; --mud-palette-lines-default: #3D423C; --mud-palette-lines-inputs: #8D938A; --pro-track: #3D423C; --pro-accent-fill: #22301F; }
+[data-set="cinza"] :is(.tasks, .empty, .qcard:not(.qcard--open), .photo-card, .list-item, .panel, .pcard-a, .proj-side, .moment) { background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); }
+[data-set="cinza"] .side { background: var(--mud-palette-surface); border-right: 1px solid var(--mud-palette-lines-default); }
+[data-set="cinza"] .pub-foot { background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
+[data-set="cinza"] :is(.note:not(.note--ok):not(.note--warn):not(.note--err), .proj-side .note, .mission) { background: var(--pro-accent-fill); border: 1px solid var(--mud-palette-lines-default); }
+[data-set="cinza"] :is(code, .tasks .dot:not(.dot--warn)) { background: var(--pro-accent-fill); }
+@media (max-width: 960px) { [data-set="cinza"] .tbl tr { background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); } }
+
 /* ---------- responsive ---------- */
 @media (max-width: 960px) {
   .comp { grid-template-columns: 1fr; gap: 16px; }
@@ -564,6 +623,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       <a href="#componentes">Componentes</a>
       <a href="#telas">Telas</a>
       <a href="#admin">Administração</a>
+      <a href="#md3">MD3</a>
     </nav>
     <button class="btn btn--icon btn--outlined theme-btn" type="button" id="themeBtn" aria-pressed="false" aria-label="Tema escuro">
       <svg class="ico" id="themeIco"><use href="#i-moon"/></svg>
@@ -600,7 +660,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Fundo e cartões</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Creme com superfícies quase iguais e borda em tudo</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Branco, faixas verde-folha, grupos separados por espaço</td><td data-k="Por quê">Sem borda obrigatória, a hierarquia vem do espaço e do tamanho, não de caixas.</td></tr>
         <tr><td>Letras</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Fraunces e Source Serif nos títulos, Source Sans no texto</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Bricolage Grotesque nos títulos, Atkinson Hyperlegible Next no texto</td><td data-k="Por quê">Atkinson foi desenhada para baixa visão: I, l e 1 não se confundem. Bricolage dá voz forte sem serifa.</td></tr>
         <tr><td>Forma</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Um raio igual para tudo</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> 12 campos, 20 cartões, 32 faixas e janelas, botões em pílula</td><td data-k="Por quê">O raio passa a dizer o tamanho e a importância da peça.</td></tr>
-        <tr><td>Navegação no celular</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Menu escondido no ícone de três linhas</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Barra inferior: Início, Projetos, Colaborar, Transparência</td><td data-k="Por quê">Os quatro destinos ficam à vista e ao alcance do polegar.</td></tr>
+        <tr><td>Navegação no celular</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Menu escondido no ícone de três linhas</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Barra inferior: Início, Projetos, Colaborar, Transparência e “Mais” (Quem somos, Serviços, Contato)</td><td data-k="Por quê">Os destinos principais ficam à vista e ao alcance do polegar; o resto fica a um toque.</td></tr>
         <tr><td>Início</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Missão primeiro, projetos em grade de cartões iguais</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Inscrições abertas primeiro, um projeto em destaque e os outros em lista</td><td data-k="Por quê">Quem chega quer saber se tem vaga. A missão vem logo depois.</td></tr>
         <tr><td>Projeto</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Dados em uma linha só, separados por pontos</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Uma linha por dado, com ícone, e medidor de vagas</td><td data-k="Por quê">Quando, onde e para quem ficam fáceis de achar. “Restam 8 vagas” é mais claro que um número solto.</td></tr>
         <tr><td>Inscrição</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Orientação de CadÚnico e CRAS, máscaras, erros específicos</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> No celular, uma pergunta por vez, revisão e protocolo no fim</td><td data-k="Por quê">O formulário longo começava a 2.500 px da tela. Uma pergunta por vez cabe na tela e mostra o progresso.</td></tr>
@@ -672,8 +732,24 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       <li>O azul de informação saiu. Avisos neutros usam a cor Folha com ícone.</li>
       <li>Sucesso é a própria Mata (Broto no escuro). Não existe um quarto verde.</li>
       <li>Cor nunca é o único sinal: todo chip de situação tem ícone e texto.</li>
-      <li>Sombra só no que flutua: janela de diálogo, barra inferior, barra de salvar.</li>
+      <li>Sombra só no que flutua: janela de diálogo, painel de opções, menu, aviso rápido, barra inferior, barra de salvar e barra de ações.</li>
     </ul>
+    <h3 class="t-h3 sub">Conjunto “Cerrado Cinza”</h3>
+    <p style="max-width:68ch">Segundo conjunto de cores, para comparação. Mantém Mata, Broto e Ipê e troca só os neutros; cartões ganham borda. A escolha entre os dois continua em aberto. Para ver esta página com ele, use o seletor em <a href="#c-set">Escolha do conjunto de cores</a>.</p>
+    <table class="tbl-doc">
+      <thead><tr><th scope="col">Token que muda</th><th scope="col">Claro</th><th scope="col">Escuro</th></tr></thead>
+      <tbody>
+        <tr><td><code>Background</code></td><td data-k="Claro">#F0F1EE</td><td data-k="Escuro">#121312</td></tr>
+        <tr><td><code>BackgroundGray</code>, <code>Surface</code></td><td data-k="Claro">não muda</td><td data-k="Escuro">#1D1F1D</td></tr>
+        <tr><td><code>--pro-surface-2</code></td><td data-k="Claro">não muda</td><td data-k="Escuro">#272A27</td></tr>
+        <tr><td><code>TextPrimary</code></td><td data-k="Claro">não muda</td><td data-k="Escuro">#ECEEEA</td></tr>
+        <tr><td><code>TextSecondary</code></td><td data-k="Claro">não muda</td><td data-k="Escuro">#BCC1B9</td></tr>
+        <tr><td><code>TextDisabled</code></td><td data-k="Claro">não muda</td><td data-k="Escuro">#989E95</td></tr>
+        <tr><td><code>LinesDefault</code>, <code>--pro-track</code></td><td data-k="Claro">#D3D7CF (só a divisória)</td><td data-k="Escuro">#3D423C</td></tr>
+        <tr><td><code>LinesInputs</code></td><td data-k="Claro">não muda</td><td data-k="Escuro">#8D938A</td></tr>
+        <tr><td><code>--pro-accent-fill</code></td><td data-k="Claro">#EEF5E0</td><td data-k="Escuro">#22301F</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -690,7 +766,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     <div class="spec-row"><div class="spec-meta"><strong>Título 3</strong>Atkinson 700, 20 px. <code>Typography.H3</code></div><div class="t-h3">Quando e onde</div></div>
     <div class="spec-row"><div class="spec-meta"><strong>Texto</strong>Atkinson 400, 17 px, entrelinha 1,55. <code>Typography.Body1</code></div><div class="t-body" style="max-width:62ch">As aulas são gratuitas e acontecem na sede do PROAME. Traga a criança com roupa confortável e uma garrafa de água.</div></div>
     <div class="spec-row"><div class="spec-meta"><strong>Texto menor</strong>Atkinson 400, 15 px. <code>Typography.Body2</code></div><div class="t-small">Publicado em 14 de março de 2026</div></div>
-    <div class="spec-row"><div class="spec-meta"><strong>Legenda</strong>Atkinson 400, 14 px. Menor tamanho permitido. <code>Typography.Caption</code></div><div class="t-caption">PDF, 320 KB</div></div>
+    <div class="spec-row"><div class="spec-meta"><strong>Legenda</strong>Atkinson 400, 14 px. Menor tamanho permitido em texto. Única exceção: o rótulo da barra inferior, com 13 px (12 px quando há cinco destinos na área pública). <code>Typography.Caption</code></div><div class="t-caption">PDF, 320 KB</div></div>
     <div class="spec-row"><div class="spec-meta"><strong>Legibilidade</strong>Formas que não se confundem: I maiúsculo, l minúsculo e 1; O e 0.</div><div class="glyphs" aria-label="Exemplo de letras: I l 1 O 0 rn m">Il1 O0 rn m</div></div>
   </div>
 </section>
@@ -802,7 +878,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       <div class="comp-demo col">
         <div class="note" role="note"><svg class="ico"><use href="#i-info"/></svg><div><strong>Não sabe se tem CadÚnico?</strong>Procure o CRAS mais perto de casa. A inscrição pode ser feita sem ele.</div></div>
         <div class="note note--ok" role="status"><svg class="ico"><use href="#i-check-c"/></svg><div><strong>Edital publicado</strong>Ele já aparece em Transparência.</div></div>
-        <div class="note note--warn"><svg class="ico"><use href="#i-warn"/></svg><div><strong>Arquivo grande</strong>Este PDF tem 6,2 MB. O limite configurado é 5 MB.</div></div>
+        <div class="note note--warn"><svg class="ico"><use href="#i-warn"/></svg><div><strong>Arquivo grande</strong>Este PDF tem 12 MB. O limite configurado é 10 MB.</div></div>
         <div class="note note--err" role="alert"><svg class="ico"><use href="#i-err"/></svg><div><strong>Não foi possível enviar</strong>Verifique a conexão e toque em “Enviar inscrição” de novo. Nada foi perdido.</div></div>
       </div>
     </div>
@@ -842,13 +918,14 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Barra de navegação inferior</h3><p>Só no celular, área pública. Quatro destinos com ícone e nome. Componente próprio, porque o MudBlazor não tem um.</p><code>ProameBottomNav: MudPaper Elevation="8" + MudButton (custom)</code></div>
+      <div class="comp-info"><h3 class="t-h3">Barra de navegação inferior</h3><p>Só no celular, área pública. Quatro destinos com ícone e nome, mais o item “Mais”. Componente próprio, porque o MudBlazor não tem um.</p><code>ProameBottomNav: MudPaper Elevation="8" + MudButton (custom)</code></div>
       <div class="comp-demo col">
         <nav class="bnav bnav-float" aria-label="Exemplo de navegação">
           <button type="button" aria-current="page"><span class="pill"><svg class="ico"><use href="#i-home"/></svg></span>Início</button>
           <button type="button"><span class="pill"><svg class="ico"><use href="#i-apps"/></svg></span>Projetos</button>
           <button type="button"><span class="pill"><svg class="ico"><use href="#i-heart"/></svg></span>Colaborar</button>
           <button type="button"><span class="pill"><svg class="ico"><use href="#i-doc"/></svg></span>Transparência</button>
+          <button type="button"><span class="pill"><svg class="ico"><use href="#i-more"/></svg></span>Mais</button>
         </nav>
       </div>
     </div>
@@ -876,11 +953,11 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- MudAppBar (public, desktop) -->
     <div class="comp" id="c-pubtop">
-      <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os quatro destinos da área pública. Em telas de até 720 px ela some e a barra de navegação inferior assume.</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
+      <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os sete destinos da área pública. Em telas estreitas ela some e a barra de navegação inferior assume (nesta página, até 720 px; no site, até 1000 px, porque os sete nomes não cabem antes disso).</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
       <div class="comp-demo col">
         <header class="pub-top"><div class="in">
           <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
-          <nav class="pub-nav" aria-label="Área pública (exemplo)"><a href="#c-pubtop">Início</a><a href="#c-pubtop">Projetos</a><a href="#c-pubtop">Colaborar</a><a href="#c-pubtop" aria-current="page">Transparência</a></nav>
+          <nav class="pub-nav" aria-label="Área pública (exemplo)"><a href="#c-pubtop">Início</a><a href="#c-pubtop">Quem somos</a><a href="#c-pubtop">Serviços</a><a href="#c-pubtop">Projetos</a><a href="#c-pubtop">Colaborar</a><a href="#c-pubtop" aria-current="page">Transparência</a><a href="#c-pubtop">Contato</a></nav>
         </div></header>
         <span class="help">Com a janela estreita, esta barra fica escondida, como no aplicativo.</span>
       </div>
@@ -917,6 +994,98 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <div class="tbar-stage">
           <div class="field"><label for="tbar-nome">Nome do projeto</label><input class="input" id="tbar-nome" value="Oficina de violão"></div>
           <div class="tbar" role="group" aria-label="Ações do formulário (exemplo)"><button class="btn btn--text" type="button">Cancelar</button><button class="btn btn--filled" type="button">Salvar</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="comp" id="c-mais">
+      <div class="comp-info"><h3 class="t-h3">Menu “Mais”</h3><p>Quinto item da barra inferior. Abre acima dela com os destinos que não couberam. Fecha com Esc, com um toque fora ou ao escolher.</p><code>MudMenu AnchorOrigin="Origin.TopRight" + MudMenuItem Href</code></div>
+      <div class="comp-demo col">
+        <div class="mais-demo">
+          <div class="mais-menu" id="maisDemo"><a href="#c-mais">Quem somos</a><a href="#c-mais">Serviços</a><a href="#c-mais">Contato</a></div>
+          <button class="btn btn--outlined" type="button" id="maisBtn" aria-expanded="true" aria-controls="maisDemo">Mais</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp" id="c-drawer">
+      <div class="comp-info"><h3 class="t-h3">Menu do painel no celular</h3><p>O botão de três linhas abre o menu por cima da tela, com fundo escurecido. O foco fica preso no menu até fechar (botão, Esc ou toque fora).</p><code>MudDrawer Variant="DrawerVariant.Temporary" + MudNavMenu</code></div>
+      <div class="comp-demo col">
+        <div class="drawer-stage"><div class="drawer-scrim"></div>
+          <nav class="side" aria-label="Menu do painel no celular (exemplo)">
+            <button class="btn btn--icon drawer-close" type="button" aria-label="Fechar menu"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+            <a class="nav-i" href="#c-drawer" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-today"/></svg>Hoje</a>
+            <p class="grp">Pessoas</p>
+            <a class="nav-i" href="#c-drawer"><svg class="ico" aria-hidden="true"><use href="#i-inbox"/></svg>Inscrições<span class="badge">3</span></a>
+            <a class="nav-i" href="#c-drawer"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg>Ofertas<span class="badge">1</span></a>
+            <a class="nav-i" href="#c-drawer"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Contato</a>
+            <p class="grp">Conteúdo</p>
+            <a class="nav-i" href="#c-drawer"><svg class="ico" aria-hidden="true"><use href="#i-apps"/></svg>Projetos</a>
+            <a class="nav-i" href="#c-drawer"><svg class="ico" aria-hidden="true"><use href="#i-image"/></svg>Momentos</a>
+            <a class="nav-i" href="#c-drawer"><svg class="ico" aria-hidden="true"><use href="#i-text"/></svg>Páginas</a>
+            <a class="nav-i" href="#c-drawer"><svg class="ico" aria-hidden="true"><use href="#i-doc"/></svg>Documentos</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp" id="c-filters">
+      <div class="comp-info"><h3 class="t-h3">Filtros</h3><p>Uma escolha por vez, com a contagem ao lado. O escolhido ganha cor e um sinal de marcado: a cor nunca é o único aviso.</p><code>MudChipSet T="string" SelectionMode.SingleSelection CheckMark="true"</code></div>
+      <div class="comp-demo col">
+        <div class="filters" role="group" aria-label="Filtrar documentos (exemplo)" data-filters><button type="button" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Todos <span class="n">7</span></button><button type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Editais <span class="n">4</span></button><button type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Prestação de contas <span class="n">2</span></button><button type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Atas <span class="n">1</span></button></div>
+      </div>
+    </div>
+
+    <div class="comp" id="c-cats">
+      <div class="comp-info"><h3 class="t-h3">Categorias de documentos</h3><p>A equipe cria, renomeia e exclui as categorias usadas nos filtros da Transparência.</p><code>MudList + MudIconButton</code></div>
+      <div class="comp-demo col">
+        <ul class="cat-list">
+          <li><span class="cat-txt"><strong>Editais</strong><span class="t-small muted">4 documentos</span></span><button class="btn btn--icon" type="button" aria-label="Renomear categoria Editais"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir categoria Editais"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></li>
+          <li><span class="cat-txt"><strong>Prestação de contas</strong><span class="t-small muted">2 documentos</span></span><button class="btn btn--icon" type="button" aria-label="Renomear categoria Prestação de contas"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir categoria Prestação de contas"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="comp" id="c-moments">
+      <div class="comp-info"><h3 class="t-h3">Momentos</h3><p>Relatos curtos com foto. O cartão mostra data, projeto, texto e, quando há, miniaturas das outras fotos. Na página do projeto as fotos aparecem em galeria.</p><code>MudPaper Elevation="0" + MudImage; MudGrid na galeria</code></div>
+      <div class="comp-demo col">
+        <ul class="moments-demo">
+          <li class="moment"><div class="ph ph--a moment-img" role="img" aria-label="Ilustração: apresentação de balé"></div><div class="moment-b"><div class="moment-meta"><span class="t-small muted">30 de novembro</span><span class="chip chip--soon">Balé infantil</span></div><p>Apresentação de fim de ano na sede.</p><div class="moment-more"><div class="ph ph--b" role="img" aria-label="Ilustração: ensaio"></div><div class="ph ph--c" role="img" aria-label="Ilustração: figurinos"></div><div class="ph ph--d" role="img" aria-label="Ilustração: plateia"></div></div></div></li>
+          <li class="moment"><div class="ph ph--d moment-img" role="img" aria-label="Ilustração: treino de futebol"></div><div class="moment-b"><div class="moment-meta"><span class="t-small muted">22 de novembro</span><span class="chip chip--soon">Futebol de base</span></div><p>Primeiro treino na quadra reformada.</p></div></li>
+        </ul>
+        <div class="gallery"><div class="ph ph--a" role="img" aria-label="Ilustração: foto 1 do projeto"></div><div class="ph ph--b" role="img" aria-label="Ilustração: foto 2 do projeto"></div><div class="ph ph--c" role="img" aria-label="Ilustração: foto 3 do projeto"></div></div>
+      </div>
+    </div>
+
+    <div class="comp" id="c-copy">
+      <div class="comp-info"><h3 class="t-h3">Copiar mensagem pronta</h3><p>A equipe escolhe uma mensagem, copia e cola no aplicativo de conversa. O site não envia nada sozinho.</p><code>MudDialog + MudRadioGroup T="string"</code></div>
+      <div class="comp-demo col">
+        <fieldset class="copy-list"><legend class="t-h3">Qual mensagem?</legend>
+          <label class="copy-opt"><input type="radio" name="copy-demo" checked><span><strong>Inscrição aprovada</strong><span>Com o nome do projeto e a data de início.</span></span></label>
+          <label class="copy-opt"><input type="radio" name="copy-demo"><span><strong>Pedir um documento</strong><span>Lembra o que falta levar à sede.</span></span></label>
+          <label class="copy-opt"><input type="radio" name="copy-demo"><span><strong>Lista de espera</strong><span>Avisa que a vaga ainda não saiu.</span></span></label>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="comp" id="c-set">
+      <div class="comp-info"><h3 class="t-h3">Escolha do conjunto de cores</h3><p>Em Configurações, no painel. Aqui ela troca de verdade as cores desta página.</p><code>MudRadioGroup T="string"; dois MudTheme no servidor</code></div>
+      <div class="comp-demo col">
+        <fieldset class="set-pick"><legend class="vh">Conjunto de cores</legend>
+          <label class="set-opt"><input type="radio" name="set" value="cerrado" checked><span><strong>Cerrado</strong><span>Faixas verde-folha, sem borda nos cartões.</span></span></label>
+          <label class="set-opt"><input type="radio" name="set" value="cinza"><span><strong>Cerrado Cinza</strong><span>Fundo cinza-claro e cartões com borda.</span></span></label>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="comp" id="c-auth">
+      <div class="comp-info"><h3 class="t-h3">Cartão de entrar</h3><p>Só e-mail e senha, um botão cheio e o caminho de volta ao site.</p><code>MudPaper Elevation="0" + MudTextField + MudButton</code></div>
+      <div class="comp-demo col">
+        <div class="auth-card">
+          <p class="t-h2" style="margin:0">Entrar no painel</p>
+          <div class="field"><label for="auth-mail">E-mail</label><input class="input" id="auth-mail" type="email" autocomplete="off"></div>
+          <div class="field"><label for="auth-pass">Senha</label><input class="input" id="auth-pass" type="password" autocomplete="off"></div>
+          <button class="btn btn--filled" type="button">Entrar</button>
+          <button class="btn btn--text" type="button">Voltar ao site</button>
         </div>
       </div>
     </div>
@@ -1192,10 +1361,12 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
             <p class="grp">Pessoas</p>
             <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-inbox"/></svg>Inscrições<span class="badge">3</span></a>
             <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-heart"/></svg>Ofertas<span class="badge">1</span></a>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-info"/></svg>Contato</a>
             <p class="grp">Conteúdo</p>
             <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-apps"/></svg>Projetos</a>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-image"/></svg>Momentos</a>
             <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-text"/></svg>Páginas</a>
-            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-doc"/></svg>Editais</a>
+            <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-doc"/></svg>Documentos</a>
             <p class="grp">Sistema</p>
             <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-person"/></svg>Administradores</a>
             <a class="nav-i" href="#admin"><svg class="ico"><use href="#i-gear"/></svg>Configurações</a>
@@ -1349,9 +1520,9 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <div class="main">
           <div class="main-top"><div><p class="t-h2" style="margin:0">Página: Quem somos</p><p class="muted" style="margin:0">Publicada</p></div><button class="btn btn--outlined" type="button"><svg class="ico"><use href="#i-eye"/></svg>Ver página</button></div>
           <div class="blocks">
-            <div class="block"><div><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Título</span><p class="t-h2" style="margin:0">Gente de Gama cuidando de Gama</p></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Título"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" i-dn"/></svg></button></div></div>
-            <div class="block" aria-current="true"><div class="field"><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Texto</span><label class="vh" for="b-t">Texto do bloco</label><textarea class="input" id="b-t">O PROAME nasceu da vontade de moradores de Gama de oferecer às crianças e às famílias um lugar para aprender, praticar esporte e se encontrar.</textarea></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Texto"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" i-dn"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Texto"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
-            <div class="block"><div style="display:flex;flex-direction:column;gap:10px"><span class="block-kind" style="margin:0"><svg class="ico ico--s"><use href="#i-image"/></svg>Imagem</span><div class="ph ph--b" style="max-width:320px" role="img" aria-label="Imagem do bloco: sede do PROAME"></div><div class="field" style="max-width:420px"><label for="b-alt">Descrição da imagem para quem não enxerga</label><input class="input" id="b-alt" value="Crianças na quadra da sede do PROAME"></div></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Imagem"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" i-dn"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Imagem"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
+            <div class="block"><div><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Título</span><p class="t-h2" style="margin:0">Gente de Gama cuidando de Gama</p></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Título"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" aria-label="Descer bloco Título"><svg class="ico"><use href="#i-dn"/></svg></button></div></div>
+            <div class="block" aria-current="true"><div class="field"><span class="block-kind"><svg class="ico ico--s"><use href="#i-text"/></svg>Texto</span><label class="vh" for="b-t">Texto do bloco</label><textarea class="input" id="b-t">O PROAME nasceu da vontade de moradores de Gama de oferecer às crianças e às famílias um lugar para aprender, praticar esporte e se encontrar.</textarea></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Texto"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" aria-label="Descer bloco Texto"><svg class="ico"><use href="#i-dn"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Texto"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
+            <div class="block"><div style="display:flex;flex-direction:column;gap:10px"><span class="block-kind" style="margin:0"><svg class="ico ico--s"><use href="#i-image"/></svg>Imagem</span><div class="ph ph--b" style="max-width:320px" role="img" aria-label="Imagem do bloco: sede do PROAME"></div><div class="field" style="max-width:420px"><label for="b-alt">Descrição da imagem para quem não enxerga</label><input class="input" id="b-alt" value="Crianças na quadra da sede do PROAME"></div></div><div class="block-acts"><button class="btn btn--icon" type="button" aria-label="Subir bloco Imagem"><svg class="ico"><use href="#i-up"/></svg></button><button class="btn btn--icon" type="button" aria-label="Descer bloco Imagem"><svg class="ico"><use href="#i-dn"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir bloco Imagem"><svg class="ico"><use href="#i-trash"/></svg></button></div></div>
             <div class="add-block"><strong>Adicionar bloco:</strong><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-image"/></svg>Faixa de destaque</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-text"/></svg>Título</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-text"/></svg>Texto</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-image"/></svg>Imagem</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-add"/></svg>Botão</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-apps"/></svg>Lista de itens</button><button class="btn btn--tonal" type="button"><svg class="ico"><use href="#i-apps"/></svg>Projetos abertos</button></div>
           </div>
         </div>
@@ -1368,10 +1539,10 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
             <a class="nav-i" href="#a-editais"><svg class="ico"><use href="#i-today"/></svg>Hoje</a>
             <p class="grp">Conteúdo</p>
             <a class="nav-i" href="#a-editais"><svg class="ico"><use href="#i-apps"/></svg>Projetos</a>
-            <a class="nav-i" href="#a-editais" aria-current="page"><svg class="ico"><use href="#i-doc"/></svg>Editais</a>
+            <a class="nav-i" href="#a-editais" aria-current="page"><svg class="ico"><use href="#i-doc"/></svg>Documentos</a>
           </nav>
           <div class="main">
-            <div class="main-top"><p class="t-h1" style="margin:0">Editais</p><button class="btn btn--filled" type="button"><svg class="ico"><use href="#i-add"/></svg>Novo edital</button></div>
+            <div class="main-top"><p class="t-h1" style="margin:0">Documentos</p><button class="btn btn--filled" type="button"><svg class="ico"><use href="#i-add"/></svg>Novo documento</button></div>
             <table class="tbl">
               <thead><tr><th scope="col">Título</th><th scope="col">Situação</th><th scope="col">Publicado em</th><th scope="col">Arquivo</th><th scope="col"><span class="vh">Ações</span></th></tr></thead>
               <tbody>
@@ -1382,8 +1553,34 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
           </div>
         </div>
       </div>
-      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Editais</strong>Rascunho fica só no painel; publicar coloca o PDF na página Transparência, sem mudar um byte do arquivo. Excluir pede confirmação. <code>MudTable + MudChip + MudButton / MudIconButton; MudFileUpload no formulário</code></figcaption>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Documentos</strong>Editais, atas e prestação de contas, cada um numa categoria. Rascunho fica só no painel; publicar coloca o PDF na página Transparência, sem mudar um byte do arquivo. Excluir pede confirmação. <code>MudTable + MudChip + MudButton / MudIconButton; MudFileUpload no formulário</code></figcaption>
     </figure>
+  </div>
+</section>
+
+<!-- ======================= MD3 ======================= -->
+<section class="cat" id="md3" aria-labelledby="md3-h">
+  <div class="wrap">
+    <div class="cat-head">
+      <h2 class="t-h1" id="md3-h">Diferenças deliberadas do MD3</h2>
+      <p class="muted">O catálogo foi conferido com o Material Design 3 em 12 de dezembro de 2026. Onde ele se afasta de propósito, o motivo está aqui.</p>
+    </div>
+    <table class="tbl-doc">
+      <thead><tr><th scope="col">Área</th><th scope="col">MD3 recomenda</th><th scope="col">Aqui</th><th scope="col">Motivo</th></tr></thead>
+      <tbody>
+        <tr><td>Regra geral</td><td data-k="MD3 recomenda">Seguir as diretrizes, inclusive as novidades “Expressive”.</td><td data-k="Aqui">MD3 é guia: vale quando faz sentido para o projeto. “Expressive” só quando o MudBlazor 9.14 já traz pronto.</td><td data-k="Motivo">Evita telas ruins sem criar código próprio para imitar efeitos.</td></tr>
+        <tr><td>Barra inferior</td><td data-k="MD3 recomenda">Barra flexível, mais baixa, com rótulo de 12 px.</td><td data-k="Aqui">Barra própria, com pílula no item ativo, rótulo de 13 px (12 px com cinco destinos).</td><td data-k="Motivo">O MudBlazor não tem barra de navegação; cinco nomes precisam caber em 360 px.</td></tr>
+        <tr><td>Menu do painel</td><td data-k="MD3 recomenda">Trilho de navegação que expande, no lugar da gaveta.</td><td data-k="Aqui">MudDrawer: fixo no computador, sobre a tela no celular.</td><td data-k="Motivo">O trilho expansível não existe no MudBlazor.</td></tr>
+        <tr><td>Opções lado a lado</td><td data-k="MD3 recomenda">Grupo de botões conectados, no lugar do botão segmentado.</td><td data-k="Aqui">MudToggleGroup.</td><td data-k="Motivo">O grupo conectado não existe no MudBlazor.</td></tr>
+        <tr><td>Forma</td><td data-k="MD3 recomenda">Cartão com raio 12, janela 28, chip 8, aviso rápido 4.</td><td data-k="Aqui">Campo e aviso 12, cartão 20, janela 32, botão, chip e filtro em pílula.</td><td data-k="Motivo">Forma da marca aprovada no catálogo.</td></tr>
+        <tr><td>Campos</td><td data-k="MD3 recomenda">Rótulo flutuando dentro do campo.</td><td data-k="Aqui">Rótulo sempre acima do campo.</td><td data-k="Motivo">O rótulo não some nem encolhe enquanto a pessoa digita.</td></tr>
+        <tr><td>Filtros</td><td data-k="MD3 recomenda">Chip de 32 px de altura.</td><td data-k="Aqui">48 px de altura, em pílula.</td><td data-k="Motivo">Alvo de toque maior.</td></tr>
+        <tr><td>Ponteiro sobre linhas e menus</td><td data-k="MD3 recomenda">Camada de cor a 8%.</td><td data-k="Aqui">Preenchimento tonal (nos botões vale a camada: 8% no ponteiro, 10% no foco e no toque).</td><td data-k="Motivo">Mais fácil de enxergar com baixa visão.</td></tr>
+        <tr><td>Barra de ações flutuante</td><td data-k="MD3 recomenda">Barra de ferramentas do “Expressive”.</td><td data-k="Aqui">Peça própria, já aprovada antes desta regra.</td><td data-k="Motivo">Salvar fica ao alcance do polegar.</td></tr>
+        <tr><td>Letras</td><td data-k="MD3 recomenda">Escala tipográfica do Material, corpo de 16 px.</td><td data-k="Aqui">Bricolage nos títulos, Atkinson no resto, corpo de 17 px.</td><td data-k="Motivo">Legibilidade para quem enxerga pouco.</td></tr>
+      </tbody>
+    </table>
+    <p class="muted" style="max-width:68ch;margin-top:16px"><strong>Em aberto:</strong> as larguras em que o layout muda (720 e 960 px nesta página, 1000 px na barra pública do site) não seguem os cortes de 600 e 840 px do MD3 nem os de 600 e 960 px do MudBlazor. A escolha muda o desenho em tablet e ainda será decidida. Também em aberto: o aviso rápido com ação some sozinho depois de 8 segundos (parado enquanto o ponteiro ou o foco estão nele), mas o MD3 recomenda que ele fique até a pessoa agir ou fechar.</p>
   </div>
 </section>
 
@@ -1391,7 +1588,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
 <footer class="foot">
   <div class="wrap">
-    <p>Proposta 2.0 “Cerrado”, 5 de dezembro de 2026.</p>
+    <p>Proposta 2.0 “Cerrado”, atualizada em 12 de dezembro de 2026.</p>
     <p>Fontes: Bricolage Grotesque e Atkinson Hyperlegible Next, sob SIL Open Font License 1.1, servidas pelo próprio site. Ícones: Material Icons (Apache 2.0), os mesmos do MudBlazor. Fotos são ilustrações provisórias.</p>
   </div>
 </footer>
@@ -1414,6 +1611,34 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       paint();
     });
     paint();
+
+    // Filters: one pressed button per group.
+    document.querySelectorAll('[data-filters]').forEach(function (group) {
+      group.addEventListener('click', function (ev) {
+        var b = ev.target.closest('button');
+        if (!b) { return; }
+        group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      });
+    });
+
+    // "Mais" menu demo.
+    var mais = document.getElementById('maisBtn');
+    var maisMenu = document.getElementById('maisDemo');
+    function showMais(open) { maisMenu.hidden = !open; mais.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    mais.addEventListener('click', function () { showMais(maisMenu.hidden); });
+    maisMenu.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { showMais(false); mais.focus(); } });
+    maisMenu.addEventListener('click', function (ev) { if (ev.target.closest('a')) showMais(false); });
+    document.addEventListener('click', function (ev) { if (!mais.contains(ev.target) && !maisMenu.contains(ev.target)) showMais(false); });
+
+    // Colour set picker.
+    var radios = document.querySelectorAll('input[name="set"]');
+    radios.forEach(function (r) {
+      r.checked = r.value === (root.getAttribute('data-set') || 'cerrado');
+      r.addEventListener('change', function () {
+        if (r.value === 'cinza') { root.setAttribute('data-set', 'cinza'); } else { root.removeAttribute('data-set'); }
+        try { localStorage.setItem('proame-catalog2-set', r.value); } catch (e) { /* storage blocked: set still applies for this view */ }
+      });
+    });
 
     // Choice tiles: single selection inside each group.
     document.querySelectorAll('[data-tiles]').forEach(function (group) {
