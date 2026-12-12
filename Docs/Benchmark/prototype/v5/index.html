@@ -58,7 +58,7 @@
 
   --font-display: 'Bricolage Grotesque', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
   --font-body: 'Atkinson Hyperlegible Next', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --r-input: 12px; --r-card: 20px; --r-sheet: 32px; --r-pill: 999px;
+  --r-sm: 4px; --r-input: 12px; --r-card: 20px; --r-sheet: 32px; --r-pill: 999px;
   --ease: cubic-bezier(.2, 0, 0, 1); --dur: 200ms;
   color-scheme: light;
 }
@@ -122,10 +122,11 @@ code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-siz
 [data-theme="dark"] .logo-on-light, [data-theme="light"] .logo-on-dark { display: none; }
 
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px; border-radius: var(--r-pill); border: 1px solid transparent; font-weight: 700; font-size: 1rem; line-height: 1.2; text-decoration: none; cursor: pointer; background: transparent; color: var(--mud-palette-primary); transition: background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
-.btn:hover { background-image: linear-gradient(color-mix(in srgb, currentColor 9%, transparent), color-mix(in srgb, currentColor 9%, transparent)); }
+/* MD3 state layers: hover 8 %, focus and pressed 10 %. */
+.btn:hover { background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent)); }
+.btn:focus-visible, .btn:active { background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 10%, transparent)); }
 .btn--filled { background-color: var(--mud-palette-primary); color: var(--mud-palette-primary-text); }
 .btn--tonal { background-color: var(--pro-tonal); color: var(--mud-palette-primary); }
-[data-theme="light"] .btn--tonal { color: var(--mud-palette-primary); }
 .btn--outlined { border-color: var(--mud-palette-lines-inputs); }
 .btn--text { padding: 0 14px; }
 .btn--danger { background-color: var(--mud-palette-error); color: var(--mud-palette-error-text); }
