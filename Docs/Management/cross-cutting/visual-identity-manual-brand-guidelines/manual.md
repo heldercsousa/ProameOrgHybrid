@@ -1,5 +1,7 @@
 # PROAME Visual Identity Manual
 
+> **Superseded (2026-12-12):** the UI source of truth is now `Docs/Benchmark/prototype/identity/catalog.html`. This manual is kept as history; its `manual.html`, `identity/index.html` and generator script were removed.
+
 > **Status:** v1.1 · 2026-11-28 · accent **unconfirmed**: Options A, B and C are offered equally; B is only the default shown. **Only Helder confirms the accent** (`findings.md`).
 > **Supersedes:** v1.0 (shipped 2026-11-28). The review is recorded in `changes/2026-11-28-identity-review/README.md`.
 > **Sources:** `findings.md`, `accent-options/tokens.json` (generated tokens, the single source for every colour value below), `accent-options/gen-accent-options.mjs` (generator and contrast check), `accent-options/measure-logo-colours.mjs` (logo measurement), `Docs/Benchmark/prototype/assets/logo/`, MudBlazor 9.14.0 (`Directory.Packages.props`).
