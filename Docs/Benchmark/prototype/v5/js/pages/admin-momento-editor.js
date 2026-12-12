@@ -264,7 +264,9 @@ function render(main, params) {
 
     // <!-- Mobile: bottom action bar (MudAppBar Bottom) repeating the head action -->
     const bar = el('div', 'ed-bar');
-    bar.append(saveButton());
+    const cancel = el('a', 'btn btn--text', 'Cancelar'); // <!-- MudButton Variant.Text Href -->
+    cancel.href = '#/admin/momentos';
+    bar.append(cancel, saveButton());
     wrap.replaceChildren(head, grid, photosField(), bar);
   }
 

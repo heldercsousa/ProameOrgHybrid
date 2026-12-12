@@ -1,17 +1,19 @@
-// Public Colaborar page (Colaborar.razor, route /colaborar): offer form for collaborators.
+// Public Colaborar pages: Colaborar.razor (route /colaborar, the help types as links) and
+// ColaborarOferta.razor (route /colaborar/oferta/{tipo}, the offer form with its own toolbar).
 // One help type (compact list; "Outro" asks how), Pix text for money, the fields the admin chose, consent.
 // Rules live in offers.js; the page only renders and binds. Contact data is never shown back on screen.
-import { addRoute } from '../router.js';
+import { addRoute, setLeaveGuard } from '../router.js';
 import { getColaborarPage, addOffer } from '../store.js';
 import { shownTypes, validateOffer, showPix, firstName, OTHER_ID } from '../offers.js';
 import { isRequired } from '../fields.js';
 import { bindMask, PHONE_HINT } from '../masks.js';
-import { icon } from '../ui.js';
+import { icon, confirmDialog } from '../ui.js';
 import { TERM_VERSION } from './termo.js';
 
 const FIELD_ORDER = ['typeId', 'name', 'phone', 'email', 'note', 'consent'];
 let mounted = null;
 let form = null;
+let initial = null; // the form as opened; anything different is "typed"
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -22,9 +24,58 @@ function el(tag, cls, text) {
 
 const blank = () => ({ typeId: '', other: '', name: '', phone: '', email: '', note: '', consent: false });
 
-function render(main) {
+function renderHome(main) {
+  const page = getColaborarPage();
+  const types = page.fields.type.show ? shownTypes(page.types) : [];
+
+  const wrap = el('div', 'sf colab');
+  const h1 = el('h1', 't-h1', 'Como posso colaborar');
+  h1.tabIndex = -1;
+  wrap.append(h1, el('p', 'colab-intro', page.intro));
+
+  // <!-- MudList: MudListItem Href, one per shown help type (label + description) -->
+  const links = el('div', 'tiles tiles--list');
+  for (const t of types) {
+    const a = el('a', 'tile');
+    a.href = `#/colaborar/oferta/${encodeURIComponent(t.id)}`;
+    a.append(el('span', '', t.label));
+    if (t.description) a.append(el('small', '', t.description));
+    links.append(a);
+  }
+  if (types.length) {
+    wrap.append(el('h2', 't-h3', 'Escolha o tipo de ajuda'), links);
+  } else {
+    // The admin turned the type question off: one button still reaches the form.
+    const open = el('a', 'btn btn--filled', 'Fazer uma oferta');
+    open.href = '#/colaborar/oferta/livre';
+    const bar = el('div', 'p-inline');
+    bar.append(open);
+    wrap.append(bar);
+  }
+  if (types.some((t) => showPix(page, t.id))) wrap.append(pixNote(page));
+  main.replaceChildren(wrap);
+}
+
+function pixNote(page) {
+  // <!-- MudAlert Severity.Info (Pix / bank text, only for money) -->
+  const box = el('div', 'note pix-note');
+  box.append(el('strong', '', 'Para doar em dinheiro'), el('p', 'pix-text', page.pix));
+  return box;
+}
+
+function renderOffer(main, { tipo }) {
   mounted = main;
-  form = blank();
+  const { types, fields } = getColaborarPage();
+  const preset = fields.type.show && shownTypes(types).some((t) => t.id === tipo) ? tipo : '';
+  initial = { ...blank(), typeId: preset };
+  openForm();
+}
+
+function openForm() {
+  form = { ...initial };
+  // <!-- NavigationLock OnBeforeInternalNavigation + MudMessageBox -->
+  setLeaveGuard(() => Object.keys(initial).every((k) => form[k] === initial[k])
+    || confirmDialog({ title: 'Sair sem enviar?', body: 'O que você preencheu não será enviado.', confirmLabel: 'Sair' }));
   drawForm();
 }
 
@@ -71,10 +122,13 @@ function drawForm(errors = {}) {
   const types = shownTypes(page.types);
 
   const wrap = el('div', 'sf colab');
+  const back = el('a', 'back-link');
+  back.href = '#/colaborar';
+  back.innerHTML = icon('back');
+  back.append('Tipos de ajuda');
   const h1 = el('h1', 't-h1', 'Como posso colaborar');
   h1.tabIndex = -1;
-  const intro = el('p', 'colab-intro', page.intro);
-  wrap.append(h1, intro);
+  wrap.append(back, h1);
 
   const list = Object.keys(errors);
   if (list.length) {
@@ -122,9 +176,7 @@ function drawForm(errors = {}) {
     tiles.firstElementChild?.setAttribute('aria-describedby', 'c-type-err');
   }
 
-  // <!-- MudAlert Severity.Info (Pix / bank text, only for money) -->
-  const pixBox = el('div', 'note pix-note');
-  pixBox.append(el('strong', '', 'Para doar em dinheiro'), el('p', 'pix-text', page.pix));
+  const pixBox = pixNote(page);
   const syncPix = () => { pixBox.hidden = !showPix(getColaborarPage(), form.typeId); };
   syncPix();
 
@@ -167,12 +219,14 @@ function drawForm(errors = {}) {
   }
   consentBox.append(term);
 
-  // <!-- MudButton Variant.Filled (end of form; the bottom destinations stay) -->
-  const bar = el('div', 'p-inline');
+  // <!-- MudPaper + MudToolBar: floating toolbar up to 1000 px, inline when wider -->
+  const bar = el('div', 'p-sticky');
+  const cancel = el('a', 'btn btn--text', 'Cancelar');
+  cancel.href = '#/colaborar';
   const send = el('button', 'btn btn--filled', 'Enviar oferta');
   send.type = 'button';
   send.addEventListener('click', submit);
-  bar.append(send);
+  bar.append(cancel, send);
 
   if (rules.type.show) wrap.append(fs, pixBox);
   wrap.append(fields, consentBox, bar);
@@ -206,6 +260,7 @@ function submit() {
 function drawThanks(offer, typeName) {
   const main = mounted;
   if (!main?.isConnected) return;
+  setLeaveGuard(null); // sent: nothing left to lose
   const wrap = el('div', 'sf colab');
   const mark = el('div', 'done-mark');
   mark.innerHTML = icon('check');
@@ -216,7 +271,7 @@ function drawThanks(offer, typeName) {
   // <!-- MudButton Variant.Outlined OnClick=Reset -->
   const again = el('button', 'btn btn--outlined', 'Fazer outra oferta');
   again.type = 'button';
-  again.addEventListener('click', () => { form = blank(); drawForm(); main.querySelector('h1')?.focus(); });
+  again.addEventListener('click', () => { openForm(); main.querySelector('h1')?.focus(); });
   const bar = el('div', 'p-inline');
   bar.append(again);
   wrap.append(mark, h, kind, next, bar);
@@ -224,4 +279,5 @@ function drawThanks(offer, typeName) {
   h.focus();
 }
 
-addRoute('#/colaborar', render, 'public');
+addRoute('#/colaborar', renderHome, 'public');
+addRoute('#/colaborar/oferta/:tipo', renderOffer, 'public');

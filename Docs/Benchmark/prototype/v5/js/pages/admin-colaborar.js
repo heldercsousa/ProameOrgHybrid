@@ -1,15 +1,24 @@
-// Admin Colaborar page editor (ColaborarPagina.razor, route /admin/ofertas/pagina).
-// Intro text, help types (name, short description, shown), form fields and the Pix/bank text. Rules live in offers.js.
-// Leaving with unsaved edits is not guarded in the prototype (final code: NavigationLock).
-import { addRoute } from '../router.js';
+// Admin Colaborar page editor (ColaborarPagina.razor, routes /admin/ofertas/pagina and /admin/ofertas/pagina/{secao}).
+// The overview lists the sections; each section page edits, validates and saves only its own part. Rules live in offers.js.
+import { addRoute, go } from '../router.js';
 import { getColaborarPage, saveColaborarPage, onChange } from '../store.js';
 import { validateColaborarPage, newTypeId, OTHER_ID } from '../offers.js';
 import { switchControl, fieldSettings } from './field-settings.js';
+import { sectionList, snippet, editActions, guardLeave } from './section-list.js';
 import { icon, toast } from '../ui.js';
 
 const ROUTE = '#/admin/ofertas/pagina';
 const FIELD_LABELS = [['type', 'Tipo de ajuda'], ['name', 'Nome'], ['phone', 'Telefone'], ['email', 'E-mail'], ['note', 'Observação']];
+// URL key -> the part of the page it owns.
+const SECTIONS = [
+  { key: 'texto', part: 'intro', title: 'Texto de abertura' },
+  { key: 'tipos', part: 'types', title: 'Tipos de ajuda' },
+  { key: 'campos', part: 'fields', title: 'Campos do formulário' },
+  { key: 'pix', part: 'pix', title: 'Dados para doação em dinheiro' },
+];
 let mounted = null;
+let mountedHash = '';
+let section = null; // null = overview
 let draft = null;
 let dirty = false;
 let busy = false;
@@ -21,10 +30,13 @@ function el(tag, cls, text) {
   return n;
 }
 
-function render(main) {
+function render(main, params = {}) {
   mounted = main;
+  mountedHash = location.hash.split('?')[0];
+  section = SECTIONS.find((s) => s.key === params.secao) ?? null; // unknown key: overview
   draft = structuredClone(getColaborarPage());
   dirty = false;
+  if (section) guardLeave(() => dirty);
   draw();
 }
 
@@ -66,13 +78,19 @@ function textField(id, label, value, onInput, { multiline = false, help = '' } =
   return f;
 }
 
-function panel(title, id) {
-  const box = el('section', 'panel');
-  const h = el('h2', 't-h3', title);
-  h.id = id;
-  box.setAttribute('aria-labelledby', id);
-  box.append(h);
-  return box;
+function backLink(href, label) {
+  const back = el('a', 'back-link');
+  back.href = href;
+  back.innerHTML = icon('back');
+  back.append(label);
+  return back;
+}
+
+function heading(text) {
+  const h1 = el('h1', 't-h1', text);
+  h1.id = 'h-colab';
+  h1.tabIndex = -1;
+  return h1;
 }
 
 function typeCard(t, i) {
@@ -90,26 +108,40 @@ function typeCard(t, i) {
   return card;
 }
 
-function draw(focusSel) {
-  const main = mounted;
-  if (!main?.isConnected || !draft) return;
+function summaryOf(key, page) {
+  if (key === 'texto') return snippet(page.intro) || 'Sem texto';
+  if (key === 'tipos') return `${page.types.filter((t) => t.shown).length} de ${page.types.length} aparecem no site`;
+  if (key === 'campos') {
+    const shown = FIELD_LABELS.filter(([k]) => page.fields[k]?.show !== false).map(([, label]) => label);
+    return shown.join(', ') || 'Nenhum campo aparece';
+  }
+  return snippet(page.pix) || 'Sem dados: nada aparece no site';
+}
 
-  const back = el('a', 'back-link');
-  back.href = '#/admin/ofertas';
-  back.innerHTML = icon('back');
-  back.append('Ofertas de ajuda');
-  const h1 = el('h1', 't-h1', 'Página Colaborar');
-  h1.tabIndex = -1;
-  const lead = el('p', 'muted', 'O que aparece na página Como posso colaborar do site.');
+function overview() {
+  const { errors } = validateColaborarPage(draft);
+  const rows = SECTIONS.map((s) => ({
+    href: `${ROUTE}/${s.key}`,
+    title: s.title,
+    summary: summaryOf(s.key, draft),
+    // Every rule of this page is about the help types.
+    missing: s.key === 'tipos' ? [...new Set(Object.values(errors))] : [],
+  }));
+  const page = el('div', 'ed-page');
+  page.append(
+    backLink('#/admin/ofertas', 'Ofertas de ajuda'),
+    heading('Página Colaborar'),
+    el('p', 'muted', 'O que aparece na página Como posso colaborar do site.'),
+    sectionList(rows, { label: 'Partes da página' }),
+  );
+  return page;
+}
 
-  const intro = panel('Texto de abertura', 'h-intro');
-  intro.append(textField('c-intro', 'Texto de abertura', draft.intro, (v) => { draft.intro = v; }, { multiline: true }));
-
-  const types = panel('Tipos de ajuda', 'h-tipos');
-  types.append(el('p', 'muted', 'Cada tipo vira uma opção no site; "Outro" fica sempre por último. Oculte um tipo em vez de apagá-lo: as ofertas antigas mantêm o nome.'));
+function typesBody(box) {
+  box.append(el('p', 'muted', 'Cada tipo vira uma opção no site; "Outro" fica sempre por último. Oculte um tipo em vez de apagá-lo: as ofertas antigas mantêm o nome.'));
   const list = el('div', 'type-list');
   draft.types.forEach((t, i) => list.append(typeCard(t, i)));
-  types.append(list);
+  box.append(list);
   // <!-- MudButton Variant.Outlined StartIcon=Add -->
   const add = el('button', 'btn btn--outlined');
   add.type = 'button';
@@ -121,78 +153,85 @@ function draw(focusSel) {
     dirty = true;
     draw(`#t-${t.id}-label`);
   });
-  types.append(add);
+  box.append(add);
+}
 
-  const form = panel('Campos do formulário', 'h-campos');
-  form.append(
-    el('p', 'muted', 'Escolha o que a pessoa preenche. O aceite do termo de privacidade aparece sempre.'),
-    fieldSettings(draft.fields, FIELD_LABELS, () => { dirty = true; }),
-  );
-
-  const pix = panel('Dados para doação em dinheiro', 'h-pix');
-  pix.append(textField('c-pix', 'Chave Pix ou dados bancários', draft.pix, (v) => { draft.pix = v; },
-    { multiline: true, help: 'Aparece quando a pessoa escolhe Doação em dinheiro. Deixe vazio para não mostrar.' }));
-
-  // <!-- MudButton Variant.Filled OnClick=Save -->
-  const saveButton = () => {
-    const b = el('button', 'btn btn--filled', 'Salvar');
-    b.type = 'button';
-    b.addEventListener('click', () => saveDraft(types));
-    return b;
-  };
-  const actions = el('div', 'actions-row ed-save-inline');
-  actions.append(saveButton());
-  // <!-- Mobile: bottom action bar (MudAppBar Bottom) -->
-  const bar = el('div', 'ed-bar');
-  bar.append(saveButton());
-
+function sectionPage() {
+  const box = el('section', 'panel');
+  box.setAttribute('aria-labelledby', 'h-colab');
+  if (section.key === 'texto') {
+    box.append(textField('c-intro', 'Texto de abertura', draft.intro, (v) => { draft.intro = v; }, { multiline: true }));
+  } else if (section.key === 'tipos') {
+    typesBody(box);
+  } else if (section.key === 'campos') {
+    box.append(
+      el('p', 'muted', 'Escolha o que a pessoa preenche. O aceite do termo de privacidade aparece sempre.'),
+      fieldSettings(draft.fields, FIELD_LABELS, () => { dirty = true; }),
+    );
+  } else {
+    box.append(textField('c-pix', 'Chave Pix ou dados bancários', draft.pix, (v) => { draft.pix = v; },
+      { multiline: true, help: 'Aparece quando a pessoa escolhe Doação em dinheiro. Deixe vazio para não mostrar.' }));
+  }
   const page = el('div', 'ed ed-page');
-  page.append(back, h1, lead, intro, types, form, pix, actions, bar);
-  main.replaceChildren(page);
+  page.append(backLink(ROUTE, 'Página Colaborar'), heading(section.title), box, ...editActions(ROUTE, () => saveSection(box)));
+  return page;
+}
+
+function draw(focusSel) {
+  const main = mounted;
+  if (!main?.isConnected || !draft) return;
+  main.replaceChildren(section ? sectionPage() : overview());
   if (focusSel) document.querySelector(focusSel)?.focus();
 }
 
-function saveDraft(typesPanel) {
-  const page = {
-    intro: draft.intro.trim(),
-    pix: draft.pix.trim(),
-    types: draft.types.map((t) => ({ ...t, label: t.label.trim(), description: t.description.trim() })),
-    fields: draft.fields,
-  };
-  const { ok, errors } = validateColaborarPage(page);
+function ownPart() {
+  if (section.part === 'types') return draft.types.map((t) => ({ ...t, label: t.label.trim(), description: t.description.trim() }));
+  if (section.part === 'fields') return draft.fields;
+  return draft[section.part].trim();
+}
+
+function saveSection(box) {
+  // The stored page with only this section replaced: other sections are neither saved nor allowed to block.
+  const page = { ...structuredClone(getColaborarPage()), [section.part]: ownPart() };
+  const { errors } = validateColaborarPage(page);
   document.getElementById('c-types-err')?.remove();
   let first = null;
-  for (const t of draft.types) {
-    const input = document.getElementById(`t-${t.id}-label`);
-    if (!input) continue;
-    setErr(input, input.id, errors[t.id]);
-    if (errors[t.id] && !first) first = input;
+  if (section.part === 'types') {
+    for (const t of draft.types) {
+      const input = document.getElementById(`t-${t.id}-label`);
+      if (!input) continue;
+      setErr(input, input.id, errors[t.id]);
+      if (errors[t.id] && !first) first = input;
+    }
   }
-  if (errors.types) {
+  // "At least one type shown" depends on both the types and the type field.
+  const typesError = section.part === 'types' || section.part === 'fields' ? errors.types : '';
+  if (typesError) {
     const err = el('p', 'err');
     err.id = 'c-types-err';
     err.setAttribute('role', 'alert');
     err.innerHTML = icon('err');
-    err.append(document.createTextNode(errors.types));
-    typesPanel.querySelector('.type-list').after(err);
-    if (!first) first = typesPanel.querySelector('[role=switch]');
+    err.append(document.createTextNode(typesError));
+    box.querySelector('.type-list, .field-rows')?.after(err);
+    if (!err.isConnected) box.append(err);
+    first ??= box.querySelector('[role=switch]');
   }
-  if (!ok) { first?.focus(); return; }
+  if (first || typesError) { first?.focus(); return; }
   busy = true;
   const saved = saveColaborarPage(page);
   busy = false;
   if (!saved) return; // storage full: the store said so and the draft keeps the input
-  draft = structuredClone(page);
   dirty = false;
-  draw();
+  go(ROUTE);
   toast('Página Colaborar salva', { label: 'Ver no site', onClick: () => { location.hash = '#/colaborar'; } });
 }
 
 // Another tab or page changed the store: show it unless the admin is mid-edit.
 onChange(() => {
-  if (busy || dirty || !mounted?.isConnected || location.hash.split('?')[0] !== ROUTE) return;
+  if (busy || dirty || !mounted?.isConnected || location.hash.split('?')[0] !== mountedHash) return;
   draft = structuredClone(getColaborarPage());
   draw();
 });
 
+addRoute(`${ROUTE}/:secao`, render, 'admin');
 addRoute(ROUTE, render, 'admin');

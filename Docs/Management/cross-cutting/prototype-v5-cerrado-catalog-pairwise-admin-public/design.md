@@ -39,6 +39,7 @@ The people who will use it:
 - No external requests. Self-hosted fonts and assets from `prototype/assets/`.
 - Files live in `Docs/Benchmark/prototype/v5/` on `develop`. CSS stays **inline** in HTML (no `.css` files, so the worktree hook does not apply). JS files are allowed. Every new `Docs/` file is registered in `Proame.sln`.
 - **Catalog first:** when v5 needs a pattern the catalog does not have, or contradicts one, the catalog is updated first (same tokens, same style), then v5 uses it.
+- **Material Design 3 (Helder, 2026-12-12):** MD3 is guidance to avoid bad visuals and UX. Follow it only where it makes sense for this project. Adopt Expressive features only when the MudBlazor version in use has them built in; no custom code imitates them. Approved customisations stay, listed in the catalog section "Diferenças deliberadas do MD3".
 
 ## 4. Approaches considered (project editor)
 
@@ -88,12 +89,13 @@ The form appears the way the family will see it, as a list of question cards in 
   - Explicação: optional help text.
   - Obrigatória: a switch.
   - Options editor for choice kinds: one row per option, "+ Adicionar opção", and an "Incluir 'Outro' com espaço para escrever" switch.
-  - Data de nascimento only: an optional "Idade aceita: de __ a __ anos".
+  - Data only: an optional "Idade aceita: de __ a __ anos". With an age filled in, the answer is checked as a birth date (not in the future, inside the range); without one, any date is accepted.
   - Número only: optional "Mínimo / Máximo".
   - Actions: Subir, Descer, Duplicar, Remover (confirm).
 - **"Adicionar pergunta"** opens a sheet (MudDialog, full-screen on phone) with two groups of big tiles:
-  - *Prontas* (preset label, mask and check, all renameable): Nome completo · Telefone · E-mail · CPF · NIS / CadÚnico · CEP e endereço · Data de nascimento.
+  - *Prontas* (preset label, mask and check, all renameable): Nome completo · Telefone · E-mail · CPF · NIS / CadÚnico · CEP e endereço.
   - *Do seu jeito*: Resposta curta · Resposta longa · Escolha uma opção · Várias opções · Sim ou não · Número · Data.
+  > **Spec updated [2026-12-10]:** asked by Helder. "Data de nascimento" became the general "Data", merged with the "Data" tile that already existed. The admin writes the question (for example "Data de nascimento da criança").
   - The new card is added at the end, already open, with focus on Pergunta.
 - **Removed from v4:** interval types (date, time and date-time ranges), limit modes, the separate time and date-time types, money, every "Avançado" panel, and the locked fields.
 - **No locked or forced questions.** Every question can be renamed, made optional or removed. This includes Nome and Telefone.

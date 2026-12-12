@@ -265,6 +265,7 @@ async (page) => {
         await go('#/contato');
         eq('h1', txt($('main h1')), 'Contato');
         eq('data', $$('main .contact-data li').map((li) => li.dataset.k), ['address', 'phone', 'email', 'instagram', 'youtube']);
+        await go('#/contato/mensagem');
         eq('labels', $$('main form .field label, main .sf .field label').map(txt), ['Nome', 'E-mail (opcional)', 'Telefone (opcional)', 'Mensagem']);
         eq('phone hint', txt($('#m-phone-help')), 'Número de fora do Brasil? Comece com +');
         eq('consent', [!!$('#m-agree'), txt($('#m-agree')?.closest('label')).includes('versão 2026-11')], [true, true]);
@@ -335,6 +336,7 @@ async (page) => {
         await go('#/contato');
         eq('intro shown', txt($('main .colab-intro')), 'Fale com a equipe.');
         eq('empty hidden', $$('main .contact-data li').map((li) => li.dataset.k), ['address', 'phone', 'email']);
+        await go('#/contato/mensagem');
         eq('fields hidden', [!!$('#m-phone'), !!$('#m-email'), !!$('#m-agree')], [false, false, true]);
 
         // escaping
@@ -360,7 +362,7 @@ async (page) => {
       const shown = (n) => !!n && n.getClientRects().length > 0;
       try {
         const s = await import('/v5/js/store.js');
-        await go('#/colaborar');
+        await go('#/colaborar/oferta/x');
         eq('choices', tiles().length, 7);
         eq('single column', new Set(tiles().map((t) => Math.round(t.getBoundingClientRect().left))).size, 1);
         eq('compact', tiles().every((t) => { const h = t.getBoundingClientRect().height; return h >= 48 && h <= 80; }), true);
@@ -383,13 +385,15 @@ async (page) => {
         eq('plus tel link', $$('.main a[href^="tel:"]').map((a) => a.getAttribute('href')), ['tel:+351912345678']);
 
         // editor
-        await go('#/admin/ofertas/pagina');
-        eq('field rows', $$('.main .field-row').map((r) => r.dataset.f), ['type', 'name', 'phone', 'email', 'note']);
+        await go('#/admin/ofertas/pagina/tipos');
         eq('outro fixed name', !!$('#t-outro-label'), false);
         eq('outro card last', $$('.main .type-card').at(-1)?.dataset.tid, 'outro');
         btn('Adicionar tipo')?.click(); await wait(100);
         eq('new before outro', $$('.main .type-card').slice(-2).map((c) => c.dataset.tid), ['tipo-1', 'outro']);
         setVal('#t-tipo-1-label', 'Transporte');
+        btn('Salvar')?.click(); await wait(200);
+        await go('#/admin/ofertas/pagina/campos');
+        eq('field rows', $$('.main .field-row').map((r) => r.dataset.f), ['type', 'name', 'phone', 'email', 'note']);
         sw('name', 'Mostrar').click(); sw('phone', 'Mostrar').click(); sw('type', 'Obrigatório').click(); await wait(50);
         eq('no warning yet', $('.main .reply-warn')?.hidden, true);
         sw('email', 'Mostrar').click(); await wait(50);
@@ -400,7 +404,7 @@ async (page) => {
         eq('saved types', cfg.types.slice(-2).map((t) => t.id), ['tipo-1', 'outro']);
 
         // public with hidden fields, nothing chosen
-        await go('#/colaborar');
+        await go('#/colaborar/oferta/x');
         eq('hidden fields', [!!$('#c-name'), !!$('#c-phone'), !!$('#c-email'), !!$('#c-note')], [false, false, false, true]);
         const n = s.getOffers().length;
         $('#c-consent').click(); btn('Enviar oferta')?.click(); await wait(150);
@@ -413,7 +417,7 @@ async (page) => {
 
         // outro can be hidden
         s.saveColaborarPage({ ...cfg, types: cfg.types.map((t) => (t.id === 'outro' ? { ...t, shown: false } : t)) });
-        await go('#/colaborar');
+        await go('#/colaborar/oferta/x');
         eq('outro hidden', !!tile('outro'), false);
         s.resetToSeed();
 
@@ -434,7 +438,7 @@ async (page) => {
     };
     await page.setViewportSize({ width: 1280, height: 800 });
     const visit = async (h) => { await page.evaluate((x) => { location.hash = '#/x'; setTimeout(() => { location.hash = x; }, 40); }, h); await page.waitForTimeout(300); };
-    await visit('#/colaborar');
+    await visit('#/colaborar/oferta/x');
     const tel = page.locator('#c-phone');
     const val = () => tel.evaluate((i) => [i.value, i.selectionStart]);
     const caret = (n) => tel.evaluate((i, p) => { i.focus(); i.setSelectionRange(p, p); }, n);
@@ -472,6 +476,7 @@ async (page) => {
       await page.keyboard.type('+');
       eq('turn into plus', (await val())[0].startsWith('+'), true);
       eq('turn into plus keeps digits', (await val())[0].replace(/\D/g, ''), '61999');
+      await clear(); // an untouched offer form leaves without the "Sair sem enviar?" dialog
 
       await visit('#/projetos/futsal/inscricao');
       const next = async () => { await page.locator('main button:visible', { hasText: /^(Começar|Continuar|Próxima|Pular)$/ }).first().click(); await page.waitForTimeout(250); };
@@ -700,17 +705,16 @@ async (page) => {
         await go('#/admin/projetos');
         eq('list state', txt($$('main tr').find((r) => txt(r).includes('Jiu-Jitsu'))).includes('Atividade contínua'), true);
 
-        await go('#/admin/projetos/bale');
+        await go('#/admin/projetos/bale/inscricao');
         const before = s.getProjects().find((x) => x.id === 'bale').signup.questions.length;
-        await click($('#tab-inscricao'));
-        const choice = () => $$('#panel-inscricao input[name="signup-mode"]');
+        const choice = () => $$('main input[name="signup-mode"]');
         eq('choices', choice().map((r) => txt(r.closest('label'))), ['Abertas pelo site', 'Encerradas', 'Sem formulário']);
         eq('open selected', $('#f-signup-open')?.checked, true);
         eq('choice height', choice().every((r) => r.closest('label').getBoundingClientRect().height >= 48), true);
         await click($('#f-signup-none'));
         eq('focus stays', document.activeElement?.id, 'f-signup-none');
         eq('how field', !!$('#f-howToJoin'), true);
-        eq('questions hidden', [!!$('#panel-inscricao .fb-consent'), !!$('#f-vacancies'), $('#panel-inscricao .ed-preview').hidden], [false, false, true]);
+        eq('questions hidden', [!!$('main .fb-consent'), !!$('#f-vacancies'), !!$('main .ed-preview')], [false, false, false]);
         await click($('#f-signup-closed'));
         eq('closed hides all', [!!$('#f-howToJoin'), !!$('#f-vacancies')], [false, false]);
         await click($('#f-signup-open'));
@@ -723,7 +727,9 @@ async (page) => {
         await click(btn('Salvar e atualizar o site', $('main')));
         const saved = s.getProjects().find((x) => x.id === 'bale').signup;
         eq('saved', [saved.open, saved.noForm, saved.howToJoin, saved.questions.length], [false, true, 'Fale com a equipe na sede.', before]);
-        await go('#/admin/projetos/bale'); await click($('#tab-inscricao'));
+        await go('#/admin/projetos/bale/perguntas');
+        eq('perguntas kept, preview hidden', [$$('main .qcard').length, $('main .ed-preview').hidden, txt($('main .note')).includes('As inscrições não estão abertas pelo site.')], [before, true, true]);
+        await go('#/admin/projetos/bale/inscricao');
         eq('reload keeps choice', [$('#f-signup-none')?.checked, $('#f-howToJoin')?.value], [true, 'Fale com a equipe na sede.']);
         await click($('#f-signup-open'));
         await click(btn('Salvar e atualizar o site', $('main')));
@@ -770,12 +776,22 @@ async (page) => {
         eq('home sample', s.getPage('inicio').blocks.filter((b) => b.type === 'momentos').length, 1);
 
         // public
-        const subtabs = () => $$('main .subtabs a').map((a) => [txt(a), a.getAttribute('href'), a.getAttribute('aria-current')]);
         await go('#/projetos');
-        eq('tabs on projetos', subtabs(), [['Projetos', '#/projetos', 'page'], ['Momentos', '#/momentos', null]]);
-        eq('tab height', $$('main .subtabs a').every((a) => a.getBoundingClientRect().height >= 48), true);
+        const pub = m.sortMoments(seed.filter((x) => x.published), s.today()).map((x) => x.title);
+        eq('no tabs', $$('main .subtabs').length, 0);
+        eq('preview is first three', $$('main .list-moments .moment-t').map(txt), pub.slice(0, 3));
+        const order = $$('main .pgrid, main .list-moments, main #ja-realizados').map((n) => n.id || n.className);
+        eq('section order', order, ['pgrid', 'list-moments', 'ja-realizados']);
+        const jumps = $$('main .jump');
+        eq('links', jumps.map((a) => [a.firstChild.textContent, a.getAttribute('href')]), [['Ver momentos', '#/projetos'], ['Ver todos os momentos', '#/momentos']]);
+        eq('link height', jumps.every((a) => a.getBoundingClientRect().height >= 48), true);
+        window.scrollTo(0, 0); jumps[0].click(); await wait(2000);
+        const head = $('#momentos-h');
+        eq('jump focuses heading', [location.hash, document.activeElement === head], ['#/projetos', true]);
+        const top = head.getBoundingClientRect().top;
+        eq('heading clear of top bar', [top >= ($('header')?.getBoundingClientRect().bottom ?? 0), top < innerHeight], [true, true]);
         await go('#/momentos');
-        eq('tabs on momentos', subtabs(), [['Projetos', '#/projetos', null], ['Momentos', '#/momentos', 'page']]);
+        eq('back link', [txt($('main .back-link')), $('main .back-link')?.getAttribute('href'), txt($('main h1'))], ['O que temos', '#/projetos', 'Momentos']);
         eq('menu keeps Projetos', $$('header a[aria-current="page"], nav a[aria-current="page"]').filter((a) => !a.closest('main')).map((a) => a.getAttribute('href')).every((h) => h === '#/projetos'), true);
         eq('menu has current', $$('a[aria-current="page"]').some((a) => !a.closest('main') && a.getAttribute('href') === '#/projetos'), true);
         const cards = () => $$('main .moment');
@@ -797,6 +813,8 @@ async (page) => {
         eq('draft hidden', titles().includes(withProject.title), false);
         s.getMoments().forEach((x) => s.saveMoment({ ...x, published: false })); await go('#/momentos');
         eq('empty', [cards().length, txt($('main .empty .t-h3'))], [0, 'Nenhum momento publicado ainda']);
+        await go('#/projetos');
+        eq('preview hidden when none', $$('main .jump, main .list-moments').length, 0);
         await go('#/');
         eq('block hidden when none', [cards().length, $$('main h2').map(txt).includes('Momentos')], [0, false]);
         s.resetToSeed();

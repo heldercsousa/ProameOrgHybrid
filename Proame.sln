@@ -281,7 +281,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "visual-identity-manual-bran
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "accent-options", "accent-options", "{361F9403-C000-508A-80D0-7CD49D8497E2}"
 	ProjectSection(SolutionItems) = preProject
-		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\gen-accent-options.mjs = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\gen-accent-options.mjs
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\index.html = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\index.html
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\measure-logo-colours.mjs = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\measure-logo-colours.mjs
 		Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\tokens.json = Docs\Management\cross-cutting\visual-identity-manual-brand-guidelines\accent-options\tokens.json
@@ -289,8 +288,6 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "accent-options", "accent-op
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "identity", "identity", "{89FEDA69-B2A1-5819-8EB9-8C920EA2D08C}"
 	ProjectSection(SolutionItems) = preProject
-		Docs\Benchmark\prototype\identity\index.html = Docs\Benchmark\prototype\identity\index.html
-		Docs\Benchmark\prototype\identity\manual.html = Docs\Benchmark\prototype\identity\manual.html
 		Docs\Benchmark\prototype\identity\catalog.html = Docs\Benchmark\prototype\identity\catalog.html
 	EndProjectSection
 EndProject
@@ -518,9 +515,11 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "prototype-v5-cerrado-catalo
 		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-4.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-4.md
 		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-5.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-5.md
 		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-6.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-6.md
-		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-7-evaluation.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-pair-7-evaluation.md
 		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design-theme-sets.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design-theme-sets.md
 		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design-stakeholder-round2.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design-stakeholder-round2.md
+		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design-long-forms.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\design-long-forms.md
+		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-long-forms.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\plan-long-forms.md
+		Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\resume-md3-audit.md = Docs\Management\cross-cutting\prototype-v5-cerrado-catalog-pairwise-admin-public\resume-md3-audit.md
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v5", "v5", "{E42AB419-7AFE-5077-AA65-0807DEC33B3A}"
@@ -546,6 +545,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "checks", "checks", "{CF3D6B
 		Docs\Benchmark\prototype\v5\checks\pair6-checks.js = Docs\Benchmark\prototype\v5\checks\pair6-checks.js
 		Docs\Benchmark\prototype\v5\checks\theme-sets-checks.js = Docs\Benchmark\prototype\v5\checks\theme-sets-checks.js
 		Docs\Benchmark\prototype\v5\checks\round2-checks.js = Docs\Benchmark\prototype\v5\checks\round2-checks.js
+		Docs\Benchmark\prototype\v5\checks\long-forms-checks.js = Docs\Benchmark\prototype\v5\checks\long-forms-checks.js
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "js", "js", "{D5729810-12D3-59CE-A71B-8B4B859A42EB}"
@@ -606,6 +606,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pages", "pages", "{A7B54D9A
 		Docs\Benchmark\prototype\v5\js\pages\admin-momentos.js = Docs\Benchmark\prototype\v5\js\pages\admin-momentos.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-momento-editor.js = Docs\Benchmark\prototype\v5\js\pages\admin-momento-editor.js
 		Docs\Benchmark\prototype\v5\js\pages\admin-contato.js = Docs\Benchmark\prototype\v5\js\pages\admin-contato.js
+		Docs\Benchmark\prototype\v5\js\pages\section-list.js = Docs\Benchmark\prototype\v5\js\pages\section-list.js
 	EndProjectSection
 EndProject
 Global

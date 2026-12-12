@@ -30,7 +30,7 @@ export function seedProjects() {
         before: 'A inscrição é feita pelo responsável. As vagas são preenchidas por ordem de inscrição.',
         questions: [
           q('q-bale-nome', 'name', 'Nome da criança', { required: true }),
-          q('q-bale-nasc', 'birthdate', 'Data de nascimento da criança', { required: true, minAge: 6, maxAge: 12 }),
+          q('q-bale-nasc', 'date', 'Data de nascimento da criança', { required: true, minAge: 6, maxAge: 12 }),
           q('q-bale-resp', 'short', 'Nome do responsável', { required: true }),
           q('q-bale-tel', 'phone', 'Telefone do responsável', { required: true, help: 'Usamos para avisar sobre as aulas.' }),
           q('q-bale-turno', 'single', 'Turno preferido', { required: true, options: ['Manhã', 'Tarde'], allowOther: false }),
@@ -47,7 +47,7 @@ export function seedProjects() {
         open: true,
         questions: [
           q('q-fut-nome', 'name', 'Nome completo', { required: true }),
-          q('q-fut-nasc', 'birthdate', 'Data de nascimento', { required: true, minAge: 12, maxAge: 17 }),
+          q('q-fut-nasc', 'date', 'Data de nascimento', { required: true, minAge: 12, maxAge: 17 }),
           q('q-fut-tel', 'phone', 'Telefone', { required: true }),
           ...social('q-fut'),
         ],

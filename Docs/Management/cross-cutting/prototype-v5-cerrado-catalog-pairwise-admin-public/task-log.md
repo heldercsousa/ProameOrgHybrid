@@ -139,3 +139,135 @@ All under `Docs/Benchmark/prototype/v5/`.
 
 ### Design concern
 - The Jiu-Jitsu sample reuses the futsal illustration, which has "Futsal" drawn into it.
+
+## Task: Momentos as a section of "O que temos" (2026-12-10)
+
+Asked by Helder. Inline, no subagent. Spec: `design-stakeholder-round2.md` §6.2.
+
+### Changed files:
+- `identity/catalog.html` ("O que temos" figure, `.jump`, `.moment`)
+- `v5/js/pages/projetos.js`, `momentos.js`, `moment-card.js`, `admin-momentos.js`, `v5/index.html`
+- `v5/checks/round2-checks.js`
+
+### Verification
+- `r2-momentos`: no failures at 1280. `theme-sets`: 216 screens audited, no layout or colour failures (one refused connection from the local server in the console).
+- Screenshots checked at 390 and 1280.
+
+### Changed old assertions (spec changes behaviour)
+- `r2-momentos`: the "Projetos | Momentos" tab assertions were replaced by section, jump link and back link assertions.
+
+## Task: "Data de nascimento" merged into "Data" (2026-12-10)
+
+Asked by Helder. Spec: `design.md`, question card.
+
+### Changed files:
+- `identity/catalog.html`
+- `v5/js/questions.js`, `pages/form-builder.js`, `seed-projects.js`
+- `v5/checks/pair2-checks.js`
+
+### Verification
+- pair2 (`data2`, `admin-list`, `editor`, `builder`, `public`, `signup`) and pair3 (`data3`, `inscricoes`, `detalhe`, `export`): no failures.
+
+### Changed old assertions (spec changes behaviour)
+- Question types 14 → 13; "Prontas" tiles 7 → 6; the age card is now added with the "Data" tile.
+- Questions saved earlier as `birthdate` in a browser still open and validate.
+
+## Task: Long forms, Task 3 — floating toolbar and split Colaborar/Contato pages (2026-12-11)
+
+**Plan:** `plan-long-forms.md`, Task 3. Spec: `design-long-forms.md`.
+**Status:** To Review
+
+### Changed files:
+- `Docs/Benchmark/prototype/v5/index.html`
+- `Docs/Benchmark/prototype/v5/js/pages/colaborar.js`, `contato.js`
+- `Docs/Benchmark/prototype/v5/checks/long-forms-checks.js` (new), `pair4-checks.js`, `pair6-checks.js`, `round2-checks.js`
+- `design-long-forms.md` (one spec note), `Proame.sln`
+
+### Verification
+- long-forms (`lf-colab`, `lf-contato`, `lf-bar`): 3 sections, no failures. pair1, pair2, pair4, pair6, round2: 31 sections, no failures.
+- Screenshot of the offer form at 390 px checked.
+
+### Changed old assertions (spec changes behaviour)
+- Offer and message form assertions moved to `#/colaborar/oferta/:tipo` and `#/contato/mensagem`; `r2-masks` empties the phone before leaving the offer form (new leave guard).
+
+### Noticed, not fixed
+- `contato.js`: a consent-only error focuses `#m-consent`, but the checkbox id is `m-agree`.
+
+## Task: Long forms, Task 4 — section lists for the Colaborar page and site pages (2026-12-11)
+
+**Plan:** `plan-long-forms.md`, Task 4. Spec: `design-long-forms.md`.
+**Status:** To Review
+
+### Changed files:
+- `Docs/Benchmark/prototype/v5/index.html`
+- `Docs/Benchmark/prototype/v5/js/pages/section-list.js` (new), `admin-colaborar.js`, `admin-pagina.js`, `admin-contato.js`, `admin-momento-editor.js`
+- `Docs/Benchmark/prototype/v5/checks/long-forms-checks.js`, `pair4-checks.js`, `pair5-checks.js`, `round2-checks.js`
+- `design-long-forms.md` (three spec notes), `plan-long-forms.md`, `Proame.sln`
+
+### Verification
+- New cases seen failing before the code, then passing. long-forms 6, pair1 6, pair2 6, pair3 4, pair4 5, pair5 4, pair6 6, round2 9 sections: no failures.
+- In the full run `pair1 ui` and `round2 r2-colab` failed once (local server dropped connections, `ERR_NO_BUFFER_SPACE` seen); both passed on rerun.
+- Strict audit of `pair1-checks.js` on 27 section routes, 390 and 1280, light and dark: no failures. `theme-sets-checks.js` not run.
+
+### Changed old assertions (spec changes behaviour)
+- Colaborar admin: intro and "Formação" are saved in two section saves.
+- Page editor: remove acts at once ("store untouched" became "store follows"); adding a block with fields asserts the `/novo/<type>` route, focus on the h1 and nothing stored (was: focus on the new block's first control); the five-error summary is split by new-block page; "errors gone with blocks" became "errors gone with the page"; "dirty kept" and "clean redraw" use the back link.
+- `r2-colab`: re-pointed to the section routes.
+
+## Task: Long forms, Task 5 — project editor split into sections (2026-12-11)
+
+**Plan:** `plan-long-forms.md`, Task 5. Spec: `design-long-forms.md`.
+**Status:** To Review
+
+### Changed files:
+- `Docs/Benchmark/prototype/v5/index.html`
+- `Docs/Benchmark/prototype/v5/js/pages/admin-projeto-editor.js`, `form-builder.js`, `section-list.js`
+- `Docs/Benchmark/prototype/v5/checks/long-forms-checks.js`, `pair2-checks.js`, `round2-checks.js`
+- `design-long-forms.md` (one spec note), `plan-long-forms.md`
+
+### Verification
+- New `lf-sec-proj` cases and the project cases of `lf-bar` seen failing before the code, then passing.
+- Full run: long-forms 7 sections, pair1 5, pair2 6, pair3 4, pair4 5, pair5 4, pair6 6, round2 9: no failures. `theme-sets-checks.js` not run (it only lists editor routes).
+- Screenshots of the overview and a section at 390 px and wide, checked by eye.
+
+### Changed old assertions (spec changes behaviour)
+- `pair2 editor`: walks the new-project chain (dados, fotos, datas, overview), the section routes, the publish blockers linking to section and field, and the published "Salvar e atualizar o site" button.
+- `pair2 builder` and `signup`: the Inscrição tab content is now on the `inscricao`, `depois` and `perguntas` section pages; the preview is on `perguntas`.
+- `round2 r2-noform`: signup mode on `bale/inscricao`; with signups closed there are no questions, vacancies or preview there, and the closed-signup note shows on `bale/perguntas`.
+
+### Calls beyond the spec
+- `depois` and `perguntas` stay reachable when signups are not open, with an info note on top; the preview is hidden unless signups are open and questions exist.
+- The slug `novo` is reserved so a project cannot take the new-project route.
+- The "Próximo: monte o formulário" hint was removed, because the chain replaces it.
+- A published project keeps "Mais ações" in the header on phones.
+- Tab badges appear only after a "Publicar" attempt.
+
+## Long forms — Tasks 6–7 (2026-12-11)
+- Independent review of `2face38..1a079aa` against `design-long-forms.md`: PASS. One minor gap left as is: in Admin Colaborar, the "no type shown" error also blocks saving "Campos do formulário", but only the "Tipos" row shows the missing marker. A try to mark both rows was reverted because an empty type name must not mark "Campos" (check `lf-sec-colab` encodes this).
+- Suites at 1280 px: long-forms 6, pair1 5, pair2 6, pair3 4, pair4 5, pair5 4, pair6 6, round2 9 sections, 0 failures. `theme-sets` not run (lists editor routes only). Screenshot at 390 px of `#/colaborar/oferta/financeiro`: floating toolbar, no bottom nav.
+- Follow-up verification: `theme-sets` run afterwards, 216 screens audited, 0 failures. Screenshots of the same route at 800 px (floating toolbar over content, no bottom nav) and 1280 px (top menu, wide layout; toolbar not in the first viewport, not checked further down the page).
+- MD3 (Context7): floating toolbar ≥16dp margin, fit-to-content width, never with a navigation bar. GOV.UK task list: any order, status per row, return to the list.
+- Handoff not edited: `handoff.md` had another session's uncommitted edits.
+
+## Catalog + v5 MD3 audit (2026-12-12)
+Rule (Helder): MD3 is guidance, followed where it makes sense; Expressive only when built into MudBlazor 9.14; approved customisations stay (`design.md` §3).
+
+### Changed
+- Stale boards `identity/index.html`, `identity/manual.html` and their generator removed.
+- Catalog: MD3 state layers (hover 8 %, focus and pressed 10 %), `--r-sm` defined, duplicate tonal rule removed, three "Descer bloco" buttons that drew no icon fixed, shadow and file-size texts corrected, "Diferenças deliberadas do MD3" section, v5 menus, Cerrado Cinza set and missing patterns added.
+- Catalog, found in the browser run: the five-item bottom bar scrolled sideways at 360 px (labels now 12 px, pill shrinks, as in v5); the "Mais" menu now closes on an outside click and on choosing an item.
+- v5: same state layers, `--r-sm` and duplicate rule fixes.
+
+### Verified
+- Contrast computed for the four token sets: text at least 4.5:1, UI at least 3:1.
+- All v5 check sections and `theme-sets` (216 screens): 0 failures.
+- v5 (22 routes) and catalog at 320, 360, 600, 960 and 1280 px, light and dark: no horizontal scroll, no console errors.
+- `dotnet build Proame.sln`: 0 errors.
+- Run with `playwright-core` in headless Chromium, because Playwright MCP calls hung.
+
+### Open for Helder
+- Breakpoints 720/960 (public bar at 1000) against 600/960 in MD3 and MudBlazor.
+- Snackbar with an action closes after 8 s; MD3 says it stays.
+
+### Not checked
+- Tab order, the live site, colour blindness (deferred evaluation).

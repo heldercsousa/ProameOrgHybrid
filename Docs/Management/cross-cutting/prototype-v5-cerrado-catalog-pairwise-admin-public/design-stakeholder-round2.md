@@ -82,7 +82,9 @@ Close the gap between the stakeholder's notes and v5, and let the NGO record ong
 ### 6.2 Momentos
 - Fields: date (required), title (required), text, up to 6 photos with description, optional project, optional YouTube link, published switch.
 - Date today or later reads "Vai acontecer"; earlier reads "Já aconteceu".
-- Public `#/momentos`: reached by a tab on the Projetos page ("Projetos" | "Momentos"; the menu keeps Projetos selected). Upcoming first (soonest first), then past (newest first). A project page lists its own published moments.
+- On the Projetos page ("O que temos"), a "Momentos" section sits below the project cards and above "Já realizados": the first 3 published moments in the order below, then a "Ver todos os momentos" link. A "Ver momentos" link with a down arrow, under the intro, scrolls to the section and moves focus to its heading, which stays clear of the top bar; no scroll animation under reduced motion. With no published moment, neither link nor section shows.
+- Public `#/momentos`: the full list, with a link back to "O que temos"; the menu keeps Projetos selected. Upcoming first (soonest first), then past (newest first). A project page lists its own published moments.
+> **Spec updated [2026-12-10]:** approved by Helder; replaces the "Projetos | Momentos" tabs.
 - YouTube is a plain link opening in a new tab: no embed and no request to other sites. Only `https://` YouTube addresses are accepted.
 - Admin area "Momentos": list and editor, same patterns as projects. Deleting a project keeps its moments, without the link.
 - Page editor gains a block type "Momentos" showing the latest 3 published moments (hidden when none); the sample Home has one.

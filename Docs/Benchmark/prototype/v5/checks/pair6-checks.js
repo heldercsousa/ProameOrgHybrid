@@ -451,7 +451,7 @@ async (page) => {
       eq('termo footer current', st.cur, 'Termo de privacidade');
 
       // consent links still point at the termo
-      await open('#/colaborar');
+      await open('#/colaborar/oferta/x');
       eq('colaborar termo link', await page.evaluate(() => document.querySelector('a.sf-term')?.getAttribute('href') ?? null), '#/termo');
       const insc = await page.evaluate(async () => (await fetch('/v5/js/pages/inscricao.js?' + Date.now())).text());
       eq('signup termo link', insc.includes("term.href = '#/termo';"), true);
@@ -461,7 +461,7 @@ async (page) => {
         const s = await import('/v5/js/store.js');
         return { p: s.getProjects()[0].id, i: s.getSignups()[0]?.protocol, o: s.getOffers()[0]?.id, pg: 'inicio' };
       });
-      const routes = ['#/inicio', '#/quem-somos', '#/o-que-realizamos', '#/projetos', `#/projetos/${ids.p}`, `#/projetos/${ids.p}/inscricao`, '#/colaborar', '#/transparencia', '#/acessibilidade', '#/termo',
+      const routes = ['#/inicio', '#/quem-somos', '#/o-que-realizamos', '#/projetos', `#/projetos/${ids.p}`, `#/projetos/${ids.p}/inscricao`, '#/colaborar', '#/colaborar/oferta/cesta', '#/contato', '#/contato/mensagem', '#/transparencia', '#/acessibilidade', '#/termo',
         '#/admin/hoje', '#/admin/projetos', `#/admin/projetos/${ids.p}`, '#/admin/inscricoes', `#/admin/inscricoes/${ids.i}`, '#/admin/ofertas', `#/admin/ofertas/${ids.o}`,
         '#/admin/editais', '#/admin/paginas', `#/admin/paginas/${ids.pg}`, '#/admin/configuracoes', '#/admin/administradores'];
       for (const h of routes) {

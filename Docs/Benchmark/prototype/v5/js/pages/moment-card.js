@@ -1,4 +1,4 @@
-// Shared pieces of the Momentos screens: the moment card (MomentCard.razor) and the Projetos | Momentos tabs.
+// Shared pieces of the Momentos screens: the moment card (MomentCard.razor) and the list of cards.
 import { today } from '../store.js';
 import { momentWhen, whenLabel, isYouTubeUrl } from '../moments.js';
 import { formatFullDate } from '../format.js';
@@ -9,19 +9,6 @@ function el(tag, cls, text) {
   if (cls) n.className = cls;
   if (text !== undefined) n.textContent = text;
   return n;
-}
-
-/** <!-- MudTabs as two links: each tab has its own address, "current" = '#/projetos' or '#/momentos' --> */
-export function subtabs(current) {
-  const nav = el('nav', 'subtabs');
-  nav.setAttribute('aria-label', 'Projetos e momentos');
-  for (const [href, label] of [['#/projetos', 'Projetos'], ['#/momentos', 'Momentos']]) {
-    const a = el('a', '', label);
-    a.href = href;
-    if (href === current) a.setAttribute('aria-current', 'page');
-    nav.append(a);
-  }
-  return nav;
 }
 
 function picture(ph, cls) {
