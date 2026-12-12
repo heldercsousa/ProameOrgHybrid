@@ -1,4 +1,4 @@
-# Session Handoff — PROAME — 2026-12-10
+# Session Handoff — PROAME — 2026-12-12
 
 Read this file first. Open other files only when the task needs them.
 
@@ -6,6 +6,7 @@ Read this file first. Open other files only when the task needs them.
 - **No feature coding until the stakeholder fully approves the prototype** (Helder, 2026-11-26).
 - **Production launch** is blocked until backlog item `mandatory-before-production-launch-lawyer-review-of-consent-and-legal-texts` is ✅.
 - **No real PROAME info or media in commits** (Helder, 2026-12-10, said for round 2): sample texts, drawn illustrations and fictional contacts only. The repo and its site are public.
+- **Material Design 3 (Helder, 2026-12-12):** guidance, followed only where it makes sense; rule in the v5 `design.md` §3.
 
 ## Current state
 - Active item: Prototype v5 (🟡). Round 2 is built, published and merged into `main`; its task-log entries await Helder's review.
@@ -19,7 +20,8 @@ Read this file first. Open other files only when the task needs them.
 4. Colour set decision (deferred by Helder).
 5. Accessibility and colour-blindness evaluation: never run, old plan removed, plan afresh when Helder asks. The mobile-first part was done (see task-log).
 6. Before relying on the v3 lawyer-review warning (D17), check v5: a text search for it in `v5/js` found nothing.
-7. `identity/catalog.html` is behind v5: last updated 2026-12-08, though `design.md` says catalog first. Missing at least the new menu labels, the Cerrado Cinza set, document categories and Momentos (text search; no full comparison done).
+7. Breakpoints: prototype and catalog switch at 720/960 px (public bar at 1000); MD3 and MudBlazor default to 600/960. Undecided.
+8. Snackbar with an action closes after 8 s (`plan-pair-1.md`); MD3 says it stays until used or closed. Undecided.
 
 ## Where things are (v5)
 - Code: `Docs/Benchmark/prototype/v5/` (static ES modules, no build; CSS inline in `index.html`; data in localStorage).

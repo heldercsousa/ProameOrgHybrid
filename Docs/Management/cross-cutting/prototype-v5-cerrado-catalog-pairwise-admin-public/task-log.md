@@ -248,3 +248,26 @@ Asked by Helder. Spec: `design.md`, question card.
 - Follow-up verification: `theme-sets` run afterwards, 216 screens audited, 0 failures. Screenshots of the same route at 800 px (floating toolbar over content, no bottom nav) and 1280 px (top menu, wide layout; toolbar not in the first viewport, not checked further down the page).
 - MD3 (Context7): floating toolbar ≥16dp margin, fit-to-content width, never with a navigation bar. GOV.UK task list: any order, status per row, return to the list.
 - Handoff not edited: `handoff.md` had another session's uncommitted edits.
+
+## Catalog + v5 MD3 audit (2026-12-12)
+Rule (Helder): MD3 is guidance, followed where it makes sense; Expressive only when built into MudBlazor 9.14; approved customisations stay (`design.md` §3).
+
+### Changed
+- Stale boards `identity/index.html`, `identity/manual.html` and their generator removed.
+- Catalog: MD3 state layers (hover 8 %, focus and pressed 10 %), `--r-sm` defined, duplicate tonal rule removed, three "Descer bloco" buttons that drew no icon fixed, shadow and file-size texts corrected, "Diferenças deliberadas do MD3" section, v5 menus, Cerrado Cinza set and missing patterns added.
+- Catalog, found in the browser run: the five-item bottom bar scrolled sideways at 360 px (labels now 12 px, pill shrinks, as in v5); the "Mais" menu now closes on an outside click and on choosing an item.
+- v5: same state layers, `--r-sm` and duplicate rule fixes.
+
+### Verified
+- Contrast computed for the four token sets: text at least 4.5:1, UI at least 3:1.
+- All v5 check sections and `theme-sets` (216 screens): 0 failures.
+- v5 (22 routes) and catalog at 320, 360, 600, 960 and 1280 px, light and dark: no horizontal scroll, no console errors.
+- `dotnet build Proame.sln`: 0 errors.
+- Run with `playwright-core` in headless Chromium, because Playwright MCP calls hung.
+
+### Open for Helder
+- Breakpoints 720/960 (public bar at 1000) against 600/960 in MD3 and MudBlazor.
+- Snackbar with an action closes after 8 s; MD3 says it stays.
+
+### Not checked
+- Tab order, the live site, colour blindness (deferred evaluation).

@@ -39,6 +39,7 @@ The people who will use it:
 - No external requests. Self-hosted fonts and assets from `prototype/assets/`.
 - Files live in `Docs/Benchmark/prototype/v5/` on `develop`. CSS stays **inline** in HTML (no `.css` files, so the worktree hook does not apply). JS files are allowed. Every new `Docs/` file is registered in `Proame.sln`.
 - **Catalog first:** when v5 needs a pattern the catalog does not have, or contradicts one, the catalog is updated first (same tokens, same style), then v5 uses it.
+- **Material Design 3 (Helder, 2026-12-12):** MD3 is guidance to avoid bad visuals and UX. Follow it only where it makes sense for this project. Adopt Expressive features only when the MudBlazor version in use has them built in; no custom code imitates them. Approved customisations stay, listed in the catalog section "Diferenças deliberadas do MD3".
 
 ## 4. Approaches considered (project editor)
 
