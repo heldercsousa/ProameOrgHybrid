@@ -191,7 +191,7 @@ export function skipLink(target) {
 
 let toastTimer = null;
 
-/** Snackbar: one at a time, 4 s (8 s with an action), paused while hovered or focused. `action`: {label, href} or {label, onClick}. */
+/** Snackbar: one at a time, 4 s (15 s with an action), paused while hovered or focused. `action`: {label, href} or {label, onClick}. */
 export function toast(message, action) {
   const region = document.getElementById('snackbar');
   if (!region) return;
@@ -216,7 +216,7 @@ export function toast(message, action) {
   }
   region.append(snack);
 
-  const ms = action ? 8000 : 4000;
+  const ms = action ? 15000 : 4000;
   const arm = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => snack.remove(), ms); };
   const hold = () => clearTimeout(toastTimer);
   snack.addEventListener('mouseenter', hold);

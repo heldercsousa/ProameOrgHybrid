@@ -266,8 +266,23 @@ Rule (Helder): MD3 is guidance, followed where it makes sense; Expressive only w
 - Run with `playwright-core` in headless Chromium, because Playwright MCP calls hung.
 
 ### Open for Helder
-- Breakpoints 720/960 (public bar at 1000) against 600/960 in MD3 and MudBlazor.
-- Snackbar with an action closes after 8 s; MD3 says it stays.
+- Breakpoints 720/960 (public bar at 1000) against MD3 600/840 (MudBlazor default: 600/960). Decided below.
+- Snackbar with an action closes after 8 s; MD3 says it stays. Decided below.
 
 ### Not checked
 - Tab order, the live site, colour blindness (deferred evaluation).
+
+## MD3 breakpoints and snackbar time (2026-12-12)
+Helder: follow the MD3 window classes; let the snackbar with an action last longer than 8 s.
+
+### Changed (v5 and catalog)
+- Boundaries 600 and 840 px replace 720, 960 and 1000. One column, 16 px margins and full-screen dialogs below 600; bottom bar, mobile admin shell, floating toolbar and tables as cards below 840.
+- 840–1000 px: the seven public menu names take a second row under the logo.
+- Snackbar with an action: 15 s (4 s without, unchanged; pauses on hover and focus).
+- Listed as deliberate differences in the catalog: top menu instead of a navigation rail on wide screens; the 15 s limit.
+
+### Verified
+- 46 check sections: 0 failures. `theme-sets`: 432 screens, 0 failures. v5 (22 routes) and catalog at 320, 360, 599, 600, 839, 840, 1000 and 1280 px, light and dark: no horizontal scroll, no console errors.
+
+### Not checked
+- Tab order, the live site before this merge, colour blindness.

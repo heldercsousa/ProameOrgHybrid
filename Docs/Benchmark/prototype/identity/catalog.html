@@ -520,7 +520,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) .pub-foot { background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
 :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) :is(.note:not(.note--ok):not(.note--warn):not(.note--err), .proj-side .note, .mission) { background: var(--pro-accent-fill); border: 1px solid var(--mud-palette-lines-default); }
 :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) :is(code, .tasks .dot:not(.dot--warn)) { background: var(--pro-accent-fill); }
-@media (max-width: 960px) { :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) .tbl tr { background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); } }
+@media (max-width: 839px) { :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) .tbl tr { background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); } }
 
 /* Trial sets (2026-12-12): one colour is reserved for the screen's main action. */
 /* "Creme e Coral": cream base, forest green as structure, coral only for action. */
@@ -596,18 +596,24 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 [data-set="sobrio"] .meter-bar span { background: var(--mud-palette-text-secondary); }
 
 /* ---------- responsive ---------- */
-@media (max-width: 960px) {
+@media (max-width: 839px) {
   .comp { grid-template-columns: 1fr; gap: 16px; }
   .today { grid-template-columns: 1fr; }
   .ed-grid { grid-template-columns: 1fr; }
 }
-@media (max-width: 720px) {
+/* MD3 window classes: compact below 600, medium 600-839, expanded from 840. */
+@media (max-width: 599px) {
   .wrap { padding: 0 16px; }
   .cat { padding: 56px 0; }
   .intro { padding: 48px 0 44px; }
   .cat-bar .wrap { gap: 8px; }
   .cat-home img { height: 32px; }
   .spec-row { grid-template-columns: 1fr; gap: 8px; }
+  .block { grid-template-columns: 1fr; }
+  .block-acts { flex-direction: row; }
+  .elev > div { width: 100%; }
+}
+@media (max-width: 839px) {
   .tbl-doc thead { display: none; }
   .tbl-doc, .tbl-doc tbody, .tbl-doc tr, .tbl-doc td { display: block; width: 100%; }
   .tbl-doc tr { padding: 12px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
@@ -624,9 +630,6 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
   .tbl td { border: 0; padding: 3px 0; text-align: left; }
   .tbl td:last-child { text-align: left; padding-top: 8px; }
   .tbl td[data-k]::before { content: attr(data-k); display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
-  .block { grid-template-columns: 1fr; }
-  .block-acts { flex-direction: row; }
-  .elev > div { width: 100%; }
   .snack:not(.snack--demo) { bottom: calc(80px + 8px); }
   .pub-top { display: none; }
   .pub-foot:not(.pub-foot--demo) { padding-bottom: calc(80px + 16px); }
@@ -1005,7 +1008,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- MudSnackbar -->
     <div class="comp" id="c-snack">
-      <div class="comp-info"><h3 class="t-h3">Aviso rápido</h3><p>Confirma o que acabou de acontecer, com uma ação para desfazer quando faz sentido. Some sozinho depois de alguns segundos. No celular, fica acima da barra inferior.</p><code>ISnackbar.Add(..., Severity.Normal, c =&gt; c.Action = "Desfazer")</code></div>
+      <div class="comp-info"><h3 class="t-h3">Aviso rápido</h3><p>Confirma o que acabou de acontecer, com uma ação para desfazer quando faz sentido. Sem botão, some sozinho em 4 segundos; com botão, em 15. O tempo para enquanto o ponteiro ou o foco estão nele. No celular, fica acima da barra inferior.</p><code>ISnackbar.Add(..., Severity.Normal, c =&gt; c.Action = "Desfazer")</code></div>
       <div class="comp-demo col">
         <div class="snack snack--demo" role="status"><span class="msg">Edital publicado.</span><button class="btn btn--text" type="button">Desfazer</button></div>
       </div>
@@ -1026,7 +1029,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- MudAppBar (public, desktop) -->
     <div class="comp" id="c-pubtop">
-      <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os sete destinos da área pública. Em telas estreitas ela some e a barra de navegação inferior assume (nesta página, até 720 px; no site, até 1000 px, porque os sete nomes não cabem antes disso).</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
+      <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os sete destinos da área pública. Em telas estreitas ela some e a barra de navegação inferior assume (abaixo de 840 px, como no MD3). De 840 a 1000 px os sete nomes passam para uma segunda linha, porque não cabem ao lado do logo.</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
       <div class="comp-demo col">
         <header class="pub-top"><div class="in">
           <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
@@ -1652,10 +1655,11 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Filtros</td><td data-k="MD3 recomenda">Chip de 32 px de altura.</td><td data-k="Aqui">48 px de altura, em pílula.</td><td data-k="Motivo">Alvo de toque maior.</td></tr>
         <tr><td>Ponteiro sobre linhas e menus</td><td data-k="MD3 recomenda">Camada de cor a 8%.</td><td data-k="Aqui">Preenchimento tonal (nos botões vale a camada: 8% no ponteiro, 10% no foco e no toque).</td><td data-k="Motivo">Mais fácil de enxergar com baixa visão.</td></tr>
         <tr><td>Barra de ações flutuante</td><td data-k="MD3 recomenda">Barra de ferramentas do “Expressive”.</td><td data-k="Aqui">Peça própria, já aprovada antes desta regra.</td><td data-k="Motivo">Salvar fica ao alcance do polegar.</td></tr>
+        <tr><td>Site público em telas largas</td><td data-k="MD3 recomenda">Trilho de navegação lateral a partir de 840 px.</td><td data-k="Aqui">Menu no topo a partir de 840 px; barra inferior abaixo disso.</td><td data-k="Motivo">É o menu que as pessoas esperam num site.</td></tr>
+        <tr><td>Aviso rápido com botão</td><td data-k="MD3 recomenda">Fica até a pessoa agir ou fechar.</td><td data-k="Aqui">Some depois de 15 segundos.</td><td data-k="Motivo">Dá tempo de ler e desfazer sem deixar avisos parados na tela.</td></tr>
         <tr><td>Letras</td><td data-k="MD3 recomenda">Escala tipográfica do Material, corpo de 16 px.</td><td data-k="Aqui">Bricolage nos títulos, Atkinson no resto, corpo de 17 px.</td><td data-k="Motivo">Legibilidade para quem enxerga pouco.</td></tr>
       </tbody>
     </table>
-    <p class="muted" style="max-width:68ch;margin-top:16px"><strong>Em aberto:</strong> as larguras em que o layout muda (720 e 960 px nesta página, 1000 px na barra pública do site) não seguem os cortes de 600 e 840 px do MD3 nem os de 600 e 960 px do MudBlazor. A escolha muda o desenho em tablet e ainda será decidida. Também em aberto: o aviso rápido com ação some sozinho depois de 8 segundos (parado enquanto o ponteiro ou o foco estão nele), mas o MD3 recomenda que ele fique até a pessoa agir ou fechar.</p>
   </div>
 </section>
 

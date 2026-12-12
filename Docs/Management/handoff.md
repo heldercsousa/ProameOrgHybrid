@@ -20,8 +20,6 @@ Read this file first. Open other files only when the task needs them.
 4. Colour set decision (deferred by Helder).
 5. Accessibility and colour-blindness evaluation: never run, old plan removed, plan afresh when Helder asks. The mobile-first part was done (see task-log).
 6. Before relying on the v3 lawyer-review warning (D17), check v5: a text search for it in `v5/js` found nothing.
-7. Breakpoints: prototype and catalog switch at 720/960 px (public bar at 1000); MD3 and MudBlazor default to 600/960. Undecided.
-8. Snackbar with an action closes after 8 s (`plan-pair-1.md`); MD3 says it stays until used or closed. Undecided.
 
 ## Where things are (v5)
 - Code: `Docs/Benchmark/prototype/v5/` (static ES modules, no build; CSS inline in `index.html`; data in localStorage).

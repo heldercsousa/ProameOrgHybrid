@@ -219,7 +219,7 @@ function drawForm(errors = {}) {
   }
   consentBox.append(term);
 
-  // <!-- MudPaper + MudToolBar: floating toolbar up to 1000 px, inline when wider -->
+  // <!-- MudPaper + MudToolBar: floating toolbar below 840 px, inline when wider -->
   const bar = el('div', 'p-sticky');
   const cancel = el('a', 'btn btn--text', 'Cancelar');
   cancel.href = '#/colaborar';

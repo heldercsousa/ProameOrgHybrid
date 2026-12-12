@@ -203,7 +203,7 @@ async (page) => {
     eq('desktop menu', st.topLinks, ['Início', 'Quem somos', 'Serviços', 'Projetos', 'Colaborar', 'Transparência', 'Contato']);
     eq('desktop bars', [st.top, st.bottom, st.topRows], [true, false, 1]);
     eq('home banner', await page.evaluate(() => !!document.querySelector('main .hero-h')), true);
-    for (const w of [1280, 1024, 960, 900, 861, 860, 800, 768, 721, 720, 390, 360]) {
+    for (const w of [1280, 1024, 1001, 1000, 960, 900, 861, 860, 840, 839, 800, 768, 600, 599, 390, 360]) {
       await page.setViewportSize({ width: w, height: 800 });
       await page.waitForTimeout(80);
       st = await state();

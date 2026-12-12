@@ -208,7 +208,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .tasks .txt span { display: block; font-size: .9375rem; color: var(--mud-palette-text-secondary); }
 .mini { display: flex; flex-direction: column; gap: 18px; }
 .mini h2 { margin: 0; }
-@media (max-width: 720px) { .today { grid-template-columns: 1fr; } }
+@media (max-width: 599px) { .today { grid-template-columns: 1fr; } }
 
 .facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .facts li { display: flex; gap: 12px; align-items: flex-start; }
@@ -533,7 +533,7 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
 .seg--stack button + button { border-left: 0; border-top: 1px solid var(--mud-palette-lines-inputs); }
 .btn--err { color: var(--mud-palette-error); }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-@media (max-width: 720px) { .detail-grid { grid-template-columns: 1fr; } }
+@media (max-width: 599px) { .detail-grid { grid-template-columns: 1fr; } }
 .pgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
 .pcard { min-width: 0; }
 .pcard-a { display: flex; flex-direction: column; height: 100%; border-radius: var(--r-card); background: var(--mud-palette-background-gray); color: inherit; text-decoration: none; overflow: hidden; }
@@ -623,7 +623,7 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
 .pj .thumb { object-fit: cover; }
 .pj-none p { margin: 0 0 4px; }
 .pg-empty { margin: 0; }
-@media (min-width: 721px) {
+@media (min-width: 600px) {
   .pg .p-hero { padding: 48px 40px 40px; }
   .pg .p-hero .hero-h { font-size: 4rem; }
   .svc { grid-template-columns: 1fr 1fr; }
@@ -654,9 +654,10 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
 .scrim .dialog--flow { max-width: 640px; }
 .dialog--flow .sf { max-width: none; }
 @media print { .pub-top, .pub-nav, .app-bnav, .mais-menu, .pub-foot, .p-sticky, .back-link, .skip { display: none !important; } }
-@media (max-width: 960px) {
+/* Window classes are MD3's: compact below 600, medium 600-839, expanded from 840. */
+@media (max-width: 839px) {
   .ed-grid { grid-template-columns: 1fr; }
-  /* Tables become labelled cards on phones and tablets */
+  /* Tables become labelled cards on compact and medium windows */
   .tbl thead { display: none; }
   .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
   .tbl tr { padding: 14px 16px; margin-bottom: 10px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
@@ -664,8 +665,13 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
   .tbl td:last-child { text-align: left; padding-top: 8px; }
   .tbl td[data-k]::before { content: attr(data-k); display: block; font-size: .875rem; color: var(--mud-palette-text-secondary); }
 }
-/* Public menu: the seven-item top menu needs 1001 px (measured); below that, the bottom bar. */
-@media (max-width: 1000px) {
+/* Public menu: bottom bar on compact and medium, top menu from expanded.
+   The seven items need 1001 px beside the logo (measured), so up to 1000 px they take a second row. */
+@media (min-width: 840px) and (max-width: 1000px) {
+  .pub-top .in { flex-wrap: wrap; row-gap: 0; }
+  .pub-top .pub-nav { order: 1; width: 100%; margin-left: 0; justify-content: center; padding-bottom: 8px; }
+}
+@media (max-width: 839px) {
   .pub-top { display: none; }
   .p-bar { display: flex; }
   .app-bnav { display: grid; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
@@ -685,21 +691,25 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
   .pub-main .p-sticky--col { flex-direction: row; align-items: center; }
   .pub-main .p-sticky .btn { flex: 0 1 auto; }
 }
-@media (max-width: 720px) {
-  .wrap { padding: 0 16px; }
+/* Admin on compact and medium: modal drawer and floating toolbar. */
+@media (max-width: 839px) {
   .shell { grid-template-columns: 1fr; min-height: 0; }
   .side { display: none; }
   .m-top { display: flex; }
-  .main { padding: 20px 16px 24px; }
   .snack:not(.snack--demo) { bottom: calc(80px + 8px); }
   .a-top { display: none; }
-  .pub-main { padding: 24px 16px 32px; }
   .ed-head .acts { display: none; }
   .ed-head .acts.acts--keep { display: flex; }
   .ed { padding-bottom: 96px; } /* ed-bar */
   .ed :is(input, textarea, select, button, a) { scroll-margin-bottom: 96px; }
   .ed-page .ed-save-inline { display: none; } /* beats .ed-page .actions-row */
   .ed-bar { position: fixed; inset-inline: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 35; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: fit-content; max-width: calc(100% - 32px); margin-inline: auto; padding: 8px; border: 0; border-radius: var(--r-pill); background: var(--pro-surface-2); box-shadow: var(--pro-shadow-float); }
+}
+/* Compact only: 16 px margins, one column, full-screen dialogs. */
+@media (max-width: 599px) {
+  .wrap { padding: 0 16px; }
+  .main { padding: 20px 16px 24px; }
+  .pub-main { padding: 24px 16px 32px; }
   .field-pair { grid-template-columns: 1fr; }
   .pgrid { grid-template-columns: 1fr; }
   .proj-grid { grid-template-columns: 1fr; gap: 20px; }
@@ -736,7 +746,7 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
 /* Green-tinted fills keep the identity inside gray and white surfaces. */
 :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) :is(.note:not(.note--ok):not(.note--warn):not(.note--err), .proj-side .note, .mission) { background: var(--pro-accent-fill); border: 1px solid var(--mud-palette-lines-default); }
 :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) :is(code, .tasks .dot:not(.dot--warn)) { background: var(--pro-accent-fill); }
-@media (max-width: 960px) {
+@media (max-width: 839px) {
   :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) .tbl tr { background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); }
 }
 /* Trial sets (2026-12-12): one colour is reserved for the screen's main action. */

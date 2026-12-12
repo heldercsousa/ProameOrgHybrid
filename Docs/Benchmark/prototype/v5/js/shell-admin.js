@@ -1,5 +1,5 @@
 // Admin layout for prototype v5. Stands in for AdminLayout.razor:
-// MudLayout + MudDrawer (Persistent ≥ 721 px, Temporary below) + MudNavMenu + MudAppBar Dense.
+// MudLayout + MudDrawer (Persistent ≥ 840 px, Temporary below) + MudNavMenu + MudAppBar Dense.
 import { registerShell, rerender, go } from './router.js';
 import { icon, confirmDialog, toast, themeToggle, skipLink } from './ui.js';
 import { resetToSeed, newSignupCount, newOfferCount, newMessageCount, onChange, signOut } from './store.js';
@@ -104,7 +104,7 @@ export function renderAdminShell(app, path) {
   const col = document.createElement('div');
   col.className = 'adm-col';
 
-  // Mobile app bar (≤ 720 px)
+  // Mobile app bar (< 840 px)
   const mTop = document.createElement('header');
   mTop.className = 'm-top';
   const menuBtn = document.createElement('button');
@@ -119,7 +119,7 @@ export function renderAdminShell(app, path) {
   mLogo.innerHTML = LOGOS;
   mTop.append(menuBtn, mLogo, themeToggle());
 
-  // Desktop app bar (≥ 721 px)
+  // Desktop app bar (≥ 840 px)
   // <!-- MudAppBar Dense="true" Elevation="0" Color="Color.Surface" -->
   const aTop = document.createElement('header');
   aTop.className = 'a-top';
@@ -138,7 +138,7 @@ export function renderAdminShell(app, path) {
   col.append(mTop, aTop, main);
   shell.append(side, col);
 
-  // Temporary drawer (≤ 720 px)
+  // Temporary drawer (< 840 px)
   // <!-- MudDrawer Variant="DrawerVariant.Temporary" Overlay="true" -->
   const scrim = document.createElement('div');
   scrim.className = 'drawer-scrim';

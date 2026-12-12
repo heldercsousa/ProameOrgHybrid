@@ -33,15 +33,15 @@ Admin editors (project, institutional pages, Colaborar page) are too tall, and t
 | Section list, one page per section | One more tap; each page short and saved on its own | **Chosen** |
 
 ## Floating toolbar
-- One style for `.ed-bar` (admin, width up to 720 px) and `.p-sticky` (public, width up to 1000 px).
+- One style for `.ed-bar` (admin) and `.p-sticky` (public), both below 840 px.
 - 16 px from the window edges (plus the safe area), centred, only as wide as its buttons, one filled button.
 - The page gets bottom padding and fields get `scroll-margin-bottom`, so nothing hides behind it.
-- Public pages with a `.p-sticky` hide `.app-bnav` up to 1000 px (`:has()`).
-- Wider than those limits: buttons stay inline in the page, as today.
-- Existing CSS changes with it: the public `.p-sticky` fixed and nav-hiding rules move from the 720 px block to the 1000 px one; both bars lose their full width (`left:0; right:0`) and `flex:1` on their buttons.
+- Public pages with a `.p-sticky` hide `.app-bnav` below 840 px (`:has()`).
+- At 840 px and wider: buttons stay inline in the page, as today.
+- Existing CSS changes with it: the public `.p-sticky` fixed and nav-hiding rules apply in the 839 px block (MD3 window classes, Helder, 2026-12-12); both bars lose their full width (`left:0; right:0`) and `flex:1` on their buttons.
 
 ## Public pages
-| Route | Content | Bottom (up to 1000 px) |
+| Route | Content | Bottom (below 840 px) |
 |---|---|---|
 | `#/colaborar` | h1, intro, one link per shown help type (label + description), Pix data when the "dinheiro" type is shown and Pix is filled | navigation bar |
 | `#/colaborar/oferta/:tipo` | back link, the form with `:tipo` preselected (still changeable; unknown id = none selected) | "Cancelar · Enviar oferta" |
