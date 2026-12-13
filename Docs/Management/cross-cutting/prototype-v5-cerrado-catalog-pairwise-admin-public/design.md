@@ -41,6 +41,14 @@ The people who will use it:
 - **Catalog first:** when v5 needs a pattern the catalog does not have, or contradicts one, the catalog is updated first (same tokens, same style), then v5 uses it.
 - **Material Design 3 (Helder, 2026-12-12):** MD3 is guidance to avoid bad visuals and UX. Follow it only where it makes sense for this project. Adopt Expressive features only when the MudBlazor version in use has them built in; no custom code imitates them. Approved customisations stay, listed in the catalog section "Diferenças deliberadas do MD3".
 
+### 3.1 Colour palette (Helder, 2026-12-13)
+
+- No colour outside the defined palette.
+- The defined palette of a colour set is what its token blocks declare (`identity/catalog.html` and `v5/index.html`; in the app, the named `MudTheme` tokens). Components and pages use tokens, never a raw colour value.
+- A new colour, tone or token enters the palette only with Helder's approval, and is added to the catalog first.
+- Every text and fill pair passes the contrast rules of §7.
+- Photos, illustrations and the logo are images, not palette colours.
+
 ## 4. Approaches considered (project editor)
 
 | | Approach | Trade-off | Decision |
