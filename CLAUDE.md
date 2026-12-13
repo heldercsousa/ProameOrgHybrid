@@ -1,58 +1,51 @@
-# CLAUDE.md - PROAME
+# PROAME
 
-> Adapted from MyVocaList governance. Rationale and lookup tables: `.claude/library/project-governance-reference.md`. Rules in `.claude/rules/` load automatically: `code-principles` · `testing` · `bug-tracking` · `workflow`.
+Institutional and operational app for **PROAME**, an NGO in Gama, Distrito Federal, Brasil (https://proame.org/). It replaces the WordPress site.
 
-## App
-Institutional + operational app for **PROAME** (NGO in Gama, Distrito Federal, Brasil — https://proame.org/). Public area: Home, Quem somos, O que realizamos (serviços), O que temos (projetos: cursos, esportes/dança etc., with photos, dates and a **dynamic signup form** for *beneficiários*), Como posso colaborar (collaborator offer form: Financeiro / Cesta básica / Mão de obra-Serviço / Formação + observação), Transparência (Editais PDFs, downloadable). Admin area: the NGO admin must be **autonomous** — edit pages, create projects and their form fields (label + type), review signups/offers, upload/publish Editais. An API stores public and private data. Hosting under consideration: GoDaddy.
+- **Public area:** Home, Quem somos, O que realizamos (serviços), O que temos (projetos with photos, dates and a dynamic signup form for *beneficiários*), Como posso colaborar (offer form: Financeiro / Cesta básica / Mão de obra-Serviço / Formação + observação), Transparência (downloadable Editais PDFs).
+- **Admin area:** edit pages, create projects and their form fields, review signups and offers, publish Editais.
+- **Targets:** Android, iOS, Web (desktop is nice to have).
+- **Requirements source:** `Docs/Chats/202611181100 initial business chat.txt`.
 
-Requirements source: `Docs/Chats/202611181100 initial business chat.txt`.
+**Stack (decided by Helder 2026-11-25):** .NET 10, .NET MAUI Blazor Hybrid + Blazor Web App sharing one Razor Class Library, MudBlazor (Material Design 3 theme from the logo green `#A8CF45`), ASP.NET Core API, PostgreSQL with EF Core + Npgsql, Azure (App Service, PostgreSQL Flexible Server, Blob Storage) under PROAME's own accounts, Docker for local dev. Versions come from `.csproj` / `Directory.Packages.props`.
 
-**Targets:** Android · iOS · Web (Desktop = nice-to-have only).
-**Stack (decided by Helder 2026-11-25):** .NET 10 · **.NET MAUI Blazor Hybrid** + **Blazor Web App** sharing ONE Razor Class Library for all UI · **MudBlazor** (Material Design 3 theme seeded from the PROAME logo green `#A8CF45` — palette reference: `Docs/Benchmark/prototype/styles.css`) · **ASP.NET Core API** (services layer) · **PostgreSQL** via EF Core + Npgsql · Hosting: **Azure** (App Service, Azure Database for PostgreSQL Flexible Server, Blob Storage) under PROAME's own accounts · **Docker** for local dev (Postgres + Azurite via docker compose). WordPress (proame.org) will be replaced by this app. Exact versions always come from `.csproj` / `Directory.Packages.props`, never from this file.
+**Layout:** `src/Proame.` `Domain`, `Contracts` (DTOs), `Infrastructure` (EF Core, storage), `Api`, `UI` (every page and component), `App` (MAUI head), `Web` (web head); `tests/*`. Heads stay thin.
 
-**Solution layout:** `src/Proame.Domain` · `src/Proame.Contracts` (DTOs) · `src/Proame.Infrastructure` (EF Core, storage) · `src/Proame.Api` · `src/Proame.UI` (RCL — every page/component) · `src/Proame.App` (MAUI head: Android, iOS, Windows, macOS) · `src/Proame.Web` (web head: static SSR for public/SEO pages, interactive for admin) · `tests/*`. Heads stay thin — no UI or logic in them.
+## Hard constraints
 
-## MCP & Skills
-- **Context7** when generating code against any library — use the exact manifest version, never "latest"; report version mismatches before coding.
-- **Playwright MCP** for web UI verification (prototype and web build). GitHub → `gh` CLI.
-- **MCP Availability Gate:** if a required MCP server is unavailable at task start, fail explicitly and wait for Helder — distinguish "returned empty" from "unavailable".
-- **MCP governance:** `.claude/library/mcp-governance.md` — read before adding any MCP server. Env keys onboarding: `.env.local.example` + `. .\.claude\scripts\load-env.ps1`.
-- **MudBlazor MCP** for every MudBlazor component API question (version = the package version in the manifest). **Microsoft Learn MCP** for .NET/MAUI/Blazor/Azure docs.
-- Vendored .NET/MAUI skills in `.claude/skills/`: Blazor-Hybrid-relevant ones are on (`skillOverrides` in settings.json); XAML-only ones stay off. Project patterns: `proame-coding` skill.
-- After brainstorming → fresh `spec-reviewer`; after writing-plans → fresh `plan-reviewer`; both before Helder's gate.
+- **Business logic in the service/API layer** `[Unamendable]` — never in UI pages/components.
+- **Privacy (LGPD)** `[Unamendable]` — beneficiary data (name, address, phone, CadÚnico) is personal data: private API only, admin-authenticated, consent captured at signup, never exposed in public endpoints or logs.
+- Consent is stored with policy version and timestamp; exports of personal data are audited.
+- Code, comments and logs in English; user-facing text in Brazilian Portuguese (pt-BR).
+- Anything the NGO changes routinely (pages, projects, form fields, editais) is editable in the admin area, never hard-coded.
+- Pages and components live only in `Proame.UI`; MudBlazor only; colours only from MudTheme tokens; WCAG AA contrast (`#A8CF45` is a fill with dark ink, never text on light surfaces).
+- Dialogs are `MudDialog` / `MudMessageBox`, never native MAUI or browser dialogs.
+- Editais uploads: admin-configurable size cap; the stored file is byte-identical to the upload, SHA-256 recorded.
 
-## Development Methodology
-**Spec-Anchored SDD:** specs in `Docs/Management/` are authoritative; spec changes before code changes (bug fixes, cosmetic changes, one-off scripts exempt). Code contradicts spec → the code is wrong; spec incomplete → stop and ask Helder. A shipped spec is immutable — post-ship changes go in `changes/YYYY-MM-DD-<slug>/` beside it.
-**Before any completion claim:** `superpowers:verification-before-completion`.
+## Working rules
 
-## Docs/ Folder Layout
-```
-Docs/Chats/        raw business conversations (requirements input)
-Docs/Benchmark/    stack benchmark + prototypes
-Docs/Management/[BusinessFeatures|cross-cutting|milestones]/[feature]/
-  README.md · requirements.md · design.md · tasks.md · plan.md · task-log.md
-```
-Never glob-scan `Docs/` — read the active feature folder by explicit path.
+- Architecture decisions are Helder's. Code and spec disagree, or the spec has a gap: ask.
+- Non-trivial feature: interview Helder, write one spec in `Docs/Management/<feature>/`, build it in a fresh session, then run the `reviewer` agent on the diff. Existing specs stay valid.
+- Code goes on a task branch off `develop`; commit after each finished task.
+- Never weaken or delete a test to make it pass. Critical and major bugs get a failing test first.
+- Check every consumer before changing a shared component.
+- Moving or deleting a file under `Docs/` means updating `Proame.sln` too.
+
+## Tools
+
+- Library questions go to Context7, Microsoft Learn or MudBlazor MCP, at the version in the manifest.
+- Browser checks go to the `ui-verifier` agent. GitHub goes through `gh`.
+- No database MCP. Never query production data.
 
 ## Commands
-Project commands in `.claude/commands/` carry the `pro-` prefix (`/pro-commit`, `/pro-review`, `/pro-itf`).
 
-## Constitutional Constraints
-- **Business logic in the service/API layer** `[Unamendable]` — never in UI pages/components.
-- **Language** — code, comments, logs: English. **User-facing UI text: Brazilian Portuguese (pt-BR).**
-- **Privacy (LGPD)** `[Unamendable]` — beneficiary data (name, address, phone, CadÚnico) is personal data: private API only, admin-authenticated, consent captured at signup, never exposed in public endpoints or logs.
-- **Admin autonomy** — any content the NGO changes routinely (pages, projects, form fields, editais) must be editable from the admin area, never hard-coded.
-- **Single UI codebase** — pages and components live only in `Proame.UI` (RCL); MudBlazor components only (no second component library); colours only from the MudTheme tokens (no hard-coded hex in components); WCAG AA contrast (brand `#A8CF45` is a fill with dark ink, never text on light surfaces).
-- **Dialogs** — `MudDialog` / `MudMessageBox` only; never native MAUI dialogs (`DisplayAlert` etc.) — hook-enforced.
-- **Uploads** — Editais PDFs have an admin-configurable size cap; the stored file is byte-identical to the uploaded one (SHA-256 recorded); no lossy conversion.
-- **Incremental edits** — UI: edit one file → build → fix → next.
+- `docker compose up -d` (PostgreSQL + Azurite; tests need Docker)
+- `dotnet build Proame.sln` · `dotnet test Proame.sln`
+- Single test: `dotnet test tests/<Project> --filter "FullyQualifiedName~<Name>"`
+- `dotnet ef migrations add <Name> --project src/Proame.Infrastructure --startup-project src/Proame.Api`
 
-## Amending These Rules
-Changing `CLAUDE.md` or `.claude/rules/`: state what is wrong and why, note compatibility impact, commit with the `amend:` prefix (body: rationale, old rule, new rule, effective date). Deviations are logged in `.claude/exception-registry.md` first — never deviate silently.
+## Where things are
 
-## Roles
-- **Helder** — Architect and Technical Auditor: defines approaches, reviews, makes trade-offs.
-- **Claude Code** — Implementation Specialist: codes, debugs, documents; never makes architectural decisions unilaterally.
-- **Orchestrator read-scope** `[HARD RULE]`: the main/orchestrator agent does not explore source code — delegate to Explore/Plan subagents. Details: `.claude/agents/orchestrator.md § Orchestrator Read-Scope`.
-- **Subagent discipline:** one subagent at a time (coder, then reviewer); subagents default to `model: haiku`.
-- **Token economy** (Helder, 2026-11-26): every practice that saves tokens is adopted. Tiny, already-diagnosed changes (ITF lane: 1 file, ≤ 5 lines) are done inline — never spawn a subagent for them. Subagents are for multi-file or non-trivial work. Keep briefs and reports short, and read files in targeted slices.
+- Current state: `Docs/Management/handoff.md`. Open work: `Docs/Management/BACKLOG.md`; move finished rows to `BACKLOG-DONE.md` (never read it).
+- Read the active feature folder by path; don't scan all of `Docs/`.
+- Machine setup and secrets: `.claude/library/dev-env-setup.md`.

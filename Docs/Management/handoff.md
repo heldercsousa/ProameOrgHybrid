@@ -25,12 +25,11 @@ Read this file first. Open other files only when the task needs them.
 - Code: `Docs/Benchmark/prototype/v5/` (static ES modules, no build; CSS inline in `index.html`; data in localStorage).
 - Specs: `Docs/Management/cross-cutting/prototype-v5-cerrado-catalog-pairwise-admin-public/` → `design.md`, `design-stakeholder-round2.md` (§9 = left for later), `task-log.md`.
 - Serve: `python -m http.server 8765 --bind 127.0.0.1` from `Docs/Benchmark/prototype`.
-- Checks: `v5/checks/*.js`, run through Playwright MCP `browser_run_code_unsafe`. Open `v5/index.html?checks=<section>&hoje=2026-12-05&reset=1`, then evaluate the check file's function (drop its `//` lines) with `page`; it returns `{section, failures}`.
+- Checks: `v5/checks/*.js`, run by the `ui-verifier` agent with `browser_run_code_unsafe`. Open `v5/index.html?checks=<section>&hoje=2026-12-05&reset=1`, then evaluate the check file's function (drop its `//` lines) with `page`; it returns `{section, failures}`.
 - Browsers with older saved data keep old content: use `reset=1` or a private window.
 
 ## Housekeeping
-- Worktree `.claude/worktrees/agent-ac213c50fc3d67e86` (branch of the same name): old v3 footer task. Checked 2026-12-10: no uncommitted work, its commit `cc7cb15` is in `develop` and `main`. Nothing to investigate; removal waits for Helder's word.
-- `feat:`/`refactor:`/`perf:`/`amend:` commits need the trailer `Item: prototype-v5-cerrado-catalog-pairwise-admin-public`.
+- Claude Code setup was slimmed on 2026-12-11 (short `CLAUDE.md`, `rules/dotnet.md`, agents `reviewer` and `ui-verifier`, plain backlog). Committed 2026-12-13.
 
 ## After prototype approval (carried from the 2026-12-02 handoff, not re-checked)
 1. ER-model session with Helder before any data spec (`er-model-unified-person-record-and-confidential-data-readers`): unified person record; who reads CadÚnico, address, phone.

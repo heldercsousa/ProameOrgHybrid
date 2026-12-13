@@ -1,9 +1,8 @@
 # PROAME — Backlog
 
-> Generated rows: never hand-edit inside the fences. Run `python .claude/scripts/backlog/backlog_gen.py regen`.
+> Open work only. Move a finished row to `BACKLOG-DONE.md` (never read it).
 
 ## Business features
-<!-- BACKLOG:GENERATED:BEGIN business-features -->
 | Target | Feature | Status |
 |--------|---------|--------|
 | 2026-11 | Admin guided tutor | 💡 Pending |
@@ -13,10 +12,8 @@
 | 2026-12-02 | ↳ Evaluate PostgreSQL masking of sensitive data | 💡 Pending |
 | 2026-12-02 | ↳ Privacy policy page and link | 💡 Pending |
 | — | ↳ MANDATORY before production launch: lawyer review of consent and legal texts | 💡 Pending |
-<!-- BACKLOG:GENERATED:END business-features -->
 
 ## Cross-cutting
-<!-- BACKLOG:GENERATED:BEGIN dev-cycle-craft -->
 | Target | Activity | Status |
 |--------|----------|--------|
 | 2026-11 | App attestation (Firebase App Check) | 💡 Pending |
@@ -46,4 +43,3 @@
 | 2026-12-02 | ↳ API endpoint security patterns | 💡 Pending |
 | 2026-12-02 | ↳ Front-end and back-end security integration | 💡 Pending |
 | 2026-12-02 | ↳ Sensitive-data masking (see LGPD item) | 💡 Pending |
-<!-- BACKLOG:GENERATED:END dev-cycle-craft -->
