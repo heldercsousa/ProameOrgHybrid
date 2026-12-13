@@ -229,7 +229,7 @@ async (page) => {
       ['#/admin/projetos/bale/dados', '.ed-bar'], ['#/admin/projetos/bale/datas', '.ed-bar'], ['#/admin/projetos/bale/fotos', '.ed-bar'],
       ['#/admin/projetos/bale/inscricao', '.ed-bar'], ['#/admin/projetos/bale/depois', '.ed-bar'], ['#/admin/projetos/bale/perguntas', '.ed-bar'],
     ];
-    for (const width of [390, 800, 1280]) {
+    for (const width of [390, 839, 840, 1280]) {
       await page.setViewportSize({ width, height: 700 });
       await installHelpers();
       for (const [hash, sel] of cases) {
@@ -266,7 +266,7 @@ async (page) => {
         }, [hash, sel]);
         const where = `${width} ${hash}`;
         const bad = (m) => failures.push(`${where}: ${m} ${JSON.stringify(r)}`);
-        const floats = sel === '.ed-bar' ? width <= 720 : sel ? width <= 1000 : false;
+        const floats = sel ? width < 840 : false;
         if (!r.found) { bad('no toolbar element'); continue; }
         if (r.nav && r.floating) bad('navigation bar together with a toolbar');
         if (sel === '') {
@@ -274,7 +274,7 @@ async (page) => {
           continue;
         }
         if (!sel) {
-          if (r.nav !== (width <= 1000)) bad('navigation bar on a primary page');
+          if (r.nav !== (width < 840)) bad('navigation bar on a primary page');
           if (r.floating) bad('toolbar on a primary page');
           continue;
         }

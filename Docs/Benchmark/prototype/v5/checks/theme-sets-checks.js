@@ -49,7 +49,7 @@ async (page) => {
   await page.reload();
   if (await attr() !== 'cinza') failures.push('AC3: selector choice was overridden by a stale URL parameter');
 
-  // AC2: strict audit. A failure counts against cinza only if the current set does not share it.
+  // AC2: strict audit. A failure counts against another set only if the current set does not share it.
   const routes = ['#/inicio', '#/quem-somos', '#/o-que-realizamos', '#/projetos', '#/projetos/bale',
     '#/projetos/bale/inscricao', '#/colaborar', '#/transparencia', '#/contato', '#/termo', '#/acessibilidade',
     '#/admin/entrar', '#/admin/hoje', '#/admin/editais', '#/admin/projetos', '#/admin/projetos/bale',
@@ -64,7 +64,7 @@ async (page) => {
       await page.evaluate((t) => localStorage.setItem('proame-v5-theme', t), theme);
       for (const route of routes) {
         const found = {};
-        for (const set of ['cerrado', 'cinza']) {
+        for (const set of ['cerrado', 'cinza', 'coral', 'sobrio']) {
           await open(`?checks=audit&tema=${set}`, route);
           found[set] = (await audit(page)).failures;
           audited += 1;
@@ -73,8 +73,10 @@ async (page) => {
         // Contrast ratios differ between sets, so compare failures without their numbers.
         const key = (f) => f.replace(/[\d.]+/g, '#');
         const before = new Set(found.cerrado.map(key));
-        found.cinza.filter((f) => !before.has(key(f)))
-          .forEach((f) => failures.push(`AC2 ${width} ${theme} ${route}: ${f}`));
+        for (const set of ['cinza', 'coral', 'sobrio']) {
+          found[set].filter((f) => !before.has(key(f)))
+            .forEach((f) => failures.push(`AC2 ${set} ${width} ${theme} ${route}: ${f}`));
+        }
       }
     }
   }

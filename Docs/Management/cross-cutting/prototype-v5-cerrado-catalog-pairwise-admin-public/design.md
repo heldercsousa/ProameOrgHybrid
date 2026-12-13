@@ -143,7 +143,7 @@ After pair 6: additive colour sets with a review selector, in `design-theme-sets
 
 Each page is designed and reviewed at 390 px before wider layouts. A phone screen shows at most one fixed bottom bar: destinations on browsing pages, page actions on task pages.
 
-**One bottom bar** (Helder approved, 2026-12-10). Phones are 720 px wide or less.
+**One bottom bar** (Helder approved, 2026-12-10). It shows below 840 px, the MD3 compact (under 600 px) and medium (600–839 px) windows (Helder, 2026-12-12; was 720 px).
 
 | Screen on a phone | Bottom bar |
 |---|---|
@@ -151,11 +151,11 @@ Each page is designed and reviewed at 390 px before wider layouts. A phone scree
 | Signup, and a project open for signup | Only the page's actions; the back link is at the top |
 | Admin editors (project, page, Página Colaborar) | Only the save and publish actions; the menu stays at the top |
 | Colaborar | The destinations; the send button sits at the end of the form |
-| Wider than 720 px | No bottom bar |
+| 840 px and wider | No bottom bar |
 
 - A closed or full project is a browsing page: it keeps the destinations.
 - Delete buttons and per-row buttons stay in the page content. A page without a main action has no action bar.
-- Admin lists show labelled cards up to 960 px, so row actions never sit off screen on a tablet.
+- Admin lists show labelled cards below 840 px, so row actions never sit off screen on a tablet.
 
 Playwright also checks 360 and 768 for these rules.
 

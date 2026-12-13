@@ -118,10 +118,12 @@ const SET_KEY = 'proame-v5-set';
 const SETS = [
   ['cerrado', 'Cerrado (atual)', 'Fundo branco no claro e verde profundo no escuro.'],
   ['cinza', 'Cerrado Cinza', 'Fundo cinza claro ou grafite, com o verde nos botões e destaques.'],
+  ['coral', 'Creme e Coral', 'Fundo creme, verde na estrutura e coral só na ação principal.'],
+  ['sobrio', 'Grafite e Esmeralda', 'Base neutra, com o verde só na ação e nos links.'],
 ];
 
 function applySet(set) {
-  if (set === 'cinza') document.documentElement.setAttribute('data-set', set);
+  if (set !== 'cerrado') document.documentElement.setAttribute('data-set', set);
   else document.documentElement.removeAttribute('data-set');
   try { localStorage.setItem(SET_KEY, set); } catch { /* storage blocked: applies until reload */ }
   const url = new URL(location.href); // a leftover ?tema= would override the new choice on reload
@@ -189,7 +191,7 @@ export function skipLink(target) {
 
 let toastTimer = null;
 
-/** Snackbar: one at a time, 4 s (8 s with an action), paused while hovered or focused. `action`: {label, href} or {label, onClick}. */
+/** Snackbar: one at a time, 4 s (15 s with an action), paused while hovered or focused. `action`: {label, href} or {label, onClick}. */
 export function toast(message, action) {
   const region = document.getElementById('snackbar');
   if (!region) return;
@@ -214,7 +216,7 @@ export function toast(message, action) {
   }
   region.append(snack);
 
-  const ms = action ? 8000 : 4000;
+  const ms = action ? 15000 : 4000;
   const arm = () => { clearTimeout(toastTimer); toastTimer = setTimeout(() => snack.remove(), ms); };
   const hold = () => clearTimeout(toastTimer);
   snack.addEventListener('mouseenter', hold);
