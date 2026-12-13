@@ -90,3 +90,8 @@ Decided by Helder on 2026-11-26.
 - First version: ITF condition C3 blocks `.razor`, `.razor.cs` and `.razor.css` targets, as well as `.xaml` and `.xaml.cs` (commit 297b4f6).
 - **Revised by Helder, 2026-11-26 (token economy):** tiny changes avoid subagents. `.razor`, `.razor.cs` and `.razor.css` files SHOULD qualify for ITF (1 file, ≤ 5 lines). `.xaml` stays excluded. CLAUDE.md § Roles has the token-economy rule.
 - Applied with Helder's explicit approval: Guard 3, its test and the `workflow-rule-2.md` C3 row now let Razor files through (still 1 file, ≤ 5 lines).
+
+## D14 — Claude Code governance slimmed
+Recorded 2026-12-11 (cleanup requested by Helder).
+- The guides, scripts, agents and commands that D9–D11 and D13 point to were deleted. The project-specific decisions in D9–D11 (nullable annotations, migrations at API start-up, theme file) now live in `.claude/rules/dotnet.md`; library API details come from Context7, Microsoft Learn and MudBlazor MCP.
+- D13 (ITF lane) and the file-lock wording in D11 are retired. Older entries above stay as written.

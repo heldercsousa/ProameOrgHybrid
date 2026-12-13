@@ -91,14 +91,6 @@ class PlaceTests(unittest.TestCase):
         out = sn.place(sln().replace("\n", "\r\n"), ["Docs\\Management\\top.md"])
         self.assertNotIn("\n", out.replace("\r\n", ""))
 
-    def test_register_places_a_new_readme_in_its_mirrored_folder(self):
-        """AC-10.4: backlog_gen.register lists the item README under its own folder."""
-        sys.path.insert(0, os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "backlog")))
-        import backlog_gen
-        out = backlog_gen.sln_add_entry(sln(), "Docs/Management/feat/bugs/b1/README.md")
-        self.assertEqual(where(out)["Docs\\Management\\feat\\bugs\\b1\\README.md"],
-                         "Docs/Management/feat/bugs/b1")
-
     def test_folder_names_match_case_insensitively(self):
         """Regression 2026-11-16: `Docs/Management` exists, so a path spelled with another
         case must reuse it, never create a second folder beside it."""

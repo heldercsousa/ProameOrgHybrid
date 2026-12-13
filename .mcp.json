@@ -12,19 +12,6 @@
       "type": "http",
       "url": "https://learn.microsoft.com/api/mcp"
     },
-    "playwright": {
-      "command": "cmd",
-      "args": [
-        "/c",
-        "npx",
-        "-y",
-        "@playwright/mcp@0.0.78",
-        "--extension"
-      ],
-      "env": {
-        "PLAYWRIGHT_MCP_EXTENSION_TOKEN": "${PLAYWRIGHT_MCP_EXTENSION_TOKEN}"
-      }
-    },
     "mudblazor": {
       "command": "dotnet",
       "args": [
