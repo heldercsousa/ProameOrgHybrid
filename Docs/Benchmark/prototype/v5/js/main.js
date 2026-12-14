@@ -40,14 +40,11 @@ if (url.searchParams.has('reset')) {
   history.replaceState(null, '', url.pathname + url.search + url.hash);
 }
 
-// Older check sections test admin pages directly: they start signed in. `checks=login` starts signed out.
-const checks = url.searchParams.get('checks');
-if (checks && checks !== 'login' && !getSession()) signIn(getAdmins()[0].id);
-
-// Stands in for [Authorize] on AdminLayout + the cookie handler's LoginPath/ReturnUrl redirect.
-setGate((shell, hash) => {
-  if (shell === 'admin' && !getSession()) return `#/admin/entrar?volta=${encodeURIComponent(hash)}`;
-  if (shell === 'auth' && getSession()) return '#/admin/hoje';
+// Prototype only: no login needed. Opening an admin page signs in the first listed admin, and the
+// sign-in page is a sample that can always be opened. The real app keeps [Authorize] on AdminLayout
+// and the cookie handler's LoginPath/ReturnUrl redirect.
+setGate((shell) => {
+  if (shell === 'admin' && !getSession()) signIn(getAdmins()[0].id);
   return null;
 });
 
