@@ -140,7 +140,12 @@ async (page) => {
         [['email', 'username', 'E-mail'], ['password', 'current-password', 'Senha']]);
       eq('back link', await page.evaluate(() => document.querySelector('.auth-back')?.getAttribute('href')), '#/inicio');
 
+      // demo credentials start filled (prototype only)
+      eq('prefilled', [await page.inputValue('#l-mail'), await page.inputValue('#l-pw')], ['maria@proame.org', 'prototipo']);
+
       // empty submit
+      await page.fill('#l-mail', '');
+      await page.fill('#l-pw', '');
       await page.click('.auth-card button[type="submit"]');
       st = await state();
       eq('empty summary', st.alert, 'Faltam corrigir 2 itens.');

@@ -1,5 +1,6 @@
 // Admin sign-in (Entrar.razor, route /admin/entrar, bare auth layout): e-mail + senha.
-// Prototype only: a listed admin e-mail plus any non-empty password signs in. The final code
+// Prototype only: a listed admin e-mail plus any non-empty password signs in, and both fields
+// start filled so stakeholders only press Entrar (never carried into the real app). The final code
 // checks the credentials with ASP.NET Core Identity (SignInManager.PasswordSignInAsync) in the API.
 import { addRoute, go } from '../router.js';
 import { getAdmins, signIn } from '../store.js';
@@ -7,6 +8,8 @@ import { findAdminByEmail, safeReturn } from '../admin-rules.js';
 import { icon } from '../ui.js';
 
 let draft = { email: '', password: '' };
+
+const demoDraft = () => ({ email: getAdmins()[0]?.email ?? '', password: 'prototipo' });
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -75,7 +78,7 @@ function draw(main, errors = {}, wrong = false) {
   const send = el('button', 'btn btn--filled', 'Entrar');
   send.type = 'submit';
   card.append(send);
-  card.append(el('p', 'help auth-hint', 'Protótipo: use maria@proame.org e qualquer senha.'));
+  card.append(el('p', 'help auth-hint', 'Protótipo: os dados de acesso já vêm preenchidos. É só escolher Entrar.'));
   card.addEventListener('submit', (e) => { e.preventDefault(); submit(main); });
 
   const back = el('a', 'btn btn--text auth-back');
@@ -99,4 +102,4 @@ function submit(main) {
   go(volta() ?? '#/admin/hoje');
 }
 
-addRoute('#/admin/entrar', (main) => { draft = { email: '', password: '' }; draw(main); }, 'auth');
+addRoute('#/admin/entrar', (main) => { draft = demoDraft(); draw(main); }, 'auth');
