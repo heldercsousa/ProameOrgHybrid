@@ -286,3 +286,6 @@ Helder: follow the MD3 window classes; let the snackbar with an action last long
 
 ### Not checked
 - Tab order, the live site before this merge, colour blindness.
+
+## Sign-in prefilled (2026-12-14)
+Helder: stakeholders should not type credentials. `#/admin/entrar` starts with the first listed admin e-mail and a dummy password (prototype only). `pair6` checks: 6 sections, 0 failures.
