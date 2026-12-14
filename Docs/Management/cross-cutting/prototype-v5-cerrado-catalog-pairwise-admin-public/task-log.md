@@ -289,3 +289,6 @@ Helder: follow the MD3 window classes; let the snackbar with an action last long
 
 ## Sign-in prefilled (2026-12-14)
 Helder: stakeholders should not type credentials. `#/admin/entrar` starts with the first listed admin e-mail and a dummy password (prototype only). `pair6` checks: 6 sections, 0 failures.
+
+## No login in the prototype (2026-12-14)
+Helder: the sign-in page is a sample only. Admin pages open without it (the first listed admin is signed in); `#/admin/entrar` can always be opened. The real app keeps authentication on every admin page.

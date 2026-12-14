@@ -129,10 +129,15 @@ async (page) => {
       alert: document.querySelector('[role="alert"]')?.textContent.trim() ?? null,
     }));
     try {
-      // gate: signed out → entrar with volta
+      // no login needed: a signed-out visitor opens admin pages directly
       await nav('#/admin/hoje');
       let st = await state();
-      eq('gate redirect', st.hash, '#/admin/entrar?volta=%23%2Fadmin%2Fhoje');
+      eq('admin open without login', [st.hash, st.adm], ['#/admin/hoje', true]);
+
+      // the sample sign-in page, signed out
+      await page.evaluate(() => sessionStorage.clear());
+      await nav('#/admin/entrar');
+      st = await state();
       eq('entrar h1', st.h1, 'Entrar');
       eq('h1 focused', st.focus, 'H1');
       eq('no admin chrome', st.adm, false);
@@ -165,17 +170,19 @@ async (page) => {
       eq('still signed out', await page.evaluate(() => sessionStorage.length), 0);
 
       // valid sign-in lands on volta (case/space-insensitive e-mail)
+      await nav('#/admin/entrar?volta=%23%2Fadmin%2Feditais');
       await page.fill('#l-mail', '  MARIA@proame.org ');
       await page.fill('#l-pw', 'qualquer');
       await page.click('.auth-card button[type="submit"]');
       await page.waitForTimeout(250);
       st = await state();
-      eq('lands on volta', st.hash, '#/admin/hoje');
+      eq('lands on volta', st.hash, '#/admin/editais');
       eq('admin chrome', st.adm, true);
 
-      // signed in → entrar bounces to hoje
+      // signed in, the sample page still opens
       await nav('#/admin/entrar');
-      eq('signed-in entrar bounce', (await state()).hash, '#/admin/hoje');
+      eq('signed-in entrar shows', (await state()).h1, 'Entrar');
+      await nav('#/admin/hoje');
 
       // Sair (desktop app bar)
       await page.click('.a-acts button:text-is("Sair")');
@@ -186,7 +193,7 @@ async (page) => {
       await page.evaluate(() => history.back());
       await page.waitForTimeout(350);
       st = await state();
-      eq('back after sair stays out', [st.adm, st.h1], [false, 'Entrar']);
+      eq('back after sair reopens admin', [st.adm, st.hash], [true, '#/admin/hoje']);
 
       // unsafe volta → hoje
       await nav('#/admin/entrar?volta=https%3A%2F%2Fevil.example');
