@@ -4,6 +4,8 @@
 
 O PROAME está criando um novo portal para aproximar a comunidade do Gama (DF) dos seus projetos, inscrições e formas de colaborar. A equipe do PROAME terá uma área própria para atualizar o conteúdo com autonomia.
 
+O novo portal vai substituir o site proame.org por uma solução de interface única, que rodará no iOS, no Android e nos navegadores.
+
 ## Acesse o protótipo
 
 | | Link | Para quem |
@@ -13,27 +15,17 @@ O PROAME está criando um novo portal para aproximar a comunidade do Gama (DF) d
 
 Não precisa instalar nada. Funciona no celular e no computador.
 
-**A área administrativa abre direto, sem senha.** A [tela de entrada](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/admin/entrar) existe só como exemplo: os dados já vêm preenchidos e basta escolher **Entrar**. No portal definitivo, será preciso entrar com e-mail e senha.
-
 ## Antes de testar
 
-- Um **protótipo** é uma maquete que dá para clicar. Serve para decidirmos como o portal deve ser, antes de construí-lo.
 - Os projetos, as pessoas e os documentos são **exemplos fictícios**.
-- **Não digite dados reais** de pessoas (nome, endereço, telefone, CadÚnico).
 - Nenhum e-mail é enviado.
 - O que você alterar fica salvo só no seu aparelho. Outras pessoas não veem.
 - Para começar de novo, use **Restaurar dados de exemplo** no menu da área administrativa.
+- O texto do termo de consentimento ainda é provisório. A versão final deve ser revisada pelo apoio jurídico do PROAME.
 
 ## O que experimentar
 
-### Área pública
-
-- Conhecer o PROAME: [Quem somos](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/quem-somos) e [O que realizamos](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/o-que-realizamos).
-- Ver os [projetos](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/projetos) e fazer uma inscrição de teste.
-- Oferecer ajuda em [Como posso colaborar](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/colaborar).
-- Consultar e baixar editais em [Transparência](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/transparencia).
-
-### Área administrativa
+A área pública se explica sozinha. Já a área administrativa tem mais telas:
 
 | Menu | O que a equipe faz ali |
 | --- | --- |
@@ -45,12 +37,6 @@ Não precisa instalar nada. Funciona no celular e no computador.
 | Editais | Envia, publica e retira editais. |
 | Administradores | Escolhe quem pode usar a área administrativa. |
 | Configurações | Ajusta o tamanho máximo dos arquivos de editais. |
-
-### Um teste completo em 5 minutos
-
-1. Na área pública, abra um projeto com inscrições abertas e envie uma inscrição de teste.
-2. Abra a área administrativa e encontre essa inscrição em **Inscrições**.
-3. Em **Editais**, publique um edital e confira se ele apareceu em **Transparência**.
 
 ## Escolha as cores
 
@@ -65,30 +51,6 @@ No topo da tela há dois botões: o de **paleta** troca o conjunto de cores e o 
 
 Diga qual você prefere. Se você tem daltonismo ou baixa visão, sua opinião é especialmente importante.
 
-## O que queremos ouvir de você
-
-- Foi fácil encontrar o que procurava?
-- Alguma palavra ou tela causou dúvida?
-- Falta alguma informação na inscrição ou na oferta de ajuda?
-- A equipe conseguiria fazer as tarefas do dia a dia sem ajuda?
-
-## Próximos passos
-
-1. Verificar se as cores funcionam bem para pessoas com daltonismo.
-2. Revisar a experiência no celular, que é a prioridade.
-3. Ouvir o PROAME e ajustar o protótipo.
-4. Depois da aprovação, construir o portal definitivo: primeiro para navegadores, em seguida para Android e, por último, para iPhone.
-
-O texto do termo de consentimento ainda é provisório. A versão final deve ser revisada pelo apoio jurídico do PROAME.
-
 ## Identidade visual
 
 O [catálogo Cerrado](https://heldercsousa.github.io/ProameOrgHybrid/identity/catalog.html) mostra as cores, as letras e os elementos usados nas telas.
-
-## Protótipos anteriores
-
-| Protótipo | O que é |
-| --- | --- |
-| [4](https://heldercsousa.github.io/ProameOrgHybrid/v4/index.html) (reúne a 3 e a 4) | Etapa anterior, guardada para consulta. |
-| [2](https://heldercsousa.github.io/ProameOrgHybrid/v2/index.html) | Segundo estudo. |
-| [1](https://heldercsousa.github.io/ProameOrgHybrid/v1.html) | Primeiro estudo. |
