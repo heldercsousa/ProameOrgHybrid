@@ -131,10 +131,9 @@ code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-siz
 .theme-btn { flex: none; }
 [data-theme="dark"] .logo-on-light, [data-theme="light"] .logo-on-dark { display: none; }
 
-.intro { background: var(--mud-palette-background-gray); color: var(--mud-palette-text-primary); padding: 72px 0 64px; }
-.intro .t-display { color: var(--mud-palette-primary); }
-.intro .t-display { max-width: 11ch; margin-bottom: 28px; }
-.intro p { max-width: 62ch; font-size: 1.1875rem; }
+.intro { background: var(--mud-palette-background-gray); color: var(--mud-palette-text-primary); padding: 56px 0 48px; }
+.intro .t-h1 { color: var(--mud-palette-primary); margin-bottom: 20px; }
+.intro p { max-width: 62ch; }
 .intro-facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 24px; padding: 0; list-style: none; font-weight: 700; }
 .intro-facts li { display: flex; align-items: center; gap: 8px; }
 
@@ -152,7 +151,7 @@ code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-siz
 
 /* swatches */
 .sw-table td { vertical-align: middle; }
-.sw { display: inline-flex; flex-direction: column; justify-content: flex-end; width: 132px; min-height: 76px; padding: 10px 12px; border-radius: var(--r-input); font-weight: 700; font-size: .875rem; line-height: 1.3; border: 1px solid rgba(0,0,0,.08); }
+.sw { display: inline-flex; flex-direction: column; justify-content: flex-end; width: 132px; min-height: 76px; padding: 10px 12px; border-radius: var(--r-input); font-weight: 700; font-size: .875rem; line-height: 1.3; border: 1px solid var(--mud-palette-lines-default); }
 .sw b { font-size: 1.0625rem; }
 
 /* specimens */
@@ -358,7 +357,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .wide-fig { margin: 0 0 48px; }
 .shell { display: grid; grid-template-columns: 236px 1fr; min-height: 560px; }
 .side { background: var(--mud-palette-background-gray); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; }
-.side img { height: 34px; width: auto; margin: 4px 8px 16px; }
+.side img { height: 34px; width: auto; align-self: flex-start; margin: 4px 8px 16px; }
 .side .grp { font-size: .875rem; font-weight: 700; color: var(--mud-palette-text-secondary); margin: 14px 12px 4px; }
 .nav-i { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: var(--r-pill); color: var(--mud-palette-text-primary); text-decoration: none; font-weight: 700; font-size: 1rem; }
 .nav-i:hover { background: var(--pro-tonal); }
@@ -706,7 +705,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
 <section class="intro" aria-labelledby="intro-h">
   <div class="wrap">
-    <h1 class="t-display" id="intro-h">Catálogo Cerrado</h1>
+    <h1 class="t-h1" id="intro-h">Catálogo Cerrado</h1>
     <p>O verde do logo deixa de ser um detalhe e vira campo de cor. O amarelo do ipê, árvore do cerrado de Gama, é a segunda cor. As letras foram escolhidas para quem enxerga pouco ou lê com dificuldade, no celular. Cada valor desta página já é um token do MudTheme.</p>
     <p>Valem em todas as telas: orientação do formulário de inscrição, cuidado com dados pessoais (LGPD), menu de administração agrupado, contraste AA e anel de foco.</p>
     <ul class="intro-facts">
@@ -808,7 +807,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       <li>Sombra só no que flutua: janela de diálogo, painel de opções, menu, aviso rápido, barra inferior, barra de salvar e barra de ações.</li>
     </ul>
     <h3 class="t-h3 sub">Conjunto “Cerrado Cinza”</h3>
-    <p style="max-width:68ch">Conjunto de cores com os neutros em cinza. Mantém Mata, Broto e Ipê; cartões ganham borda. Há ainda os conjuntos Creme e Coral e Grafite e Esmeralda. Para ver esta página com qualquer um deles, use o seletor em <a href="#c-set">Escolha do conjunto de cores</a>.</p>
+    <p style="max-width:68ch">Conjunto de cores com os neutros em cinza. Mantém Mata, Broto e Ipê; cartões ganham borda. Cada conjunto tem a sua tabela abaixo. Para ver esta página com qualquer um deles, use o seletor em <a href="#c-set">Escolha do conjunto de cores</a>.</p>
     <table class="tbl-doc">
       <thead><tr><th scope="col">Token que muda</th><th scope="col">Claro</th><th scope="col">Escuro</th></tr></thead>
       <tbody>
@@ -821,6 +820,44 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td><code>LinesDefault</code>, <code>--pro-track</code></td><td data-k="Claro">#D3D7CF (só a divisória)</td><td data-k="Escuro">#3D423C</td></tr>
         <tr><td><code>LinesInputs</code></td><td data-k="Claro">não muda</td><td data-k="Escuro">#8D938A</td></tr>
         <tr><td><code>--pro-accent-fill</code></td><td data-k="Claro">#EEF5E0</td><td data-k="Escuro">#22301F</td></tr>
+      </tbody>
+    </table>
+    <h3 class="t-h3 sub">Conjunto “Creme e Coral”</h3>
+    <p style="max-width:68ch">Base creme, verde-floresta na estrutura, coral só na ação principal. Valores que diferem do Cerrado; o que não está aqui não muda.</p>
+    <table class="tbl-doc">
+      <thead><tr><th scope="col">Token</th><th scope="col">Claro</th><th scope="col">Escuro</th></tr></thead>
+      <tbody>
+        <tr><td><code>Background</code></td><td data-k="Claro">#FAF6EF</td><td data-k="Escuro">#121814</td></tr>
+        <tr><td><code>BackgroundGray</code></td><td data-k="Claro">#F3ECDD</td><td data-k="Escuro">#1B231D</td></tr>
+        <tr><td><code>Surface</code></td><td data-k="Claro">#FFFFFF</td><td data-k="Escuro">#1B231D</td></tr>
+        <tr><td><code>--pro-tonal</code></td><td data-k="Claro">#E2EBDD</td><td data-k="Escuro">#2A3A2F</td></tr>
+        <tr><td><code>TextPrimary</code></td><td data-k="Claro">#1D2A21</td><td data-k="Escuro">#EDF0E8</td></tr>
+        <tr><td><code>TextSecondary</code></td><td data-k="Claro">#4E574A</td><td data-k="Escuro">#BAC4B5</td></tr>
+        <tr><td><code>LinesInputs</code></td><td data-k="Claro">#746F62</td><td data-k="Escuro">#8A9584</td></tr>
+        <tr><td><code>Primary</code></td><td data-k="Claro">#1E5B3A</td><td data-k="Escuro">#8FD0A4</td></tr>
+        <tr><td><code>Tertiary</code></td><td data-k="Claro">#D3E5D4</td><td data-k="Escuro">#2C4A36</td></tr>
+        <tr><td><code>--pro-cta</code> (botão cheio)</td><td data-k="Claro">#E8553F</td><td data-k="Escuro">#FF8A75</td></tr>
+        <tr><td><code>--pro-hero</code> (faixa de abertura)</td><td data-k="Claro">#17452C</td><td data-k="Escuro">#1E3D2B</td></tr>
+        <tr><td><code>--pro-hero-cta</code></td><td data-k="Claro">#FF7A66</td><td data-k="Escuro">#FF8A75</td></tr>
+      </tbody>
+    </table>
+    <h3 class="t-h3 sub">Conjunto “Grafite e Esmeralda”</h3>
+    <p style="max-width:68ch">Base neutra, verde só na ação e nos links. Valores que diferem do Cerrado; o que não está aqui não muda.</p>
+    <table class="tbl-doc">
+      <thead><tr><th scope="col">Token</th><th scope="col">Claro</th><th scope="col">Escuro</th></tr></thead>
+      <tbody>
+        <tr><td><code>Background</code></td><td data-k="Claro">#F7F8F7</td><td data-k="Escuro">#141619</td></tr>
+        <tr><td><code>BackgroundGray</code></td><td data-k="Claro">#EEF0EE</td><td data-k="Escuro">#1C1F22</td></tr>
+        <tr><td><code>Surface</code></td><td data-k="Claro">#FFFFFF</td><td data-k="Escuro">#1C1F22</td></tr>
+        <tr><td><code>--pro-tonal</code></td><td data-k="Claro">#E6E9E6</td><td data-k="Escuro">#2C3135</td></tr>
+        <tr><td><code>TextPrimary</code></td><td data-k="Claro">#1C1F22</td><td data-k="Escuro">#EDF0EE</td></tr>
+        <tr><td><code>TextSecondary</code></td><td data-k="Claro">#4A5055</td><td data-k="Escuro">#B9C0C4</td></tr>
+        <tr><td><code>LinesInputs</code></td><td data-k="Claro">#6F767B</td><td data-k="Escuro">#858D93</td></tr>
+        <tr><td><code>Primary</code></td><td data-k="Claro">#0A6E4A</td><td data-k="Escuro">#2FC581</td></tr>
+        <tr><td><code>Tertiary</code></td><td data-k="Claro">#DFE3E0</td><td data-k="Escuro">#33393E</td></tr>
+        <tr><td><code>--pro-cta</code> (botão cheio)</td><td data-k="Claro">#0A6E4A</td><td data-k="Escuro">#10B26C</td></tr>
+        <tr><td><code>--pro-hero</code> (faixa de abertura)</td><td data-k="Claro">#1C1F22</td><td data-k="Escuro">#25292D</td></tr>
+        <tr><td><code>--pro-hero-cta</code></td><td data-k="Claro">#10B26C</td><td data-k="Escuro">#10B26C</td></tr>
       </tbody>
     </table>
   </div>
@@ -1027,7 +1064,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     <!-- MudAppBar (public, desktop) -->
     <div class="comp" id="c-pubtop">
       <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os sete destinos da área pública. Em telas estreitas ela some e a barra de navegação inferior assume (abaixo de 840 px, como no MD3). De 840 a 1000 px os sete nomes passam para uma segunda linha, porque não cabem ao lado do logo.</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
-      <div class="comp-demo col">
+      <div class="comp-demo col" style="max-width:none">
         <header class="pub-top"><div class="in">
           <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
           <nav class="pub-nav" aria-label="Área pública (exemplo)"><a href="#c-pubtop">Início</a><a href="#c-pubtop">Quem somos</a><a href="#c-pubtop">Serviços</a><a href="#c-pubtop">Projetos</a><a href="#c-pubtop">Colaborar</a><a href="#c-pubtop" aria-current="page">Transparência</a><a href="#c-pubtop">Contato</a></nav>
@@ -1214,6 +1251,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
             <button type="button"><span class="pill"><svg class="ico"><use href="#i-apps"/></svg></span>Projetos</button>
             <button type="button"><span class="pill"><svg class="ico"><use href="#i-heart"/></svg></span>Colaborar</button>
             <button type="button"><span class="pill"><svg class="ico"><use href="#i-doc"/></svg></span>Transparência</button>
+            <button type="button"><span class="pill"><svg class="ico"><use href="#i-more"/></svg></span>Mais</button>
           </nav>
         </div>
         <figcaption><strong>Início</strong>A faixa verde do logo é o único elemento ousado. Vagas abertas vêm antes da missão; um projeto em destaque, os outros em lista.</figcaption>
@@ -1392,6 +1430,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
             <button type="button"><span class="pill"><svg class="ico"><use href="#i-apps"/></svg></span>Projetos</button>
             <button type="button"><span class="pill"><svg class="ico"><use href="#i-heart"/></svg></span>Colaborar</button>
             <button type="button" aria-current="page"><span class="pill"><svg class="ico"><use href="#i-doc"/></svg></span>Transparência</button>
+            <button type="button"><span class="pill"><svg class="ico"><use href="#i-more"/></svg></span>Mais</button>
           </nav>
         </div>
         <figcaption><strong>Transparência</strong>Editais agrupados por ano, o mais recente aberto. O botão já diz o tamanho do arquivo. Um único estado por edital: publicado aparece, rascunho não.</figcaption>
