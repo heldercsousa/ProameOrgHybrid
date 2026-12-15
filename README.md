@@ -1,8 +1,6 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="Docs/Benchmark/prototype/assets/logo/logo-light@3x.png">
-    <img src="Docs/Benchmark/prototype/assets/logo/logo-full@3x.png" alt="PROAME" width="320">
-  </picture>
+  <img src="Docs/Benchmark/prototype/assets/logo/logo-full@3x.png#gh-light-mode-only" alt="PROAME" width="320">
+  <img src="Docs/Benchmark/prototype/assets/logo/logo-light@3x.png#gh-dark-mode-only" alt="PROAME" width="320">
 </h1>
 
 O PROAME está criando um novo portal para aproximar a comunidade do Gama (DF) dos seus projetos, inscrições e formas de colaborar. A equipe do PROAME terá uma área própria para atualizar o conteúdo com autonomia.
