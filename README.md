@@ -45,13 +45,6 @@ A área pública se explica sozinha. Já a área administrativa tem mais telas:
 
 No topo da tela há dois botões: o de **paleta** troca o conjunto de cores e o outro alterna entre **claro e escuro**. O verde do PROAME continua presente em todas as opções.
 
-| Opção | Como é |
-| --- | --- |
-| [Cerrado (atual)](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=cerrado#/inicio) | Fundo branco no claro e verde profundo no escuro. |
-| [Cerrado Cinza](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=cinza#/inicio) | Fundo cinza claro no claro e grafite no escuro. |
-| [Creme e Coral](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=coral#/inicio) | Fundo creme, verde na estrutura e coral só na ação principal. |
-| [Grafite e Esmeralda](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=sobrio#/inicio) | Base neutra, com o verde só nas ações e nos links. |
-
 Diga qual você prefere. Se você tem daltonismo ou baixa visão, sua opinião é especialmente importante.
 
 ## Identidade visual
