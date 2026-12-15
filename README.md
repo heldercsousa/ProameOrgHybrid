@@ -4,7 +4,7 @@
 
 O PROAME está criando um novo portal para aproximar a comunidade do Gama (DF) dos seus projetos, inscrições e formas de colaborar. A equipe do PROAME terá uma área própria para atualizar o conteúdo com autonomia.
 
-## Acesse o protótipo (versão 5)
+## Acesse o protótipo
 
 | | Link | Para quem |
 | --- | --- | --- |
@@ -85,11 +85,10 @@ O texto do termo de consentimento ainda é provisório. A versão final deve ser
 
 O [catálogo Cerrado](https://heldercsousa.github.io/ProameOrgHybrid/identity/catalog.html) mostra as cores, as letras e os elementos usados nas telas.
 
-## Versões
+## Protótipos anteriores
 
-| Versão | O que é |
+| Protótipo | O que é |
 | --- | --- |
-| [**5 (atual)**](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html) | A versão para avaliar. |
 | [4](https://heldercsousa.github.io/ProameOrgHybrid/v4/index.html) (reúne a 3 e a 4) | Etapa anterior, guardada para consulta. |
 | [2](https://heldercsousa.github.io/ProameOrgHybrid/v2/index.html) | Segundo estudo. |
 | [1](https://heldercsousa.github.io/ProameOrgHybrid/v1.html) | Primeiro estudo. |
