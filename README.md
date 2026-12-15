@@ -13,7 +13,7 @@ O PROAME está criando um novo portal para aproximar a comunidade do Gama (DF) d
 
 Não precisa instalar nada. Funciona no celular e no computador.
 
-**Para entrar na área administrativa:** use o e-mail `maria@proame.org` e digite qualquer senha. É um acesso de demonstração.
+**A área administrativa abre direto, sem senha.** A [tela de entrada](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html#/admin/entrar) existe só como exemplo: os dados já vêm preenchidos e basta escolher **Entrar**. No portal definitivo, será preciso entrar com e-mail e senha.
 
 ## Antes de testar
 
@@ -49,17 +49,19 @@ Não precisa instalar nada. Funciona no celular e no computador.
 ### Um teste completo em 5 minutos
 
 1. Na área pública, abra um projeto com inscrições abertas e envie uma inscrição de teste.
-2. Entre na área administrativa e encontre essa inscrição em **Inscrições**.
+2. Abra a área administrativa e encontre essa inscrição em **Inscrições**.
 3. Em **Editais**, publique um edital e confira se ele apareceu em **Transparência**.
 
 ## Escolha as cores
 
-No topo da tela há dois botões: o de **paleta** troca o conjunto de cores e o outro alterna entre **claro e escuro**. O verde do PROAME continua presente nas duas opções.
+No topo da tela há dois botões: o de **paleta** troca o conjunto de cores e o outro alterna entre **claro e escuro**. O verde do PROAME continua presente em todas as opções.
 
 | Opção | Como é |
 | --- | --- |
 | [Cerrado (atual)](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=cerrado#/inicio) | Fundo branco no claro e verde profundo no escuro. |
 | [Cerrado Cinza](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=cinza#/inicio) | Fundo cinza claro no claro e grafite no escuro. |
+| [Creme e Coral](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=coral#/inicio) | Fundo creme, verde na estrutura e coral só na ação principal. |
+| [Grafite e Esmeralda](https://heldercsousa.github.io/ProameOrgHybrid/v5/index.html?tema=sobrio#/inicio) | Base neutra, com o verde só nas ações e nos links. |
 
 Diga qual você prefere. Se você tem daltonismo ou baixa visão, sua opinião é especialmente importante.
 
