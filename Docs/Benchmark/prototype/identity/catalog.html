@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PROAME: Identidade 2.0 Cerrado (catálogo da proposta)</title>
-<meta name="description" content="Proposta 2.0 da identidade do PROAME: cores, letras, forma, componentes e telas, mapeados para MudBlazor.">
+<title>PROAME: Catálogo Cerrado</title>
+<meta name="description" content="Catálogo da identidade do PROAME: cores, letras, forma, componentes e telas, mapeados para MudBlazor.">
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/logo/favicon-32.png">
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/AtkinsonHyperlegibleNext-var-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../assets/fonts/BricolageGrotesque-var-latin.woff2" crossorigin>
 <script>
-  // Theme before first paint: saved choice, else OS preference. Catalog-only key (2.0).
+  // Theme before first paint: saved choice, else OS preference. Catalog-only key.
   (function () {
     var t = null;
     try { t = localStorage.getItem('proame-catalog2-theme'); } catch (e) { t = null; }
@@ -23,8 +23,7 @@
 </script>
 <style>
 /* ---------------------------------------------------------------------------
-   PROAME identity 2.0 "Cerrado" (PROPOSAL, 2026-12-05). Supersedes the v1.2
-   proposal that lived in this file. Custom-property names mirror MudBlazor
+   PROAME "Cerrado" catalog. Custom-property names mirror MudBlazor
    palette slots (--mud-palette-*): each maps 1:1 to PaletteLight/PaletteDark
    in ProameTheme.cs. Extra tokens (--pro-*) are documented in the token table
    with their MudTheme home. Brand constants (--c-*) are used only by the
@@ -144,16 +143,11 @@ code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-siz
 .cat-head .t-h1 { margin-bottom: 12px; }
 .sub { margin: 48px 0 16px; }
 
-/* change table */
+/* documentation table */
 .tbl-doc { width: 100%; border-collapse: collapse; font-size: 1rem; }
 .tbl-doc th, .tbl-doc td { text-align: left; vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
 .tbl-doc th { font-weight: 700; color: var(--mud-palette-text-secondary); font-size: .9375rem; }
 .tbl-doc td:first-child { font-weight: 700; white-space: nowrap; }
-.verdict { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; padding: 2px 10px; border-radius: var(--r-pill); font-size: .875rem; white-space: nowrap; }
-.verdict--new { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
-.verdict--keep { background: var(--pro-tonal); color: var(--mud-palette-text-primary); }
-.verdict--drop { border: 1px solid var(--mud-palette-lines-inputs); color: var(--mud-palette-text-secondary); }
-.cat--leaf .verdict--keep { background: var(--mud-palette-surface); }
 
 /* swatches */
 .sw-table td { vertical-align: middle; }
@@ -692,7 +686,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       <img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
     </a>
     <nav class="cat-nav" aria-label="Seções do catálogo">
-      <a href="#mudancas">O que mudou</a>
+      <a href="#fundamentos">Fundamentos</a>
       <a href="#cores">Cores</a>
       <a href="#letras">Letras</a>
       <a href="#forma">Forma</a>
@@ -711,9 +705,9 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
 <section class="intro" aria-labelledby="intro-h">
   <div class="wrap">
-    <h1 class="t-display" id="intro-h">Identidade 2.0: Cerrado</h1>
+    <h1 class="t-display" id="intro-h">Catálogo Cerrado</h1>
     <p>O verde do logo deixa de ser um detalhe e vira campo de cor. O amarelo do ipê, árvore do cerrado de Gama, é a segunda cor. As letras foram escolhidas para quem enxerga pouco ou lê com dificuldade, no celular. Cada valor desta página já é um token do MudTheme.</p>
-    <p>Esta proposta substitui a 1.2 que ocupava este arquivo. Tudo que funcionava nas versões anteriores continua: orientação do formulário de inscrição, cuidado com dados pessoais (LGPD), menu de administração agrupado, contraste AA e anel de foco.</p>
+    <p>Valem em todas as telas: orientação do formulário de inscrição, cuidado com dados pessoais (LGPD), menu de administração agrupado, contraste AA e anel de foco.</p>
     <ul class="intro-facts">
       <li><svg class="ico"><use href="#i-check-c"/></svg>Contraste AA nos dois temas</li>
       <li><svg class="ico"><use href="#i-check-c"/></svg>Alvos de toque com 48 px</li>
@@ -722,30 +716,30 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
   </div>
 </section>
 
-<!-- ======================= CHANGES ======================= -->
-<section class="cat" id="mudancas" aria-labelledby="mud-h">
+<!-- ======================= FOUNDATIONS ======================= -->
+<section class="cat" id="fundamentos" aria-labelledby="mud-h">
   <div class="wrap">
     <div class="cat-head">
-      <h2 class="t-h1" id="mud-h">O que mudou e por quê</h2>
-      <p class="muted">A versão 1.x tinha cinco verdes com papéis parecidos, um acento azul-violeta sem relação com a marca, fundo creme com serifa (o visual que todo site gerado repete) e uma borda em cada cartão. A 2.0 corta o que confundia e dá a cada cor um único trabalho.</p>
+      <h2 class="t-h1" id="mud-h">Fundamentos</h2>
+      <p class="muted">As decisões que sustentam o resto do catálogo e o motivo de cada uma. Cada cor tem um único trabalho, e a hierarquia vem do espaço e do tamanho, não de caixas e bordas.</p>
     </div>
     <table class="tbl-doc">
-      <thead><tr><th scope="col">Área</th><th scope="col">Antes (1.x)</th><th scope="col">Agora (2.0)</th><th scope="col">Por quê</th></tr></thead>
+      <thead><tr><th scope="col">Área</th><th scope="col">Decisão</th><th scope="col">Por quê</th></tr></thead>
       <tbody>
-        <tr><td>Cores</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Cinco verdes, acento azul-violeta, azul de informação</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Mata para ação, Broto (o verde do logo) como campo, Ipê para atenção</td><td data-k="Por quê">Um papel por cor. O verde do logo aparece grande pela primeira vez. Ipê sinaliza “atenção” sem parecer erro.</td></tr>
-        <tr><td>Fundo e cartões</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Creme com superfícies quase iguais e borda em tudo</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Branco, faixas verde-folha, grupos separados por espaço</td><td data-k="Por quê">Sem borda obrigatória, a hierarquia vem do espaço e do tamanho, não de caixas.</td></tr>
-        <tr><td>Letras</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Fraunces e Source Serif nos títulos, Source Sans no texto</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Bricolage Grotesque nos títulos, Atkinson Hyperlegible Next no texto</td><td data-k="Por quê">Atkinson foi desenhada para baixa visão: I, l e 1 não se confundem. Bricolage dá voz forte sem serifa.</td></tr>
-        <tr><td>Forma</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Um raio igual para tudo</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> 12 campos, 20 cartões, 32 faixas e janelas, botões em pílula</td><td data-k="Por quê">O raio passa a dizer o tamanho e a importância da peça.</td></tr>
-        <tr><td>Navegação no celular</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Menu escondido no ícone de três linhas</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Barra inferior: Início, Projetos, Colaborar, Transparência e “Mais” (Quem somos, Serviços, Contato)</td><td data-k="Por quê">Os destinos principais ficam à vista e ao alcance do polegar; o resto fica a um toque.</td></tr>
-        <tr><td>Início</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Missão primeiro, projetos em grade de cartões iguais</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Inscrições abertas primeiro, um projeto em destaque e os outros em lista</td><td data-k="Por quê">Quem chega quer saber se tem vaga. A missão vem logo depois.</td></tr>
-        <tr><td>Projeto</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Dados em uma linha só, separados por pontos</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Uma linha por dado, com ícone, e medidor de vagas</td><td data-k="Por quê">Quando, onde e para quem ficam fáceis de achar. “Restam 8 vagas” é mais claro que um número solto.</td></tr>
-        <tr><td>Inscrição</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Orientação de CadÚnico e CRAS, máscaras, erros específicos</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> No celular, uma pergunta por vez, revisão e protocolo no fim</td><td data-k="Por quê">O formulário longo começava a 2.500 px da tela. Uma pergunta por vez cabe na tela e mostra o progresso.</td></tr>
-        <tr><td>Painel admin</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Cartões de números</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> “Hoje”: lista do que precisa ser feito, com o botão da ação</td><td data-k="Por quê">A equipe quer saber o que fazer, não quantos registros existem.</td></tr>
-        <tr><td>Editor de projeto</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Etapas com Anterior/Próximo, campos travados, regra “telefone ou e-mail”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Duas abas (Projeto, Inscrição), cartões de pergunta, “Adicionar pergunta” com Prontas e Do seu jeito, botão “Ver como a família vê”</td><td data-k="Por quê">A equipe monta qualquer formulário, sem campo obrigatório imposto, e confere como a família vai ver antes de publicar.</td></tr>
-        <tr><td>Páginas</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Caixa de texto grande</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Blocos: faixa, título, texto, imagem, botão, lista, projetos abertos</td><td data-k="Por quê">A equipe muda a página sem quebrar o layout e sem saber código.</td></tr>
-        <tr><td>Equipe e ajustes</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Entrar, Configurações e Administradores</td><td data-k="Agora"><span class="verdict verdict--keep">Mantém</span> Mesmos campos, linhas e janela de confirmação do catálogo; tela de entrar sem menu</td><td data-k="Por quê">Telas raras não precisam de peças novas.</td></tr>
-        <tr><td>Dados pessoais</td><td data-k="Antes"><span class="verdict verdict--keep">Mantém</span> Versão do termo, CadÚnico mascarado, aviso na exportação</td><td data-k="Agora"><span class="verdict verdict--keep">Mantém</span> Igual, com o termo na tela de revisão</td><td data-k="Por quê">Já atendia à LGPD e ao projeto.</td></tr>
-        <tr><td>Colaborar</td><td data-k="Antes"><span class="verdict verdict--drop">Sai</span> Campo único “telefone ou e-mail”</td><td data-k="Agora"><span class="verdict verdict--new">Novo</span> Telefone e e-mail (opcional) separados</td><td data-k="Por quê">Cada campo tem um teclado e uma checagem próprios, e a equipe sempre tem um telefone para combinar a ajuda.</td></tr>
+        <tr><td>Cores</td><td data-k="Decisão">Mata para ação, Broto (o verde do logo) como campo, Ipê para atenção</td><td data-k="Por quê">Um papel por cor. O verde do logo é o campo de cor. Ipê sinaliza “atenção” sem parecer erro.</td></tr>
+        <tr><td>Fundo e cartões</td><td data-k="Decisão">Branco, faixas verde-folha, grupos separados por espaço</td><td data-k="Por quê">Sem borda obrigatória, a hierarquia vem do espaço e do tamanho, não de caixas.</td></tr>
+        <tr><td>Letras</td><td data-k="Decisão">Bricolage Grotesque nos títulos, Atkinson Hyperlegible Next no texto</td><td data-k="Por quê">Atkinson foi desenhada para baixa visão: I, l e 1 não se confundem. Bricolage dá voz forte sem serifa.</td></tr>
+        <tr><td>Forma</td><td data-k="Decisão">12 campos, 20 cartões, 32 faixas e janelas, botões em pílula</td><td data-k="Por quê">O raio diz o tamanho e a importância da peça.</td></tr>
+        <tr><td>Navegação no celular</td><td data-k="Decisão">Barra inferior: Início, Projetos, Colaborar, Transparência e “Mais” (Quem somos, Serviços, Contato)</td><td data-k="Por quê">Os destinos principais ficam à vista e ao alcance do polegar; o resto fica a um toque.</td></tr>
+        <tr><td>Início</td><td data-k="Decisão">Inscrições abertas primeiro, um projeto em destaque e os outros em lista</td><td data-k="Por quê">Quem chega quer saber se tem vaga. A missão vem logo depois.</td></tr>
+        <tr><td>Projeto</td><td data-k="Decisão">Uma linha por dado, com ícone, e medidor de vagas</td><td data-k="Por quê">Quando, onde e para quem ficam fáceis de achar. “Restam 8 vagas” é mais claro que um número solto.</td></tr>
+        <tr><td>Inscrição</td><td data-k="Decisão">No celular, uma pergunta por vez, revisão e protocolo no fim; orientação de CadÚnico e CRAS, máscaras e erros específicos</td><td data-k="Por quê">Um formulário longo fica fora da tela. Uma pergunta por vez cabe na tela e mostra o progresso.</td></tr>
+        <tr><td>Painel admin</td><td data-k="Decisão">“Hoje”: lista do que precisa ser feito, com o botão da ação</td><td data-k="Por quê">A equipe quer saber o que fazer, não quantos registros existem.</td></tr>
+        <tr><td>Editor de projeto</td><td data-k="Decisão">Duas abas (Projeto, Inscrição), cartões de pergunta, “Adicionar pergunta” com Prontas e Do seu jeito, botão “Ver como a família vê”</td><td data-k="Por quê">A equipe monta qualquer formulário, sem campo obrigatório imposto, e confere como a família vai ver antes de publicar.</td></tr>
+        <tr><td>Páginas</td><td data-k="Decisão">Blocos: faixa, título, texto, imagem, botão, lista, projetos abertos</td><td data-k="Por quê">A equipe muda a página sem quebrar o layout e sem saber código.</td></tr>
+        <tr><td>Equipe e ajustes</td><td data-k="Decisão">Entrar, Configurações e Administradores usam os mesmos campos, linhas e janela de confirmação; a tela de entrar não tem menu</td><td data-k="Por quê">Telas raras não precisam de peças novas.</td></tr>
+        <tr><td>Dados pessoais</td><td data-k="Decisão">Versão do termo registrada, CadÚnico mascarado, aviso na exportação, termo na tela de revisão</td><td data-k="Por quê">Atende à LGPD e às regras do projeto.</td></tr>
+        <tr><td>Colaborar</td><td data-k="Decisão">Telefone e e-mail (opcional) separados</td><td data-k="Por quê">Cada campo tem um teclado e uma checagem próprios, e a equipe sempre tem um telefone para combinar a ajuda.</td></tr>
       </tbody>
     </table>
   </div>
@@ -807,7 +801,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     <p style="max-width:68ch"><strong>Nenhuma cor fora da paleta definida pode ser usada.</strong> A paleta de cada conjunto é o que os seus tokens declaram; telas e componentes usam o token, nunca um valor de cor solto. Cor, tom ou token novo só entra com aprovação do Helder, e entra primeiro neste catálogo.</p>
     <h3 class="t-h3 sub">Regras</h3>
     <ul>
-      <li>O azul de informação saiu. Avisos neutros usam a cor Folha com ícone.</li>
+      <li>Não há azul de informação. Avisos neutros usam a cor Folha com ícone.</li>
       <li>Sucesso é a própria Mata (Broto no escuro). Não existe um quarto verde.</li>
       <li>Cor nunca é o único sinal: todo chip de situação tem ícone e texto.</li>
       <li>Sombra só no que flutua: janela de diálogo, painel de opções, menu, aviso rápido, barra inferior, barra de salvar e barra de ações.</li>
@@ -1334,7 +1328,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
           </div>
           <div class="p-sticky"><button class="btn btn--filled" type="button">Enviar inscrição</button></div>
         </div>
-        <figcaption><strong>Revisão e consentimento</strong>Cada dado pode ser alterado sem recomeçar. O consentimento registra a versão do termo, como na v3.</figcaption>
+        <figcaption><strong>Revisão e consentimento</strong>Cada dado pode ser alterado sem recomeçar. O consentimento registra a versão do termo.</figcaption>
       </figure>
 
       <!-- Confirmation -->
@@ -1473,7 +1467,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
           </div>
         </div>
       </div>
-      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Painel “Hoje”</strong>Cada linha é uma tarefa com o botão que a resolve. Menu agrupado por assunto, como na v3, com contadores em ipê. No celular, o menu vai para o botão do topo. <code>MudNavMenu, MudNavGroup, MudNavLink, MudList, MudBadge</code></figcaption>
+      <figcaption class="t-small muted" style="margin-top:14px"><strong style="display:block;color:var(--mud-palette-text-primary);font-size:1.0625rem">Painel “Hoje”</strong>Cada linha é uma tarefa com o botão que a resolve. Menu agrupado por assunto, com contadores em ipê. No celular, o menu vai para o botão do topo. <code>MudNavMenu, MudNavGroup, MudNavLink, MudList, MudBadge</code></figcaption>
     </figure>
 
     <!-- Project editor -->
@@ -1669,7 +1663,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
 <footer class="foot">
   <div class="wrap">
-    <p>Proposta 2.0 “Cerrado”, atualizada em 12 de dezembro de 2026.</p>
+    <p>Catálogo Cerrado, atualizado em 12 de dezembro de 2026.</p>
     <p>Fontes: Bricolage Grotesque e Atkinson Hyperlegible Next, sob SIL Open Font License 1.1, servidas pelo próprio site. Ícones: Material Icons (Apache 2.0), os mesmos do MudBlazor. Fotos são ilustrações provisórias.</p>
   </div>
 </footer>
