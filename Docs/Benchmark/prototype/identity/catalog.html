@@ -131,7 +131,8 @@ code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-siz
 .theme-btn { flex: none; }
 [data-theme="dark"] .logo-on-light, [data-theme="light"] .logo-on-dark { display: none; }
 
-.intro { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); padding: 72px 0 64px; }
+.intro { background: var(--mud-palette-background-gray); color: var(--mud-palette-text-primary); padding: 72px 0 64px; }
+.intro .t-display { color: var(--mud-palette-primary); }
 .intro .t-display { max-width: 11ch; margin-bottom: 28px; }
 .intro p { max-width: 62ch; font-size: 1.1875rem; }
 .intro-facts { display: flex; flex-wrap: wrap; gap: 12px 32px; margin-top: 24px; padding: 0; list-style: none; font-weight: 700; }
@@ -807,7 +808,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       <li>Sombra só no que flutua: janela de diálogo, painel de opções, menu, aviso rápido, barra inferior, barra de salvar e barra de ações.</li>
     </ul>
     <h3 class="t-h3 sub">Conjunto “Cerrado Cinza”</h3>
-    <p style="max-width:68ch">Segundo conjunto de cores, para comparação. Mantém Mata, Broto e Ipê e troca só os neutros; cartões ganham borda. A escolha entre os dois continua em aberto. Para ver esta página com ele, use o seletor em <a href="#c-set">Escolha do conjunto de cores</a>.</p>
+    <p style="max-width:68ch">Conjunto de cores com os neutros em cinza. Mantém Mata, Broto e Ipê; cartões ganham borda. Há ainda os conjuntos Creme e Coral e Grafite e Esmeralda. Para ver esta página com qualquer um deles, use o seletor em <a href="#c-set">Escolha do conjunto de cores</a>.</p>
     <table class="tbl-doc">
       <thead><tr><th scope="col">Token que muda</th><th scope="col">Claro</th><th scope="col">Escuro</th></tr></thead>
       <tbody>
@@ -879,7 +880,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
   <div class="wrap">
     <div class="cat-head">
       <h2 class="t-h1" id="comp-h">Componentes</h2>
-      <p class="muted">Cada peça com seus estados e o componente MudBlazor que a implementa. Os nomes de parâmetros foram conferidos na documentação da versão 9 e serão conferidos de novo na 9.14 antes do código.</p>
+      <p class="muted">Cada peça com seus estados e o componente MudBlazor que a implementa. Os nomes de parâmetros seguem a documentação do MudBlazor 9.</p>
     </div>
 
     <div class="comp">
@@ -1650,7 +1651,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Campos</td><td data-k="MD3 recomenda">Rótulo flutuando dentro do campo.</td><td data-k="Aqui">Rótulo sempre acima do campo.</td><td data-k="Motivo">O rótulo não some nem encolhe enquanto a pessoa digita.</td></tr>
         <tr><td>Filtros</td><td data-k="MD3 recomenda">Chip de 32 px de altura.</td><td data-k="Aqui">48 px de altura, em pílula.</td><td data-k="Motivo">Alvo de toque maior.</td></tr>
         <tr><td>Ponteiro sobre linhas e menus</td><td data-k="MD3 recomenda">Camada de cor a 8%.</td><td data-k="Aqui">Preenchimento tonal (nos botões vale a camada: 8% no ponteiro, 10% no foco e no toque).</td><td data-k="Motivo">Mais fácil de enxergar com baixa visão.</td></tr>
-        <tr><td>Barra de ações flutuante</td><td data-k="MD3 recomenda">Barra de ferramentas do “Expressive”.</td><td data-k="Aqui">Peça própria, já aprovada antes desta regra.</td><td data-k="Motivo">Salvar fica ao alcance do polegar.</td></tr>
+        <tr><td>Barra de ações flutuante</td><td data-k="MD3 recomenda">Barra de ferramentas do “Expressive”.</td><td data-k="Aqui">Peça própria, aprovada neste catálogo.</td><td data-k="Motivo">Salvar fica ao alcance do polegar.</td></tr>
         <tr><td>Site público em telas largas</td><td data-k="MD3 recomenda">Trilho de navegação lateral a partir de 840 px.</td><td data-k="Aqui">Menu no topo a partir de 840 px; barra inferior abaixo disso.</td><td data-k="Motivo">É o menu que as pessoas esperam num site.</td></tr>
         <tr><td>Aviso rápido com botão</td><td data-k="MD3 recomenda">Fica até a pessoa agir ou fechar.</td><td data-k="Aqui">Some depois de 15 segundos.</td><td data-k="Motivo">Dá tempo de ler e desfazer sem deixar avisos parados na tela.</td></tr>
         <tr><td>Letras</td><td data-k="MD3 recomenda">Escala tipográfica do Material, corpo de 16 px.</td><td data-k="Aqui">Bricolage nos títulos, Atkinson no resto, corpo de 17 px.</td><td data-k="Motivo">Legibilidade para quem enxerga pouco.</td></tr>
@@ -1663,7 +1664,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
 <footer class="foot">
   <div class="wrap">
-    <p>Catálogo Cerrado, atualizado em 12 de dezembro de 2026.</p>
+    <p>Catálogo Cerrado, atualizado em 15 de dezembro de 2026.</p>
     <p>Fontes: Bricolage Grotesque e Atkinson Hyperlegible Next, sob SIL Open Font License 1.1, servidas pelo próprio site. Ícones: Material Icons (Apache 2.0), os mesmos do MudBlazor. Fotos são ilustrações provisórias.</p>
   </div>
 </footer>
