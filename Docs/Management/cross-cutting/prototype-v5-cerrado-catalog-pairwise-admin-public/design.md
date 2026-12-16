@@ -97,7 +97,8 @@ The form appears the way the family will see it, as a list of question cards in 
   - Explicação: optional help text.
   - Obrigatória: a switch.
   - Options editor for choice kinds: one row per option, "+ Adicionar opção", and an "Incluir 'Outro' com espaço para escrever" switch.
-  - Data only: an optional "Idade aceita: de __ a __ anos". With an age filled in, the answer is checked as a birth date (not in the future, inside the range); without one, any date is accepted.
+  - Data only: optional "Data mínima" and "Data máxima" (two date fields; generic, no mention of age). An answer outside them is refused; without limits any date is accepted.
+  > **Spec updated [2026-12-16]:** asked by Helder. The age range ("Idade aceita") is gone: the Data kind is generic. `minAge`/`maxAge` became `minDate`/`maxDate`.
   - Número only: optional "Mínimo / Máximo".
   - Actions: Subir, Descer, Duplicar, Remover (confirm).
 - **"Adicionar pergunta"** opens a sheet (MudDialog, full-screen on phone) with two groups of big tiles:

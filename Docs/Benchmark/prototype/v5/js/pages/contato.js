@@ -6,15 +6,15 @@ import { getContactPage, addMessage } from '../store.js';
 import { validateMessage } from '../contact.js';
 import { isRequired } from '../fields.js';
 import { bindMask, PHONE_HINT } from '../masks.js';
-import { icon, confirmDialog } from '../ui.js';
+import { icon, adorned, confirmDialog } from '../ui.js';
 import { TERM_VERSION } from './termo.js';
 
-const CONTACT_DATA = [['address', 'Endereço'], ['phone', 'Telefone'], ['email', 'E-mail'], ['instagram', 'Instagram'], ['youtube', 'YouTube']];
+const CONTACT_DATA = [['address', 'Endereço', 'place'], ['phone', 'Telefone', 'phone'], ['email', 'E-mail', 'mail'], ['instagram', 'Instagram', 'instagram'], ['youtube', 'YouTube', 'youtube']];
 const FORM = [
-  { key: 'name', label: 'Nome', autocomplete: 'name' },
-  { key: 'email', label: 'E-mail', type: 'email', autocomplete: 'email' },
-  { key: 'phone', label: 'Telefone', type: 'tel', autocomplete: 'tel', help: PHONE_HINT, mask: 'phone' },
-  { key: 'message', label: 'Mensagem', multiline: true },
+  { key: 'name', label: 'Nome', icon: 'person', autocomplete: 'name' },
+  { key: 'email', label: 'E-mail', icon: 'mail', type: 'email', autocomplete: 'email' },
+  { key: 'phone', label: 'Telefone', icon: 'phone', type: 'tel', autocomplete: 'tel', help: PHONE_HINT, mask: 'phone' },
+  { key: 'message', label: 'Mensagem', icon: 'chat', multiline: true },
 ];
 
 let mounted = null;
@@ -56,26 +56,36 @@ function openForm() {
   drawForm();
 }
 
-/** Phone and e-mail dial or open the mail app; social handles link only when they are https addresses. */
-function value(key, text) {
-  const href = key === 'email' ? `mailto:${text}`
-    : key === 'phone' ? `tel:${text.replace(/[^\d+]/g, '')}`
-    : text.startsWith('https://') ? text : '';
-  if (!href) return el('span', '', text);
-  const a = el('a', '', text);
-  a.href = href;
-  return a;
+/** Where a contact item leads: dial, mail app, or the profile (a full https address, or an @handle). Empty: plain text. */
+function hrefOf(key, text) {
+  if (key === 'email') return `mailto:${text}`;
+  if (key === 'phone') return `tel:${text.replace(/[^\d+]/g, '')}`;
+  if (text.startsWith('https://')) return text;
+  const handle = /^@[\w.]+$/.test(text) ? text.slice(1) : '';
+  if (!handle) return '';
+  return key === 'instagram' ? `https://www.instagram.com/${handle}/` : key === 'youtube' ? `https://www.youtube.com/@${handle}` : '';
 }
 
 function contactData(page) {
-  // <!-- MudList (read only): label + value, empty items are not rendered -->
+  // <!-- MudList (read only): one MudListItem per item with an Icon avatar; the icon names the platform, no caption -->
   const ul = el('ul', 'contact-data');
-  for (const [key, label] of CONTACT_DATA) {
+  for (const [key, label, ico] of CONTACT_DATA) {
     const text = String(page[key] ?? '').trim();
     if (!text) continue;
+    const href = hrefOf(key, text);
+    const row = el(href ? 'a' : 'div', 'contact-row');
+    if (href) {
+      row.href = href;
+      if (href.startsWith('https://')) { row.target = '_blank'; row.rel = 'noopener'; }
+    }
+    const badge = el('span', 'contact-badge');
+    badge.innerHTML = icon(ico);
+    const vh = el('span', 'vh', `${label}: `);
+    row.append(badge, el('span', 'contact-val'));
+    row.lastChild.append(vh, text);
     const li = el('li');
     li.dataset.k = key;
-    li.append(el('strong', '', label), value(key, text));
+    li.append(row);
     ul.append(li);
   }
   return ul;
@@ -103,7 +113,7 @@ function textField(spec, required, error) {
   input.value = form[spec.key];
   if (spec.mask) bindMask(input, spec.mask);
   input.addEventListener('input', () => { form[spec.key] = input.value; });
-  f.append(lb, input);
+  f.append(lb, adorned(spec.icon, input));
   const described = [];
   if (spec.help) {
     const h = el('span', 'help', spec.help);

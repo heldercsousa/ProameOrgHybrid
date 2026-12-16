@@ -269,7 +269,7 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
     );
 
     if (q.kind === 'single' || q.kind === 'multi') card.append(optionsEditor(q));
-    if (q.kind === 'date' || q.kind === 'birthdate') card.append(ageEditor(q));
+    if (q.kind === 'date' || q.kind === 'birthdate') card.append(dateRangeEditor(q));
     if (q.kind === 'number') {
       const pair = el('div', 'field-pair');
       pair.append(
@@ -354,24 +354,24 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
     return sec;
   }
 
-  function ageEditor(q) {
-    // <!-- MudStack Row: MudNumericField x2 inline -->
-    const p = el('p', 'fb-age');
-    const num = (val, aria, set) => {
+  function dateRangeEditor(q) {
+    // <!-- MudStack Row: MudDatePicker x2 (Label "Data mínima" / "Data máxima") -->
+    const row = el('div', 'fb-age');
+    const one = (label, val, set) => {
+      const f = el('div', 'field');
+      const lb = el('label', '', label);
       const n = el('input', 'input');
-      n.type = 'number';
-      n.inputMode = 'numeric';
-      n.min = '0';
-      n.max = '120';
-      n.setAttribute('aria-label', aria);
+      n.type = 'date';
+      n.id = `q-${q.id}-${label === 'Data mínima' ? 'mindate' : 'maxdate'}`;
+      lb.htmlFor = n.id;
       n.value = val ?? '';
-      n.addEventListener('input', () => { set(numOrNull(n.value)); dirty(); });
-      return n;
+      n.addEventListener('input', () => { set(n.value || null); dirty(); });
+      f.append(lb, n);
+      return f;
     };
-    p.append('Idade aceita: de ', num(q.minAge, 'Idade mínima', (v) => { q.minAge = v; }),
-      ' a ', num(q.maxAge, 'Idade máxima', (v) => { q.maxAge = v; }), ' anos');
+    row.append(one('Data mínima', q.minDate, (v) => { q.minDate = v; }), one('Data máxima', q.maxDate, (v) => { q.maxDate = v; }));
     const wrap = el('div', 'ed-col');
-    wrap.append(p, el('p', 'help', 'Deixe em branco o limite que não se aplica.'));
+    wrap.append(row, el('p', 'help', 'Opcional. Deixe em branco o limite que não se aplica.'));
     return wrap;
   }
 

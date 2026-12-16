@@ -447,8 +447,8 @@ main:focus { outline: none; }
 .opt-row { display: flex; gap: 8px; align-items: center; width: 100%; }
 .opt-row > .ico { flex: none; color: var(--mud-palette-text-secondary); }
 .opt-row input { flex: 1; min-width: 0; }
-.fb-age { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.fb-age input { width: 88px; }
+.fb-age { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.fb-age .field { width: auto; flex: 1 1 180px; }
 .fb-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; width: 100%; }
 .fb-steps li { display: flex; gap: 8px; align-items: flex-end; }
 .fb-steps li .field { flex: 1; min-width: 0; }
@@ -582,9 +582,20 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
 .colab .tiles--list .tile[aria-pressed="true"] { padding: 7px 51px 7px 15px; }
 .colab .tiles--list .tile .tick { top: calc(50% - 14px); }
 /* Contact page (MudList) and "Mostrar" / "Obrigatório" rows (MudSwitch) */
-.contact-data { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.contact-data li { display: flex; flex-direction: column; overflow-wrap: anywhere; }
-.contact-data a { display: inline-flex; align-items: center; min-height: 48px; }
+.contact-data { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 840px) { .contact-data { grid-template-columns: 1fr 1fr; } }
+.contact-data li { min-width: 0; }
+.contact-row { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 12px 16px; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-input); background: var(--mud-palette-surface); color: var(--mud-palette-text-primary); text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
+a.contact-row:hover { background: var(--mud-palette-action-default-hover); }
+a.contact-row:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 2px; }
+.contact-badge { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.contact-badge .ico { width: 24px; height: 24px; }
+.contact-val { font-size: 1.0625rem; min-width: 0; }
+/* Input with a leading icon (MudTextField Adornment.Start) */
+.adorn { position: relative; display: flex; }
+.adorn > .ico { position: absolute; left: 14px; top: 16px; width: 24px; height: 24px; color: var(--mud-palette-text-secondary); pointer-events: none; }
+.adorn > .input { padding-left: 52px; }
+.input-hint { margin: 0; }
 .field-rows { display: flex; flex-direction: column; gap: 8px; }
 .field-rows > .field-row { align-items: center; column-gap: 24px; row-gap: 0; padding-bottom: 8px; border-bottom: 1px solid var(--mud-palette-lines-default); }
 .field-rows > .field-row > strong { flex: 1 1 140px; }
@@ -861,6 +872,10 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
   <symbol id="i-basket" viewBox="0 0 24 24"><path d="M17.21 9l-4.38-6.56c-.19-.28-.51-.42-.83-.42-.32 0-.64.14-.83.43L6.79 9H2c-.55 0-1 .45-1 1 0 .09.01.18.04.27l2.54 9.27c.23.84 1 1.46 1.92 1.46h13c.92 0 1.69-.62 1.93-1.46l2.54-9.27L23 10c0-.55-.45-1-1-1h-4.79zM9 9l3-4.4L15 9H9zm3 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></symbol>
   <symbol id="i-tool" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></symbol>
   <symbol id="i-school" viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.8a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></symbol>
+  <symbol id="i-youtube" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3L10 15z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
   <symbol id="i-text" viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></symbol>
