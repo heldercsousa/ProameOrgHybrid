@@ -265,8 +265,7 @@ async (page) => {
         await go('#/contato');
         eq('h1', txt($('main h1')), 'Contato');
         eq('data', $$('main .contact-data li').map((li) => li.dataset.k), ['address', 'phone', 'email', 'instagram', 'youtube']);
-        await go('#/contato/mensagem');
-        eq('labels', $$('main form .field label, main .sf .field label').map(txt), ['Nome', 'E-mail (opcional)', 'Telefone (opcional)', 'Mensagem']);
+        eq('labels', $$('main .contato-form .field label').map(txt), ['Nome', 'E-mail (opcional)', 'Telefone (opcional)', 'Mensagem']);
         eq('phone hint', txt($('#m-phone-help')), 'Número de fora do Brasil? Comece com +');
         eq('consent', [!!$('#m-agree'), txt($('#m-agree')?.closest('label')).includes('versão 2026-11')], [true, true]);
         // content blockers hide ids like #m-consent: the box itself must be rendered
@@ -288,8 +287,8 @@ async (page) => {
 
         const n = s.getMessages().length;
         btn('Enviar')?.click(); await wait(150);
-        eq('success', txt($('main h1')), 'Mensagem enviada');
-        eq('success focus', document.activeElement === $('main h1'), true);
+        eq('success', txt($('main .contato-form h2')), 'Mensagem enviada');
+        eq('success focus', document.activeElement === $('main .contato-form h2'), true);
         eq('stored', [s.getMessages().length, s.getMessages().at(-1).name, s.getMessages().at(-1).consentVersion], [n + 1, 'Rosa Teste', '2026-11']);
         btn('Enviar outra mensagem')?.click(); await wait(100);
         eq('reset', [$('#m-name')?.value, $('#m-agree')?.checked], ['', false]);

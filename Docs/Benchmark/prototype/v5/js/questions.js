@@ -54,12 +54,6 @@ function validCpf(v) {
   return check(9) && check(10);
 }
 
-function ageOn(birthIso, todayIso) {
-  const [by, bm, bd] = birthIso.split('-').map(Number);
-  const [ty, tm, td] = todayIso.split('-').map(Number);
-  return ty - by - (tm < bm || (tm === bm && td < bd) ? 1 : 0);
-}
-
 /** pt-BR message for the first problem with `value`, or null when the answer is acceptable. */
 export function validateAnswer(q, value, todayIso) {
   if (isEmpty(q, value)) return q.required ? 'Responda esta pergunta para continuar.' : null;
@@ -79,14 +73,11 @@ export function validateAnswer(q, value, todayIso) {
     case 'birthdate':
     case 'date': {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Digite uma data válida.';
-      const hasMin = Number.isFinite(q.minAge); const hasMax = Number.isFinite(q.maxAge);
-      // Without an age limit any date is accepted; with one, it is a birth date.
-      if (q.kind === 'date' && !hasMin && !hasMax) return null;
-      if (value > todayIso) return 'Digite uma data de nascimento válida.';
-      const age = ageOn(value, todayIso);
-      if ((hasMin && age < q.minAge) || (hasMax && age > q.maxAge)) {
-        if (hasMin && hasMax) return `A idade aceita é de ${q.minAge} a ${q.maxAge} anos.`;
-        return hasMin ? `A idade mínima é ${q.minAge} anos.` : `A idade máxima é ${q.maxAge} anos.`;
+      const hasMin = typeof q.minDate === 'string' && q.minDate; const hasMax = typeof q.maxDate === 'string' && q.maxDate;
+      const br = (iso) => iso.split('-').reverse().join('/');
+      if ((hasMin && value < q.minDate) || (hasMax && value > q.maxDate)) {
+        if (hasMin && hasMax) return `Digite uma data de ${br(q.minDate)} a ${br(q.maxDate)}.`;
+        return hasMin ? `Digite uma data a partir de ${br(q.minDate)}.` : `Digite uma data até ${br(q.maxDate)}.`;
       }
       return null;
     }

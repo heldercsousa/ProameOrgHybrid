@@ -1,20 +1,20 @@
-// Public Contato pages: Contato.razor (route /contato, contact data) and
-// ContatoMensagem.razor (route /contato/mensagem, the message form with its own toolbar).
+// Public Contato page: Contato.razor (route /contato): contact data beside the message form (stacked when narrow).
+// The old route /contato/mensagem still opens the same page.
 // Rules live in contact.js / fields.js; the page only renders and binds. Messages are never shown back publicly.
 import { addRoute, setLeaveGuard } from '../router.js';
 import { getContactPage, addMessage } from '../store.js';
 import { validateMessage } from '../contact.js';
 import { isRequired } from '../fields.js';
 import { bindMask, PHONE_HINT } from '../masks.js';
-import { icon, confirmDialog } from '../ui.js';
+import { icon, adorned, confirmDialog } from '../ui.js';
 import { TERM_VERSION } from './termo.js';
 
-const CONTACT_DATA = [['address', 'Endereço'], ['phone', 'Telefone'], ['email', 'E-mail'], ['instagram', 'Instagram'], ['youtube', 'YouTube']];
+const CONTACT_DATA = [['address', 'Endereço', 'place'], ['phone', 'Telefone', 'phone'], ['email', 'E-mail', 'mail'], ['instagram', 'Instagram', 'instagram'], ['youtube', 'YouTube', 'youtube']];
 const FORM = [
-  { key: 'name', label: 'Nome', autocomplete: 'name' },
-  { key: 'email', label: 'E-mail', type: 'email', autocomplete: 'email' },
-  { key: 'phone', label: 'Telefone', type: 'tel', autocomplete: 'tel', help: PHONE_HINT, mask: 'phone' },
-  { key: 'message', label: 'Mensagem', multiline: true },
+  { key: 'name', label: 'Nome', icon: 'person', autocomplete: 'name' },
+  { key: 'email', label: 'E-mail', icon: 'mail', type: 'email', autocomplete: 'email' },
+  { key: 'phone', label: 'Telefone', icon: 'phone', type: 'tel', autocomplete: 'tel', help: PHONE_HINT, mask: 'phone' },
+  { key: 'message', label: 'Mensagem', icon: 'chat', multiline: true },
 ];
 
 let mounted = null;
@@ -29,21 +29,7 @@ function el(tag, cls, text) {
 
 const blank = () => ({ name: '', email: '', phone: '', message: '', consent: false });
 
-function renderHome(main) {
-  const page = getContactPage();
-  const wrap = el('div', 'sf colab');
-  const h1 = el('h1', 't-h1', 'Contato');
-  h1.tabIndex = -1;
-  // <!-- MudButton Variant.Filled Href -->
-  const write = el('a', 'btn btn--filled', 'Enviar mensagem');
-  write.href = '#/contato/mensagem';
-  const bar = el('div', 'p-inline');
-  bar.append(write);
-  wrap.append(h1, el('p', 'colab-intro', page.intro), contactData(page), bar);
-  main.replaceChildren(wrap);
-}
-
-function renderMessage(main) {
+function renderPage(main) {
   mounted = main;
   openForm();
 }
@@ -56,26 +42,36 @@ function openForm() {
   drawForm();
 }
 
-/** Phone and e-mail dial or open the mail app; social handles link only when they are https addresses. */
-function value(key, text) {
-  const href = key === 'email' ? `mailto:${text}`
-    : key === 'phone' ? `tel:${text.replace(/[^\d+]/g, '')}`
-    : text.startsWith('https://') ? text : '';
-  if (!href) return el('span', '', text);
-  const a = el('a', '', text);
-  a.href = href;
-  return a;
+/** Where a contact item leads: dial, mail app, or the profile (a full https address, or an @handle). Empty: plain text. */
+function hrefOf(key, text) {
+  if (key === 'email') return `mailto:${text}`;
+  if (key === 'phone') return `tel:${text.replace(/[^\d+]/g, '')}`;
+  if (text.startsWith('https://')) return text;
+  const handle = /^@[\w.]+$/.test(text) ? text.slice(1) : '';
+  if (!handle) return '';
+  return key === 'instagram' ? `https://www.instagram.com/${handle}/` : key === 'youtube' ? `https://www.youtube.com/@${handle}` : '';
 }
 
 function contactData(page) {
-  // <!-- MudList (read only): label + value, empty items are not rendered -->
+  // <!-- MudList (read only): one MudListItem per item with an Icon avatar; the icon names the platform, no caption -->
   const ul = el('ul', 'contact-data');
-  for (const [key, label] of CONTACT_DATA) {
+  for (const [key, label, ico] of CONTACT_DATA) {
     const text = String(page[key] ?? '').trim();
     if (!text) continue;
+    const href = hrefOf(key, text);
+    const row = el(href ? 'a' : 'div', 'contact-row');
+    if (href) {
+      row.href = href;
+      if (href.startsWith('https://')) { row.target = '_blank'; row.rel = 'noopener'; }
+    }
+    const badge = el('span', 'contact-badge');
+    badge.innerHTML = icon(ico);
+    const vh = el('span', 'vh', `${label}: `);
+    row.append(badge, el('span', 'contact-val'));
+    row.lastChild.append(vh, text);
     const li = el('li');
     li.dataset.k = key;
-    li.append(el('strong', '', label), value(key, text));
+    li.append(row);
     ul.append(li);
   }
   return ul;
@@ -103,7 +99,7 @@ function textField(spec, required, error) {
   input.value = form[spec.key];
   if (spec.mask) bindMask(input, spec.mask);
   input.addEventListener('input', () => { form[spec.key] = input.value; });
-  f.append(lb, input);
+  f.append(lb, adorned(spec.icon, input));
   const described = [];
   if (spec.help) {
     const h = el('span', 'help', spec.help);
@@ -125,14 +121,21 @@ function drawForm(errors = {}) {
   if (!main?.isConnected) return;
   const page = getContactPage();
 
-  const wrap = el('div', 'sf colab');
-  const back = el('a', 'back-link');
-  back.href = '#/contato';
-  back.innerHTML = icon('back');
-  back.append('Contato');
-  const h1 = el('h1', 't-h1', 'Enviar mensagem');
+  const wrap = el('div', 'colab contato');
+  const h1 = el('h1', 't-h1', 'Contato');
   h1.tabIndex = -1;
-  wrap.append(back, h1);
+  const head = el('div', 'contato-head');
+  head.append(h1, el('p', 'colab-intro', page.intro));
+
+  // <!-- MudGrid: MudItem xs=12 md=5 (data) + MudItem xs=12 md=7 (form) -->
+  const data = el('div', 'contato-data');
+  data.append(contactData(page));
+
+  const box = el('section', 'contato-form');
+  box.setAttribute('aria-labelledby', 'h-msg');
+  const h2 = el('h2', 't-h3', 'Enviar mensagem');
+  h2.id = 'h-msg';
+  box.append(h2);
 
   const count = Object.keys(errors).length;
   if (count) {
@@ -140,7 +143,7 @@ function drawForm(errors = {}) {
     const sum = el('div', 'note note--err colab-sum');
     sum.setAttribute('role', 'alert');
     sum.append(el('p', '', count === 1 ? 'Falta corrigir 1 item.' : `Faltam corrigir ${count} itens.`));
-    wrap.append(sum);
+    box.append(sum);
   }
 
   const fields = el('div', 'colab-fields');
@@ -171,14 +174,13 @@ function drawForm(errors = {}) {
 
   // <!-- MudPaper + MudToolBar: floating toolbar below 840 px, inline when wider -->
   const bar = el('div', 'p-sticky');
-  const cancel = el('a', 'btn btn--text', 'Cancelar');
-  cancel.href = '#/contato';
   const send = el('button', 'btn btn--filled', 'Enviar');
   send.type = 'button';
   send.addEventListener('click', submit);
-  bar.append(cancel, send);
+  bar.append(send);
 
-  wrap.append(fields, consent, bar);
+  box.append(fields, consent, bar);
+  wrap.append(head, data, box);
   main.replaceChildren(wrap);
 
   const first = [...FORM.map((s) => s.key), 'consent'].find((k) => errors[k]);
@@ -200,21 +202,22 @@ function drawSent() {
   const main = mounted;
   if (!main?.isConnected) return;
   setLeaveGuard(null); // sent: nothing left to lose
-  const wrap = el('div', 'sf colab');
+  const box = main.querySelector('.contato-form');
   const mark = el('div', 'done-mark');
   mark.innerHTML = icon('check');
-  const h = el('h1', 't-h1', 'Mensagem enviada');
+  const h = el('h2', 't-h3', 'Mensagem enviada');
   h.tabIndex = -1;
   // <!-- MudButton Variant.Outlined OnClick=Reset -->
   const again = el('button', 'btn btn--outlined', 'Enviar outra mensagem');
   again.type = 'button';
-  again.addEventListener('click', () => { openForm(); main.querySelector('h1')?.focus(); });
+  again.addEventListener('click', () => { openForm(); main.querySelector('#m-name, #m-message')?.focus(); });
   const bar = el('div', 'p-inline');
   bar.append(again);
-  wrap.append(mark, h, el('p', '', 'Obrigado. A equipe vai responder assim que puder.'), bar);
-  main.replaceChildren(wrap);
+  box.setAttribute('aria-labelledby', 'h-sent');
+  h.id = 'h-sent';
+  box.replaceChildren(mark, h, el('p', '', 'Obrigado. A equipe vai responder assim que puder.'), bar);
   h.focus();
 }
 
-addRoute('#/contato', renderHome, 'public');
-addRoute('#/contato/mensagem', renderMessage, 'public');
+addRoute('#/contato', renderPage, 'public');
+addRoute('#/contato/mensagem', renderPage, 'public'); // old address

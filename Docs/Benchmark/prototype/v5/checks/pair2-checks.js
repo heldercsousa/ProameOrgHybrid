@@ -45,10 +45,11 @@ async (page) => {
         eq('cpf bad', V('cpf', '111.111.111-11'), 'Este CPF não é válido. Confira os números.');
         eq('address ok', V('address', { cep: '72400-000', street: 'Q. 1' }), null);
         eq('address bad cep', V('address', { cep: '724', street: 'Q. 1' }), 'Digite os 8 números do CEP.');
-        eq('date with age ok', V('date', '2018-01-10', { minAge: 6, maxAge: 12 }), null);
-        eq('date with age outside', V('date', '2010-01-10', { minAge: 6, maxAge: 12 }), 'A idade aceita é de 6 a 12 anos.');
-        eq('date with age future', V('date', '2099-01-10', { minAge: 6 }), 'Digite uma data de nascimento válida.');
-        eq('date without age future', V('date', '2099-01-10'), null);
+        eq('date in range ok', V('date', '2018-01-10', { minDate: '2014-01-01', maxDate: '2020-12-31' }), null);
+        eq('date outside range', V('date', '2010-01-10', { minDate: '2014-01-01', maxDate: '2020-12-31' }), 'Digite uma data de 01/01/2014 a 31/12/2020.');
+        eq('date before min', V('date', '2010-01-10', { minDate: '2014-01-01' }), 'Digite uma data a partir de 01/01/2014.');
+        eq('date after max', V('date', '2099-01-10', { maxDate: '2020-12-31' }), 'Digite uma data até 31/12/2020.');
+        eq('date without limits', V('date', '2099-01-10'), null);
         eq('date bad', V('date', '10/01/2018'), 'Digite uma data válida.');
         eq('saved birthdate still checked', V('birthdate', '2099-01-10'), 'Digite uma data de nascimento válida.');
         eq('saved birthdate reads as Data', q.kindInfo('birthdate').label, 'Data');
@@ -497,7 +498,7 @@ async (page) => {
         setVal(`#q-${q1}-label`, 'Qual turno?');
         eq('hint shown', has(hint), true);
 
-        // Date card: age range; opening it closes the other card
+        // Date card: min/max date; opening it closes the other card
         btn('Adicionar pergunta', panel()).click();
         await wait(120);
         tile('Data').click();
@@ -505,8 +506,9 @@ async (page) => {
         eq('2 cards', cards().length, 2);
         eq('one open', document.querySelectorAll('#f-questions .qcard--open').length, 1);
         eq('first closed summary', txt(cards()[0].querySelector('.txt strong')), 'Qual turno?');
-        eq('age range', /Idade aceita:\s*de\s*a\s*anos/.test(txt(openCard().querySelector('.fb-age'))), true);
-        eq('age inputs', openCard().querySelectorAll('.fb-age input[type=number]').length, 2);
+        eq('date range labels', /Data mínima.*Data máxima/.test(txt(openCard().querySelector('.fb-age'))), true);
+        eq('no age wording', /idade|crian/i.test(txt(openCard().querySelector('.fb-age').parentElement)), false);
+        eq('date inputs', openCard().querySelectorAll('.fb-age input[type=date]').length, 2);
 
         // Number card: Mínimo / Máximo
         btn('Adicionar pergunta', panel()).click();

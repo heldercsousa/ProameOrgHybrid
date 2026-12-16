@@ -9,6 +9,15 @@ export function icon(name) {
   return `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 }
 
+/** Wraps an input with a leading icon inside it (MudTextField Adornment.Start). */
+export function adorned(name, input) {
+  const w = document.createElement('div');
+  w.className = 'adorn';
+  w.innerHTML = icon(name);
+  w.append(input);
+  return w;
+}
+
 const VARIANT_CLASS = { filled: 'btn btn--filled', text: 'btn btn--text', danger: 'btn btn--danger' };
 
 /**

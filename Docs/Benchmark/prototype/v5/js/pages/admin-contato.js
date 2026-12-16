@@ -5,7 +5,7 @@ import { getMessages, updateMessage, deleteMessage, getContactPage, saveContactP
 import { MESSAGE_STATUSES, messageStatusInfo, filterMessages } from '../contact.js';
 import { telHref } from '../masks.js';
 import { formatFullDate } from '../format.js';
-import { icon, toast, confirmDialog } from '../ui.js';
+import { icon, adorned, toast, confirmDialog } from '../ui.js';
 import { fieldSettings } from './field-settings.js';
 import { editActions, guardLeave } from './section-list.js';
 
@@ -262,7 +262,7 @@ function drawDetail() {
 
 /* ---------- page editor ---------- */
 
-const DATA = [['address', 'Endereço'], ['phone', 'Telefone'], ['email', 'E-mail'], ['instagram', 'Instagram'], ['youtube', 'YouTube']];
+const DATA = [['address', 'Endereço', 'place', 'Rua, número, bairro, cidade'], ['phone', 'Telefone', 'phone', '(00) 90000-0000'], ['email', 'E-mail', 'mail', 'nome@exemplo.org'], ['instagram', 'Instagram', 'instagram', '@seuperfil'], ['youtube', 'YouTube', 'youtube', '@seucanal']];
 const LABELS = [['name', 'Nome'], ['email', 'E-mail'], ['phone', 'Telefone'], ['message', 'Mensagem']];
 let editor = null; // { main, draft, dirty }
 
@@ -272,17 +272,19 @@ function renderEditor(main) {
   drawEditor();
 }
 
-function textField(key, label, { multiline = false, help = '' } = {}) {
+function textField(key, label, { multiline = false, help = '', ico = '', placeholder = '' } = {}) {
   // <!-- MudTextField Label Variant.Outlined (Lines=3 when multiline) HelperText -->
   const f = el('div', 'field');
-  const lb = el('label', '', label);
+  // With an icon the platform is the label: the text stays for screen readers only.
+  const lb = el('label', ico ? 'vh' : '', label);
   lb.htmlFor = `k-${key}`;
   const input = el(multiline ? 'textarea' : 'input', 'input');
   input.id = `k-${key}`;
+  if (placeholder) input.placeholder = placeholder;
   if (multiline) input.rows = 3; else input.type = 'text';
   input.value = editor.draft[key] ?? '';
   input.addEventListener('input', () => { editor.draft[key] = input.value; editor.dirty = true; });
-  f.append(lb, input);
+  f.append(lb, ico ? adorned(ico, input) : input);
   if (help) {
     const h = el('span', 'help', help);
     h.id = `k-${key}-help`;
@@ -298,9 +300,9 @@ function drawEditor() {
   intro.append(textField('intro', 'Texto de abertura', { multiline: true }));
   const data = panel('Dados de contato', 'h-dados');
   data.append(el('p', 'muted', 'Campo vazio não aparece no site.'));
-  for (const [key, label] of DATA) {
-    const help = key === 'instagram' || key === 'youtube' ? 'Para virar um link, escreva o endereço começando com https://' : '';
-    data.append(textField(key, label, { help }));
+  for (const [key, label, ico, placeholder] of DATA) {
+    const help = key === 'instagram' || key === 'youtube' ? 'Escreva o @ do perfil ou o endereço começando com https://' : '';
+    data.append(textField(key, label, { help, ico, placeholder }));
   }
   const fields = panel('Campos do formulário', 'h-campos');
   fields.append(el('p', 'muted', 'O aceite do termo de privacidade aparece sempre e é obrigatório.'),

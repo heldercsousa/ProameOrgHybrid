@@ -156,37 +156,30 @@ async (page) => {
       const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) f.push(`${label}: got ${g}, want ${w}`); };
       try {
         const s = await import('/v5/js/store.js');
-        const open = () => $$('main a.btn').find((a) => txt(a) === 'Enviar mensagem');
         const asked = () => txt(dialog()).includes('Sair sem enviar?');
 
         await go('#/contato');
         eq('h1', txt($('main h1')), 'Contato');
         eq('intro', txt($('main .colab-intro')), s.getContactPage().intro.replace(/\s+/g, ' ').trim());
         eq('contact data', $$('main .contact-data li').length > 0, true);
-        eq('button', [open()?.getAttribute('href'), open()?.classList.contains('btn--filled')], ['#/contato/mensagem', true]);
-        eq('no form', [$$('main input, main textarea').length, !!bar()], [0, false]);
-        eq('nav bar', shown($('.app-bnav')), true);
-
-        await click(open());
-        eq('message hash', location.hash, '#/contato/mensagem');
-        eq('back link', $('main a.back-link')?.getAttribute('href'), '#/contato');
+        eq('no open button', !!$$('main a.btn').find((a) => txt(a) === 'Enviar mensagem'), false);
         eq('fields', ['#m-name', '#m-email', '#m-phone', '#m-message', '#m-agree'].map((x) => !!$(x)), [true, true, true, true, true]);
-        eq('toolbar', barTexts(), ['Cancelar', 'Enviar']);
+        eq('toolbar', barTexts(), ['Enviar']);
         eq('no nav bar', shown($('.app-bnav')), false);
-        await click(barBtn('Cancelar'));
-        eq('cancel untouched', [!!dialog(), location.hash], [false, '#/contato']);
-
         await go('#/contato/mensagem');
+        eq('old address', !!$('#m-name'), true);
+
+        await go('#/contato');
         setVal('#m-message', 'Oi');
-        await click($('main a.back-link'));
+        location.hash = '#/transparencia'; await wait(350);
         eq('text asks', asked(), true);
         await click(dlgBtn('Cancelar'));
-        eq('text kept', [location.hash, $('#m-message')?.value], ['#/contato/mensagem', 'Oi']);
+        eq('text kept', [location.hash, $('#m-message')?.value], ['#/contato', 'Oi']);
         setVal('#m-message', '');
-        await click(barBtn('Cancelar'));
-        eq('emptied no question', [!!dialog(), location.hash], [false, '#/contato']);
+        location.hash = '#/transparencia'; await wait(350);
+        eq('emptied no question', [!!dialog(), location.hash], [false, '#/transparencia']);
 
-        await go('#/contato/mensagem');
+        await go('#/contato');
         await click($('#m-agree'));
         location.hash = '#/transparencia'; await wait(350);
         eq('checkbox asks', asked(), true);
@@ -194,17 +187,17 @@ async (page) => {
         await click(leave);
         eq('confirmed leaves', [!!dialog(), location.hash], [false, '#/transparencia']);
 
-        await go('#/contato/mensagem');
+        await go('#/contato');
         setVal('#m-name', 'Maria Teste');
         setVal('#m-email', 'maria@exemplo.org');
         setVal('#m-phone', '61999990000');
         setVal('#m-message', 'Quero saber dos cursos.');
         $('#m-agree').click();
         await click(barBtn('Enviar'));
-        eq('sent', txt($('main h1')), 'Mensagem enviada');
-        eq('sent bars', [location.hash, !!bar(), shown($('.app-bnav'))], ['#/contato/mensagem', false, true]);
-        location.hash = '#/contato'; await wait(350);
-        eq('leaving sent asks nothing', [!!dialog(), location.hash], [false, '#/contato']);
+        eq('sent', txt($('main .contato-form h2')), 'Mensagem enviada');
+        eq('sent keeps data', [$$('main .contact-data li').length > 0, !!bar()], [true, false]);
+        location.hash = '#/transparencia'; await wait(350);
+        eq('leaving sent asks nothing', [!!dialog(), location.hash], [false, '#/transparencia']);
         s.resetToSeed();
       } catch (e) { f.push(`exception: ${e.message}`); }
       return f;
@@ -217,8 +210,8 @@ async (page) => {
     const failures = [];
     // limit = widest window where that bar floats
     const cases = [
-      ['#/colaborar', null], ['#/contato', null],
-      ['#/colaborar/oferta/cesta', 'main .p-sticky'], ['#/contato/mensagem', 'main .p-sticky'],
+      ['#/colaborar', null],
+      ['#/colaborar/oferta/cesta', 'main .p-sticky'], ['#/contato', 'main .p-sticky'],
       ['#/projetos/bale', 'main .p-sticky'], ['#/projetos/bale/inscricao', 'main .p-sticky'],
       ['#/admin/contato/pagina', '.ed-bar'], ['#/admin/momentos/mostra-de-danca', '.ed-bar'],
       ['#/admin/ofertas/pagina', ''], ['#/admin/paginas/inicio', ''], // '' = admin overview: no toolbar
