@@ -1,5 +1,5 @@
-// Public Contato pages: Contato.razor (route /contato, contact data) and
-// ContatoMensagem.razor (route /contato/mensagem, the message form with its own toolbar).
+// Public Contato page: Contato.razor (route /contato): contact data beside the message form (stacked when narrow).
+// The old route /contato/mensagem still opens the same page.
 // Rules live in contact.js / fields.js; the page only renders and binds. Messages are never shown back publicly.
 import { addRoute, setLeaveGuard } from '../router.js';
 import { getContactPage, addMessage } from '../store.js';
@@ -29,21 +29,7 @@ function el(tag, cls, text) {
 
 const blank = () => ({ name: '', email: '', phone: '', message: '', consent: false });
 
-function renderHome(main) {
-  const page = getContactPage();
-  const wrap = el('div', 'sf colab');
-  const h1 = el('h1', 't-h1', 'Contato');
-  h1.tabIndex = -1;
-  // <!-- MudButton Variant.Filled Href -->
-  const write = el('a', 'btn btn--filled', 'Enviar mensagem');
-  write.href = '#/contato/mensagem';
-  const bar = el('div', 'p-inline');
-  bar.append(write);
-  wrap.append(h1, el('p', 'colab-intro', page.intro), contactData(page), bar);
-  main.replaceChildren(wrap);
-}
-
-function renderMessage(main) {
+function renderPage(main) {
   mounted = main;
   openForm();
 }
@@ -135,14 +121,21 @@ function drawForm(errors = {}) {
   if (!main?.isConnected) return;
   const page = getContactPage();
 
-  const wrap = el('div', 'sf colab');
-  const back = el('a', 'back-link');
-  back.href = '#/contato';
-  back.innerHTML = icon('back');
-  back.append('Contato');
-  const h1 = el('h1', 't-h1', 'Enviar mensagem');
+  const wrap = el('div', 'colab contato');
+  const h1 = el('h1', 't-h1', 'Contato');
   h1.tabIndex = -1;
-  wrap.append(back, h1);
+  const head = el('div', 'contato-head');
+  head.append(h1, el('p', 'colab-intro', page.intro));
+
+  // <!-- MudGrid: MudItem xs=12 md=5 (data) + MudItem xs=12 md=7 (form) -->
+  const data = el('div', 'contato-data');
+  data.append(contactData(page));
+
+  const box = el('section', 'contato-form');
+  box.setAttribute('aria-labelledby', 'h-msg');
+  const h2 = el('h2', 't-h3', 'Enviar mensagem');
+  h2.id = 'h-msg';
+  box.append(h2);
 
   const count = Object.keys(errors).length;
   if (count) {
@@ -150,7 +143,7 @@ function drawForm(errors = {}) {
     const sum = el('div', 'note note--err colab-sum');
     sum.setAttribute('role', 'alert');
     sum.append(el('p', '', count === 1 ? 'Falta corrigir 1 item.' : `Faltam corrigir ${count} itens.`));
-    wrap.append(sum);
+    box.append(sum);
   }
 
   const fields = el('div', 'colab-fields');
@@ -181,14 +174,13 @@ function drawForm(errors = {}) {
 
   // <!-- MudPaper + MudToolBar: floating toolbar below 840 px, inline when wider -->
   const bar = el('div', 'p-sticky');
-  const cancel = el('a', 'btn btn--text', 'Cancelar');
-  cancel.href = '#/contato';
   const send = el('button', 'btn btn--filled', 'Enviar');
   send.type = 'button';
   send.addEventListener('click', submit);
-  bar.append(cancel, send);
+  bar.append(send);
 
-  wrap.append(fields, consent, bar);
+  box.append(fields, consent, bar);
+  wrap.append(head, data, box);
   main.replaceChildren(wrap);
 
   const first = [...FORM.map((s) => s.key), 'consent'].find((k) => errors[k]);
@@ -210,21 +202,22 @@ function drawSent() {
   const main = mounted;
   if (!main?.isConnected) return;
   setLeaveGuard(null); // sent: nothing left to lose
-  const wrap = el('div', 'sf colab');
+  const box = main.querySelector('.contato-form');
   const mark = el('div', 'done-mark');
   mark.innerHTML = icon('check');
-  const h = el('h1', 't-h1', 'Mensagem enviada');
+  const h = el('h2', 't-h3', 'Mensagem enviada');
   h.tabIndex = -1;
   // <!-- MudButton Variant.Outlined OnClick=Reset -->
   const again = el('button', 'btn btn--outlined', 'Enviar outra mensagem');
   again.type = 'button';
-  again.addEventListener('click', () => { openForm(); main.querySelector('h1')?.focus(); });
+  again.addEventListener('click', () => { openForm(); main.querySelector('#m-name, #m-message')?.focus(); });
   const bar = el('div', 'p-inline');
   bar.append(again);
-  wrap.append(mark, h, el('p', '', 'Obrigado. A equipe vai responder assim que puder.'), bar);
-  main.replaceChildren(wrap);
+  box.setAttribute('aria-labelledby', 'h-sent');
+  h.id = 'h-sent';
+  box.replaceChildren(mark, h, el('p', '', 'Obrigado. A equipe vai responder assim que puder.'), bar);
   h.focus();
 }
 
-addRoute('#/contato', renderHome, 'public');
-addRoute('#/contato/mensagem', renderMessage, 'public');
+addRoute('#/contato', renderPage, 'public');
+addRoute('#/contato/mensagem', renderPage, 'public'); // old address

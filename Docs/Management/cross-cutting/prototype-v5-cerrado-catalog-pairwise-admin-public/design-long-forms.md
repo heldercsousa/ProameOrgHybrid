@@ -118,3 +118,5 @@ Contato page (`#/admin/contato/pagina`) and Momento editor stay one page, with "
 
 ## Left to the builder
 Row markup, summary wording (pt-BR), CSS class names for the section list, internal split of functions.
+
+> **Spec updated [2026-12-16]:** asked by Helder. Public Contato is one page: contact data (icon cards, no captions) beside the message form (stacked when narrow). The "Enviar mensagem" button, the "Cancelar" action and the route `/contato/mensagem` (kept as an alias) are gone; the leave guard stays. The form keeps visible labels and gains leading icons.
