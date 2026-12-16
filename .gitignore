@@ -35,3 +35,6 @@ __pycache__/
 *.pyc
 .claude/scripts/backlog/.session-marker
 *.stackdump
+
+# Local reference photos (real people, never commit)
+Docs/References-local/
