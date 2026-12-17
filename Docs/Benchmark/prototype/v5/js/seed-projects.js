@@ -22,8 +22,8 @@ export function seedProjects() {
       when: 'Terças e quintas, 8h às 9h30 ou 14h às 15h30', audience: 'Crianças de 6 a 12 anos',
       startDate: '2027-02-02', endDate: '2027-11-30',
       photos: [
-        { src: 'assets/samples/bale-1.jpg', alt: 'Meninas de collant rosa fazendo alongamento na barra' },
-        { src: 'assets/samples/bale-2.jpg', alt: 'Turma de balé em roda no salão do PROAME' },
+        { src: 'assets/samples/bale-1.jpg', alt: 'Grupo de jovens cantando no palco, com luzes coloridas (imagem ilustrativa)' },
+        { src: 'assets/samples/bale-2.jpg', alt: 'Crianças e famílias sentadas no salão da sede (imagem ilustrativa)' },
       ],
       signup: {
         open: true, vacancies: 20, deadline: '2026-12-20',
@@ -42,7 +42,7 @@ export function seedProjects() {
       id: 'futsal', title: 'Futsal na quadra', type: 'Esporte',
       description: 'Treinos de futsal com professor de educação física, aos sábados.',
       when: 'Sábados, 9h às 11h', audience: 'Adolescentes de 12 a 17 anos', startDate: '2026-08-01', endDate: '2027-07-31',
-      photos: [{ src: 'assets/samples/futsal-1.jpg', alt: 'Jovens jogando futsal na quadra coberta' }],
+      photos: [{ src: 'assets/samples/futsal-1.jpg', alt: 'Crianças de kimono enfileiradas no tatame do salão da sede (imagem ilustrativa)' }],
       signup: {
         open: true,
         questions: [
@@ -57,7 +57,7 @@ export function seedProjects() {
       id: 'informatica', title: 'Informática básica', type: 'Curso',
       description: 'Computador, internet e celular para o dia a dia: e-mail, documentos e serviços do governo.',
       when: 'Segundas e quartas, 19h às 21h', audience: 'Jovens e adultos', startDate: '2026-12-07', endDate: '2027-03-31',
-      photos: [{ src: 'assets/samples/informatica-1.jpg', alt: 'Alunos adultos usando computadores no laboratório' }],
+      photos: [{ src: 'assets/samples/informatica-1.jpg', alt: 'Alunos adultos em frente aos computadores do laboratório (imagem ilustrativa)' }],
       signup: {
         open: true, vacancies: 15, deadline: '2026-11-30',
         questions: [q('q-inf-nome', 'name', 'Nome completo', { required: true }), q('q-inf-tel', 'phone', 'Telefone', { required: true }), ...social('q-inf')],
@@ -67,7 +67,7 @@ export function seedProjects() {
       id: 'reforco', title: 'Reforço escolar 2025', type: 'Reforço escolar',
       description: 'Apoio em português e matemática no contraturno escolar.',
       when: 'Segunda a sexta, 14h às 16h', audience: 'Estudantes do 1º ao 5º ano', startDate: '2025-03-01', endDate: '2025-12-15',
-      photos: [{ src: 'assets/samples/reforco-1.jpg', alt: 'Crianças fazendo lição em mesa coletiva' }],
+      photos: [{ src: 'assets/samples/reforco-1.jpg', alt: 'Crianças brincando e estudando em uma sala com mesa e brinquedos (imagem ilustrativa)' }],
     }),
     project({
       id: 'costura', title: 'Oficina de costura', type: 'Oficina', status: 'draft',
@@ -77,7 +77,7 @@ export function seedProjects() {
       id: 'jiu-jitsu', title: 'Jiu-Jitsu', type: 'Esporte',
       description: 'Treinos de Jiu-Jitsu com foco em respeito, disciplina e convivência.',
       when: 'Terças e quintas, 18h às 19h', audience: 'Crianças e adolescentes de 8 a 17 anos', startDate: '2026-03-03',
-      photos: [{ src: 'assets/samples/jiujitsu-1.jpg', alt: 'Ilustração de exemplo de uma turma de Jiu-Jitsu' }],
+      photos: [{ src: 'assets/samples/jiujitsu-1.jpg', alt: 'Turma de Jiu-Jitsu de kimono no tatame, com o professor à frente (imagem ilustrativa)' }],
       signup: {
         open: false, noForm: true, vacancies: null, deadline: '', before: '', after: [], questions: [],
         howToJoin: 'Venha à sede do PROAME em um dia de treino, com um responsável. Não há inscrição pelo site.',

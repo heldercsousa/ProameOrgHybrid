@@ -651,14 +651,14 @@ async (page) => {
         await go('#/projetos/bale');
         eq('bale h1', txt(document.querySelector('h1')), 'Balé infantil');
         eq('bale page chip', txt(document.querySelector('.proj .chip')), 'Inscrições abertas');
-        eq('bale cover alt', document.querySelector('.proj-cover')?.alt, 'Meninas de collant rosa fazendo alongamento na barra');
+        eq('bale cover alt', document.querySelector('.proj-cover')?.alt, 'Grupo de jovens cantando no palco, com luzes coloridas (imagem ilustrativa)');
         eq('bale description', document.querySelector('.proj-desc')?.textContent.startsWith('Aulas de balé clássico'), true);
         eq('bale facts', [...document.querySelectorAll('.proj .facts .k')].map(txt), ['Quando', 'Onde', 'Para quem', 'Inscrições até']);
         eq('bale deadline', txt([...document.querySelectorAll('.proj .facts li')][3]?.querySelector('.v')), '20 de dezembro de 2026');
         eq('bale meter', txt(document.querySelector('.proj .meter-txt strong')), 'Restam 8 vagas');
         eq('bale meter value', document.querySelector('.proj [role="meter"]')?.getAttribute('aria-valuenow'), '12');
         eq('bale before note', document.querySelector('.proj .note')?.textContent.includes('A inscrição é feita pelo responsável'), true);
-        eq('bale gallery', [...document.querySelectorAll('.gallery img')].map((i) => i.alt), ['Turma de balé em roda no salão do PROAME']);
+        eq('bale gallery', [...document.querySelectorAll('.gallery img')].map((i) => i.alt), ['Crianças e famílias sentadas no salão da sede (imagem ilustrativa)']);
         const cta = btn('Quero me inscrever');
         eq('bale cta href', cta?.getAttribute('href'), '#/projetos/bale/inscricao');
         eq('bale cta in sticky', !!cta?.closest('.p-sticky'), true);

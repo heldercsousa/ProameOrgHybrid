@@ -21,7 +21,7 @@ export function seedPages() {
       title: 'Quem somos nós',
       blocks: [
         { id: 'b-1', type: 'texto', text: 'Somos uma associação sem fins lucrativos que apoia famílias de Gama. Entregamos cestas básicas, encaminhamos para atendimento de saúde e apoio emocional, oferecemos cursos e ajudamos pessoas em situação de rua.\n\nO que fazemos é mantido por doações e pelo trabalho de voluntários.' },
-        { id: 'b-2', type: 'imagem', src: 'assets/samples/futsal-1.jpg', alt: 'Crianças jogando futsal na quadra da sede', caption: 'Treino de futsal na quadra da sede.' },
+        { id: 'b-2', type: 'imagem', src: 'assets/samples/futsal-1.jpg', alt: 'Crianças de kimono enfileiradas no tatame do salão da sede (imagem ilustrativa)', caption: 'Turma reunida no salão da sede.' },
         { id: 'b-3', type: 'titulo', text: 'Como trabalhamos' },
         { id: 'b-4', type: 'texto', text: 'Voluntários, professores e parceiros da comunidade conduzem as atividades. Cada família é ouvida e recebe orientação sobre o caminho a seguir.\n\nPrestamos contas na página Transparência.' },
         { id: 'b-5', type: 'botao', label: 'Como posso colaborar', link: '#/colaborar' },
@@ -43,7 +43,7 @@ export function seedPages() {
           { title: 'Informática', text: 'Do primeiro clique ao currículo pronto.' },
           { title: 'Recepção', text: 'Atendimento ao público para quem busca trabalho.' },
         ] },
-        { id: 'b-3', type: 'imagem', src: 'assets/samples/costura-1.jpg', alt: 'Mulheres costurando na oficina do PROAME', caption: '' },
+        { id: 'b-3', type: 'imagem', src: 'assets/samples/costura-1.jpg', alt: 'Araras com roupas organizadas no bazar da sede (imagem ilustrativa)', caption: '' },
         { id: 'b-4', type: 'botao', label: 'Ver projetos', link: '#/projetos' },
       ],
     },

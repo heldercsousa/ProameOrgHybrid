@@ -234,6 +234,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{32124A96
 		Docs\Benchmark\prototype\tools\package.json = Docs\Benchmark\prototype\tools\package.json
 		Docs\Benchmark\prototype\tools\palette-gen.mjs = Docs\Benchmark\prototype\tools\palette-gen.mjs
 		Docs\Benchmark\prototype\tools\palette-gen-v2.mjs = Docs\Benchmark\prototype\tools\palette-gen-v2.mjs
+		Docs\Benchmark\prototype\tools\image-prep.mjs = Docs\Benchmark\prototype\tools\image-prep.mjs
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "v2", "v2", "{2A282A6D-8E5B-58C0-8676-1898AA9F6F0C}"

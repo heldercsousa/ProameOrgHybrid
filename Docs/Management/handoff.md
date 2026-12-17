@@ -5,7 +5,7 @@ Read this file first. Open other files only when the task needs them.
 ## Gates
 - **No feature coding until the stakeholder fully approves the prototype** (Helder, 2026-11-26).
 - **Production launch** is blocked until backlog item `mandatory-before-production-launch-lawyer-review-of-consent-and-legal-texts` is ✅.
-- **No real PROAME info or media in commits** (Helder, 2026-12-10, said for round 2): sample texts, drawn illustrations and fictional contacts only. The repo and its site are public.
+- **No real PROAME info or media in commits** (Helder, 2026-12-10, said for round 2): sample texts, fictional contacts and no photo of a real person. Sample photos are AI-generated edits of PROAME photos with every subject replaced (Helder, 2026-12-17); the originals stay in `Docs/References-local/` (git-ignored, never commit). The repo and its site are public.
 - **Material Design 3 (Helder, 2026-12-12):** guidance, followed only where it makes sense; rule in the v5 `design.md` §3.
 
 ## Current state
