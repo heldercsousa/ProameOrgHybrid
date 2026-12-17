@@ -1,7 +1,7 @@
-// Public Contato page: Contato.razor (route /contato): contact data beside the message form (stacked when narrow).
-// The old route /contato/mensagem still opens the same page.
+// "Fale conosco" block (ContatoSecao.razor) at the end of Quem somos: contact data beside the message form (stacked when narrow).
+// The routes /contato and /contato/mensagem open Quem somos scrolled to this block (see pagina.js).
 // Rules live in contact.js / fields.js; the page only renders and binds. Messages are never shown back publicly.
-import { addRoute, setLeaveGuard } from '../router.js';
+import { setLeaveGuard } from '../router.js';
 import { getContactPage, addMessage } from '../store.js';
 import { validateMessage } from '../contact.js';
 import { isRequired } from '../fields.js';
@@ -19,6 +19,11 @@ const FORM = [
 
 let mounted = null;
 let form = null;
+let sent = false;
+let saving = false;
+
+/** True while a message is being stored: the page must not redraw (and lose the confirmation) for it. */
+export const isSaving = () => saving;
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -29,13 +34,15 @@ function el(tag, cls, text) {
 
 const blank = () => ({ name: '', email: '', phone: '', message: '', consent: false });
 
-function renderPage(main) {
-  mounted = main;
-  openForm();
+/** Draws the block into `host`. `reset` starts a fresh form (arriving at the page); a redraw keeps what was typed. */
+export function contatoSection(host, reset) {
+  mounted = host;
+  if (reset || !form) openForm(); else if (sent) drawSent(false); else drawForm();
 }
 
 function openForm() {
   form = blank();
+  sent = false;
   // <!-- NavigationLock OnBeforeInternalNavigation + MudMessageBox -->
   setLeaveGuard(() => Object.entries(blank()).every(([k, v]) => form[k] === v)
     || confirmDialog({ title: 'Sair sem enviar?', body: 'O que você escreveu não será enviado.', confirmLabel: 'Sair' }));
@@ -122,18 +129,18 @@ function drawForm(errors = {}) {
   const page = getContactPage();
 
   const wrap = el('div', 'colab contato');
-  const h1 = el('h1', 't-h1', 'Contato');
-  h1.tabIndex = -1;
   const head = el('div', 'contato-head');
+  const h1 = el('h2', 't-h2', 'Fale conosco');
+  h1.tabIndex = -1;
   head.append(h1, el('p', 'colab-intro', page.intro));
 
   // <!-- MudGrid: MudItem xs=12 md=5 (data) + MudItem xs=12 md=7 (form) -->
   const data = el('div', 'contato-data');
-  data.append(contactData(page));
+  data.append(el('h3', 't-h3', 'Onde estamos'), contactData(page));
 
   const box = el('section', 'contato-form');
   box.setAttribute('aria-labelledby', 'h-msg');
-  const h2 = el('h2', 't-h3', 'Enviar mensagem');
+  const h2 = el('h3', 't-h3', 'Enviar mensagem');
   h2.id = 'h-msg';
   box.append(h2);
 
@@ -173,7 +180,7 @@ function drawForm(errors = {}) {
   consent.append(term);
 
   // <!-- MudPaper + MudToolBar: floating toolbar below 840 px, inline when wider -->
-  const bar = el('div', 'p-sticky');
+  const bar = el('div', 'p-inline');
   const send = el('button', 'btn btn--filled', 'Enviar');
   send.type = 'button';
   send.addEventListener('click', submit);
@@ -192,20 +199,24 @@ function submit() {
   const { ok, errors } = validateMessage(form, fields);
   if (!ok) { drawForm(errors); return; }
   const kept = (key) => (fields[key].show ? form[key] : '');
+  saving = true;
   const id = addMessage({
     name: kept('name'), email: kept('email'), phone: kept('phone'), message: kept('message'), consentVersion: TERM_VERSION,
   });
-  if (id) drawSent(); // a failed save already told the person; the form keeps what they typed
+  saving = false;
+  if (id) drawSent(true); // a failed save already told the person; the form keeps what they typed
 }
 
-function drawSent() {
+function drawSent(focus) {
   const main = mounted;
   if (!main?.isConnected) return;
+  sent = true;
   setLeaveGuard(null); // sent: nothing left to lose
+  if (!main.querySelector('.contato-form')) drawForm();
   const box = main.querySelector('.contato-form');
   const mark = el('div', 'done-mark');
   mark.innerHTML = icon('check');
-  const h = el('h2', 't-h3', 'Mensagem enviada');
+  const h = el('h3', 't-h3', 'Mensagem enviada');
   h.tabIndex = -1;
   // <!-- MudButton Variant.Outlined OnClick=Reset -->
   const again = el('button', 'btn btn--outlined', 'Enviar outra mensagem');
@@ -216,8 +227,5 @@ function drawSent() {
   box.setAttribute('aria-labelledby', 'h-sent');
   h.id = 'h-sent';
   box.replaceChildren(mark, h, el('p', '', 'Obrigado. A equipe vai responder assim que puder.'), bar);
-  h.focus();
+  if (focus) h.focus();
 }
-
-addRoute('#/contato', renderPage, 'public');
-addRoute('#/contato/mensagem', renderPage, 'public'); // old address

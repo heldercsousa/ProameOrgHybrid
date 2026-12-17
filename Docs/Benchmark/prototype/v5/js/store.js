@@ -23,7 +23,7 @@ const KEYS = {
 };
 
 /** Bumped when saved data needs `upgradeSavedData`. */
-const ROUND = '3';
+const ROUND = '4';
 
 /** sessionStorage key holding the signed-in admin id (closing the tab signs out). */
 const SESSION = 'proame-v5-session';
@@ -372,8 +372,9 @@ function upgradeToRound3() {
 export function upgradeSavedData() {
   const saved = localStorage.getItem(KEYS.round);
   if (saved === ROUND) return;
-  if (saved !== '2') upgradeToRound2();
-  upgradeToRound3();
+  if (saved !== '2' && saved !== '3') upgradeToRound2();
+  if (saved !== '3') upgradeToRound3();
+  localStorage.removeItem(KEYS.pages); // round 4: the pages were rewritten (Contato inside Quem somos, services with photos); they are re-seeded on read
   localStorage.setItem(KEYS.round, ROUND);
 }
 

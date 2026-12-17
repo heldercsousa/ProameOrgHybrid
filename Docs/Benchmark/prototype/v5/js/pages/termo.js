@@ -37,7 +37,11 @@ function render(main) {
     s.append(el('h2', 't-h2', title), ...paras.map((p) => el('p', '', p)));
     return s;
   });
-  main.replaceChildren(h1, ver, note, lead, ...parts);
+  const a11y = el('p', '');
+  const link = el('a', '', 'Declaração de acessibilidade');
+  link.href = '#/acessibilidade';
+  a11y.append(link);
+  main.replaceChildren(h1, ver, note, lead, ...parts, a11y);
 }
 
 addRoute('#/termo', render, 'public');

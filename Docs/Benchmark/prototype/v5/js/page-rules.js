@@ -16,6 +16,7 @@ export const BLOCK_TYPES = [
   { id: 'lista', label: 'Lista de itens', icon: 'check-c' },
   { id: 'projetos', label: 'Projetos abertos', icon: 'apps' },
   { id: 'momentos', label: 'Momentos', icon: 'cal' },
+  { id: 'contato', label: 'Fale conosco', icon: 'mail' },
 ];
 
 export const blockType = (id) => BLOCK_TYPES.find((t) => t.id === id);
@@ -28,7 +29,7 @@ export const LINK_TARGETS = [
   ['#/transparencia', 'Transparência'],
   ['#/quem-somos', 'Quem somos'],
   ['#/o-que-realizamos', 'O que realizamos'],
-  ['#/contato', 'Contato'],
+  ['#/contato', 'Fale conosco (fim de Quem somos)'],
 ];
 
 const FIELDS = {
@@ -37,9 +38,10 @@ const FIELDS = {
   texto: () => ({ text: '' }),
   imagem: () => ({ src: '', alt: '', caption: '' }),
   botao: () => ({ label: '', link: '#/projetos' }),
-  lista: () => ({ items: [{ title: '', text: '' }] }),
+  lista: () => ({ items: [{ title: '', text: '', src: '', alt: '' }] }),
   projetos: () => ({}),
   momentos: () => ({}),
+  contato: () => ({}),
 };
 
 /**
@@ -72,7 +74,10 @@ export function validatePage(page) {
       case 'botao': if (blank(b.label)) errors[k('label')] = 'Escreva o texto do botão.'; break;
       case 'lista':
         if (!b.items?.length) errors[k('items')] = 'Adicione pelo menos um item ou remova o bloco.';
-        (b.items ?? []).forEach((it, i) => { if (blank(it.title)) errors[k(`items.${i}.title`)] = 'Escreva o título do item.'; });
+        (b.items ?? []).forEach((it, i) => {
+          if (blank(it.title)) errors[k(`items.${i}.title`)] = 'Escreva o título do item.';
+          if (it.src && blank(it.alt)) errors[k(`items.${i}.alt`)] = 'Descreva a imagem para quem não enxerga.';
+        });
         break;
       default: break;
     }
