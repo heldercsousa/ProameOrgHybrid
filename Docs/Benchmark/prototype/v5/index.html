@@ -694,6 +694,8 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
   .p-bar { display: flex; }
   .app-bnav { display: grid; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
   .pub-foot:not(.pub-foot--demo) { padding-bottom: calc(80px + 16px); }
+  /* Logo is already in the top bar: the footer keeps only the legal links and the place line */
+  .pub-foot img { display: none; }
   body:has(.app-bnav) .snack:not(.snack--demo) { bottom: calc(80px + 8px); }
   .mais-menu:not([hidden]) { display: flex; flex-direction: column; position: fixed; right: 8px; bottom: 88px; z-index: 41; min-width: 220px; padding: 8px 0; border-radius: var(--r-card); background: var(--pro-surface-2); border: 1px solid var(--mud-palette-lines-default); box-shadow: var(--pro-shadow-float); }
   .mais-menu a { display: flex; align-items: center; min-height: 48px; padding: 0 20px; font-weight: 700; color: var(--mud-palette-text-primary); text-decoration: none; }
