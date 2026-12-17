@@ -416,8 +416,7 @@ async (page) => {
         eq('img alt', $('main .pg-img img')?.getAttribute('alt'), 'Crianças jogando futsal na quadra da sede');
         eq('caption', txt($('main .pg-img figcaption')), 'Treino de futsal na quadra da sede.');
         noSkip('quem');
-        eq('footer quem current', $('.pub-foot a[href="#/quem-somos"]')?.getAttribute('aria-current'), 'page');
-        eq('footer links', $$('.pub-foot nav a').map((a) => a.getAttribute('href')), ['#/quem-somos', '#/o-que-realizamos', '#/acessibilidade', '#/termo']);
+        eq('footer links (no duplicates of the menu)', $$('.pub-foot nav a').map((a) => a.getAttribute('href')), ['#/acessibilidade', '#/termo']);
 
         // O que realizamos
         await go('#/o-que-realizamos');
@@ -425,8 +424,6 @@ async (page) => {
         eq('list h2 (no Título before)', $$('main .svc li h2').map(txt), ['Cozinha e panificação', 'Bazar solidário', 'Jiu-Jitsu', 'Musicalização e canto', 'Cuidador de idosos', 'Informática', 'Recepção']);
         eq('no caption', $('main .pg-img figcaption'), null);
         noSkip('realizamos');
-        eq('footer real current', $('.pub-foot a[href="#/o-que-realizamos"]')?.getAttribute('aria-current'), 'page');
-        eq('footer quem not current', $('.pub-foot a[href="#/quem-somos"]')?.getAttribute('aria-current'), null);
 
         // store edits: Título before list → h3; Texto with blank line → 2 <p>; XSS as text
         const p = s.getPage('o-que-realizamos');
