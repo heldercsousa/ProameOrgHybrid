@@ -280,7 +280,8 @@ function blockRow(b, i, count, missing) {
   const actions = [];
   if (i > 0) actions.push(iconButton(`act-${b.id}-up`, 'up', `Subir ${name}`, () => move(-1, `#act-${b.id}-up`, `#act-${b.id}-dn`)));
   if (i < count - 1) actions.push(iconButton(`act-${b.id}-dn`, 'dn', `Descer ${name}`, () => move(1, `#act-${b.id}-dn`, `#act-${b.id}-up`)));
-  actions.push(iconButton(`act-${b.id}-rm`, 'trash', `Remover ${name}`, () => removeBlock(i)));
+  // The contact section is fixed: every "Fale conosco" button points at it.
+  if (b.type !== 'contato') actions.push(iconButton(`act-${b.id}-rm`, 'trash', `Remover ${name}`, () => removeBlock(i)));
   return {
     id: `blk-${b.id}`,
     type: b.type,
@@ -371,7 +372,9 @@ function overview(stored) {
   const addLbl = el('span', 'lbl', 'Adicionar bloco:');
   addLbl.id = 'add-block-lbl';
   add.append(addLbl);
+  const hasContato = getPage(pageId).blocks.some((x) => x.type === 'contato');
   for (const t of BLOCK_TYPES) {
+    if (t.id === 'contato' && (pageId !== 'quem-somos' || hasContato)) continue;
     const b = el('button', 'btn btn--tonal');
     b.type = 'button';
     b.dataset.add = t.id;

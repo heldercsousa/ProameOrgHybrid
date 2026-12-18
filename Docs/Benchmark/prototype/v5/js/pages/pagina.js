@@ -184,7 +184,8 @@ function block(b, lvl) {
     case 'lista': return lista(b, lvl);
     case 'projetos': return projetos(lvl);
     case 'momentos': return momentos(lvl);
-    case 'contato': return [contatoHost()];
+    // Only Quem somos carries the contact section, and only once (the editor enforces it too).
+    case 'contato': return currentId === 'quem-somos' && !pendingContato ? [contatoHost()] : [];
     default: return [];
   }
 }
@@ -229,10 +230,12 @@ for (const hash of ['#/contato', '#/contato/mensagem']) {
     mounted = main;
     currentId = 'quem-somos';
     draw();
-    const host = main.querySelector('#fale-conosco');
-    if (host) {
+    // The router resets scroll and focus right after render; move to the block once that is done.
+    setTimeout(() => {
+      const host = main.querySelector('#fale-conosco');
+      if (!host) return;
       host.scrollIntoView({ block: 'start' });
       host.querySelector('h2')?.focus({ preventScroll: true });
-    }
+    }, 0);
   }, 'public');
 }

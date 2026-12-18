@@ -61,7 +61,9 @@ const blank = (v) => !String(v ?? '').trim();
 export function validatePage(page) {
   const errors = {};
   if (blank(page.title)) errors.title = 'Escreva o título da página.';
+  let contatos = 0;
   for (const b of page.blocks) {
+    if (b.type === 'contato' && ++contatos > 1) errors[`${b.id}.type`] = 'A página só pode ter um bloco Fale conosco.';
     const k = (f) => `${b.id}.${f}`;
     switch (b.type) {
       case 'faixa': if (blank(b.title)) errors[k('title')] = 'Escreva o título da faixa.'; break;
