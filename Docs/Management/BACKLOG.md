@@ -34,6 +34,7 @@
 | 2026-12 | Notification channels foundation (e-mail / push) | 💡 Pending |
 | 2026-12 | Prototype v4 (v3 identity + v2 strengths + guided forms) | 💡 Pending |
 | 2026-12 | Prototype v5 (Cerrado catalog, pairwise admin+public) | 🟡 In Progress |
+| 2026-12-18 | Prototype v5 UI patterns round (consent link+version, phone helper, Colaborar error group, field labels, Home cards/sections) — see `v5-ui-patterns-issues.md` | 💡 Pending |
 | 2026-12 | UI shell and shared components | 💡 Pending |
 | 2026-12 | Visual identity manual (brand guidelines) | 💡 Pending |
 | 2026-12 | Web head interactive render mode for admin | 💡 Pending |
