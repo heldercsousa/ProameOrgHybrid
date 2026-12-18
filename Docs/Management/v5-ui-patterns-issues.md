@@ -2,9 +2,8 @@
 
 Start in a **fresh session**. Before any visual change: read the `ui-visual` skill, the catalog (`Docs/Benchmark/prototype/identity/catalog.html`) and `design.md` §3; query Context7 / MudBlazor MCP / Microsoft Learn for the MD3 pattern of each item; use the design plugin skills (`design:design-critique`, `design:design-system`, `design:accessibility-review`). Decide the **pattern first and write it into the catalog**, then apply it everywhere, then add one check per pattern. Do the audit across all pages before fixing (Helder reported these one by one; find the siblings of each).
 
-## 1. Consent checkbox and the "versão"
-- The "Ler o termo de privacidade" link and the checkbox sentence "(termo de privacidade, versão 2026-11)" should merge: the **text "termo de privacidade, versão <date>" becomes the link itself**; drop the separate link. Applies to every place with a termo link (inscrição, colaborar, contato, others — grep).
-- Helder does not understand what "versão" means to the user. Decide: show it or not. Check whether any admin feature exists to publish a new termo version and retire the previous one (none known). If not, spec it (admin edits the termo, publishes a new version, old one retired but kept for consent records; consent already stores policy version + timestamp per CLAUDE.md). Interview Helder; this is an architecture decision.
+## 1. Consent checkbox and the "versão" — DONE 2026-12-18
+- Version text removed from every user-facing place (consent labels, Termo page, admin consent lines); the termo link is merged into the label text and still opens `#/termo` in a new tab. The stored `consentVersion` field is kept internally (LGPD record); no admin feature to publish termo versions exists or is planned.
 
 ## 2. Telefone field
 - Every phone field needs the **same helper-label pattern** below it. Today the inscrição form shows only "Número de fora do Brasil? Comece com +", while Colaborar adds "Usamos só para combinar a ajuda." above it.

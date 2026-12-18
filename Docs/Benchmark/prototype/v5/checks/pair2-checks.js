@@ -708,7 +708,7 @@ async (page) => {
         // Termo
         await go('#/termo');
         eq('termo h1', txt(document.querySelector('h1')), 'Termo de privacidade');
-        eq('termo version', document.body.textContent.includes('Versão 2026-11'), true);
+        eq('termo no version', document.body.textContent.includes('Versão 2026-11'), false);
         eq('termo placeholder', !!document.querySelector('main .note'), true);
         eq('termo not stub', document.body.textContent.includes('Em construção'), false);
       } catch (e) {
@@ -808,7 +808,7 @@ async (page) => {
         // Consent
         const send = btn('Enviar inscrição');
         eq('send disabled', send?.disabled, true);
-        eq('consent text', txt(document.querySelector('.sf-agree'))?.includes('versão 2026-11'), true);
+        eq('consent text', [txt(document.querySelector('.sf-agree'))?.includes('versão'), txt(document.querySelector('.sf-agree a.sf-term'))], [false, 'termo de privacidade']);
         eq('consent visible', (document.querySelector('.sf-agree')?.getBoundingClientRect().height ?? 0) >= 48, true); // filter lists hide .sf-consent
         const term = document.querySelector('.sf-term');
         eq('term href', term?.getAttribute('href'), '#/termo');

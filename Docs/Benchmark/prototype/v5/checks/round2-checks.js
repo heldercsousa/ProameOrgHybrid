@@ -268,7 +268,7 @@ async (page) => {
         eq('data', $$('main .contact-data li').map((li) => li.dataset.k), ['address', 'phone', 'email', 'instagram', 'youtube']);
         eq('labels', $$('main .contato-form .field label').map(txt), ['Nome', 'E-mail (opcional)', 'Telefone (opcional)', 'Mensagem']);
         eq('phone hint', txt($('#m-phone-help')), 'Número de fora do Brasil? Comece com +');
-        eq('consent', [!!$('#m-agree'), txt($('#m-agree')?.closest('label')).includes('versão 2026-11')], [true, true]);
+        eq('consent', [!!$('#m-agree'), txt($('#m-agree')?.closest('label')).includes('versão')], [true, false]);
         // content blockers hide ids like #m-consent: the box itself must be rendered
         eq('consent box rendered', ($('#m-agree')?.getBoundingClientRect().width ?? 0) > 0, true);
         eq('term', $('main a.sf-term')?.getAttribute('href'), '#/termo');
