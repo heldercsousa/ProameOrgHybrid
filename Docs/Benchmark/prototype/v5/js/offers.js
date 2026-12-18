@@ -6,15 +6,14 @@ import { fold } from './signups.js';
 
 export { phoneDigits };
 
-/** Built-in help type: always last, may be hidden, never deleted. */
-export const OTHER_ID = 'outro';
-export const otherType = () => ({ id: OTHER_ID, label: 'Outro', description: 'Outro jeito de ajudar.', shown: true });
+/** Retired built-in type: "Outro" is now the always-present "Outro / observações" text field. */
+export const LEGACY_OTHER_ID = 'outro';
 
-/** `types` with "Outro" last, adding it when absent. */
-export const withOther = (types) => [
-  ...types.filter((t) => t.id !== OTHER_ID),
-  types.find((t) => t.id === OTHER_ID) ?? otherType(),
-];
+/** Up to this many shown types are cards; more become a multi-select list (dropdown). */
+export const MAX_CARD_TYPES = 4;
+
+/** Ids of the offer's types: `typeIds`, or the legacy single `typeId`. */
+export const offerTypeIds = (o) => (Array.isArray(o.typeIds) ? o.typeIds : (o.typeId && o.typeId !== LEGACY_OTHER_ID ? [o.typeId] : []));
 
 /** Ordered statuses. <!-- MudChip T="string" Color per status --> */
 export const OFFER_STATUSES = [
@@ -28,18 +27,22 @@ export const offerStatusInfo = (id) => OFFER_STATUSES.find((s) => s.id === id) ?
 
 export const shownTypes = (types) => types.filter((t) => t.shown);
 
-/** Label of the offer's type, shown or hidden; no type (field off or optional) reads "Sem tipo". */
-export const typeLabel = (offer, types) => (offer.typeId ? types.find((t) => t.id === offer.typeId)?.label || 'Tipo removido' : 'Sem tipo');
+/** Labels of the offer's types, shown or hidden, joined; no type reads "Sem tipo". */
+export const typeLabel = (offer, types) => {
+  const ids = offerTypeIds(offer);
+  return ids.length ? ids.map((id) => types.find((t) => t.id === id)?.label || 'Tipo removido').join(', ') : 'Sem tipo';
+};
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Field errors in pt-BR, keyed by field. Hidden fields are not validated; filled optional ones are. */
 export function validateOffer(data = {}, types = [], fields = normalizeFields(undefined, COLAB_FIELDS)) {
   const errors = {};
-  const { typeId, consent } = data;
-  if (fields.type.show && (typeId ? !shownTypes(types).some((t) => t.id === typeId) : isRequired(fields, 'type'))) {
-    errors.typeId = 'Escolha um tipo de ajuda.';
-  }
+  const { consent } = data;
+  const ids = data.typeIds ?? [];
+  // At least one type, or text in "Outro / observações" (or both). An unknown or hidden type never counts.
+  if (ids.some((id) => !shownTypes(types).some((t) => t.id === id))) errors.typeIds = 'Escolha só tipos da lista.';
+  else if (!ids.length && !String(data.other ?? '').trim()) errors.typeIds = 'Escolha um tipo de ajuda ou escreva em “Outro / observações”.';
   const check = (key, emptyText, isValid, badText) => {
     if (!fields[key].show) return;
     const value = String(data[key] ?? '').trim();
@@ -49,7 +52,6 @@ export function validateOffer(data = {}, types = [], fields = normalizeFields(un
   check('name', 'Escreva seu nome.');
   check('phone', 'Escreva um telefone com DDD.', validPhone, 'Escreva um telefone com DDD.');
   check('email', 'Escreva seu e-mail.', (v) => EMAIL.test(v), 'Confira o e-mail.');
-  check('note', 'Escreva uma observação.');
   if (!consent) errors.consent = 'Para enviar, aceite o termo.';
   return { ok: !Object.keys(errors).length, errors };
 }
@@ -59,7 +61,6 @@ export function validateColaborarPage(page) {
   const errors = {};
   const types = page?.types ?? [];
   for (const t of types) if (!String(t.label ?? '').trim()) errors[t.id] = 'Dê um nome a este tipo.';
-  if (page?.fields?.type?.show !== false && !shownTypes(types).length) errors.types = 'Deixe pelo menos um tipo de ajuda visível no site.';
   return { ok: !Object.keys(errors).length, errors };
 }
 
@@ -71,8 +72,8 @@ export function newTypeId(types) {
   return `tipo-${n}`;
 }
 
-/** The Pix/bank block shows only for money offers, and only when the admin wrote a text. */
-export const showPix = (page, typeId) => typeId === 'dinheiro' && !!String(page?.pix ?? '').trim();
+/** The Pix/bank block shows when "money" is among the picks, and only when the admin wrote a text. */
+export const showPix = (page, typeIds) => (typeIds ?? []).includes('dinheiro') && !!String(page?.pix ?? '').trim();
 
 export const firstName = (name) => String(name ?? '').trim().split(/\s+/)[0] ?? '';
 
@@ -83,7 +84,7 @@ export const firstName = (name) => String(name ?? '').trim().split(/\s+/)[0] ?? 
 export function filterOffers(list, { typeId, status, query } = {}) {
   const needle = query ? fold(query) : '';
   return list
-    .filter((o) => (!typeId || o.typeId === typeId) && (!status || o.status === status))
+    .filter((o) => (!typeId || offerTypeIds(o).includes(typeId)) && (!status || o.status === status))
     .filter((o) => !needle || fold(o.name).includes(needle))
     .sort((a, b) => b.createdOn.localeCompare(a.createdOn) || b.id.localeCompare(a.id));
 }

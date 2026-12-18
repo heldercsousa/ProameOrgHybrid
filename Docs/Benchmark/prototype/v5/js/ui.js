@@ -9,11 +9,29 @@ export function icon(name) {
   return `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 }
 
-/** Wraps an input with a leading icon inside it (MudTextField Adornment.Start). */
+/** Icon for an input that was given none: by what it holds (the catalog's "Campo de texto" rule). */
+export function defaultIcon(input) {
+  const t = input.type;
+  if (t === 'tel') return 'phone';
+  if (t === 'email') return 'mail';
+  if (t === 'password') return 'lock';
+  if (t === 'date') return 'cal';
+  if (t === 'time') return 'clock';
+  if (t === 'search') return 'search';
+  if (t === 'url') return 'link';
+  if (input.tagName === 'TEXTAREA') return 'chat';
+  if (input.tagName === 'SELECT') return 'apps';
+  return 'text';
+}
+
+/**
+ * Wraps an input with a leading icon inside it (MudTextField Adornment.Start). Every text field, search box,
+ * select and text area carries one; `name` says what the field means, else it follows the input kind.
+ */
 export function adorned(name, input) {
   const w = document.createElement('div');
   w.className = 'adorn';
-  w.innerHTML = icon(name);
+  w.innerHTML = icon(name || defaultIcon(input));
   w.append(input);
   return w;
 }

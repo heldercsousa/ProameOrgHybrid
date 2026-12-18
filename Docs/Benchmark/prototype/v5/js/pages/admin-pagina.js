@@ -5,7 +5,7 @@ import { addRoute, go } from '../router.js';
 import { getPage, savePage, onChange } from '../store.js';
 import { BLOCK_TYPES, blockType, LINK_TARGETS, PAGE_ROUTES, newBlock, validatePage, moveBlock } from '../page-rules.js';
 import { sectionList, snippet, editActions, guardLeave } from './section-list.js';
-import { icon, toast } from '../ui.js';
+import { icon, toast, adorned } from '../ui.js';
 
 const TITLE_KEY = '_titulo';
 /** Blocks with nothing to fill: no page of their own, only this explanation. */
@@ -84,7 +84,7 @@ function errorFor(control, key, host) {
 }
 
 /** <!-- MudTextField Label Variant.Outlined (Lines=4 when multiline) HelperText --> */
-function textField(key, label, value, onInput, { multiline = false, help = '', optional = false } = {}) {
+function textField(key, label, value, onInput, { multiline = false, help = '', optional = false, ico = '' } = {}) {
   const id = ctlId(key);
   const f = el('div', 'field');
   const lb = el('label', '', label);
@@ -95,7 +95,7 @@ function textField(key, label, value, onInput, { multiline = false, help = '', o
   if (multiline) input.rows = 4; else input.type = 'text';
   input.value = value ?? '';
   input.addEventListener('input', () => { onInput(input.value); dirty = true; delete errors[key]; });
-  f.append(lb, input);
+  f.append(lb, adorned(ico || (/alt|caption|legenda/i.test(key) ? 'image' : ''), input));
   if (help) {
     const h = el('span', 'help', help);
     h.id = `${id}-help`;
@@ -122,7 +122,7 @@ function linkSelect(key, label, value, onPick) {
   }
   sel.value = value;
   sel.addEventListener('change', () => { onPick(sel.value); dirty = true; });
-  f.append(lb, sel);
+  f.append(lb, adorned('link', sel));
   return f;
 }
 

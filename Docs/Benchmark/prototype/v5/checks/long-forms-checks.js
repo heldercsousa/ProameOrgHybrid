@@ -39,7 +39,7 @@ async (page) => {
       const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) f.push(`${label}: got ${g}, want ${w}`); };
       try {
         const s = await import('/v5/js/store.js');
-        const chips = () => $$('main .cchip input');
+        const chips = () => $$('main .msel input[type=checkbox]'); // 6 types: the multi-select list
         const pressed = () => chips().filter((c) => c.checked).map((c) => c.dataset.tid);
         const inl = () => $$('main .p-inline a, main .p-inline button');
         const inlBtn = (t) => inl().find((x) => txt(x) === t);
@@ -50,17 +50,16 @@ async (page) => {
         await go('#/colaborar');
         eq('h1', txt($('main h1')), 'Como posso colaborar');
         eq('intro', txt($('main .colab-intro')), 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
-        eq('chips', chips().map((c) => c.dataset.tid), ['dinheiro', 'cesta', 'alimentos', 'servico', 'voluntariado', 'formacao', 'outro']);
-        eq('radio group', [...new Set(chips().map((c) => c.type + c.name))], ['radioc-type']);
+        eq('chips', chips().map((c) => c.dataset.tid), ['dinheiro', 'cesta', 'alimentos', 'servico', 'voluntariado', 'formacao']);
+        eq('multi pick (checkboxes)', [...new Set(chips().map((c) => c.type))], ['checkbox']);
         eq('none chosen', pressed(), []);
-        eq('pix hidden until money', [shown($('main .pix-note')), shown($('main .colab-desc'))], [false, false]);
+        eq('pix hidden until money', shown($('main .pix-note')), false);
         eq('form here', [$$('main input[type=text], main input[type=tel], main input[type=email], main textarea').length > 0, !!bar()], [true, false]);
         eq('inline toolbar', inl().map(txt), ['Cancelar', 'Enviar oferta']);
         eq('nav bar', shown($('.app-bnav')), true);
-        const t0 = s.getColaborarPage().types[1];
         await click(chips()[1]);
-        eq('description line', txt($('main .colab-desc')), t0.description);
         await click(chips()[0]);
+        eq('both picked', pressed(), ['dinheiro', 'cesta']);
         eq('pix on money', [shown($('main .pix-note')), txt($('main .pix-text')).startsWith('Chave Pix')], [true, true]);
 
         // old address pre-selects a chip
@@ -75,13 +74,13 @@ async (page) => {
 
         // changed selection asks; "Cancelar" in the dialog stays
         await go('#/colaborar/oferta/cesta');
-        await click($('main .cchip input[data-tid="servico"]'));
+        await click($('main .msel input[data-tid="servico"]'));
         await click(inlBtn('Cancelar'));
         eq('selection asks', asked(), true);
         await click(dlgBtn('Cancelar'));
-        eq('stays', [location.hash, pressed()], ['#/colaborar/oferta/cesta', ['servico']]);
+        eq('stays', [location.hash, pressed()], ['#/colaborar/oferta/cesta', ['cesta', 'servico']]);
         // back to the initial value: nothing typed
-        await click($('main .cchip input[data-tid="cesta"]'));
+        await click($('main .msel input[data-tid="servico"]'));
         await click(inlBtn('Cancelar'));
         eq('reverted no question', [!!dialog(), location.hash], [false, '#/inicio']);
 
@@ -141,7 +140,7 @@ async (page) => {
         eq('blank pix', shown($('main .pix-note')), false);
         s.saveColaborarPage({ ...pg, types: pg.types.map((t) => (t.id === 'dinheiro' ? { ...t, shown: false } : t)) });
         await go('#/colaborar');
-        eq('hidden money type', [chips().length, shown($('main .pix-note'))], [6, false]);
+        eq('hidden money type', [chips().length, shown($('main .pix-note'))], [5, false]);
         s.resetToSeed();
       } catch (e) { f.push(`exception: ${e.message}`); }
       return f;

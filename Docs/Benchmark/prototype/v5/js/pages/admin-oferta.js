@@ -5,7 +5,7 @@ import { getOffers, getColaborarPage, updateOffer, deleteOffer, onChange } from 
 import { OFFER_STATUSES, offerStatusInfo, typeLabel } from '../offers.js';
 import { telHref } from '../masks.js';
 import { formatFullDate } from '../format.js';
-import { icon, toast, confirmDialog } from '../ui.js';
+import { icon, toast, confirmDialog, adorned } from '../ui.js';
 import { offersListHash } from './admin-ofertas.js';
 
 let mounted = null;
@@ -103,16 +103,12 @@ function draw() {
   const dl = el('dl', 'answers');
   dl.append(pair('Telefone', phoneNode(o.phone)), pair('E-mail', emailNode(o.email)));
   contact.append(dl);
-  const theirs = panel('Observação de quem ofereceu', 'h-obs');
-  theirs.append(o.note ? el('p', 'offer-note', o.note) : el('p', 'offer-note muted', 'Sem observação'));
-  left.append(contact);
-  if (o.other) {
-    // The answer to "Como você quer ajudar?" (help type "Outro")
-    const how = panel('Como quer ajudar', 'h-como');
-    how.append(el('p', 'offer-note', o.other));
-    left.append(how);
-  }
-  left.append(theirs);
+  // "Outro / observações" (older offers may also carry a separate `note`).
+  const theirs = panel('Outro / observações', 'h-obs');
+  const said = [o.other, o.note].filter(Boolean);
+  if (said.length) theirs.append(...said.map((t) => el('p', 'offer-note', t)));
+  else theirs.append(el('p', 'offer-note muted', 'Sem observação'));
+  left.append(contact, theirs);
 
   const side = el('div', 'stack');
   // <!-- MudToggleGroup T="string" SelectionMode.SingleSelection Vertical (role=radiogroup) -->
@@ -143,7 +139,7 @@ function draw() {
   note.value = keptNote ?? o.teamNote ?? '';
   if (keptNote !== null) note.dataset.dirty = '1';
   note.addEventListener('input', () => { note.dataset.dirty = '1'; });
-  field.append(ln, note);
+  field.append(ln, adorned('edit', note));
   const save = el('button', 'btn btn--tonal', 'Salvar observação');
   save.type = 'button';
   save.addEventListener('click', () => {

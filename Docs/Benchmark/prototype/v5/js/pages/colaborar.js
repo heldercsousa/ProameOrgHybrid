@@ -1,16 +1,17 @@
 // Public Colaborar page: Colaborar.razor, one page (routes /colaborar and /colaborar/oferta/{tipo}, the latter
 // pre-selects a type). The offer form has its own toolbar.
-// One help type (choice chips; "Outro" asks how), Pix text for money, the fields the admin chose, consent.
+// Help types (several may be picked): up to four are cards, more become a multi-select list. "Outro / observações"
+// is always there; the person picks at least one type or writes in it. Then Pix text, contact fields, consent.
 // Rules live in offers.js; the page only renders and binds. Contact data is never shown back on screen.
 import { addRoute, setLeaveGuard } from '../router.js';
 import { getColaborarPage, addOffer } from '../store.js';
-import { shownTypes, validateOffer, showPix, firstName, OTHER_ID } from '../offers.js';
+import { shownTypes, validateOffer, showPix, firstName, MAX_CARD_TYPES } from '../offers.js';
 import { isRequired } from '../fields.js';
 import { bindMask, PHONE_HINT } from '../masks.js';
-import { icon, confirmDialog } from '../ui.js';
+import { icon, adorned, confirmDialog } from '../ui.js';
 import { TERM_VERSION } from './termo.js';
 
-const FIELD_ORDER = ['typeId', 'name', 'phone', 'email', 'note', 'consent'];
+const FIELD_ORDER = ['typeIds', 'other', 'name', 'phone', 'email', 'consent'];
 let mounted = null;
 let form = null;
 let initial = null; // the form as opened; anything different is "typed"
@@ -22,15 +23,16 @@ function el(tag, cls, text) {
   return n;
 }
 
-const blank = () => ({ typeId: '', other: '', name: '', phone: '', email: '', note: '', consent: false });
+const blank = () => ({ typeIds: [], other: '', name: '', phone: '', email: '', consent: false });
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// One page: the help type is a choice-chip group above the fields, not a separate step.
+// One page: the help types sit above the fields, not in a separate step.
 function renderHome(main) {
   renderOffer(main, { tipo: '' });
 }
 
 function pixNote(page) {
-  // <!-- MudAlert Severity.Info (Pix / bank text, only for money) -->
+  // <!-- MudAlert Severity.Info (Pix / bank text, only when money is picked) -->
   const box = el('div', 'note pix-note');
   box.append(el('strong', '', 'Para doar em dinheiro'), el('p', 'pix-text', page.pix));
   return box;
@@ -38,35 +40,36 @@ function pixNote(page) {
 
 function renderOffer(main, { tipo }) {
   mounted = main;
-  const { types, fields } = getColaborarPage();
-  const preset = fields.type.show && shownTypes(types).some((t) => t.id === tipo) ? tipo : '';
-  initial = { ...blank(), typeId: preset };
+  const { types } = getColaborarPage();
+  const preset = shownTypes(types).some((t) => t.id === tipo) ? [tipo] : [];
+  initial = { ...blank(), typeIds: preset };
   openForm();
 }
 
 function openForm() {
-  form = { ...initial };
+  form = { ...initial, typeIds: [...initial.typeIds] };
   // <!-- NavigationLock OnBeforeInternalNavigation + MudMessageBox -->
-  setLeaveGuard(() => Object.keys(initial).every((k) => form[k] === initial[k])
+  setLeaveGuard(() => Object.keys(initial).every((k) => same(form[k], initial[k]))
     || confirmDialog({ title: 'Sair sem enviar?', body: 'O que você preencheu não será enviado.', confirmLabel: 'Sair' }));
   drawForm();
 }
 
-function textField(id, key, label, { type = 'text', inputmode = '', help = '', multiline = false, placeholder = '', autocomplete = '', mask = '', hint = '' } = {}) {
-  // <!-- MudTextField Label Variant.Outlined HelperText (Lines=4 when multiline) -->
+/** Every text field carries a leading icon naming its meaning (see catalog "Campo de texto"). */
+function textField(id, key, label, { icon: ico, type = 'text', inputmode = '', help = '', placeholder = '', autocomplete = '', mask = '', hint = '' } = {}) {
+  // <!-- MudTextField Label Variant.Outlined HelperText Adornment.Start AdornmentIcon -->
   const f = el('div', 'field');
   const lb = el('label', '', label);
   lb.htmlFor = id;
-  const input = el(multiline ? 'textarea' : 'input', 'input');
+  const input = el('input', 'input');
   input.id = id;
-  if (multiline) input.rows = 4; else input.type = type;
+  input.type = type;
   if (inputmode) input.inputMode = inputmode;
   if (placeholder) input.placeholder = placeholder;
   if (autocomplete) input.autocomplete = autocomplete;
   input.value = form[key];
   if (mask) bindMask(input, mask); // before the listener below, which reads the masked value
   input.addEventListener('input', () => { form[key] = input.value; });
-  f.append(lb, input);
+  f.append(lb, adorned(ico, input));
   const helps = [[help, `${id}-help`], [hint, `${id}-hint`]].filter(([text]) => text);
   for (const [text, helpId] of helps) {
     const h = el('span', 'help', text);
@@ -86,6 +89,101 @@ function errNode(id, message) {
   err.innerHTML = icon('err');
   err.append(document.createTextNode(message));
   return err;
+}
+
+const toggleId = (id) => {
+  form.typeIds = form.typeIds.includes(id) ? form.typeIds.filter((x) => x !== id) : [...form.typeIds, id];
+};
+
+/** Up to four types: cards that toggle. <!-- MudCard / MudToggleIconButton group, multi-select --> */
+function typeCards(types, onChange) {
+  const box = el('div', 'tiles tiles--list');
+  box.dataset.kind = 'cards';
+  for (const t of types) {
+    const b = el('button', 'tile');
+    b.type = 'button';
+    b.dataset.tid = t.id;
+    b.setAttribute('aria-pressed', String(form.typeIds.includes(t.id)));
+    const tick = el('span', 'tick');
+    tick.innerHTML = icon('check');
+    tick.setAttribute('aria-hidden', 'true');
+    b.append(el('strong', '', t.label), el('small', '', t.description), tick);
+    b.addEventListener('click', () => {
+      toggleId(t.id);
+      b.setAttribute('aria-pressed', String(form.typeIds.includes(t.id)));
+      onChange();
+    });
+    box.append(b);
+  }
+  return box;
+}
+
+/** Five or more types: a dropdown of checkboxes plus the picks as removable chips. <!-- MudSelect T="string" MultiSelection --> */
+function typeSelect(types, onChange) {
+  const box = el('div', 'msel');
+  box.dataset.kind = 'select';
+  const btn = el('button', 'input msel-btn');
+  btn.type = 'button';
+  btn.id = 'c-types-btn';
+  btn.setAttribute('aria-haspopup', 'true');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'c-types-panel');
+  const text = el('span', 'msel-text');
+  btn.append(text);
+  btn.insertAdjacentHTML('beforeend', icon('down'));
+  const panel = el('div', 'msel-panel');
+  panel.id = 'c-types-panel';
+  panel.setAttribute('role', 'group');
+  panel.setAttribute('aria-label', 'Tipos de ajuda');
+  panel.hidden = true;
+  const picks = el('div', 'cchips msel-picks');
+  picks.setAttribute('aria-live', 'polite');
+
+  const boxes = new Map();
+  for (const t of types) {
+    const row = el('label', 'check msel-row');
+    const c = el('input');
+    c.type = 'checkbox';
+    c.value = t.id;
+    c.dataset.tid = t.id;
+    c.checked = form.typeIds.includes(t.id);
+    c.addEventListener('change', () => { toggleId(t.id); sync(); onChange(); });
+    boxes.set(t.id, c);
+    row.append(c, el('span', '', t.label));
+    panel.append(row);
+  }
+
+  const labelOf = (id) => types.find((t) => t.id === id)?.label ?? id;
+  function sync() {
+    const n = form.typeIds.length;
+    text.textContent = n ? (n === 1 ? '1 tipo escolhido' : `${n} tipos escolhidos`) : 'Escolha um ou mais tipos';
+    picks.replaceChildren(...form.typeIds.map((id) => {
+      const chip = el('span', 'cchip cchip--pick');
+      chip.dataset.tid = id;
+      chip.append(el('span', '', labelOf(id)));
+      const x = el('button', 'cchip-x');
+      x.type = 'button';
+      x.innerHTML = icon('close');
+      x.setAttribute('aria-label', `Remover ${labelOf(id)}`);
+      x.addEventListener('click', () => { toggleId(id); boxes.get(id).checked = false; sync(); onChange(); btn.focus(); });
+      chip.append(x);
+      return chip;
+    }));
+    picks.hidden = !n;
+  }
+  const setOpen = (open) => {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+    box.classList.toggle('is-open', open);
+  };
+  btn.addEventListener('click', () => setOpen(panel.hidden));
+  box.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); setOpen(false); btn.focus(); }
+  });
+  box.addEventListener('focusout', (e) => { if (!panel.hidden && !box.contains(e.relatedTarget)) setOpen(false); });
+  sync();
+  box.append(btn, panel, picks);
+  return box;
 }
 
 function drawForm(errors = {}) {
@@ -110,61 +208,32 @@ function drawForm(errors = {}) {
 
   const rules = page.fields;
   const label = (key, text) => (isRequired(rules, key) ? text : `${text} (opcional)`);
-  // "Outro" asks how; only that choice shows (and sends) the answer.
-  const other = textField('c-other', 'other', 'Como você quer ajudar? (opcional)');
-  const syncOther = () => { other.hidden = form.typeId !== OTHER_ID; };
-  syncOther();
-
-  // <!-- MudChipSet T="string" SelectionMode.SingleSelection (choice chips, wrap) + MudText supporting line -->
-  const fs = el('fieldset', 'colab-types');
-  const lg = el('legend', 't-h3', label('type', 'Como você quer ajudar?'));
-  fs.append(lg);
-  const chips = el('div', 'cchips');
-  const desc = el('p', 'colab-desc muted');
-  desc.setAttribute('aria-live', 'polite');
-  const syncDesc = () => { desc.textContent = types.find((t) => t.id === form.typeId)?.description ?? ''; desc.hidden = !desc.textContent; };
-  for (const t of types) {
-    const lbl = el('label', 'cchip');
-    const r = el('input');
-    r.type = 'radio';
-    r.name = 'c-type';
-    r.value = t.id;
-    r.dataset.tid = t.id;
-    r.checked = form.typeId === t.id;
-    r.addEventListener('change', () => {
-      form.typeId = t.id;
-      syncDesc();
-      syncPix();
-      syncOther();
-    });
-    const tick = el('span', 'tick');
-    tick.innerHTML = icon('check');
-    tick.setAttribute('aria-hidden', 'true');
-    lbl.append(r, tick, el('span', '', t.label));
-    chips.append(lbl);
-  }
-  syncDesc();
-  fs.append(chips, desc, other);
-  if (errors.typeId) {
-    fs.append(errNode('c-type-err', errors.typeId));
-    chips.querySelector('input')?.setAttribute('aria-describedby', 'c-type-err');
-  }
 
   const pixBox = pixNote(page);
-  const syncPix = () => { pixBox.hidden = !showPix(getColaborarPage(), form.typeId); };
+  const syncPix = () => { pixBox.hidden = !showPix(getColaborarPage(), form.typeIds); };
   syncPix();
 
+  // Types: fieldset with a legend; cards for up to four, a multi-select list for more.
+  const fs = el('fieldset', 'colab-types');
+  fs.append(el('legend', 't-h3', 'Como você quer ajudar?'), el('p', 'help colab-pick-hint', 'Pode escolher mais de um tipo, ou escrever em “Outro / observações”.'));
+  if (types.length) fs.append(types.length <= MAX_CARD_TYPES ? typeCards(types, syncPix) : typeSelect(types, syncPix));
+  const other = textField('c-other', 'other', 'Outro / observações (opcional)', { icon: 'text', placeholder: 'Ex.: 10 cestas por mês, ou consertos elétricos aos sábados' });
+  fs.append(other);
+  if (errors.typeIds) {
+    const oi = other.querySelector('input');
+    oi.setAttribute('aria-invalid', 'true');
+    oi.setAttribute('aria-describedby', 'c-type-err');
+    fs.append(errNode('c-type-err', errors.typeIds));
+  }
+
   const fields = el('div', 'colab-fields');
-  if (rules.name.show) fields.append(textField('c-name', 'name', label('name', 'Seu nome'), { autocomplete: 'name' }));
+  if (rules.name.show) fields.append(textField('c-name', 'name', label('name', 'Seu nome'), { icon: 'person', autocomplete: 'name' }));
   if (rules.phone.show) {
     fields.append(textField('c-phone', 'phone', label('phone', 'Telefone'),
-      { type: 'tel', help: 'Usamos só para combinar a ajuda.', hint: PHONE_HINT, mask: 'phone', autocomplete: 'tel' }));
+      { icon: 'phone', type: 'tel', help: 'Usamos só para combinar a ajuda.', hint: PHONE_HINT, mask: 'phone', autocomplete: 'tel' }));
   }
-  if (rules.email.show) fields.append(textField('c-email', 'email', label('email', 'E-mail'), { type: 'email', autocomplete: 'email' }));
-  if (rules.note.show) {
-    fields.append(textField('c-note', 'note', label('note', 'Observação'), { multiline: true, placeholder: 'Quantas cestas, melhor dia para entregar' }));
-  }
-  for (const [key, id] of [['name', 'c-name'], ['phone', 'c-phone'], ['email', 'c-email'], ['note', 'c-note']]) {
+  if (rules.email.show) fields.append(textField('c-email', 'email', label('email', 'E-mail'), { icon: 'mail', type: 'email', autocomplete: 'email' }));
+  for (const [key, id] of [['name', 'c-name'], ['phone', 'c-phone'], ['email', 'c-email']]) {
     if (!errors[key]) continue;
     const input = fields.querySelector(`#${id}`);
     input.setAttribute('aria-invalid', 'true');
@@ -202,12 +271,12 @@ function drawForm(errors = {}) {
   send.addEventListener('click', submit);
   bar.append(cancel, send);
 
-  if (rules.type.show) wrap.append(fs, pixBox);
-  wrap.append(fields, consentBox, bar);
+  wrap.append(fs, pixBox, fields, consentBox, bar);
   main.replaceChildren(wrap);
 
   const first = FIELD_ORDER.find((k) => errors[k]);
-  const target = { typeId: chips.querySelector('input'), name: '#c-name', phone: '#c-phone', email: '#c-email', note: '#c-note', consent: c }[first];
+  const target = { typeIds: fs.querySelector('.tile, .msel-btn') ?? other.querySelector('input'), other: other.querySelector('input'),
+    name: '#c-name', phone: '#c-phone', email: '#c-email', consent: c }[first];
   if (target) (typeof target === 'string' ? main.querySelector(target) : target)?.focus();
 }
 
@@ -218,17 +287,17 @@ function submit() {
   // A hidden field is never sent.
   const sent = (key, value) => (fields[key].show ? value.trim() : '');
   const offer = {
-    typeId: sent('type', form.typeId),
+    typeIds: [...form.typeIds],
     other: form.other.trim(),
     name: sent('name', form.name),
     phone: sent('phone', form.phone),
     email: sent('email', form.email),
-    note: sent('note', form.note),
     consentVersion: TERM_VERSION,
   };
   // Storage full: the store already said so; the form keeps what the person typed.
   if (!addOffer(offer)) return;
-  drawThanks(offer, types.find((t) => t.id === offer.typeId)?.label ?? '');
+  const names = offer.typeIds.map((id) => types.find((t) => t.id === id)?.label).filter(Boolean);
+  drawThanks(offer, names.join(', '));
 }
 
 function drawThanks(offer, typeName) {

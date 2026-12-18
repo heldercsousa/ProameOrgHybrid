@@ -75,7 +75,7 @@ async (page) => {
         // field switches
         const cd = f.normalizeFields(undefined, f.COLAB_FIELDS);
         const flat = (x) => Object.fromEntries(Object.entries(x).map(([key, v]) => [key, `${+v.show}${+v.required}`]));
-        eq('colab defaults', flat(cd), { type: '11', name: '11', phone: '11', email: '10', note: '10' });
+        eq('colab defaults', flat(cd), { name: '11', phone: '11', email: '10' });
         const kd = f.normalizeFields(undefined, f.CONTACT_FIELDS);
         eq('contact defaults', flat(kd), { name: '11', email: '10', phone: '10', message: '11' });
         eq('hidden never required', f.isRequired({ phone: { show: false, required: true } }, 'phone'), false);
@@ -87,10 +87,10 @@ async (page) => {
 
         // offers
         const types = s.getColaborarPage().types;
-        eq('seed types', types.map((t) => t.id), ['dinheiro', 'cesta', 'alimentos', 'servico', 'voluntariado', 'formacao', 'outro']);
+        eq('seed types', types.map((t) => t.id), ['dinheiro', 'cesta', 'alimentos', 'servico', 'voluntariado', 'formacao']);
         eq('seed labels', types.map((t) => t.label), ['Doação em dinheiro', 'Cesta básica', 'Alimentos ou lanche', 'Mão de obra ou serviço',
-          'Voluntariado (aulas, monitoria, segurança)', 'Formação', 'Outro']);
-        const base = { typeId: 'cesta', name: 'Ana', phone: '(61) 99999-0000', email: '', note: '', consent: true };
+          'Voluntariado (aulas, monitoria, segurança)', 'Formação']);
+        const base = { typeIds: ['cesta'], other: '', name: 'Ana', phone: '(61) 99999-0000', email: '', consent: true };
         const vo = (patch, fields) => o.validateOffer({ ...base, ...patch }, types, f.normalizeFields(fields, f.COLAB_FIELDS)).errors;
         eq('offer ok', vo({}), {});
         eq('offer plus phone', vo({ phone: '+351 912 345 678' }), {});
@@ -99,12 +99,12 @@ async (page) => {
         eq('offer optional phone still checked', Object.keys(vo({ phone: '99' }, { phone: { show: true, required: false } })), ['phone']);
         eq('offer hidden phone not checked', vo({ phone: '99' }, { phone: { show: false, required: true } }), {});
         eq('offer required email', Object.keys(vo({}, { email: { show: true, required: true } })), ['email']);
-        eq('offer required note', Object.keys(vo({}, { note: { show: true, required: true } })), ['note']);
-        eq('offer optional type', vo({ typeId: '' }, { type: { show: true, required: false } }), {});
+        eq('offer needs a type or Outro', Object.keys(vo({ typeIds: [] })), ['typeIds']);
+        eq('offer Outro alone', vo({ typeIds: [], other: 'Livros' }), {});
+        eq('retired note and type switches are gone', Object.keys(f.COLAB_FIELDS), ['name', 'phone', 'email']);
         eq('offer consent always', Object.keys(vo({ consent: false })), ['consent']);
-        eq('type label none', o.typeLabel({ typeId: '' }, types), 'Sem tipo');
-        eq('other last', o.withOther([{ id: 'outro', label: 'x', shown: false }, { id: 'a' }]).map((t) => [t.id, t.shown]), [['a', undefined], ['outro', false]]);
-        eq('other added', o.withOther([{ id: 'a' }]).map((t) => t.id), ['a', 'outro']);
+        eq('type label none', o.typeLabel({ typeIds: [] }, types), 'Sem tipo');
+        eq('legacy single typeId reads as typeIds', [o.offerTypeIds({ typeId: 'cesta' }), o.offerTypeIds({ typeId: 'outro' }), o.offerTypeIds({ typeIds: ['a', 'b'] })], [['cesta'], [], ['a', 'b']]);
 
         // contact rules and store
         const msg = { name: 'Ana', email: '', phone: '', message: 'Oi', consent: true };
@@ -161,7 +161,7 @@ async (page) => {
         s.upgradeSavedData();
         const up = s.getColaborarPage();
         eq('old intro kept', up.intro, 'Antiga');
-        eq('old gains outro', up.types.map((t) => [t.id, t.shown]), [['cesta', true], ['outro', true]]);
+        eq('old types kept, retired Outro dropped', up.types.map((t) => [t.id, t.shown]), [['cesta', true]]);
         eq('old gains switches', flat(up.fields), flat(cd));
         eq('old signup switch kept', s.getProjects().every((p) => p.signup.open === false), true);
         eq('old sample gains questions', s.getProjects().find((p) => p.id === 'bale').signup.questions.length, 7);
@@ -356,26 +356,23 @@ async (page) => {
     const failures = await inPage(async () => {
       const { wait, txt, $, $$, btn, setVal, go, eqFactory } = window.__r;
       const failures = []; const eq = eqFactory(failures);
-      const tiles = () => $$('main .cchip input');
-      const tile = (id) => $(`main .cchip input[data-tid="${id}"]`);
+      const boxes = () => $$('main .msel input[type=checkbox]');
+      const box = (id) => $(`main .msel input[data-tid="${id}"]`);
       const sw = (field, name) => $$(`.main .field-row[data-f="${field}"] [role=switch]`).find((b) => txt(b) === name);
-      const shown = (n) => !!n && n.getClientRects().length > 0;
       try {
         const s = await import('/v5/js/store.js');
         await go('#/colaborar/oferta/x');
-        eq('choices', tiles().length, 7);
-        eq('chips wrap in rows', new Set($$('main .cchip').map((t) => Math.round(t.getBoundingClientRect().top))).size > 1, true);
-        eq('touch height', $$('main .cchip').every((t) => { const h = t.getBoundingClientRect().height; return h >= 44 && h <= 90; }), true);
-        eq('outro last', tiles().at(-1)?.dataset.tid, 'outro');
-        eq('other hidden', shown($('#c-other')), false);
-        tile('outro')?.click(); await wait(50);
-        eq('other shown', [shown($('#c-other')), txt($('label[for="c-other"]'))], [true, 'Como você quer ajudar? (opcional)']);
+        eq('choices', boxes().length, 6);
+        eq('no Outro type any more', !!box('outro'), false);
+        eq('other always shown', [!!$('#c-other'), txt($('label[for="c-other"]'))], [true, 'Outro / observações (opcional)']);
+        eq('touch height (dropdown button)', $('#c-types-btn').getBoundingClientRect().height >= 44, true);
+        box('cesta').click(); box('formacao').click(); await wait(50);
         setVal('#c-other', 'Posso emprestar um carro');
         setVal('#c-name', 'Paulo Teste'); setVal('#c-phone', '+351 912 345 678'); $('#c-consent').click();
         btn('Enviar oferta')?.click(); await wait(150);
         eq('thanks', txt($('main h1')), 'Obrigado, Paulo!');
         const o = s.getOffers().at(-1);
-        eq('stored', [o.typeId, o.other, o.phone], ['outro', 'Posso emprestar um carro', '+351 912 345 678']);
+        eq('stored', [o.typeIds, o.other, o.phone], [['cesta', 'formacao'], 'Posso emprestar um carro', '+351 912 345 678']);
 
         await go('#/admin/ofertas');
         eq('list shows text', txt($('.main .tbl tbody tr')).includes('Posso emprestar um carro'), true);
@@ -385,39 +382,35 @@ async (page) => {
 
         // editor
         await go('#/admin/ofertas/pagina/tipos');
-        eq('outro fixed name', !!$('#t-outro-label'), false);
-        eq('outro card last', $$('.main .type-card').at(-1)?.dataset.tid, 'outro');
+        eq('no Outro card', !!$('#t-outro-label') || $$('.main .type-card').some((c) => c.dataset.tid === 'outro'), false);
         btn('Adicionar tipo')?.click(); await wait(100);
-        eq('new before outro', $$('.main .type-card').slice(-2).map((c) => c.dataset.tid), ['tipo-1', 'outro']);
+        eq('new type goes last', $$('.main .type-card').at(-1)?.dataset.tid, 'tipo-1');
         setVal('#t-tipo-1-label', 'Transporte');
         btn('Salvar')?.click(); await wait(200);
         await go('#/admin/ofertas/pagina/campos');
-        eq('field rows', $$('.main .field-row').map((r) => r.dataset.f), ['type', 'name', 'phone', 'email', 'note']);
-        sw('name', 'Mostrar').click(); sw('phone', 'Mostrar').click(); sw('type', 'Obrigatório').click(); await wait(50);
+        eq('field rows', $$('.main .field-row').map((r) => r.dataset.f), ['name', 'phone', 'email']);
+        sw('name', 'Mostrar').click(); sw('phone', 'Mostrar').click(); await wait(50);
         eq('no warning yet', $('.main .reply-warn')?.hidden, true);
         sw('email', 'Mostrar').click(); await wait(50);
         eq('warning', [$('.main .reply-warn')?.hidden, txt($('.main .reply-warn'))], [false, 'Sem telefone ou e-mail você não consegue responder.']);
         btn('Salvar')?.click(); await wait(200);
         const cfg = s.getColaborarPage();
-        eq('saved switches', [cfg.fields.name.show, cfg.fields.phone.show, cfg.fields.email.show, cfg.fields.type.required], [false, false, false, false]);
-        eq('saved types', cfg.types.slice(-2).map((t) => t.id), ['tipo-1', 'outro']);
+        eq('saved switches', [cfg.fields.name.show, cfg.fields.phone.show, cfg.fields.email.show], [false, false, false]);
+        eq('saved types', cfg.types.slice(-1).map((t) => t.id), ['tipo-1']);
 
-        // public with hidden fields, nothing chosen
+        // public with hidden fields: only the type/Outro rule is left
         await go('#/colaborar/oferta/x');
-        eq('hidden fields', [!!$('#c-name'), !!$('#c-phone'), !!$('#c-email'), !!$('#c-note')], [false, false, false, true]);
+        eq('hidden fields', [!!$('#c-name'), !!$('#c-phone'), !!$('#c-email'), !!$('#c-note')], [false, false, false, false]);
         const n = s.getOffers().length;
         $('#c-consent').click(); btn('Enviar oferta')?.click(); await wait(150);
+        eq('blocked without type or Outro', [s.getOffers().length, !!$('main [role=alert]')], [n, true]);
+        setVal('#c-other', 'Ajudo no que precisar'); btn('Enviar oferta')?.click(); await wait(150);
         eq('sends without type or name', [s.getOffers().length, txt($('main h1'))], [n + 1, 'Obrigado!']);
         await go('#/admin/ofertas');
         eq('Sem nome', txt($('.main .tbl tbody tr')).includes('Sem nome'), true);
         eq('Sem tipo', txt($('.main .tbl tbody tr')).includes('Sem tipo'), true);
         await go(`#/admin/ofertas/${s.getOffers().at(-1).id}`);
         eq('detail Sem nome', txt($('.main h1')), 'Sem nome');
-
-        // outro can be hidden
-        s.saveColaborarPage({ ...cfg, types: cfg.types.map((t) => (t.id === 'outro' ? { ...t, shown: false } : t)) });
-        await go('#/colaborar/oferta/x');
-        eq('outro hidden', !!tile('outro'), false);
         s.resetToSeed();
 
         // signup phone hint and optional sample questions

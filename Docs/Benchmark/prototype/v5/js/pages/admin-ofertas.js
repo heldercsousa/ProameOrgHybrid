@@ -4,7 +4,7 @@ import { addRoute } from '../router.js';
 import { getOffers, getColaborarPage, onChange } from '../store.js';
 import { OFFER_STATUSES, offerStatusInfo, typeLabel, filterOffers } from '../offers.js';
 import { formatFullDate } from '../format.js';
-import { icon } from '../ui.js';
+import { icon, adorned } from '../ui.js';
 
 const BASE = '#/admin/ofertas';
 let mounted = null;
@@ -93,7 +93,7 @@ function draw() {
   for (const t of types) sel.append(new Option(`${t.label || 'Sem nome'}${t.shown ? '' : ' (oculto)'}`, t.id));
   sel.value = filters.typeId;
   sel.addEventListener('change', () => { filters.typeId = sel.value; writeHash(); update(); });
-  ft.append(lt, sel);
+  ft.append(lt, adorned('apps', sel));
 
   const fs = el('div', 'field');
   const ls = el('label', '', 'Buscar por nome');
@@ -104,7 +104,7 @@ function draw() {
   inp.autocomplete = 'off';
   inp.value = query;
   inp.addEventListener('input', () => { query = inp.value; update(); });
-  fs.append(ls, inp);
+  fs.append(ls, adorned('search', inp));
   bar.append(ft, fs);
 
   // <!-- MudChipSet T="string" SelectionMode.SingleSelection: one MudChip per status, with count -->

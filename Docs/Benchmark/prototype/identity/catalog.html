@@ -239,6 +239,31 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .tile .tick { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; background: var(--mud-palette-primary); color: var(--mud-palette-primary-text); display: none; place-content: center; }
 .tile .tick .ico { width: 18px; height: 18px; color: inherit; }
 .tile[aria-pressed="true"] .tick { display: grid; }
+/* Choice cards as a list (title + supporting line); up to four, more become the multi-select list */
+.tiles.tiles--list { grid-template-columns: 1fr; gap: 8px; }
+.tiles--list .tile { gap: 2px; min-height: 56px; padding: 8px 52px 8px 16px; justify-content: center; line-height: 1.25; }
+.tiles--list .tile[aria-pressed="true"] { padding: 7px 51px 7px 15px; }
+.tiles--list .tile .tick { top: calc(50% - 14px); }
+/* Leading icon inside a text field (MudTextField Adornment.Start) */
+.adorn { position: relative; display: flex; flex: 1 1 auto; min-width: 0; }
+.adorn > .ico { position: absolute; left: 14px; top: 16px; width: 24px; height: 24px; color: var(--mud-palette-text-secondary); pointer-events: none; }
+.adorn > .input { padding-left: 52px; }
+/* Multi-select list (MudSelect MultiSelection) */
+.msel { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.msel-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; cursor: pointer; min-height: 56px; }
+.msel-btn .ico { width: 24px; height: 24px; flex: none; transition: transform .15s; }
+.msel.is-open .msel-btn .ico { transform: rotate(180deg); }
+.msel-panel { display: flex; flex-direction: column; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-card); background: var(--mud-palette-surface); padding: 4px; box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+.msel-panel[hidden], .msel-picks[hidden] { display: none; }
+.msel-row { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; border-radius: 8px; cursor: pointer; }
+.msel-row:hover { background: var(--pro-tonal); }
+.cchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cchip--pick { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 4px 0 12px; border-radius: 12px; background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); }
+.cchip-x { display: grid; place-content: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.cchip-x .ico { width: 18px; height: 18px; }
+.ico-table { width: 100%; border-collapse: collapse; }
+.ico-table td { padding: 6px 8px; border-top: 1px solid var(--mud-palette-lines-default); }
+.ico-table .ico { width: 24px; height: 24px; color: var(--mud-palette-text-secondary); }
 
 .note { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--r-input); background: var(--mud-palette-background-gray); font-size: 1rem; width: 100%; }
 .note .ico { margin-top: 1px; }
@@ -668,7 +693,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
   <symbol id="i-tool" viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></symbol>
   <symbol id="i-school" viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></symbol>
-  <symbol id="i-text" viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z"/></symbol><symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></symbol><symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></symbol>
@@ -945,12 +970,36 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Campo de texto</h3><p>Rótulo sempre visível acima do campo. Erro diz o que falta e como corrigir.</p><code>MudTextField Variant.Outlined, ShrinkLabel, Mask, HelperText, Error, ErrorText</code></div>
+      <div class="comp-info"><h3 class="t-h3">Campo de texto</h3><p>Rótulo sempre visível acima do campo. Todo campo traz à esquerda um ícone que diz o que se escreve (veja “Ícones dos campos”). Erro diz o que falta e como corrigir.</p><code>MudTextField Variant.Outlined, ShrinkLabel, Mask, HelperText, Error, ErrorText, Adornment.Start, AdornmentIcon</code></div>
       <div class="comp-demo col">
-        <div class="field"><label for="c-nome">Nome completo</label><input class="input" id="c-nome" value="Maria Aparecida Souza"></div>
-        <div class="field"><label for="c-tel">Telefone com DDD</label><input class="input" id="c-tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="c-tel-e"><span class="err" id="c-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
-        <div class="field"><label for="c-cad">Número do CadÚnico <span class="opt-tag">(se tiver)</span></label><input class="input" id="c-cad" placeholder="000.00000.00-0" aria-describedby="c-cad-h"><span class="help" id="c-cad-h">Está no cartão do Bolsa Família ou no comprovante do CRAS.</span></div>
-        <div class="field"><label for="c-dis">Projeto</label><input class="input" id="c-dis" value="Balé infantil" disabled></div>
+        <div class="field"><label for="c-nome">Nome completo</label><div class="adorn"><svg class="ico"><use href="#i-person"/></svg><input class="input" id="c-nome" value="Maria Aparecida Souza"></div></div>
+        <div class="field"><label for="c-tel">Telefone com DDD</label><div class="adorn"><svg class="ico"><use href="#i-phone"/></svg><input class="input" id="c-tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="c-tel-e"></div><span class="err" id="c-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
+        <div class="field"><label for="c-cad">Número do CadÚnico <span class="opt-tag">(se tiver)</span></label><div class="adorn"><svg class="ico"><use href="#i-doc"/></svg><input class="input" id="c-cad" placeholder="000.00000.00-0" aria-describedby="c-cad-h"></div><span class="help" id="c-cad-h">Está no cartão do Bolsa Família ou no comprovante do CRAS.</span></div>
+        <div class="field"><label for="c-dis">Projeto</label><div class="adorn"><svg class="ico"><use href="#i-apps"/></svg><input class="input" id="c-dis" value="Balé infantil" disabled></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Ícones dos campos</h3><p>Regra: todo campo de texto, busca, lista de opções e área de texto tem um ícone à esquerda, escolhido pelo que a pessoa escreve. O ícone é só enfeite (aria-hidden): o rótulo continua sendo o nome do campo. Em área de texto o ícone fica no alto. A única exceção são as linhas de opção do construtor de perguntas, que já começam com a marca da opção (círculo ou caixa).</p><code>MudTextField Adornment.Start AdornmentIcon (Icons.Material.Filled.*)</code></div>
+      <div class="comp-demo col">
+        <table class="ico-table">
+          <tbody>
+            <tr><td><svg class="ico"><use href="#i-person"/></svg></td><td>Nome de pessoa, administrador</td></tr>
+            <tr><td><svg class="ico"><use href="#i-phone"/></svg></td><td>Telefone</td></tr>
+            <tr><td><svg class="ico"><use href="#i-mail"/></svg></td><td>E-mail</td></tr>
+            <tr><td><svg class="ico"><use href="#i-text"/></svg></td><td>Texto curto: título, nome de coisa, resposta curta</td></tr>
+            <tr><td><svg class="ico"><use href="#i-chat"/></svg></td><td>Texto longo: descrição, mensagem, observação</td></tr>
+            <tr><td><svg class="ico"><use href="#i-cal"/></svg></td><td>Data</td></tr>
+            <tr><td><svg class="ico"><use href="#i-place"/></svg></td><td>Endereço, CEP, local</td></tr>
+            <tr><td><svg class="ico"><use href="#i-doc"/></svg></td><td>Documento, número de cadastro, tamanho de arquivo</td></tr>
+            <tr><td><svg class="ico"><use href="#i-money"/></svg></td><td>Pix e dados bancários</td></tr>
+            <tr><td><svg class="ico"><use href="#i-image"/></svg></td><td>Descrição de foto</td></tr>
+            <tr><td><svg class="ico"><use href="#i-link"/></svg></td><td>Endereço da internet</td></tr>
+            <tr><td><svg class="ico"><use href="#i-search"/></svg></td><td>Busca</td></tr>
+            <tr><td><svg class="ico"><use href="#i-lock"/></svg></td><td>Senha</td></tr>
+            <tr><td><svg class="ico"><use href="#i-apps"/></svg></td><td>Lista de opções (tipo, categoria, projeto)</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -974,12 +1023,31 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Cartões de escolha</h3><p>Para a primeira decisão de um fluxo, como o tipo de ajuda em Colaborar.</p><code>MudToggleGroup com MudToggleItem de conteúdo próprio (ou MudRadioGroup)</code></div>
+      <div class="comp-info"><h3 class="t-h3">Cartões de escolha</h3><p>Para escolher um ou mais itens quando são no máximo quatro, como o tipo de ajuda em Colaborar. Cada toque marca ou desmarca. Com cinco ou mais opções, use a lista de múltipla escolha.</p><code>MudToggleGroup SelectionMode.MultiSelection com MudToggleItem de conteúdo próprio</code></div>
       <div class="comp-demo col">
-        <div class="tiles" data-tiles>
-          <button class="tile" type="button" aria-pressed="false"><svg class="ico"><use href="#i-money"/></svg>Doação em dinheiro<small>Pix ou depósito</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
-          <button class="tile" type="button" aria-pressed="true"><svg class="ico"><use href="#i-basket"/></svg>Cesta básica<small>Entrega na sede</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
+        <div class="tiles tiles--list" data-tiles>
+          <button class="tile" type="button" aria-pressed="false"><strong>Doação em dinheiro</strong><small>Pix ou depósito, qualquer valor.</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
+          <button class="tile" type="button" aria-pressed="true"><strong>Cesta básica</strong><small>Alimentos para as famílias atendidas.</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
+          <button class="tile" type="button" aria-pressed="true"><strong>Formação</strong><small>Ensinar o que você sabe.</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
         </div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info"><h3 class="t-h3">Lista de múltipla escolha</h3><p>Cinco ou mais opções que se podem somar. O botão mostra quantas foram escolhidas, a lista abre com caixas de marcação (Esc fecha) e as escolhas aparecem como chips que se removem com o X.</p><code>MudSelect T="string" MultiSelection, SelectAll=false + MudChip (CloseIcon)</code></div>
+      <div class="comp-demo col">
+        <div class="msel" data-msel>
+          <button type="button" class="input msel-btn" aria-haspopup="true" aria-expanded="false"><span class="msel-text">2 tipos escolhidos</span><svg class="ico"><use href="#i-down"/></svg></button>
+          <div class="msel-panel" role="group" aria-label="Tipos de ajuda" hidden>
+            <label class="check msel-row"><input type="checkbox" checked><span>Doação em dinheiro</span></label>
+            <label class="check msel-row"><input type="checkbox" checked><span>Cesta básica</span></label>
+            <label class="check msel-row"><input type="checkbox"><span>Alimentos ou lanche</span></label>
+            <label class="check msel-row"><input type="checkbox"><span>Mão de obra ou serviço</span></label>
+            <label class="check msel-row"><input type="checkbox"><span>Formação</span></label>
+          </div>
+          <div class="cchips msel-picks"><span class="cchip--pick">Doação em dinheiro<button type="button" class="cchip-x" aria-label="Remover Doação em dinheiro"><svg class="ico"><use href="#i-close"/></svg></button></span><span class="cchip--pick">Cesta básica<button type="button" class="cchip-x" aria-label="Remover Cesta básica"><svg class="ico"><use href="#i-close"/></svg></button></span></div>
+        </div>
+        <div class="field"><label for="c-outro">Outro / observações <span class="opt-tag">(opcional)</span></label><div class="adorn"><svg class="ico"><use href="#i-text"/></svg><input class="input" id="c-outro" placeholder="Ex.: 10 cestas por mês"></div><span class="help">Fica sempre logo abaixo das opções. Sem nenhuma opção marcada, precisa ter texto.</span></div>
       </div>
     </div>
 
@@ -1687,6 +1755,8 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Opções lado a lado</td><td data-k="MD3 recomenda">Grupo de botões conectados, no lugar do botão segmentado.</td><td data-k="Aqui">MudToggleGroup.</td><td data-k="Motivo">O grupo conectado não existe no MudBlazor.</td></tr>
         <tr><td>Forma</td><td data-k="MD3 recomenda">Cartão com raio 12, janela 28, chip 8, aviso rápido 4.</td><td data-k="Aqui">Campo e aviso 12, cartão 20, janela 32, botão, chip e filtro em pílula.</td><td data-k="Motivo">Forma da marca aprovada no catálogo.</td></tr>
         <tr><td>Campos</td><td data-k="MD3 recomenda">Rótulo flutuando dentro do campo.</td><td data-k="Aqui">Rótulo sempre acima do campo.</td><td data-k="Motivo">O rótulo não some nem encolhe enquanto a pessoa digita.</td></tr>
+        <tr><td>Ícone nos campos</td><td data-k="MD3 recomenda">Ícone inicial opcional, só quando ajuda.</td><td data-k="Aqui">Todo campo de texto, busca, lista e área de texto tem ícone à esquerda.</td><td data-k="Motivo">Quem lê pouco reconhece o campo pelo desenho; o padrão fica igual no site e no painel.</td></tr>
+        <tr><td>Várias escolhas</td><td data-k="MD3 recomenda">Chips de filtro ou menu com seleção.</td><td data-k="Aqui">Até quatro opções: cartões que se somam. Cinco ou mais: lista de múltipla escolha com chips.</td><td data-k="Motivo">Poucas opções cabem na tela; muitas viram uma lista curta para não alongar o formulário.</td></tr>
         <tr><td>Filtros</td><td data-k="MD3 recomenda">Chip de 32 px de altura.</td><td data-k="Aqui">48 px de altura, em pílula.</td><td data-k="Motivo">Alvo de toque maior.</td></tr>
         <tr><td>Ponteiro sobre linhas e menus</td><td data-k="MD3 recomenda">Camada de cor a 8%.</td><td data-k="Aqui">Preenchimento tonal (nos botões vale a camada: 8% no ponteiro, 10% no foco e no toque).</td><td data-k="Motivo">Mais fácil de enxergar com baixa visão.</td></tr>
         <tr><td>Barra de ações flutuante</td><td data-k="MD3 recomenda">Barra de ferramentas do “Expressive”.</td><td data-k="Aqui">Peça própria, aprovada neste catálogo.</td><td data-k="Motivo">Salvar fica ao alcance do polegar.</td></tr>
@@ -1754,13 +1824,22 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       });
     });
 
-    // Choice tiles: single selection inside each group.
+    // Choice tiles: each tap toggles its own card (several may be on).
     document.querySelectorAll('[data-tiles]').forEach(function (group) {
       group.addEventListener('click', function (ev) {
         var tile = ev.target.closest('.tile');
         if (!tile) { return; }
-        group.querySelectorAll('.tile').forEach(function (t) { t.setAttribute('aria-pressed', t === tile ? 'true' : 'false'); });
+        tile.setAttribute('aria-pressed', tile.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
       });
+    });
+
+    // Multi-select list: the button opens the checkbox panel, Esc closes it.
+    document.querySelectorAll('[data-msel]').forEach(function (box) {
+      var btn = box.querySelector('.msel-btn');
+      var panel = box.querySelector('.msel-panel');
+      function setOpen(open) { panel.hidden = !open; btn.setAttribute('aria-expanded', String(open)); box.classList.toggle('is-open', open); }
+      btn.addEventListener('click', function () { setOpen(panel.hidden); });
+      box.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); } });
     });
 
     // Segmented radios in the component demo.

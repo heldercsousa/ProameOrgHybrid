@@ -5,7 +5,7 @@ import { addRoute } from '../router.js';
 import { getEditais, saveEditais, getCategories, renameCategory, deleteCategory, getSettings, onChange, today } from '../store.js';
 import { categoryNameError, cleanCategoryName } from '../categories.js';
 import { formatBytes, formatFullDate } from '../format.js';
-import { icon, openDialog, confirmDialog, toast } from '../ui.js';
+import { icon, openDialog, confirmDialog, toast, adorned } from '../ui.js';
 
 /** SHA-256 of a file as lowercase hex (the API records it; stored file stays byte-identical). */
 export async function sha256Hex(file) {
@@ -55,7 +55,7 @@ function setErr(node, field, msg) {
 }
 
 /** Labelled control with its (hidden) error line. */
-function textField(id, label, control) {
+function textField(id, label, control, ico = '') {
   const box = el('div', 'field');
   const lbl = el('label', '', label);
   lbl.htmlFor = id;
@@ -64,7 +64,7 @@ function textField(id, label, control) {
   err.id = `${id}-err`;
   err.hidden = true;
   control.setAttribute('aria-describedby', err.id);
-  box.append(lbl, control, err);
+  box.append(lbl, adorned(ico, control), err);
   return { box, err };
 }
 
@@ -288,7 +288,7 @@ function editDialog(existing) {
 
   // <!-- MudTextField Label="Título do documento" Required -->
   const input = textInput(existing ? existing.title : '');
-  const { box: fTitle, err: titleErr } = textField(`ed-title-${n}`, 'Título do documento', input);
+  const { box: fTitle, err: titleErr } = textField(`ed-title-${n}`, 'Título do documento', input, 'doc');
 
   // <!-- MudSelect Label="Categoria" Required; "Nova categoria" reveals a MudTextField -->
   const select = el('select', 'input');

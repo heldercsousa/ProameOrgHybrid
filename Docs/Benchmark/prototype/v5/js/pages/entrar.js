@@ -5,7 +5,7 @@
 import { addRoute, go } from '../router.js';
 import { getAdmins, signIn } from '../store.js';
 import { findAdminByEmail, safeReturn } from '../admin-rules.js';
-import { icon } from '../ui.js';
+import { icon, adorned } from '../ui.js';
 
 let draft = { email: '', password: '' };
 
@@ -37,7 +37,7 @@ function field(id, key, label, type, autocomplete, error) {
   input.autocomplete = autocomplete;
   input.value = draft[key];
   input.addEventListener('input', () => { draft[key] = input.value; });
-  f.append(lb, input);
+  f.append(lb, adorned(type === 'text' ? 'person' : '', input));
   if (error) {
     input.setAttribute('aria-invalid', 'true');
     input.setAttribute('aria-describedby', `${id}-err`);

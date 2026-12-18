@@ -3,7 +3,7 @@
 import { addRoute, setLeaveGuard, replace } from '../router.js';
 import { getMoments, getProjects, saveMoment } from '../store.js';
 import { validateMoment, MAX_MOMENT_PHOTOS } from '../moments.js';
-import { icon, openDialog, confirmDialog, toast } from '../ui.js';
+import { icon, openDialog, confirmDialog, toast, adorned } from '../ui.js';
 
 function el(tag, cls, text) {
   const n = document.createElement(tag);
@@ -91,7 +91,7 @@ function render(main, params) {
     const apply = () => { draft[key] = control.value; clearError(control, key); };
     control.addEventListener('input', apply);
     control.addEventListener('change', apply);
-    f.append(lb, control);
+    f.append(lb, adorned(control.type === 'url' ? 'link' : '', control));
     if (help) f.append(el('p', 'help', help));
     markError(control, f, key);
     return f;
@@ -147,7 +147,7 @@ function render(main, params) {
     alt.value = ph.alt || '';
     lb.htmlFor = alt.id;
     alt.addEventListener('input', () => { ph.alt = alt.value; img.alt = alt.value; clearError(alt, `photo-${i}`); });
-    f.append(lb, alt);
+    f.append(lb, adorned('image', alt));
     markError(alt, f, `photo-${i}`);
     const acts = el('div', 'photo-acts');
     const remove = el('button', 'btn btn--icon');
