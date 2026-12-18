@@ -28,7 +28,7 @@ function renderHome(main) {
   const page = getColaborarPage();
   const types = page.fields.type.show ? shownTypes(page.types) : [];
 
-  const wrap = el('div', 'sf colab');
+  const wrap = el('div', 'sf colab colab--pick');
   const h1 = el('h1', 't-h1', 'Como posso colaborar');
   h1.tabIndex = -1;
   wrap.append(h1, el('p', 'colab-intro', page.intro));
