@@ -1,5 +1,7 @@
 # Claude Code guidelines and enforcement — task group (Helder, 2026-12-18)
 
+Order (Helder, 2026-12-18): this group is the first predecessor and the catalog usage gate is the second. Only then may prototype work resume (`v5-ui-patterns-issues.md` and any other prototype task).
+
 Why: visual and pattern mistakes recur and Helder has to point out each one. Advice in CLAUDE.md is not enough; usage of the right tools must be enforced.
 
 Rules to enforce (all child tasks nest under this group)
@@ -13,4 +15,6 @@ Rules to enforce (all child tasks nest under this group)
 
 Mechanism ideas to evaluate (not decided): a UserPromptSubmit/PreToolUse hook that blocks edits to prototype/catalog files until the required consultations are logged; model pinned in agent frontmatter and settings; default permission mode `plan` at session start.
 
-Open item linked: `v5-ui-patterns-issues.md` runs under these rules.
+Catalog usage gate (second predecessor): the catalog is the pattern source of truth. Every prototype change first finds its pattern in the catalog; a missing pattern is decided and written into the catalog before use; checks assert the catalog patterns.
+
+Blocked until both predecessors are done: `v5-ui-patterns-issues.md`, and the open prototype v5 work.
