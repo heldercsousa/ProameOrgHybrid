@@ -581,16 +581,18 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
 .colab .tiles--list .tile { gap: 2px; min-height: 56px; padding: 8px 52px 8px 16px; justify-content: center; line-height: 1.25; }
 .colab .tiles--list .tile[aria-pressed="true"] { padding: 7px 51px 7px 15px; }
 .colab .pix-note p { margin: 0; }
-/* Chooser: centred like the other public pages, two columns on wide screens, chevron shows each card opens a form. */
-.colab a.tile { position: relative; }
-.colab a.tile::after { content: "\203A" / ""; position: absolute; right: 18px; top: 50%; transform: translateY(-52%); font-size: 1.75rem; line-height: 1; color: var(--mud-palette-primary); }
-@media (min-width: 840px) {
-  .sf.colab--pick { max-width: 960px; margin-inline: auto; gap: 20px; }
-  .colab--pick .tiles.tiles--list { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .colab--pick .tiles--list .tile { min-height: 76px; }
-  .colab--pick .tiles--list .tile > span { font-size: 1.0625rem; }
-  .colab--pick .tiles--list .tile small { font-size: .9375rem; }
-}
+/* One-page offer form: centred like the other public pages; the help type is a wrapping group of choice chips (M3). */
+.sf.colab { max-width: 720px; margin-inline: auto; }
+.cchips { display: flex; flex-wrap: wrap; gap: 8px; }
+.cchip { position: relative; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid var(--mud-palette-lines-inputs, var(--mud-palette-lines-default)); border-radius: 12px; background: var(--mud-palette-surface); color: var(--mud-palette-text-primary); font-weight: 500; cursor: pointer; }
+.cchip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.cchip .tick { display: none; width: 18px; height: 18px; }
+.cchip .tick svg { width: 18px; height: 18px; }
+.cchip:has(input:checked) { background: var(--mud-palette-tertiary); color: var(--mud-palette-tertiary-text); border-color: transparent; padding-left: 12px; }
+.cchip:has(input:checked) .tick { display: inline-flex; }
+.cchip:has(input:focus-visible) { outline: 3px solid var(--mud-palette-primary); outline-offset: 2px; }
+.colab-desc { margin: 4px 0 0; }
+.colab .pix-note p { margin: 0; }
 .colab .tiles--list .tile .tick { top: calc(50% - 14px); }
 /* Contact page (MudList) and "Mostrar" / "Obrigatório" rows (MudSwitch) */
 .contact-data { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
@@ -653,21 +655,19 @@ a.contact-row:focus-visible { outline: 3px solid var(--mud-palette-primary); out
 .pg--home .p-hero .hero-h { font-size: 2.25rem; line-height: 1.05; letter-spacing: -.03em; }
 .pg--home .p-hero p:not(.hero-h) { max-width: 60ch; }
 /* O que realizamos: photo + text rows */
-.svc.svc--media { grid-template-columns: 1fr; gap: 32px; margin-top: 8px; }
+/* O que realizamos: outlined cards (MudCard + MudCardMedia + MudCardContent) in a grid, photo on top */
+.svc.svc--media { grid-template-columns: 1fr; gap: 16px; margin-top: 8px; }
 .pg:has(.svc--media) { max-width: 960px; gap: 20px; }
 .pg:has(.svc--media) > p, .pg:has(.svc--media) > .t-h2 { max-width: 760px; }
 .pg:has(.svc--media) > .btn { align-self: flex-start; margin-top: 12px; }
-.svc--media li { display: flex; flex-direction: column; gap: 12px; padding: 0; border: 0; background: none; }
-.svc-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-card); }
+.svc--media li { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.svc-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .svc-body { min-width: 0; }
-.svc--media .svc-body .t-h3 { margin-bottom: 8px; font-size: 1.375rem; }
-.svc--media .svc-body p { font-size: 1.0625rem; line-height: 1.6; }
-@media (min-width: 720px) {
-  .svc--media li { flex-direction: row; align-items: center; gap: 40px; }
-  .svc--media li:nth-child(even) { flex-direction: row-reverse; }
-  .svc--media .svc-img { flex: 0 0 50%; width: 50%; }
-  .svc--media .svc-body { flex: 1; }
-}
+.svc--media .svc-body { padding: 16px 20px 20px; }
+.svc--media .svc-body .t-h3 { margin-bottom: 8px; }
+.svc--media .svc-body p { line-height: 1.6; }
+@media (min-width: 640px) { .svc.svc--media { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 900px) { .svc.svc--media { grid-template-columns: repeat(3, 1fr); } }
 /* Fale conosco (end of Quem somos): data as a plain list, form on a panel */
 .pg:has(.pg-contato) { max-width: 960px; }
 .pg:has(.pg-contato) > p, .pg:has(.pg-contato) > .t-h2 { max-width: 760px; }
