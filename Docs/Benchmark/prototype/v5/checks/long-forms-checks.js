@@ -39,95 +39,97 @@ async (page) => {
       const eq = (label, got, want) => { const g = JSON.stringify(got); const w = JSON.stringify(want); if (g !== w) f.push(`${label}: got ${g}, want ${w}`); };
       try {
         const s = await import('/v5/js/store.js');
-        const links = () => $$('main a[href^="#/colaborar/oferta/"]');
-        const pressed = () => $$('main .tile[aria-pressed="true"]').map((t) => t.dataset.tid);
+        const chips = () => $$('main .cchip input');
+        const pressed = () => chips().filter((c) => c.checked).map((c) => c.dataset.tid);
+        const inl = () => $$('main .p-inline a, main .p-inline button');
+        const inlBtn = (t) => inl().find((x) => txt(x) === t);
         const title = 'Sair sem enviar?';
         const asked = () => txt(dialog()).includes(title);
 
-        // primary page
+        // one page: chips + fields + inline toolbar, bottom navigation stays
         await go('#/colaborar');
         eq('h1', txt($('main h1')), 'Como posso colaborar');
         eq('intro', txt($('main .colab-intro')), 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
-        eq('links', links().map((a) => a.getAttribute('href').split('/').pop()), ['dinheiro', 'cesta', 'alimentos', 'servico', 'voluntariado', 'formacao', 'outro']);
-        const t0 = s.getColaborarPage().types[1];
-        eq('link text', [txt(links()[1]).includes(t0.label), txt(links()[1]).includes(t0.description)], [true, true]);
-        eq('pix on primary', [shown($('main .pix-note')), txt($('main .pix-text')).startsWith('Chave Pix')], [true, true]);
-        eq('no form', [$$('main input, main textarea').length, !!bar()], [0, false]);
+        eq('chips', chips().map((c) => c.dataset.tid), ['dinheiro', 'cesta', 'alimentos', 'servico', 'voluntariado', 'formacao', 'outro']);
+        eq('radio group', [...new Set(chips().map((c) => c.type + c.name))], ['radioc-type']);
+        eq('none chosen', pressed(), []);
+        eq('pix hidden until money', [shown($('main .pix-note')), shown($('main .colab-desc'))], [false, false]);
+        eq('form here', [$$('main input[type=text], main input[type=tel], main input[type=email], main textarea').length > 0, !!bar()], [true, false]);
+        eq('inline toolbar', inl().map(txt), ['Cancelar', 'Enviar oferta']);
         eq('nav bar', shown($('.app-bnav')), true);
+        const t0 = s.getColaborarPage().types[1];
+        await click(chips()[1]);
+        eq('description line', txt($('main .colab-desc')), t0.description);
+        await click(chips()[0]);
+        eq('pix on money', [shown($('main .pix-note')), txt($('main .pix-text')).startsWith('Chave Pix')], [true, true]);
 
-        // offer page
-        await click(links()[1]);
-        eq('offer hash', location.hash, '#/colaborar/oferta/cesta');
-        eq('offer h1', txt($('main h1')), 'Como posso colaborar');
-        eq('back link', $('main a.back-link')?.getAttribute('href'), '#/colaborar');
+        // old address pre-selects a chip
+        await go('#/colaborar/oferta/cesta');
         eq('preselected', pressed(), ['cesta']);
-        eq('toolbar', barTexts(), ['Cancelar', 'Enviar oferta']);
-        eq('no nav bar', shown($('.app-bnav')), false);
+        eq('no back link', !!$('main a.back-link'), false);
 
         // nothing typed: leave without a question
-        await click(barBtn('Cancelar'));
-        eq('cancel untouched', [!!dialog(), location.hash], [false, '#/colaborar']);
+        await go('#/colaborar');
+        await click(inlBtn('Cancelar'));
+        eq('cancel untouched', [!!dialog(), location.hash], [false, '#/inicio']);
 
         // changed selection asks; "Cancelar" in the dialog stays
         await go('#/colaborar/oferta/cesta');
-        await click($('main .tile[data-tid="servico"]'));
-        await click(barBtn('Cancelar'));
+        await click($('main .cchip input[data-tid="servico"]'));
+        await click(inlBtn('Cancelar'));
         eq('selection asks', asked(), true);
         await click(dlgBtn('Cancelar'));
         eq('stays', [location.hash, pressed()], ['#/colaborar/oferta/cesta', ['servico']]);
         // back to the initial value: nothing typed
-        await click($('main .tile[data-tid="cesta"]'));
-        await click($('main a.back-link'));
-        eq('reverted no question', [!!dialog(), location.hash], [false, '#/colaborar']);
+        await click($('main .cchip input[data-tid="cesta"]'));
+        await click(inlBtn('Cancelar'));
+        eq('reverted no question', [!!dialog(), location.hash], [false, '#/inicio']);
 
-        // typed text asks on the back link and on any other navigation
+        // typed text asks on Cancelar and on any other navigation
         await go('#/colaborar/oferta/cesta');
         setVal('#c-name', 'Ana');
-        await click($('main a.back-link'));
-        eq('text asks', asked(), true);
-        await click(dlgBtn('Cancelar'));
-        eq('text kept', $('#c-name')?.value, 'Ana');
         location.hash = '#/transparencia'; await wait(350);
         eq('other navigation asks', asked(), true);
         await click(dlgBtn('Cancelar'));
         eq('still on offer', [location.hash, $('#c-name')?.value], ['#/colaborar/oferta/cesta', 'Ana']);
-        await click(barBtn('Cancelar'));
+        await click(inlBtn('Cancelar'));
+        eq('text asks', asked(), true);
         const leave = [...(dialog()?.querySelectorAll('button') ?? [])].find((b) => txt(b) !== 'Cancelar' && txt(b) !== '');
         await click(leave);
-        eq('confirmed leaves', [!!dialog(), location.hash], [false, '#/colaborar']);
+        eq('confirmed leaves', [!!dialog(), location.hash], [false, '#/inicio']);
 
         // checkbox alone counts
         await go('#/colaborar/oferta/cesta');
         await click($('#c-consent'));
-        await click(barBtn('Cancelar'));
+        await click(inlBtn('Cancelar'));
         eq('checkbox asks', asked(), true);
         await click(dlgBtn('Cancelar'));
 
         // errors keep the guard
         await go('#/colaborar/oferta/x');
         eq('unknown id', pressed(), []);
-        await click(barBtn('Enviar oferta'));
+        await click(inlBtn('Enviar oferta'));
         eq('errors shown', $$('main .err').length > 0, true);
-        eq('untouched after errors', (await click(barBtn('Cancelar')), [!!dialog(), location.hash]), [false, '#/colaborar']);
+        eq('untouched after errors', (await click(inlBtn('Cancelar')), [!!dialog(), location.hash]), [false, '#/inicio']);
 
         // send: thank-you view, no toolbar, nav bar, no question
         await go('#/colaborar/oferta/cesta');
         setVal('#c-name', 'Maria Teste');
         setVal('#c-phone', '61999990000');
         $('#c-consent').click();
-        await click(barBtn('Enviar oferta'));
+        await click(inlBtn('Enviar oferta'));
         eq('thanks', txt($('main h1')), 'Obrigado, Maria!');
         eq('thanks route', location.hash, '#/colaborar/oferta/cesta');
         eq('thanks bars', [!!bar(), shown($('.app-bnav'))], [false, true]);
         await click($$('main button').find((b) => txt(b) === 'Fazer outra oferta'));
-        eq('again toolbar', [barTexts(), pressed(), $('#c-name')?.value], [['Cancelar', 'Enviar oferta'], ['cesta'], '']);
-        await click(barBtn('Cancelar'));
-        eq('again untouched', [!!dialog(), location.hash], [false, '#/colaborar']);
+        eq('again toolbar', [inl().map(txt), pressed(), $('#c-name')?.value], [['Cancelar', 'Enviar oferta'], ['cesta'], '']);
+        await click(inlBtn('Cancelar'));
+        eq('again untouched', [!!dialog(), location.hash], [false, '#/inicio']);
         await go('#/colaborar/oferta/cesta');
         setVal('#c-name', 'Maria Teste');
         setVal('#c-phone', '61999990000');
         $('#c-consent').click();
-        await click(barBtn('Enviar oferta'));
+        await click(inlBtn('Enviar oferta'));
         location.hash = '#/colaborar'; await wait(350);
         eq('leaving thanks asks nothing', [!!dialog(), location.hash], [false, '#/colaborar']);
 
@@ -135,10 +137,11 @@ async (page) => {
         const pg = s.getColaborarPage();
         s.saveColaborarPage({ ...pg, pix: '  ' });
         await go('#/colaborar');
+        await click(chips()[0]);
         eq('blank pix', shown($('main .pix-note')), false);
         s.saveColaborarPage({ ...pg, types: pg.types.map((t) => (t.id === 'dinheiro' ? { ...t, shown: false } : t)) });
         await go('#/colaborar');
-        eq('hidden money type', [links().length, shown($('main .pix-note'))], [6, false]);
+        eq('hidden money type', [chips().length, shown($('main .pix-note'))], [6, false]);
         s.resetToSeed();
       } catch (e) { f.push(`exception: ${e.message}`); }
       return f;
@@ -212,7 +215,7 @@ async (page) => {
     // limit = widest window where that bar floats
     const cases = [
       ['#/colaborar', null],
-      ['#/colaborar/oferta/cesta', 'main .p-sticky'], ['#/contato', ''],
+      ['#/colaborar/oferta/cesta', ''], ['#/contato', ''],
       ['#/projetos/bale', 'main .p-sticky'], ['#/projetos/bale/inscricao', 'main .p-sticky'],
       ['#/admin/contato/pagina', '.ed-bar'], ['#/admin/momentos/mostra-de-danca', '.ed-bar'],
       ['#/admin/ofertas/pagina', ''], ['#/admin/paginas/inicio', ''], // '' = admin overview: no toolbar

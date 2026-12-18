@@ -1,6 +1,6 @@
-// Public Colaborar pages: Colaborar.razor (route /colaborar, the help types as links) and
-// ColaborarOferta.razor (route /colaborar/oferta/{tipo}, the offer form with its own toolbar).
-// One help type (compact list; "Outro" asks how), Pix text for money, the fields the admin chose, consent.
+// Public Colaborar page: Colaborar.razor, one page (routes /colaborar and /colaborar/oferta/{tipo}, the latter
+// pre-selects a type). The offer form has its own toolbar.
+// One help type (choice chips; "Outro" asks how), Pix text for money, the fields the admin chose, consent.
 // Rules live in offers.js; the page only renders and binds. Contact data is never shown back on screen.
 import { addRoute, setLeaveGuard } from '../router.js';
 import { getColaborarPage, addOffer } from '../store.js';
@@ -24,36 +24,9 @@ function el(tag, cls, text) {
 
 const blank = () => ({ typeId: '', other: '', name: '', phone: '', email: '', note: '', consent: false });
 
+// One page: the help type is a choice-chip group above the fields, not a separate step.
 function renderHome(main) {
-  const page = getColaborarPage();
-  const types = page.fields.type.show ? shownTypes(page.types) : [];
-
-  const wrap = el('div', 'sf colab colab--pick');
-  const h1 = el('h1', 't-h1', 'Como posso colaborar');
-  h1.tabIndex = -1;
-  wrap.append(h1, el('p', 'colab-intro', page.intro));
-
-  // <!-- MudList: MudListItem Href, one per shown help type (label + description) -->
-  const links = el('div', 'tiles tiles--list');
-  for (const t of types) {
-    const a = el('a', 'tile');
-    a.href = `#/colaborar/oferta/${encodeURIComponent(t.id)}`;
-    a.append(el('span', '', t.label));
-    if (t.description) a.append(el('small', '', t.description));
-    links.append(a);
-  }
-  if (types.length) {
-    wrap.append(el('h2', 't-h3', 'Escolha o tipo de ajuda'), links);
-  } else {
-    // The admin turned the type question off: one button still reaches the form.
-    const open = el('a', 'btn btn--filled', 'Fazer uma oferta');
-    open.href = '#/colaborar/oferta/livre';
-    const bar = el('div', 'p-inline');
-    bar.append(open);
-    wrap.append(bar);
-  }
-  if (types.some((t) => showPix(page, t.id))) wrap.append(pixNote(page));
-  main.replaceChildren(wrap);
+  renderOffer(main, { tipo: '' });
 }
 
 function pixNote(page) {
@@ -122,13 +95,9 @@ function drawForm(errors = {}) {
   const types = shownTypes(page.types);
 
   const wrap = el('div', 'sf colab');
-  const back = el('a', 'back-link');
-  back.href = '#/colaborar';
-  back.innerHTML = icon('back');
-  back.append('Tipos de ajuda');
   const h1 = el('h1', 't-h1', 'Como posso colaborar');
   h1.tabIndex = -1;
-  wrap.append(back, h1);
+  wrap.append(h1, el('p', 'colab-intro', page.intro));
 
   const list = Object.keys(errors);
   if (list.length) {
@@ -146,34 +115,39 @@ function drawForm(errors = {}) {
   const syncOther = () => { other.hidden = form.typeId !== OTHER_ID; };
   syncOther();
 
-  // <!-- MudToggleGroup T="string" SelectionMode.SingleSelection Vertical (compact list, one choice) -->
+  // <!-- MudChipSet T="string" SelectionMode.SingleSelection (choice chips, wrap) + MudText supporting line -->
   const fs = el('fieldset', 'colab-types');
-  const lg = el('legend', 't-h3', label('type', 'Escolha o tipo de ajuda'));
+  const lg = el('legend', 't-h3', label('type', 'Como você quer ajudar?'));
   fs.append(lg);
-  const tiles = el('div', 'tiles tiles--list');
+  const chips = el('div', 'cchips');
+  const desc = el('p', 'colab-desc muted');
+  desc.setAttribute('aria-live', 'polite');
+  const syncDesc = () => { desc.textContent = types.find((t) => t.id === form.typeId)?.description ?? ''; desc.hidden = !desc.textContent; };
   for (const t of types) {
-    const b = el('button', 'tile');
-    b.type = 'button';
-    b.dataset.tid = t.id;
-    b.setAttribute('aria-pressed', String(form.typeId === t.id));
-    b.append(el('span', '', t.label));
-    if (t.description) b.append(el('small', '', t.description));
-    const tick = el('span', 'tick');
-    tick.innerHTML = icon('check');
-    tick.setAttribute('aria-hidden', 'true');
-    b.append(tick);
-    b.addEventListener('click', () => {
+    const lbl = el('label', 'cchip');
+    const r = el('input');
+    r.type = 'radio';
+    r.name = 'c-type';
+    r.value = t.id;
+    r.dataset.tid = t.id;
+    r.checked = form.typeId === t.id;
+    r.addEventListener('change', () => {
       form.typeId = t.id;
-      for (const x of tiles.children) x.setAttribute('aria-pressed', String(x === b));
+      syncDesc();
       syncPix();
       syncOther();
     });
-    tiles.append(b);
+    const tick = el('span', 'tick');
+    tick.innerHTML = icon('check');
+    tick.setAttribute('aria-hidden', 'true');
+    lbl.append(r, tick, el('span', '', t.label));
+    chips.append(lbl);
   }
-  fs.append(tiles, other);
+  syncDesc();
+  fs.append(chips, desc, other);
   if (errors.typeId) {
     fs.append(errNode('c-type-err', errors.typeId));
-    tiles.firstElementChild?.setAttribute('aria-describedby', 'c-type-err');
+    chips.querySelector('input')?.setAttribute('aria-describedby', 'c-type-err');
   }
 
   const pixBox = pixNote(page);
@@ -219,10 +193,10 @@ function drawForm(errors = {}) {
   }
   consentBox.append(term);
 
-  // <!-- MudPaper + MudToolBar: floating toolbar below 840 px, inline when wider -->
-  const bar = el('div', 'p-sticky');
+  // <!-- MudStack Row: Cancelar + Enviar, inline so the bottom navigation stays (Colaborar is a menu destination) -->
+  const bar = el('div', 'p-inline');
   const cancel = el('a', 'btn btn--text', 'Cancelar');
-  cancel.href = '#/colaborar';
+  cancel.href = '#/inicio';
   const send = el('button', 'btn btn--filled', 'Enviar oferta');
   send.type = 'button';
   send.addEventListener('click', submit);
@@ -233,7 +207,7 @@ function drawForm(errors = {}) {
   main.replaceChildren(wrap);
 
   const first = FIELD_ORDER.find((k) => errors[k]);
-  const target = { typeId: tiles.firstElementChild, name: '#c-name', phone: '#c-phone', email: '#c-email', note: '#c-note', consent: c }[first];
+  const target = { typeId: chips.querySelector('input'), name: '#c-name', phone: '#c-phone', email: '#c-email', note: '#c-note', consent: c }[first];
   if (target) (typeof target === 'string' ? main.querySelector(target) : target)?.focus();
 }
 

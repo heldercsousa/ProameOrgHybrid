@@ -356,18 +356,17 @@ async (page) => {
     const failures = await inPage(async () => {
       const { wait, txt, $, $$, btn, setVal, go, eqFactory } = window.__r;
       const failures = []; const eq = eqFactory(failures);
-      const tiles = () => $$('main .tile');
-      const tile = (id) => $(`main .tile[data-tid="${id}"]`);
+      const tiles = () => $$('main .cchip input');
+      const tile = (id) => $(`main .cchip input[data-tid="${id}"]`);
       const sw = (field, name) => $$(`.main .field-row[data-f="${field}"] [role=switch]`).find((b) => txt(b) === name);
       const shown = (n) => !!n && n.getClientRects().length > 0;
       try {
         const s = await import('/v5/js/store.js');
         await go('#/colaborar/oferta/x');
         eq('choices', tiles().length, 7);
-        eq('single column', new Set(tiles().map((t) => Math.round(t.getBoundingClientRect().left))).size, 1);
-        eq('compact', tiles().every((t) => { const h = t.getBoundingClientRect().height; return h >= 48 && h <= 80; }), true);
+        eq('chips wrap in rows', new Set($$('main .cchip').map((t) => Math.round(t.getBoundingClientRect().top))).size > 1, true);
+        eq('touch height', $$('main .cchip').every((t) => { const h = t.getBoundingClientRect().height; return h >= 44 && h <= 90; }), true);
         eq('outro last', tiles().at(-1)?.dataset.tid, 'outro');
-        eq('name and line', tiles().slice(0, 1).map((t) => t.children.length >= 2), [true]);
         eq('other hidden', shown($('#c-other')), false);
         tile('outro')?.click(); await wait(50);
         eq('other shown', [shown($('#c-other')), txt($('label[for="c-other"]'))], [true, 'Como você quer ajudar? (opcional)']);

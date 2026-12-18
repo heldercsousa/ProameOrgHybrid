@@ -451,8 +451,8 @@ async (page) => {
         const s = await import('/v5/js/store.js');
         const { go: nav } = await import('/v5/js/router.js'); // skips the "Sair sem enviar?" guard
         const go = async (h) => { nav('#/x'); await wait(80); nav(h); await wait(300); };
-        const tiles = () => [...document.querySelectorAll('main .tile')];
-        const tile = (id) => document.querySelector(`main .tile[data-tid="${id}"]`);
+        const tiles = () => [...document.querySelectorAll('main .cchip input')];
+        const tile = (id) => document.querySelector(`main .cchip input[data-tid="${id}"]`);
         const errs = () => [...document.querySelectorAll('main .err')].map(txt);
         const pix = () => document.querySelector('main .pix-note');
         const consent = () => document.querySelector('#c-consent');
@@ -461,7 +461,7 @@ async (page) => {
         eq('intro', txt(document.querySelector('main .colab-intro')), 'Toda ajuda conta. Diga como você pode ajudar e a equipe entra em contato.');
         await go('#/colaborar/oferta/x');
         eq('tiles', tiles().length, 7);
-        eq('none pressed', tiles().every((t) => t.getAttribute('aria-pressed') === 'false'), true);
+        eq('none pressed', tiles().every((t) => !t.checked), true);
         eq('pix hidden', pix()?.hidden, true);
         eq('labels', [...document.querySelectorAll('main .field label')].map(txt), ['Como você quer ajudar? (opcional)', 'Seu nome', 'Telefone', 'E-mail (opcional)', 'Observação (opcional)']);
         eq('tel inputmode', document.querySelector('#c-phone')?.inputMode, 'tel');
@@ -474,10 +474,10 @@ async (page) => {
 
         // tiles: one choice, pix only for dinheiro
         tile('cesta').click(); await wait(50);
-        eq('cesta pressed', tiles().map((t) => t.getAttribute('aria-pressed')), ['false', 'true', 'false', 'false', 'false', 'false', 'false']);
+        eq('cesta pressed', tiles().map((t) => String(t.checked)), ['false', 'true', 'false', 'false', 'false', 'false', 'false']);
         eq('pix still hidden', pix()?.hidden, true);
         tile('dinheiro').click(); await wait(50);
-        eq('one pressed', tiles().filter((t) => t.getAttribute('aria-pressed') === 'true').length, 1);
+        eq('one pressed', tiles().filter((t) => t.checked).length, 1);
         eq('pix shown', pix()?.hidden, false);
         eq('pix text', txt(pix()?.querySelector('.pix-text')).startsWith('Chave Pix'), true);
 
@@ -499,7 +499,7 @@ async (page) => {
         eq('two errs', errs(), ['Escreva um telefone com DDD.', 'Confira o e-mail.', 'Para enviar, aceite o termo.']);
         eq('focus phone', document.activeElement?.id, 'c-phone');
         eq('kept name', document.querySelector('#c-name')?.value, 'Maria Souza');
-        eq('kept tile', tile('cesta')?.getAttribute('aria-pressed'), 'true');
+        eq('kept tile', tile('cesta')?.checked, true);
         eq('phone invalid', document.querySelector('#c-phone')?.getAttribute('aria-invalid'), 'true');
 
         // empty e-mail accepted; success
@@ -522,7 +522,7 @@ async (page) => {
         // outra oferta resets
         btn('Fazer outra oferta')?.click(); await wait(100);
         eq('reset name', document.querySelector('#c-name')?.value, '');
-        eq('reset tiles', tiles().every((t) => t.getAttribute('aria-pressed') === 'false'), true);
+        eq('reset tiles', tiles().every((t) => !t.checked), true);
         eq('reset consent', consent()?.checked, false);
 
         // admin list shows it first, badge 3
