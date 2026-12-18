@@ -759,7 +759,7 @@ async (page) => {
         eq('no before note on q2', document.querySelector('.sf-before'), null);
         await type('#sf-q-bale-nasc', '2010-01-01');
         await cont();
-        eq('age error', txt(document.querySelector('#sf-q-bale-nasc-e')), 'A idade aceita é de 6 a 12 anos.');
+        eq('age error', txt(document.querySelector('#sf-q-bale-nasc-e')), 'Digite uma data de 01/01/2014 a 31/12/2020.');
         await type('#sf-q-bale-nasc', '2018-03-10');
         await cont();
         await type('#sf-q-bale-resp', 'Maria Souza');

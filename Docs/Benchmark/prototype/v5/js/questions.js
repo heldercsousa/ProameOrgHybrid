@@ -73,6 +73,8 @@ export function validateAnswer(q, value, todayIso) {
     case 'birthdate':
     case 'date': {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return 'Digite uma data válida.';
+      // Legacy 'birthdate' answers keep their old rule: a birth date cannot be in the future.
+      if (q.kind === 'birthdate' && value > new Date().toISOString().slice(0, 10)) return 'Digite uma data de nascimento válida.';
       const hasMin = typeof q.minDate === 'string' && q.minDate; const hasMax = typeof q.maxDate === 'string' && q.maxDate;
       const br = (iso) => iso.split('-').reverse().join('/');
       if ((hasMin && value < q.minDate) || (hasMax && value > q.maxDate)) {
