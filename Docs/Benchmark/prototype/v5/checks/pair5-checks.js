@@ -73,6 +73,7 @@ async (page) => {
         eq('lista item title', v([{ id: 'b-5', type: 'lista', items: [{ title: 'a', text: '' }, { title: '', text: 'x' }] }]), ['b-5.items.1.title']);
         eq('lista image needs alt', v([{ id: 'b-5', type: 'lista', items: [{ title: 'a', text: '', src: 'data:x', alt: '' }] }]), ['b-5.items.0.alt']);
         eq('contato no fields', v([{ id: 'b-7', type: 'contato' }]), []);
+        eq('contato only once', v([{ id: 'b-7', type: 'contato' }, { id: 'b-8', type: 'contato' }]), ['b-8.type']);
         eq('projetos no fields', v([{ id: 'b-6', type: 'projetos' }]), []);
 
         // moveBlock
@@ -238,13 +239,17 @@ async (page) => {
           eq(`not stored ${t}`, s.getPage('inicio').blocks.length, 10);
         }
         await go('inicio');
-        for (const t of ['projetos', 'momentos', 'contato']) {
+        for (const t of ['projetos', 'momentos']) {
           $(`.add-block [data-add="${t}"]`).click(); await wait(30);
           eq(`add ${t}`, kinds().at(-1), t);
           eq(`focus ${t}`, document.activeElement?.id, `act-${lastId()}-rm`);
         }
-        eq('add count', [kinds().length, s.getPage('inicio').blocks.length], [13, 13]);
-        eq('contato note', txt($(`#blk-${lastId()} .txt > span`)), 'Mostra os dados de contato ao lado do formulário de mensagem. Os dados e os campos mudam em Contato.');
+        eq('add count', [kinds().length, s.getPage('inicio').blocks.length], [12, 12]);
+        eq('no contato add on Início', $('.add-block [data-add="contato"]'), null);
+        await go('quem-somos');
+        eq('no contato add when present', $('.add-block [data-add="contato"]'), null);
+        eq('contato not removable', $('#act-b-13-rm'), null);
+        eq('contato note', txt($(`#blk-b-13 .txt > span`)), 'Mostra os dados de contato ao lado do formulário de mensagem. Os dados e os campos mudam em Contato.');
         s.resetToSeed();
 
         // validation: empty texto
