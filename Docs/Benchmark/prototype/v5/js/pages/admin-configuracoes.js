@@ -3,7 +3,7 @@
 import { addRoute } from '../router.js';
 import { getSettings, saveSettings } from '../store.js';
 import { validateSettings } from '../admin-rules.js';
-import { icon, toast } from '../ui.js';
+import { icon, toast, adorned } from '../ui.js';
 
 let draft = { editalMaxMb: '' };
 
@@ -52,7 +52,7 @@ function draw(main, errors = {}) {
   input.addEventListener('input', () => { draft.editalMaxMb = input.value; });
   const help = el('span', 'help', 'PDFs maiores que isso não são aceitos.');
   help.id = 'cfg-max-help';
-  f.append(lb, input, help);
+  f.append(lb, adorned('doc', input), help);
   const described = [help.id];
   if (errors.editalMaxMb) {
     input.setAttribute('aria-invalid', 'true');

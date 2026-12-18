@@ -3,7 +3,7 @@
 import { addRoute } from '../router.js';
 import { getAdmins, addAdmin, removeAdmin, getSession, onChange } from '../store.js';
 import { validateAdmin } from '../admin-rules.js';
-import { icon, toast, confirmDialog } from '../ui.js';
+import { icon, toast, confirmDialog, adorned } from '../ui.js';
 
 let mounted = null;
 let draft = { name: '', email: '' };
@@ -35,7 +35,7 @@ function field(id, key, label, type, autocomplete) {
   input.autocomplete = autocomplete;
   input.value = draft[key];
   input.addEventListener('input', () => { draft[key] = input.value; });
-  f.append(lb, input);
+  f.append(lb, adorned(type === 'text' ? 'person' : '', input));
   if (errors[key]) {
     input.setAttribute('aria-invalid', 'true');
     input.setAttribute('aria-describedby', `${id}-err`);

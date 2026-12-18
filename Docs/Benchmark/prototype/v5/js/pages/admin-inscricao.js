@@ -5,7 +5,7 @@ import { addRoute } from '../router.js';
 import { getProjects, getSignups, updateSignup, deleteSignup, onChange } from '../store.js';
 import { STATUSES, statusInfo, signupName, answerText, removedAnswers } from '../signups.js';
 import { formatFullDate } from '../format.js';
-import { icon, toast, confirmDialog } from '../ui.js';
+import { icon, toast, confirmDialog, adorned } from '../ui.js';
 import { listHash } from './admin-inscricoes.js';
 import { telHref } from '../masks.js';
 
@@ -150,7 +150,7 @@ function draw() {
   note.value = keptNote ?? s.note ?? '';
   if (keptNote !== null) note.dataset.dirty = '1';
   note.addEventListener('input', () => { note.dataset.dirty = '1'; });
-  field.append(ln, note);
+  field.append(ln, adorned('edit', note));
   const save = el('button', 'btn btn--tonal', 'Salvar observação');
   save.type = 'button';
   save.addEventListener('click', () => {

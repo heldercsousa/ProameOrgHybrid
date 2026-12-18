@@ -5,7 +5,7 @@ import { addRoute, replace, go } from '../router.js';
 import { getProjects, saveProject, getTypes, addType, signupCount, today } from '../store.js';
 import { projectState, adminChip, validateForPublish } from '../projects.js';
 import { formatDayMonth, formatFullDate } from '../format.js';
-import { icon, openDialog, confirmDialog, toast } from '../ui.js';
+import { icon, openDialog, confirmDialog, toast, adorned } from '../ui.js';
 import { sectionList, snippet, editActions, guardLeave } from './section-list.js';
 import { renderInscricaoTab, modeLabel } from './form-builder.js';
 import { renderSignupFlow } from './inscricao.js';
@@ -304,6 +304,8 @@ function setErr(input, id, message) {
   input.closest('.field')?.append(err);
 }
 
+const KEY_ICON = { title: 'text', description: 'chat', audience: 'group', when: 'clock', where: 'place' };
+
 function textField(draft, changed, id, label, key, { type = 'text', multiline = false, help = '' } = {}) {
   // <!-- MudTextField Label Variant.Outlined (Lines=4 when multiline) -->
   const f = el('div', 'field');
@@ -319,7 +321,7 @@ function textField(draft, changed, id, label, key, { type = 'text', multiline = 
     if (input.hasAttribute('aria-invalid')) setErr(input, id, '');
     changed();
   });
-  f.append(lb, input);
+  f.append(lb, adorned(KEY_ICON[key] ?? '', input));
   if (help) f.append(el('p', 'help', help));
   return f;
 }
@@ -354,7 +356,7 @@ function typeField(draft, changed) {
     const inp = el('input', 'input');
     inp.id = 'f-newtype';
     inp.type = 'text';
-    body.append(l, inp, el('p', 'help', 'Por exemplo: Curso, Esporte, Oficina.'));
+    body.append(l, adorned('apps', inp), el('p', 'help', 'Por exemplo: Curso, Esporte, Oficina.'));
     openDialog({
       title: 'Novo tipo',
       body,
@@ -374,7 +376,7 @@ function typeField(draft, changed) {
       ],
     });
   });
-  row.append(sel, add);
+  row.append(adorned('apps', sel), add);
   f.append(lb, row);
   return f;
 }
@@ -462,7 +464,7 @@ function photosEditor(draft, changed) {
     alt.type = 'text';
     alt.value = ph.alt || '';
     alt.addEventListener('input', () => { ph.alt = alt.value; img.alt = alt.value; changed(); });
-    f.append(lb, alt);
+    f.append(lb, adorned('image', alt));
     const acts = el('div', 'photo-acts');
     const n = i + 1;
     const mk = (ic, label, fn) => {

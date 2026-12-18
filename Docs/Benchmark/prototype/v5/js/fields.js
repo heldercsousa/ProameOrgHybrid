@@ -3,7 +3,8 @@
 
 const field = (required) => ({ show: true, required });
 
-export const COLAB_FIELDS = { type: field(true), name: field(true), phone: field(true), email: field(false), note: field(false) };
+// The help type and "Outro / observações" are always on (at least one is required); only contact fields are configurable.
+export const COLAB_FIELDS = { name: field(true), phone: field(true), email: field(false) };
 export const CONTACT_FIELDS = { name: field(true), email: field(false), phone: field(false), message: field(true) };
 
 export const NO_REPLY_WARNING = 'Sem telefone ou e-mail você não consegue responder.';

@@ -12,6 +12,7 @@ Read this file first. Open other files only when the task needs them.
 - Active item: Prototype v5 (🟡). Round 2 is built, published and merged into `main`; its task-log entries await Helder's review.
 - `develop` is ahead of `main` only by settings and docs commits.
 - Public pages rework (2026-12-17, branch `task/public-pages-rework`): Contato now lives at the end of Quem somos (fixed `contato` block, `#/contato` scrolls to it), menu has no Contato, footer has no links (hidden on mobile), new Início layout, Serviços with photos. Store ROUND 4 re-seeds saved page edits. Checks run with `playwright-cli` (preferred over the MCP). Known unrelated failures: pair2 `data2` and `signup`.
+- Forms and Colaborar rework (2026-12-18, branch `task/forms-icons-colaborar-multi`): every text field carries a leading icon via `adorned()` (default by input type, `defaultIcon` in `ui.js`; rule + mapping in catalog "Campo de texto" and "Ícones dos campos"; form-builder option rows are the only exception). Colaborar offers are multi-pick (`typeIds`); at most 4 types show as toggle cards, 5+ as a checkbox dropdown with chips; a single always-on "Outro / observações" field replaces the removed note textarea; submit needs at least one type or an Outro text. The Pix guideline is not fixed: admins edit it, and a blank text hides it (kept as sample text).
 - Live: https://heldercsousa.github.io/ProameOrgHybrid/ (opens v5; version 1 is `v1.html`). A push to `develop` publishes it. The live site was not checked after round 2.
 
 ## Open, none started

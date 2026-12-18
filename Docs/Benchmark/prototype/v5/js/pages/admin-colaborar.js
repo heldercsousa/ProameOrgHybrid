@@ -2,13 +2,13 @@
 // The overview lists the sections; each section page edits, validates and saves only its own part. Rules live in offers.js.
 import { addRoute, go } from '../router.js';
 import { getColaborarPage, saveColaborarPage, onChange } from '../store.js';
-import { validateColaborarPage, newTypeId, OTHER_ID } from '../offers.js';
+import { validateColaborarPage, newTypeId, MAX_CARD_TYPES } from '../offers.js';
 import { switchControl, fieldSettings } from './field-settings.js';
 import { sectionList, snippet, editActions, guardLeave } from './section-list.js';
-import { icon, toast } from '../ui.js';
+import { icon, toast, adorned } from '../ui.js';
 
 const ROUTE = '#/admin/ofertas/pagina';
-const FIELD_LABELS = [['type', 'Tipo de ajuda'], ['name', 'Nome'], ['phone', 'Telefone'], ['email', 'E-mail'], ['note', 'Observação']];
+const FIELD_LABELS = [['name', 'Nome'], ['phone', 'Telefone'], ['email', 'E-mail']];
 // URL key -> the part of the page it owns.
 const SECTIONS = [
   { key: 'texto', part: 'intro', title: 'Texto de abertura' },
@@ -57,7 +57,7 @@ function setErr(input, id, message, host) {
   (host ?? input.closest('.field')).append(err);
 }
 
-function textField(id, label, value, onInput, { multiline = false, help = '' } = {}) {
+function textField(id, label, value, onInput, { multiline = false, help = '', ico = '' } = {}) {
   // <!-- MudTextField Label Variant.Outlined (Lines=4 when multiline) HelperText -->
   const f = el('div', 'field');
   const lb = el('label', '', label);
@@ -67,7 +67,7 @@ function textField(id, label, value, onInput, { multiline = false, help = '' } =
   if (multiline) input.rows = 4; else input.type = 'text';
   input.value = value ?? '';
   input.addEventListener('input', () => { onInput(input.value); dirty = true; });
-  f.append(lb, input);
+  f.append(lb, adorned(ico, input));
   if (help) {
     const h = el('span', 'help', help);
     h.id = `${id}-help`;
@@ -99,9 +99,8 @@ function typeCard(t, i) {
   card.dataset.tid = t.id;
   card.setAttribute('role', 'group');
   card.setAttribute('aria-label', `Tipo ${i + 1}`);
-  // "Outro" is built in: fixed name, always last, can be hidden but not removed.
   card.append(
-    t.id === OTHER_ID ? el('strong', '', t.label) : textField(`t-${t.id}-label`, 'Nome', t.label, (v) => { t.label = v; }),
+    textField(`t-${t.id}-label`, 'Nome', t.label, (v) => { t.label = v; }),
     textField(`t-${t.id}-desc`, 'Descrição curta', t.description, (v) => { t.description = v; }),
     switchControl('Mostrar no site', t.shown, (v) => { t.shown = v; dirty = true; }),
   );
@@ -138,7 +137,7 @@ function overview() {
 }
 
 function typesBody(box) {
-  box.append(el('p', 'muted', 'Cada tipo vira uma opção no site; "Outro" fica sempre por último. Oculte um tipo em vez de apagá-lo: as ofertas antigas mantêm o nome.'));
+  box.append(el('p', 'muted', `Até ${MAX_CARD_TYPES} tipos aparecem como cartões; com mais que isso viram uma lista de opções. A pessoa pode escolher vários e sempre tem o campo "Outro / observações". Oculte um tipo em vez de apagá-lo: as ofertas antigas mantêm o nome.`));
   const list = el('div', 'type-list');
   draft.types.forEach((t, i) => list.append(typeCard(t, i)));
   box.append(list);
@@ -149,7 +148,7 @@ function typesBody(box) {
   add.append('Adicionar tipo');
   add.addEventListener('click', () => {
     const t = { id: newTypeId(draft.types), label: '', description: '', shown: true };
-    draft.types.splice(draft.types.findIndex((x) => x.id === OTHER_ID), 0, t);
+    draft.types.push(t);
     dirty = true;
     draw(`#t-${t.id}-label`);
   });
@@ -170,7 +169,7 @@ function sectionPage() {
     );
   } else {
     box.append(textField('c-pix', 'Chave Pix ou dados bancários', draft.pix, (v) => { draft.pix = v; },
-      { multiline: true, help: 'Aparece quando a pessoa escolhe Doação em dinheiro. Deixe vazio para não mostrar.' }));
+      { multiline: true, ico: 'money', help: 'Aparece quando a pessoa escolhe Doação em dinheiro (pode ser um entre vários tipos). Deixe vazio para não mostrar.' }));
   }
   const page = el('div', 'ed ed-page');
   page.append(backLink(ROUTE, 'Página Colaborar'), heading(section.title), box, ...editActions(ROUTE, () => saveSection(box)));

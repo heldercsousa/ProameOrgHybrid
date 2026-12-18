@@ -3,7 +3,7 @@
 
 import { KINDS, kindInfo, newQuestion, summary } from '../questions.js';
 import { getProjects, answeredCount } from '../store.js';
-import { icon, openDialog, confirmDialog, toast } from '../ui.js';
+import { icon, openDialog, confirmDialog, toast, adorned } from '../ui.js';
 
 // Question-kind icon → sprite icon.
 const KIND_ICON = {
@@ -93,7 +93,7 @@ function field(id, label, value, { type = 'text', multiline = false, rows = 3, h
   if (type === 'number') { input.inputMode = 'numeric'; input.min = '0'; }
   input.value = value ?? '';
   input.addEventListener('input', () => onInput(input.value));
-  wrap.append(lab, input);
+  wrap.append(lab, adorned('', input));
   if (help) wrap.append(el('p', 'help', help));
   return wrap;
 }
@@ -366,7 +366,7 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
       lb.htmlFor = n.id;
       n.value = val ?? '';
       n.addEventListener('input', () => { set(n.value || null); dirty(); });
-      f.append(lb, n);
+      f.append(lb, adorned('cal', n));
       return f;
     };
     row.append(one('Data mínima', q.minDate, (v) => { q.minDate = v; }), one('Data máxima', q.maxDate, (v) => { q.maxDate = v; }));

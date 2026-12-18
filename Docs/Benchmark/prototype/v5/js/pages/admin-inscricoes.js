@@ -4,7 +4,7 @@ import { addRoute } from '../router.js';
 import { getProjects, getSignups, onChange, today } from '../store.js';
 import { STATUSES, statusInfo, signupName, filterSignups, toCsv } from '../signups.js';
 import { formatFullDate } from '../format.js';
-import { icon, openDialog, toast } from '../ui.js';
+import { icon, openDialog, toast, adorned } from '../ui.js';
 
 const BASE = '#/admin/inscricoes';
 let mounted = null;
@@ -96,7 +96,7 @@ function draw() {
   for (const p of withSignups) sel.append(new Option(p.title || 'Sem título', p.id));
   sel.value = filters.projectId;
   sel.addEventListener('change', () => { filters.projectId = sel.value; writeHash(); update(); });
-  fp.append(lp, sel);
+  fp.append(lp, adorned('apps', sel));
 
   const fs = el('div', 'field');
   const ls = el('label', '', 'Buscar por nome');
@@ -107,7 +107,7 @@ function draw() {
   inp.autocomplete = 'off';
   inp.value = query;
   inp.addEventListener('input', () => { query = inp.value; update(); });
-  fs.append(ls, inp);
+  fs.append(ls, adorned('search', inp));
   bar.append(fp, fs);
 
   // <!-- MudChipSet T="string" SelectionMode.SingleSelection: one MudChip per status, with count -->

@@ -10,7 +10,7 @@ import { isPage, PAGE_IDS, newBlock } from './page-rules.js';
 import { seedMoments } from './seed-moments.js';
 import { seedContactPage, seedMessages } from './seed-contact.js';
 import { COLAB_FIELDS, CONTACT_FIELDS, normalizeFields } from './fields.js';
-import { OTHER_ID, withOther } from './offers.js';
+import { LEGACY_OTHER_ID, offerTypeIds } from './offers.js';
 import { DEFAULT_CATEGORY_ID, cleanCategoryName, seedCategories } from './categories.js';
 
 const KEYS = {
@@ -256,20 +256,21 @@ export const answeredCount = (projectId, questionId) => getSignups(projectId).fi
 
 /** Collaborator offers with `status` (default 'nova') and the team's internal `teamNote` (default ''). */
 export function getOffers() {
-  return load(KEYS.offers, seedOffers, Array.isArray).map((x) => ({ status: 'nova', note: '', teamNote: '', email: '', other: '', ...x }));
+  // Offers saved before multi-pick carry one `typeId` (and, for the retired "Outro" type, its text in `other`).
+  return load(KEYS.offers, seedOffers, Array.isArray).map((x) => ({ status: 'nova', note: '', teamNote: '', email: '', other: '', ...x, typeIds: offerTypeIds(x) }));
 }
 
 const writeOffers = (all) => { localStorage.setItem(KEYS.offers, JSON.stringify(all)); notify(); };
 
 /** Stores an offer and returns its id (OF-<year>-<4 digits>, never reused), or null when the save failed. */
-export function addOffer({ typeId, other, name, phone, email, note, consentVersion }) {
+export function addOffer({ typeIds, other, name, phone, email, consentVersion }) {
   const all = getOffers();
   const year = today().slice(0, 4);
   const high = Math.max(Number(localStorage.getItem(KEYS.offerSeq)) || 0, ...all.map((x) => seqOf(x.id)), 0) + 1;
   const id = `OF-${year}-${String(high).padStart(4, '0')}`;
   const text = (v) => String(v ?? '').trim();
-  all.push({ id, typeId: typeId ?? '', other: typeId === OTHER_ID ? text(other) : '', name: text(name), phone: text(phone), email: text(email),
-    note: text(note), teamNote: '', createdOn: today(), status: 'nova', consentVersion });
+  all.push({ id, typeIds: [...new Set(typeIds ?? [])], other: text(other), name: text(name), phone: text(phone), email: text(email),
+    teamNote: '', createdOn: today(), status: 'nova', consentVersion });
   return trySet([KEYS.offers, all], [KEYS.offerSeq, high]) ? id : null;
 }
 
@@ -291,7 +292,7 @@ export const newOfferCount = () => getOffers().filter((x) => x.status === 'nova'
 
 export function getColaborarPage() {
   const page = load(KEYS.colaborar, seedColaborarPage, (v) => v && typeof v.intro === 'string' && Array.isArray(v.types) && typeof v.pix === 'string');
-  return { ...page, types: withOther(page.types), fields: normalizeFields(page.fields, COLAB_FIELDS) };
+  return { ...page, types: page.types.filter((t) => t.id !== LEGACY_OTHER_ID), fields: normalizeFields(page.fields, COLAB_FIELDS) };
 }
 
 export const saveColaborarPage = (page) => trySet([KEYS.colaborar, page]);

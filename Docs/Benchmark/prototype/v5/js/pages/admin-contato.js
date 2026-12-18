@@ -97,7 +97,7 @@ function drawList() {
   inp.autocomplete = 'off';
   inp.value = list.query;
   inp.addEventListener('input', () => { list.query = inp.value; updateList(); });
-  field.append(lb, inp);
+  field.append(lb, adorned('search', inp));
   bar.append(field);
 
   // <!-- MudChipSet T="string" SelectionMode.SingleSelection: one MudChip per status, with count -->

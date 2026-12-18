@@ -5,7 +5,7 @@ import { addSignup, getProjects, signupCount, today } from '../store.js';
 import { projectState } from '../projects.js';
 import { validateAnswer } from '../questions.js';
 import { TERM_VERSION } from './termo.js';
-import { icon } from '../ui.js';
+import { icon, adorned } from '../ui.js';
 import { bindMask, PHONE_HINT } from '../masks.js';
 
 function el(tag, cls, text) {
@@ -185,15 +185,15 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
         const hint = el('div', 'help', PHONE_HINT);
         hint.id = `sf-${q.id}-f`;
         inp.setAttribute('aria-describedby', `${hint.id} ${inp.getAttribute('aria-describedby')}`);
-        ctl.append(inp, hint);
+        ctl.append(adorned('phone', inp), hint);
         break;
       }
-      case 'email': ctl.append(textInput('email', { inputMode: 'email', autocomplete: 'email' })); break;
-      case 'name': ctl.append(textInput('text', { autocomplete: 'name' })); break;
-      case 'cpf': case 'nis': ctl.append(textInput('text')); break;
-      case 'number': ctl.append(textInput('text', { inputMode: 'decimal' })); break;
-      case 'birthdate': case 'date': ctl.append(textInput('date')); break;
-      case 'long': ctl.append(textInput('text')); break;
+      case 'email': ctl.append(adorned('mail', textInput('email', { inputMode: 'email', autocomplete: 'email' }))); break;
+      case 'name': ctl.append(adorned('person', textInput('text', { autocomplete: 'name' }))); break;
+      case 'cpf': case 'nis': ctl.append(adorned('doc', textInput('text'))); break;
+      case 'number': ctl.append(adorned('text', textInput('text', { inputMode: 'decimal' }))); break;
+      case 'birthdate': case 'date': ctl.append(adorned('cal', textInput('date'))); break;
+      case 'long': ctl.append(adorned('chat', textInput('text'))); break;
       case 'address': {
         const v = answers[q.id] ?? { cep: '', street: '' };
         answers[q.id] = v;
@@ -208,7 +208,7 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
           inp.value = v[key] ?? '';
           if (key === 'cep') bindMask(inp, 'cep');
           inp.addEventListener('input', () => { v[key] = inp.value; if (!err.hidden) showError(errorOf(q)); });
-          f.append(lb, describe(inp));
+          f.append(lb, adorned('place', describe(inp)));
           ctl.append(f);
         }
         ctl.querySelector('input')?.setAttribute('aria-describedby', [q.help ? helpId : '', errId].filter(Boolean).join(' '));
@@ -303,7 +303,7 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
         otherBox.hidden = !o.on;
         break;
       }
-      default: ctl.append(textInput('text'));
+      default: ctl.append(adorned('text', textInput('text')));
     }
     ctl.append(err);
     body.append(ctl);
@@ -341,7 +341,7 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
     lb.htmlFor = inp.id;
     inp.value = o.text;
     inp.addEventListener('input', () => { o.text = inp.value; onChange(); });
-    box.append(lb, inp);
+    box.append(lb, adorned('text', inp));
     return box;
   }
 
