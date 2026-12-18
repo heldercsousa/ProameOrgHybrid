@@ -5,7 +5,7 @@ import { addSignup, getProjects, signupCount, today } from '../store.js';
 import { projectState } from '../projects.js';
 import { validateAnswer } from '../questions.js';
 import { TERM_VERSION } from './termo.js';
-import { icon, adorned } from '../ui.js';
+import { icon, adorned, termLink } from '../ui.js';
 import { bindMask, PHONE_HINT } from '../masks.js';
 
 function el(tag, cls, text) {
@@ -369,18 +369,16 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
     c.type = 'checkbox';
     c.id = 'sf-consent';
     c.checked = consent;
-    lb.append(c, el('span', '', `Concordo que o PROAME use estes dados só para esta inscrição, conforme o termo de privacidade (versão ${TERM_VERSION}).`));
-    const term = el('a', 'sf-term', 'Ler o termo de privacidade');
-    term.href = '#/termo';
-    term.target = '_blank';
-    term.rel = 'noopener';
+    const agree = el('span', '', 'Concordo que o PROAME use estes dados só para esta inscrição, conforme o ');
+    agree.append(termLink(), '.');
+    lb.append(c, agree);
 
     const send = button('Enviar inscrição', 'btn btn--filled', submit);
     send.disabled = !consent;
     c.addEventListener('change', () => { consent = c.checked; send.disabled = !consent; });
     const back = button('Voltar', 'btn btn--outlined', () => { toReview = false; go(Math.max(0, n - 1)); });
     if (!n) back.hidden = true;
-    container.replaceChildren(...[banner(), h, intro, n ? ul : null, lb, term, stickyBar(back, send)].filter(Boolean));
+    container.replaceChildren(...[banner(), h, intro, n ? ul : null, lb, stickyBar(back, send)].filter(Boolean));
   }
 
   function submit() {

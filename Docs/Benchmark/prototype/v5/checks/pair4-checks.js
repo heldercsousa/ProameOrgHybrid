@@ -275,7 +275,7 @@ async (page) => {
         eq('tel', document.querySelector('.main dl.answers a[href^="tel:"]')?.getAttribute('href'), 'tel:+5561992222222');
         eq('mailto', document.querySelector('.main dl.answers a[href^="mailto:"]')?.getAttribute('href'), 'mailto:joao.lima@exemplo.com.br');
         eq('their note', txt(document.querySelector('.main .offer-note')), 'Posso fazer pequenos reparos elétricos aos sábados.');
-        eq('consent', txt(document.querySelector('.main .consent')), 'Termo de privacidade, versão 2026-11, aceito em 24 de novembro de 2026');
+        eq('consent', txt(document.querySelector('.main .consent')), 'Termo de privacidade aceito em 24 de novembro de 2026');
         eq('checked', radio('contato')?.getAttribute('aria-checked'), 'true');
         eq('radios', [...document.querySelectorAll('.main [role=radio]')].map(txt), ['Nova', 'Em contato', 'Combinada', 'Encerrada']);
 
@@ -488,7 +488,7 @@ async (page) => {
         eq('email type', document.querySelector('#c-email')?.type, 'email');
         eq('phone help', txt(document.querySelector('#c-phone-help')), 'Usamos só para combinar a ajuda.');
         eq('term href', document.querySelector('main a.sf-term')?.getAttribute('href'), '#/termo');
-        eq('consent text', txt(consent()?.closest('label')).includes('versão 2026-11'), true);
+        eq('consent text', [txt(consent()?.closest('label')).includes('versão'), txt(consent()?.closest('label')?.querySelector('a.sf-term'))], [false, 'termo de privacidade']);
         eq('consent visible', (consent()?.closest('label')?.getBoundingClientRect().height ?? 0) >= 48, true);
         // every text field carries a leading icon (catalog rule)
         eq('icons', [...document.querySelectorAll('main .field input.input')].map((i) => !!i.closest('.adorn')?.querySelector(':scope > svg.ico')), [true, true, true, true]);

@@ -1,5 +1,4 @@
-// Public Termo de privacidade page (Termo.razor, static SSR). The prototype shows the version the signup
-// consent records and a clearly marked placeholder text; PROAME writes the final text with legal support.
+// Public Termo de privacidade page (Termo.razor, static SSR). The prototype shows a clearly marked placeholder text; PROAME writes the final text with legal support.
 import { addRoute } from '../router.js';
 import { icon } from '../ui.js';
 
@@ -24,7 +23,6 @@ function el(tag, cls, text) {
 function render(main) {
   const h1 = el('h1', 't-h1', 'Termo de privacidade');
   h1.tabIndex = -1;
-  const ver = el('p', 'muted', `Versão ${TERM_VERSION}`);
   // <!-- MudAlert Severity.Warning Variant.Text -->
   const note = el('div', 'note');
   note.setAttribute('role', 'note');
@@ -41,7 +39,7 @@ function render(main) {
   const link = el('a', '', 'Declaração de acessibilidade');
   link.href = '#/acessibilidade';
   a11y.append(link);
-  main.replaceChildren(h1, ver, note, lead, ...parts, a11y);
+  main.replaceChildren(h1, note, lead, ...parts, a11y);
 }
 
 addRoute('#/termo', render, 'public');

@@ -8,7 +8,7 @@ import { getColaborarPage, addOffer } from '../store.js';
 import { shownTypes, validateOffer, showPix, firstName, MAX_CARD_TYPES } from '../offers.js';
 import { isRequired } from '../fields.js';
 import { bindMask, PHONE_HINT } from '../masks.js';
-import { icon, adorned, confirmDialog } from '../ui.js';
+import { icon, adorned, confirmDialog, termLink } from '../ui.js';
 import { TERM_VERSION } from './termo.js';
 
 const FIELD_ORDER = ['typeIds', 'other', 'name', 'phone', 'email', 'consent'];
@@ -248,11 +248,9 @@ function drawForm(errors = {}) {
   c.id = 'c-consent';
   c.checked = form.consent;
   c.addEventListener('change', () => { form.consent = c.checked; });
-  lb.append(c, el('span', '', `Concordo que o PROAME use meu nome e contato só para combinar esta ajuda (termo de privacidade, versão ${TERM_VERSION}).`));
-  const term = el('a', 'sf-term', 'Ler o termo de privacidade');
-  term.href = '#/termo';
-  term.target = '_blank';
-  term.rel = 'noopener';
+  const agree = el('span', '', 'Concordo que o PROAME use meu nome e contato só para combinar esta ajuda, conforme o ');
+  agree.append(termLink(), '.');
+  lb.append(c, agree);
   const consentBox = el('div', 'colab-consent');
   consentBox.append(lb);
   if (errors.consent) {
@@ -260,7 +258,6 @@ function drawForm(errors = {}) {
     c.setAttribute('aria-describedby', 'c-consent-err');
     consentBox.append(errNode('c-consent-err', errors.consent));
   }
-  consentBox.append(term);
 
   // <!-- MudStack Row: Cancelar + Enviar, inline so the bottom navigation stays (Colaborar is a menu destination) -->
   const bar = el('div', 'p-inline');

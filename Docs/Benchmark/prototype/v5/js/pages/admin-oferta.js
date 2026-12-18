@@ -154,7 +154,7 @@ function draw() {
 
   const cBox = panel('Consentimento', 'h-cons');
   cBox.append(el('p', 'consent', o.consentVersion
-    ? `Termo de privacidade, versão ${o.consentVersion}, aceito em ${formatFullDate(o.createdOn)}`
+    ? `Termo de privacidade aceito em ${formatFullDate(o.createdOn)}`
     : 'Sem registro de consentimento'));
 
   // <!-- MudButton Variant.Text Color.Error StartIcon=Delete → MudMessageBox -->

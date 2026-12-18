@@ -252,3 +252,15 @@ export function toast(message, action) {
   snack.addEventListener('focusout', (e) => { if (!snack.contains(e.relatedTarget) && !snack.matches(':hover')) arm(); });
   arm();
 }
+
+// Consent label text with the termo as the link itself: "...<a>termo de privacidade</a>...".
+// The link opens the static #/termo page in a new tab (inside a label it does not toggle the checkbox).
+export function termLink() {
+  const a = document.createElement('a');
+  a.className = 'sf-term';
+  a.href = '#/termo';
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.textContent = 'termo de privacidade';
+  return a;
+}

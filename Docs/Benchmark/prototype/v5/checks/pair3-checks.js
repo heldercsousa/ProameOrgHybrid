@@ -258,7 +258,7 @@ async (page) => {
           ['Nome da criança', 'Data de nascimento da criança', 'Nome do responsável', 'Telefone do responsável', 'Turno preferido', 'CEP e endereço', 'NIS / CadÚnico']);
         eq('tel link', document.querySelector('.main dl.answers a[href^="tel:"]')?.getAttribute('href'), 'tel:+5561991041028');
         eq('note value', document.querySelector('.main textarea')?.value, 'Mãe pediu turma da manhã. Confirmar em fevereiro.');
-        eq('consent', txt(document.querySelector('.main .consent')), 'Termo de privacidade, versão 2026-11, aceito em 14 de novembro de 2026');
+        eq('consent', txt(document.querySelector('.main .consent')), 'Termo de privacidade aceito em 14 de novembro de 2026');
         eq('checked', radio('aprovada')?.getAttribute('aria-checked'), 'true');
 
         // empty answer + no consent

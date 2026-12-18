@@ -6,7 +6,7 @@ import { getContactPage, addMessage } from '../store.js';
 import { validateMessage } from '../contact.js';
 import { isRequired } from '../fields.js';
 import { bindMask, PHONE_HINT } from '../masks.js';
-import { icon, adorned, confirmDialog } from '../ui.js';
+import { icon, adorned, confirmDialog, termLink } from '../ui.js';
 import { TERM_VERSION } from './termo.js';
 
 const CONTACT_DATA = [['address', 'Endereço', 'place'], ['phone', 'Telefone', 'phone'], ['email', 'E-mail', 'mail'], ['instagram', 'Instagram', 'instagram'], ['youtube', 'YouTube', 'youtube']];
@@ -165,11 +165,9 @@ function drawForm(errors = {}) {
   c.id = 'm-agree'; // not '*-consent': content blockers hide such ids
   c.checked = form.consent;
   c.addEventListener('change', () => { form.consent = c.checked; });
-  lb.append(c, el('span', '', `Concordo que o PROAME use estes dados só para responder esta mensagem, conforme o termo de privacidade (versão ${TERM_VERSION}).`));
-  const term = el('a', 'sf-term', 'Ler o termo de privacidade');
-  term.href = '#/termo';
-  term.target = '_blank';
-  term.rel = 'noopener';
+  const agree = el('span', '', 'Concordo que o PROAME use estes dados só para responder esta mensagem, conforme o ');
+  agree.append(termLink(), '.');
+  lb.append(c, agree);
   const consent = el('div', 'colab-consent');
   consent.append(lb);
   if (errors.consent) {
@@ -177,7 +175,6 @@ function drawForm(errors = {}) {
     c.setAttribute('aria-describedby', 'm-agree-err');
     consent.append(errNode('m-agree-err', errors.consent));
   }
-  consent.append(term);
 
   // <!-- MudPaper + MudToolBar: floating toolbar below 840 px, inline when wider -->
   const bar = el('div', 'p-inline');
