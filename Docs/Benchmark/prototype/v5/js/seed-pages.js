@@ -16,6 +16,7 @@ export function seedPages() {
           { title: 'Cursos e formação', text: 'Informática, cozinha e panificação, cuidador de idosos e recepção.', src: '', alt: '' },
           { title: 'Esporte e arte', text: 'Jiu-Jitsu, musicalização e canto para crianças, jovens e adultos.', src: '', alt: '' },
           { title: 'Bazar solidário', text: 'Roupas e utensílios doados, a preços simbólicos.', src: '', alt: '' },
+          { title: 'Cuidado e acolhimento', text: 'Cestas básicas, encaminhamento para saúde e apoio emocional e ajuda a pessoas em situação de rua.', src: '', alt: '' },
         ] },
         { id: 'b-9', type: 'botao', label: 'Ver tudo o que realizamos', link: '#/o-que-realizamos' },
         { id: 'b-10', type: 'titulo', text: 'Quer ajudar?' },
