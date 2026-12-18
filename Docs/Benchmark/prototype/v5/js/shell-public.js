@@ -12,7 +12,6 @@ const TOP = [
   ['#/projetos', 'Projetos'],
   ['#/colaborar', 'Colaborar'],
   ['#/transparencia', 'Transparência'],
-  ['#/contato', 'Contato'],
 ];
 
 /** Bottom bar destinations; the fifth item is "Mais". */
@@ -83,7 +82,9 @@ function moreMenu(current) {
 
 /** Builds the public chrome around `current` and returns the `<main>` outlet. */
 export function renderPublicShell(app, path) {
-  const current = path === '#/momentos' ? '#/projetos' : path; // Momentos is a tab of Projetos
+  const current = path === '#/momentos' ? '#/projetos' // Momentos is a tab of Projetos
+    : path.startsWith('#/contato') ? '#/quem-somos' // Contato is the last block of Quem somos
+    : path;
   const wrap = document.createElement('div');
   wrap.className = 'pub';
 
@@ -107,9 +108,7 @@ export function renderPublicShell(app, path) {
 
   const foot = document.createElement('footer');
   foot.className = 'pub-foot';
-  foot.innerHTML = `<div class="in">${LOGOS}<p>PROAME · Gama, Distrito Federal</p>`
-    + `<nav aria-label="Rodapé"><a href="#/acessibilidade"${cur('#/acessibilidade', current)}>Acessibilidade</a>`
-    + `<a href="#/termo"${cur('#/termo', current)}>Termo de privacidade</a></nav></div>`;
+  foot.innerHTML = `<div class="in">${LOGOS}<p>PROAME · Gama, Distrito Federal</p></div>`;
 
   // <!-- MudNavMenu as bottom navigation (MD3 navigation bar) -->
   const bnav = document.createElement('nav');

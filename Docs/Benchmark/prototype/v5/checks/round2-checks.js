@@ -149,7 +149,7 @@ async (page) => {
         const services = JSON.stringify(s.getPage('o-que-realizamos'));
         for (const w of ['panificação', 'Bazar', 'Jiu-Jitsu', 'Musicalização', 'idosos', 'Informática', 'Recepção']) eq(`service ${w}`, services.toLowerCase().includes(w.toLowerCase()), true);
         eq('quem somos title', s.getPage('quem-somos').title, 'Quem somos nós');
-        eq('quem ends with contact', [s.getPage('quem-somos').blocks.at(-1).label, s.getPage('quem-somos').blocks.at(-1).link], ['Entre em contato', '#/contato']);
+        eq('quem ends with contact block', [s.getPage('quem-somos').blocks.at(-2).label, s.getPage('quem-somos').blocks.at(-2).link, s.getPage('quem-somos').blocks.at(-1).type], ['Como posso colaborar', '#/colaborar', 'contato']);
 
         // saved data from the previous version is upgraded, not broken
         localStorage.removeItem('proame-v5-round');
@@ -200,7 +200,7 @@ async (page) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await visit('#/inicio');
     let st = await state();
-    eq('desktop menu', st.topLinks, ['Início', 'Quem somos', 'Serviços', 'Projetos', 'Colaborar', 'Transparência', 'Contato']);
+    eq('desktop menu', st.topLinks, ['Início', 'Quem somos', 'Serviços', 'Projetos', 'Colaborar', 'Transparência']);
     eq('desktop bars', [st.top, st.bottom, st.topRows], [true, false, 1]);
     eq('home banner', await page.evaluate(() => !!document.querySelector('main .hero-h')), true);
     for (const w of [1280, 1024, 1001, 1000, 960, 900, 861, 860, 840, 839, 800, 768, 600, 599, 390, 360]) {
@@ -221,7 +221,7 @@ async (page) => {
     const more = page.locator('.app-bnav .bnav-more');
     await more.click();
     st = await state();
-    eq('open', [st.popup, st.expanded], [['Quem somos', 'Serviços', 'Contato'], 'true']);
+    eq('open', [st.popup, st.expanded], [['Quem somos', 'Serviços'], 'true']);
     eq('popup above bar', await page.evaluate(() => document.querySelector('#mais-menu').getBoundingClientRect().bottom <= document.querySelector('.app-bnav').getBoundingClientRect().top + 1), true);
     await page.keyboard.press('Escape');
     st = await state();
@@ -240,14 +240,14 @@ async (page) => {
     eq('choice', [st.popup, st.current, st.h1], [null, ['Mais'], 'O que realizamos']);
 
     for (const [h, h1] of [['#/quem-somos', 'Quem somos nós'], ['#/o-que-realizamos', 'O que realizamos'], ['#/projetos', 'O que temos'],
-      ['#/colaborar', 'Como posso colaborar'], ['#/transparencia', 'Transparência'], ['#/contato', 'Contato']]) {
+      ['#/colaborar', 'Como posso colaborar'], ['#/transparencia', 'Transparência'], ['#/contato', 'Quem somos nós']]) {
       await visit(h);
       st = await state();
       eq(`${h} h1`, st.h1, h1);
       if (h === '#/contato') eq('contato under Mais', [st.current, st.bottom], [['Mais'], true]);
     }
     await visit('#/quem-somos');
-    eq('contact button', await page.evaluate(() => [...document.querySelectorAll('main .pg a')].map((a) => [a.textContent.trim(), a.getAttribute('href')]).at(-1)), ['Entre em contato', '#/contato']);
+    eq('collaborate button + contact block', await page.evaluate(() => [[...document.querySelectorAll('main .pg > a.btn')].map((a) => [a.textContent.trim(), a.getAttribute('href')]).at(-1), !!document.querySelector('main #fale-conosco')]), [['Como posso colaborar', '#/colaborar'], true]);
     await page.setViewportSize({ width: 1280, height: 800 });
     return { section, failures };
   }
@@ -263,7 +263,8 @@ async (page) => {
       try {
         const s = await import('/v5/js/store.js');
         await go('#/contato');
-        eq('h1', txt($('main h1')), 'Contato');
+        eq('h1', txt($('main h1')), 'Quem somos nós');
+        eq('h2', txt($('main .pg-contato h2')), 'Fale conosco');
         eq('data', $$('main .contact-data li').map((li) => li.dataset.k), ['address', 'phone', 'email', 'instagram', 'youtube']);
         eq('labels', $$('main .contato-form .field label').map(txt), ['Nome', 'E-mail (opcional)', 'Telefone (opcional)', 'Mensagem']);
         eq('phone hint', txt($('#m-phone-help')), 'Número de fora do Brasil? Comece com +');
@@ -287,8 +288,8 @@ async (page) => {
 
         const n = s.getMessages().length;
         btn('Enviar')?.click(); await wait(150);
-        eq('success', txt($('main .contato-form h2')), 'Mensagem enviada');
-        eq('success focus', document.activeElement === $('main .contato-form h2'), true);
+        eq('success', txt($('main .contato-form h3')), 'Mensagem enviada');
+        eq('success focus', document.activeElement === $('main .contato-form h3'), true);
         eq('stored', [s.getMessages().length, s.getMessages().at(-1).name, s.getMessages().at(-1).consentVersion], [n + 1, 'Rosa Teste', '2026-11']);
         btn('Enviar outra mensagem')?.click(); await wait(100);
         eq('reset', [$('#m-name')?.value, $('#m-agree')?.checked], ['', false]);
@@ -899,17 +900,17 @@ async (page) => {
         localStorage.setItem('proame-v5-round', '2');
         s.upgradeSavedData();
         const home = s.getPage('inicio');
-        eq('page edits kept', home.blocks[0].title, 'Meu título');
-        eq('home gains block', home.blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
+        eq('pages re-seeded in round 4 (rewritten pages)', home.blocks[0].title, 'Cuidar e capacitar para mudar destinos.');
+        eq('home has the Momentos block', home.blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'lista', 'botao', 'titulo', 'texto', 'botao', 'botao']);
         eq('block ids unique', new Set(home.blocks.map((b) => b.id)).size, home.blocks.length);
         eq('next id free', home.blocks.every((b) => Number(b.id.slice(2)) < home.nextSeq), true);
         eq('project edits kept', [s.getProjects()[0].title, s.getProjects()[0].signup.open], ['Balé (meu nome)', false]);
         eq('sample added once', s.getProjects().filter((p) => p.id === 'jiu-jitsu').length, 1);
         eq('moments seeded', s.getMoments().length >= 3, true);
-        eq('round', localStorage.getItem('proame-v5-round'), '3');
+        eq('round', localStorage.getItem('proame-v5-round'), '4');
         s.saveProject({ ...s.getProjects().find((p) => p.id === 'jiu-jitsu'), title: 'Jiu (meu)' });
         s.upgradeSavedData();
-        eq('runs once', [s.getProjects().find((p) => p.id === 'jiu-jitsu').title, s.getPage('inicio').blocks.length], ['Jiu (meu)', 6]);
+        eq('runs once', [s.getProjects().find((p) => p.id === 'jiu-jitsu').title, s.getPage('inicio').blocks.length], ['Jiu (meu)', 10]);
         localStorage.setItem('proame-v5-moments', '{bad');
         eq('bad moments reseed', s.getMoments().length >= 3, true);
       } catch (e) { failures.push(`exception: ${e.message.split('\n')[0]}`); }

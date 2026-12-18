@@ -11,6 +11,7 @@ Read this file first. Open other files only when the task needs them.
 ## Current state
 - Active item: Prototype v5 (🟡). Round 2 is built, published and merged into `main`; its task-log entries await Helder's review.
 - `develop` is ahead of `main` only by settings and docs commits.
+- Public pages rework (2026-12-17, branch `task/public-pages-rework`): Contato now lives at the end of Quem somos (fixed `contato` block, `#/contato` scrolls to it), menu has no Contato, footer has no links (hidden on mobile), new Início layout, Serviços with photos. Store ROUND 4 re-seeds saved page edits. Checks run with `playwright-cli` (preferred over the MCP). Known unrelated failures: pair2 `data2` and `signup`.
 - Live: https://heldercsousa.github.io/ProameOrgHybrid/ (opens v5; version 1 is `v1.html`). A push to `develop` publishes it. The live site was not checked after round 2.
 
 ## Open, none started

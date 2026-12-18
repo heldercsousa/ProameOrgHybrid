@@ -447,7 +447,7 @@ async (page) => {
         items: document.querySelectorAll('main .a11y-list li').length,
       }));
       eq('a11y headings', [st.h1, st.h2], [['Acessibilidade'], ['Nosso compromisso', 'O que o site oferece', 'Encontrou uma barreira?']]);
-      eq('a11y footer current', st.cur, 'Acessibilidade');
+      eq('a11y has no footer links', st.cur, null);
       eq('a11y mail + list', [st.mail, st.items], ['mailto:contato@proame.org', 6]);
 
       await open('#/termo');
@@ -457,10 +457,11 @@ async (page) => {
         ver: document.querySelector('main p.muted')?.textContent.trim() ?? null,
         note: document.querySelector('main .note[role="note"]')?.textContent.trim() ?? null,
         cur: document.querySelector('footer [aria-current="page"]')?.textContent.trim() ?? null,
+        a11y: document.querySelector('main a[href="#/acessibilidade"]')?.textContent.trim() ?? null,
       }));
       eq('termo headings', [st.h1, st.h2], [['Termo de privacidade'], ['Quais dados pedimos', 'Para que usamos', 'Quem vê seus dados', 'Por quanto tempo guardamos', 'Seus direitos', 'Como pedir']]);
       eq('termo version + notice', [st.ver, st.note], ['Versão 2026-11', 'Texto provisório. A versão final será escrita pela PROAME com apoio jurídico.']);
-      eq('termo footer current', st.cur, 'Termo de privacidade');
+      eq('termo: no footer links, link to the accessibility statement', [st.cur, st.a11y], [null, 'Declaração de acessibilidade']);
 
       // consent links still point at the termo
       await open('#/colaborar/oferta/x');

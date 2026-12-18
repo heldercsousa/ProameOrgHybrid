@@ -24,20 +24,23 @@ async (page) => {
 
         // types and targets
         eq('PAGE_IDS', m.PAGE_IDS, ['inicio', 'quem-somos', 'o-que-realizamos']);
-        eq('block ids', m.BLOCK_TYPES.map((t) => t.id), ['faixa', 'titulo', 'texto', 'imagem', 'botao', 'lista', 'projetos', 'momentos']);
-        eq('block labels', m.BLOCK_TYPES.map((t) => t.label), ['Faixa de destaque', 'Título', 'Texto', 'Imagem', 'Botão', 'Lista de itens', 'Projetos abertos', 'Momentos']);
-        eq('icons distinct', new Set(m.BLOCK_TYPES.map((t) => t.icon)).size, 8);
+        eq('block ids', m.BLOCK_TYPES.map((t) => t.id), ['faixa', 'titulo', 'texto', 'imagem', 'botao', 'lista', 'projetos', 'momentos', 'contato']);
+        eq('block labels', m.BLOCK_TYPES.map((t) => t.label), ['Faixa de destaque', 'Título', 'Texto', 'Imagem', 'Botão', 'Lista de itens', 'Projetos abertos', 'Momentos', 'Fale conosco']);
+        eq('icons distinct', new Set(m.BLOCK_TYPES.map((t) => t.icon)).size, 9);
         eq('LINK_TARGETS hashes', m.LINK_TARGETS.map((t) => t[0]), ['#/inicio', '#/projetos', '#/colaborar', '#/transparencia', '#/quem-somos', '#/o-que-realizamos', '#/contato']);
+        eq('contato target label', m.LINK_TARGETS.at(-1)[1], 'Fale conosco (fim de Quem somos)');
         eq('routes', m.PAGE_IDS.map((id) => m.PAGE_ROUTES[id]), ['#/inicio', '#/quem-somos', '#/o-que-realizamos']);
 
         // seed
         const pages = s.getPages();
         eq('seed ids', pages.map((p) => p.id), m.PAGE_IDS);
         eq('seed titles', pages.map((p) => p.title), ['Início', 'Quem somos nós', 'O que realizamos']);
-        eq('inicio types', pages[0].blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
-        eq('quem types', pages[1].blocks.map((b) => b.type), ['texto', 'imagem', 'titulo', 'texto', 'botao', 'botao']);
-        eq('realizamos types', pages[2].blocks.map((b) => b.type), ['texto', 'lista', 'imagem', 'botao']);
-        eq('lista 7 items', pages[2].blocks[1].items.map((i) => i.title), ['Cozinha e panificação', 'Bazar solidário', 'Jiu-Jitsu', 'Musicalização e canto', 'Cuidador de idosos', 'Informática', 'Recepção']);
+        eq('inicio types', pages[0].blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'lista', 'botao', 'titulo', 'texto', 'botao', 'botao']);
+        eq('quem types', pages[1].blocks.map((b) => b.type), ['texto', 'imagem', 'titulo', 'texto', 'titulo', 'texto', 'titulo', 'texto', 'titulo', 'texto', 'botao', 'contato']);
+        eq('realizamos types', pages[2].blocks.map((b) => b.type), ['texto', 'lista', 'titulo', 'lista', 'botao']);
+        eq('lista with photos', pages[2].blocks[1].items.map((i) => [i.title, !!i.src && !!i.alt]), [['Bazar solidário', true], ['Jiu-Jitsu', true], ['Informática', true]]);
+        eq('lista extra items', pages[2].blocks[3].items.map((i) => i.title), ['Cozinha e panificação', 'Musicalização e canto', 'Cuidador de idosos', 'Recepção']);
+        eq('item photos from samples', pages[2].blocks[1].items.every((i) => i.src.startsWith('assets/samples/')), true);
         eq('seed all valid', pages.map((p) => m.validatePage(p).ok), [true, true, true]);
         eq('seed images from samples', pages.flatMap((p) => p.blocks).filter((b) => b.type === 'imagem').every((b) => b.src.startsWith('assets/samples/')), true);
         eq('seed links are targets', pages.flatMap((p) => p.blocks).filter((b) => b.type === 'botao').every((b) => m.LINK_TARGETS.some((t) => t[0] === b.link)), true);
@@ -45,14 +48,15 @@ async (page) => {
         // newBlock: defaults and ids never reissued
         const draft = structuredClone(pages[0]);
         const b1 = m.newBlock('texto', draft);
-        eq('new id', b1.id, 'b-7');
+        eq('new id', b1.id, 'b-12');
         eq('new texto fields', { text: b1.text, type: b1.type }, { text: '', type: 'texto' });
         draft.blocks.push(b1);
-        draft.blocks = draft.blocks.filter((b) => b.id !== 'b-7'); // removed (Desfazer could bring it back)
+        draft.blocks = draft.blocks.filter((b) => b.id !== 'b-12'); // removed (Desfazer could bring it back)
         const b2 = m.newBlock('botao', draft);
-        eq('id not reissued', b2.id, 'b-8');
+        eq('id not reissued', b2.id, 'b-13');
         eq('botao default link', b2.link, '#/projetos');
         eq('lista default one item', m.newBlock('lista', draft).items.length, 1);
+        eq('contato block has no fields', (({ id, ...rest }) => rest)(m.newBlock('contato', draft)), { type: 'contato' });
         eq('imagem defaults', (({ src, alt, caption }) => ({ src, alt, caption }))(m.newBlock('imagem', draft)), { src: '', alt: '', caption: '' });
 
         // validation
@@ -67,6 +71,8 @@ async (page) => {
         eq('botao', v([{ id: 'b-4', type: 'botao', label: '', link: '#/inicio' }]), ['b-4.label']);
         eq('lista empty', v([{ id: 'b-5', type: 'lista', items: [] }]), ['b-5.items']);
         eq('lista item title', v([{ id: 'b-5', type: 'lista', items: [{ title: 'a', text: '' }, { title: '', text: 'x' }] }]), ['b-5.items.1.title']);
+        eq('lista image needs alt', v([{ id: 'b-5', type: 'lista', items: [{ title: 'a', text: '', src: 'data:x', alt: '' }] }]), ['b-5.items.0.alt']);
+        eq('contato no fields', v([{ id: 'b-7', type: 'contato' }]), []);
         eq('projetos no fields', v([{ id: 'b-6', type: 'projetos' }]), []);
 
         // moveBlock
@@ -93,7 +99,7 @@ async (page) => {
         qs.title = 'Quem somos nós';
         s.savePage(qs);
         eq('savePage persists', s.getPage('quem-somos').title, 'Quem somos nós');
-        eq('others untouched', s.getPage('inicio').blocks.length, 6);
+        eq('others untouched', s.getPage('inicio').blocks.length, 10);
         eq('unknown page', s.getPage('nada'), null);
         localStorage.setItem('proame-v5-pages', '{"broken":');
         eq('corrupt falls back', s.getPages().length, 3);
@@ -134,7 +140,7 @@ async (page) => {
         eq('nav current', document.querySelector('.side .nav-i[href="#/admin/paginas"]')?.getAttribute('aria-current'), 'page');
         eq('no stub', document.querySelector('.main .empty'), null);
         eq('names', rows().map((r) => txt(r.querySelector('[data-k="Página"]'))), ['Início', 'Quem somos nós', 'O que realizamos']);
-        eq('counts', rows().map((r) => txt(r.querySelector('[data-k="Conteúdo"]'))), ['6 blocos', '6 blocos', '4 blocos']);
+        eq('counts', rows().map((r) => txt(r.querySelector('[data-k="Conteúdo"]'))), ['10 blocos', '12 blocos', '5 blocos']);
         eq('edit links', rows().map((r) => r.querySelector('a.btn--tonal')?.getAttribute('href')), ['#/admin/paginas/inicio', '#/admin/paginas/quem-somos', '#/admin/paginas/o-que-realizamos']);
         eq('edit label', btn('Editar Quem somos nós')?.getAttribute('href'), '#/admin/paginas/quem-somos');
         eq('site links', rows().map((r) => r.querySelector('a.btn--text')?.getAttribute('href')), ['#/inicio', '#/quem-somos', '#/o-que-realizamos']);
@@ -183,7 +189,7 @@ async (page) => {
         eq('h1', txt($('h1')), 'Início');
         eq('lead', txt($('.pg-ed > .muted')), 'Monte a página com blocos. Mover e remover valem na hora; o conteúdo de um bloco, ao salvar.');
         eq('back', $('.pg-ed .back-link')?.getAttribute('href'), '#/admin/paginas');
-        eq('kinds', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
+        eq('kinds', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'lista', 'botao', 'titulo', 'texto', 'botao', 'botao']);
         eq('kind label', txt($('#blk-b-1 strong')), '1. Faixa de destaque');
         eq('no up on first', $('#act-b-1-up'), null);
         eq('no down on last', $('#act-b-5-dn'), null);
@@ -196,29 +202,29 @@ async (page) => {
         await go('inicio/b-1');
         eq('faixa labels', [...document.querySelectorAll('main .panel label')].map(txt), ['Título', 'Texto', 'Texto do botão (opcional)', 'Destino do botão']);
         await go('inicio/b-5');
-        eq('botao select 6', [...$('#f-b-5-link').options].map((o) => o.textContent), ['Início', 'Projetos', 'Como posso colaborar', 'Transparência', 'Quem somos', 'O que realizamos', 'Contato']);
+        eq('botao select 6', [...$('#f-b-5-link').options].map((o) => o.textContent), ['Início', 'Projetos', 'Como posso colaborar', 'Transparência', 'Quem somos', 'O que realizamos', 'Fale conosco (fim de Quem somos)']);
         eq('botao select value', $('#f-b-5-link').value, '#/quem-somos');
 
         // move keeps focus
         await go('inicio');
         btn('Descer bloco 1: Faixa de destaque').click(); await wait(50);
-        eq('moved down', kinds(), ['projetos', 'faixa', 'momentos', 'titulo', 'texto', 'botao']);
+        eq('moved down', kinds(), ['projetos', 'faixa', 'momentos', 'titulo', 'lista', 'botao', 'titulo', 'texto', 'botao', 'botao']);
         eq('focus after down', ae(), 'act-b-1-dn');
         btn('Subir bloco 2: Faixa de destaque').click(); await wait(50);
-        eq('moved up', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
+        eq('moved up', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'lista', 'botao', 'titulo', 'texto', 'botao', 'botao']);
         eq('focus at edge', ae(), 'act-b-1-dn');
 
         // remove + undo
         btn('Remover bloco 4: Título').click(); await wait(50);
-        eq('removed', kinds(), ['faixa', 'projetos', 'momentos', 'texto', 'botao']);
-        eq('focus next rm', ae(), 'act-b-4-rm');
+        eq('removed', kinds(), ['faixa', 'projetos', 'momentos', 'lista', 'botao', 'titulo', 'texto', 'botao', 'botao']);
+        eq('focus next rm', ae(), 'act-b-8-rm');
         eq('toast', snack(), 'Bloco removido');
         $('#snackbar button').click(); await wait(50);
-        eq('undone', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'texto', 'botao']);
-        eq('focus undone', ae(), 'act-b-3-rm');
+        eq('undone', kinds(), ['faixa', 'projetos', 'momentos', 'titulo', 'lista', 'botao', 'titulo', 'texto', 'botao', 'botao']);
+        eq('focus undone', ae(), 'act-b-7-rm');
         btn('Remover bloco 6: Botão').click(); await wait(50);
-        eq('focus prev rm', ae(), 'act-b-4-rm');
-        eq('store follows', s.getPage('inicio').blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'texto']);
+        eq('focus after rm', ae(), 'act-b-10-rm');
+        eq('store follows', s.getPage('inicio').blocks.map((b) => b.type), ['faixa', 'projetos', 'momentos', 'titulo', 'lista', 'titulo', 'texto', 'botao', 'botao']);
 
         // add each type: with fields opens its own page (stored only on save), without fields acts at once
         s.resetToSeed();
@@ -229,15 +235,16 @@ async (page) => {
           eq(`add ${t}`, location.hash, `#/admin/paginas/inicio/novo/${t}`);
           eq(`first control ${t}`, $('main .panel :is(input:not([type=file]), textarea, select, button)')?.tagName, tag);
           eq(`focus ${t}`, document.activeElement?.tagName, 'H1');
-          eq(`not stored ${t}`, s.getPage('inicio').blocks.length, 6);
+          eq(`not stored ${t}`, s.getPage('inicio').blocks.length, 10);
         }
         await go('inicio');
-        for (const t of ['projetos', 'momentos']) {
+        for (const t of ['projetos', 'momentos', 'contato']) {
           $(`.add-block [data-add="${t}"]`).click(); await wait(30);
           eq(`add ${t}`, kinds().at(-1), t);
           eq(`focus ${t}`, document.activeElement?.id, `act-${lastId()}-rm`);
         }
-        eq('add count', [kinds().length, s.getPage('inicio').blocks.length], [8, 8]);
+        eq('add count', [kinds().length, s.getPage('inicio').blocks.length], [13, 13]);
+        eq('contato note', txt($(`#blk-${lastId()} .txt > span`)), 'Mostra os dados de contato ao lado do formulário de mensagem. Os dados e os campos mudam em Contato.');
         s.resetToSeed();
 
         // validation: empty texto
@@ -299,15 +306,16 @@ async (page) => {
         await go('o-que-realizamos/b-2');
         const box = () => $('main .panel');
         const items = () => box().querySelectorAll('.list-item').length;
-        eq('7 items', items(), 7);
+        eq('3 items', items(), 3);
         btn('Adicionar item', box()).click(); await wait(30);
-        eq('8 items', items(), 8);
-        eq('focus new item', ae(), 'f-b-2-items-7-title');
+        eq('4 items', items(), 4);
+        eq('focus new item', ae(), 'f-b-2-items-3-title');
+        eq('item image picker', !!$('#f-b-2-items-0-src'), true);
         btn('Remover item 2', box()).click(); await wait(30);
         eq('focus next item', ae(), 'f-b-2-items-1-title');
-        btn('Remover item 7', box()).click(); await wait(30);
-        eq('focus prev item', ae(), 'f-b-2-items-5-title');
-        for (let k = 0; k < 6; k++) { btn('Remover item 1', box()).click(); await wait(20); }
+        btn('Remover item 3', box()).click(); await wait(30);
+        eq('focus prev item', ae(), 'f-b-2-items-1-title');
+        for (let k = 0; k < 2; k++) { btn('Remover item 1', box()).click(); await wait(20); }
         eq('focus add item', ae(), 'act-b-2-item-add');
         await save();
         eq('empty list err', $('#act-b-2-item-add')?.getAttribute('aria-invalid'), 'true');
@@ -315,13 +323,13 @@ async (page) => {
 
         // markup is saved as text
         const evil = '<img src=x onerror="window.__xss=1">';
-        await go('inicio/b-3');
-        setVal('#f-b-3-text', evil);
+        await go('inicio/b-4');
+        setVal('#f-b-4-text', evil);
         await save();
         await go('inicio/_titulo');
         setVal('#pg-title', evil);
         await save();
-        eq('xss stored', [s.getPage('inicio').blocks[3].text, s.getPage('inicio').title], [evil, evil]);
+        eq('xss stored', [s.getPage('inicio').blocks.find((b) => b.id === 'b-4').text, s.getPage('inicio').title], [evil, evil]);
         eq('xss h1 text', $('h1')?.textContent, evil);
         eq('xss no img', document.querySelectorAll('.main img').length, 0);
         eq('xss not run', window.__xss, undefined);
@@ -340,7 +348,7 @@ async (page) => {
         s.resetToSeed();
         await go('inicio/b-4');
         setVal('#f-b-4-text', 'Rascunho');
-        eq('store keeps seed', s.getPage('inicio').blocks[4].text.startsWith('Uma organização'), true);
+        eq('store keeps seed', s.getPage('inicio').blocks.find((b) => b.id === 'b-4').text.startsWith('Você pode doar'), true);
         const p1 = s.getPage('inicio'); p1.title = 'Outro'; s.savePage(p1); await wait(100);
         eq('dirty kept', [$('#f-b-4-text')?.value, txt($('.pg-ed .back-link'))], ['Rascunho', 'Início']);
         await go('inicio/_titulo');
@@ -385,16 +393,19 @@ async (page) => {
         await go('#/inicio');
         eq('inicio no stub', $('main .empty'), null);
         eq('inicio h1 hidden', [txt($('main h1')), $('main h1')?.classList.contains('vh')], ['Início', true]);
-        eq('hero title', txt($('main .p-hero .hero-h')), 'Tem vaga para você.');
+        eq('hero title', txt($('main .p-hero .hero-h')), 'Cuidar e capacitar para mudar destinos.');
         eq('hero btn', [txt($('main .p-hero a.btn')), $('main .p-hero a.btn')?.getAttribute('href')], ['Ver projetos', '#/projetos']);
         const want = m.openProjects(s.getProjects(), s.today(), s.signupCount).map((p) => p.title);
         if (!want.length) failures.push('seed has no open project');
-        const shown = () => [txt($('main .feat .feat-t')), ...$$('main .rows .ttl').map(txt)].filter(Boolean);
+        const shown = () => $$('main .pj-card .feat-t').map(txt);
         eq('open titles', shown(), want);
-        eq('feat link', $('main .feat a')?.getAttribute('href')?.startsWith('#/projetos/'), true);
-        eq('feat heading h2', $('main .feat .feat-t')?.tagName, 'H2');
+        eq('feat link', $('main .pj-card .feat a')?.getAttribute('href')?.startsWith('#/projetos/'), true);
+        eq('section heading h2', txt($('main .pj > h2')), 'Inscrições abertas');
+        eq('card heading h3', $('main .pj-card .feat-t')?.tagName, 'H3');
+        eq('cards same size', new Set($$('main .pj-card').map((c) => c.offsetHeight)).size <= 1, true);
+        eq('moments after projects', !!($('main .pj').compareDocumentPosition($('main .pg-moments')) & Node.DOCUMENT_POSITION_FOLLOWING), true);
         noSkip('inicio');
-        eq('inicio body', txt($$('main p').find((p) => p.textContent.startsWith('Uma organização'))) !== null, true);
+        eq('inicio body', txt($$('main p').find((p) => p.textContent.startsWith('Você pode doar'))) !== null, true);
         eq('inicio botao', $('main a.btn[href="#/quem-somos"]') ? txt($('main a.btn[href="#/quem-somos"]')) : null, 'Conheça o PROAME');
         // closing a project removes it
         const first = s.getProjects().find((p) => p.title === want[0]);
@@ -412,16 +423,27 @@ async (page) => {
         await go('#/quem-somos');
         eq('quem h1', [txt($('main h1')), $('main h1')?.classList.contains('vh')], ['Quem somos nós', false]);
         eq('quem order', [...$('main .pg').children].map((n) => n.tagName + (n.className ? '.' + n.className.split(' ')[0] : '')),
-          ['H1.t-h1', 'P', 'P', 'FIGURE.pg-img', 'H2.t-h2', 'P', 'P', 'A.btn', 'A.btn']);
-        eq('img alt', $('main .pg-img img')?.getAttribute('alt'), 'Crianças jogando futsal na quadra da sede');
-        eq('caption', txt($('main .pg-img figcaption')), 'Treino de futsal na quadra da sede.');
+          ['H1.t-h1', 'P', 'FIGURE.pg-img', 'H2.t-h2', 'P', 'H2.t-h2', 'P', 'H2.t-h2', 'P', 'H2.t-h2', 'P', 'A.btn', 'SECTION.pg-contato']);
+        eq('img alt', $('main .pg-img img')?.getAttribute('alt'), 'Crianças de kimono enfileiradas no tatame do salão da sede (imagem ilustrativa)');
+        eq('caption', txt($('main .pg-img figcaption')), 'Turma reunida no salão da sede.');
+        eq('missão on the page', txt($$('main h2').find((h) => h.textContent === 'Nossa missão')), 'Nossa missão');
+        eq('contato last', [txt($('main .pg-contato h2')), $('main .pg-contato')?.id], ['Fale conosco', 'fale-conosco']);
+        eq('contato data beside form', ($('.pg-contato .contato-data')?.getBoundingClientRect().left ?? 1e9) < ($('.pg-contato .contato-form')?.getBoundingClientRect().left ?? -1) || innerWidth < 840, true);
+        eq('menu has no Contato', $$('.pub-nav a').map(txt), ['Início', 'Quem somos', 'Serviços', 'Projetos', 'Colaborar', 'Transparência']);
+        eq('menu current', $('.pub-nav a[aria-current="page"]') ? txt($('.pub-nav a[aria-current="page"]')) : null, 'Quem somos');
         noSkip('quem');
-        eq('footer links (no duplicates of the menu)', $$('.pub-foot nav a').map((a) => a.getAttribute('href')), ['#/acessibilidade', '#/termo']);
+        eq('footer without links', $$('.pub-foot a').length, 0);
+        // old addresses open Quem somos at the block
+        await go('#/contato'); await wait(150);
+        eq('contato alias', [location.hash, txt($('main h1')), !!$('#fale-conosco')], ['#/contato', 'Quem somos nós', true]);
+        eq('alias menu current', txt($('.pub-nav a[aria-current="page"]')), 'Quem somos');
 
         // O que realizamos
         await go('#/o-que-realizamos');
         eq('real h1', txt($('main h1')), 'O que realizamos');
-        eq('list h2 (no Título before)', $$('main .svc li h2').map(txt), ['Cozinha e panificação', 'Bazar solidário', 'Jiu-Jitsu', 'Musicalização e canto', 'Cuidador de idosos', 'Informática', 'Recepção']);
+        eq('media list h2 (no Título before)', $$('main .svc--media li h2').map(txt), ['Bazar solidário', 'Jiu-Jitsu', 'Informática']);
+        eq('media list images', $$('main .svc--media li img').map((i) => !!i.getAttribute('alt')), [true, true, true]);
+        eq('extra services h3 (after Título)', $$('main .svc:not(.svc--media) li h3').map(txt), ['Cozinha e panificação', 'Musicalização e canto', 'Cuidador de idosos', 'Recepção']);
         eq('no caption', $('main .pg-img figcaption'), null);
         noSkip('realizamos');
 
@@ -429,9 +451,9 @@ async (page) => {
         const p = s.getPage('o-que-realizamos');
         p.blocks.splice(1, 0, { id: 'b-9', type: 'titulo', text: 'Serviços' });
         p.blocks[0].text = 'Primeiro <img src=x onerror=window.__x=1>\n\nSegundo';
-        p.nextSeq = 10;
+        p.nextSeq = 12;
         s.savePage(p); await wait(150);
-        eq('list h3 after Título', $$('main .svc li h3').map(txt).length, 7);
+        eq('list h3 after Título', $$('main .svc--media li h3').map(txt).length, 3);
         eq('two paragraphs', $$('main .pg > p').map(txt), ['Primeiro <img src=x onerror=window.__x=1>', 'Segundo']);
         eq('xss inert', [window.__x, $('main .pg > p img')], [undefined, null]);
         noSkip('realizamos edited');
@@ -445,7 +467,7 @@ async (page) => {
         i.blocks.unshift({ id: 'b-9', type: 'titulo', text: 'Inscrições abertas' }); i.nextSeq = 10;
         s.savePage(i);
         await go('#/inicio'); await wait(100);
-        eq('feat h3 after Título', $('main .feat .feat-t')?.tagName, 'H3');
+        eq('card h4 after Título', $('main .pj-card .feat-t')?.tagName, 'H4');
         noSkip('inicio with Título');
         s.resetToSeed();
       } catch (e) { failures.push('exception: ' + e.message); }

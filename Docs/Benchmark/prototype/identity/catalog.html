@@ -1063,11 +1063,11 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- MudAppBar (public, desktop) -->
     <div class="comp" id="c-pubtop">
-      <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os sete destinos da área pública. Em telas estreitas ela some e a barra de navegação inferior assume (abaixo de 840 px, como no MD3). De 840 a 1000 px os sete nomes passam para uma segunda linha, porque não cabem ao lado do logo.</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
+      <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os seis destinos da área pública (o contato fica no fim de Quem somos). Em telas estreitas ela some e a barra de navegação inferior assume (abaixo de 840 px, como no MD3). De 840 a 1000 px os nomes passam para uma segunda linha, porque não cabem ao lado do logo.</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
       <div class="comp-demo col" style="max-width:none">
         <header class="pub-top"><div class="in">
           <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
-          <nav class="pub-nav" aria-label="Área pública (exemplo)"><a href="#c-pubtop">Início</a><a href="#c-pubtop">Quem somos</a><a href="#c-pubtop">Serviços</a><a href="#c-pubtop">Projetos</a><a href="#c-pubtop">Colaborar</a><a href="#c-pubtop" aria-current="page">Transparência</a><a href="#c-pubtop">Contato</a></nav>
+          <nav class="pub-nav" aria-label="Área pública (exemplo)"><a href="#c-pubtop">Início</a><a href="#c-pubtop">Quem somos</a><a href="#c-pubtop">Serviços</a><a href="#c-pubtop">Projetos</a><a href="#c-pubtop">Colaborar</a><a href="#c-pubtop" aria-current="page">Transparência</a></nav>
         </div></header>
         <span class="help">Com a janela estreita, esta barra fica escondida, como no aplicativo.</span>
       </div>
@@ -1075,12 +1075,11 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- Public footer -->
     <div class="comp" id="c-pubfoot">
-      <div class="comp-info"><h3 class="t-h3">Rodapé público</h3><p>Logo, onde fica o PROAME e os links de acessibilidade e privacidade. No celular, ganha espaço extra para não ficar atrás da barra inferior.</p><code>MudPaper Elevation="0" Class="pub-foot" + MudLink</code></div>
+      <div class="comp-info"><h3 class="t-h3">Rodapé público</h3><p>Só logo e onde fica o PROAME, sem links: tudo o que o menu já oferece não se repete aqui. Os links de privacidade e acessibilidade aparecem onde fazem sentido (ao lado do consentimento e no fim do termo). No celular o rodapé some.</p><code>MudPaper Elevation="0" Class="pub-foot"</code></div>
       <div class="comp-demo col">
         <footer class="pub-foot pub-foot--demo"><div class="in">
           <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
           <p>PROAME · Gama, Distrito Federal</p>
-          <nav aria-label="Rodapé (exemplo)"><a href="#c-pubfoot">Acessibilidade</a><a href="#c-pubfoot">Termo de privacidade</a></nav>
         </div></footer>
       </div>
     </div>

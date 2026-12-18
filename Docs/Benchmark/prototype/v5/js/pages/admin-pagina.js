@@ -12,6 +12,7 @@ const TITLE_KEY = '_titulo';
 const NOTES = {
   projetos: 'Mostra sozinho até 3 projetos com inscrições abertas. Muda quando os projetos mudam.',
   momentos: 'Mostra sozinho os 3 momentos mais recentes publicados. Sem momentos, o bloco não aparece.',
+  contato: 'Mostra os dados de contato ao lado do formulário de mensagem. Os dados e os campos mudam em Contato.',
 };
 
 let mounted = null;
@@ -136,20 +137,21 @@ function iconButton(id, ico, label, onClick) {
   return b;
 }
 
-function imageFields(b) {
+/** Image picker for a block (`b`, key prefix `b.id`) or a list item (`b` = the item, key prefix `<block>.items.<i>`). */
+function imageFields(b, prefix = b.id, withCaption = true) {
   // <!-- MudFileUpload T="IBrowserFile" Accept="image/*" + ActivatorContent (MudButton) — no size limit, no resize/crop -->
   const box = el('div', 'field');
   const lbl = el('span', 'lbl', 'Imagem');
-  lbl.id = `f-${b.id}-src-lbl`;
+  lbl.id = `${ctlId(`${prefix}.src`)}-lbl`;
   const file = el('input', 'vh');
   file.type = 'file';
   file.accept = 'image/*';
   file.tabIndex = -1;
-  file.id = `f-${b.id}-file`;
+  file.id = `${ctlId(`${prefix}.file`)}`;
   file.setAttribute('aria-hidden', 'true');
   const pick = el('button', 'btn btn--outlined');
   pick.type = 'button';
-  pick.id = ctlId(`${b.id}.src`);
+  pick.id = ctlId(`${prefix}.src`);
   pick.innerHTML = icon('image');
   pick.append(b.src ? 'Trocar imagem' : 'Escolher imagem');
   pick.setAttribute('aria-describedby', lbl.id);
@@ -161,7 +163,7 @@ function imageFields(b) {
     reader.onload = () => {
       b.src = String(reader.result);
       dirty = true;
-      delete errors[`${b.id}.src`];
+      delete errors[`${prefix}.src`];
       draw(`#${pick.id}`);
     };
     reader.readAsDataURL(f);
@@ -174,12 +176,10 @@ function imageFields(b) {
     box.append(img);
   }
   box.append(pick, file);
-  errorFor(pick, `${b.id}.src`, box);
-  return [
-    box,
-    textField(`${b.id}.alt`, 'Descrição da imagem para quem não enxerga', b.alt, (v) => { b.alt = v; }),
-    textField(`${b.id}.caption`, 'Legenda', b.caption, (v) => { b.caption = v; }, { optional: true }),
-  ];
+  errorFor(pick, `${prefix}.src`, box);
+  const out = [box, textField(`${prefix}.alt`, 'Descrição da imagem para quem não enxerga', b.alt ?? '', (v) => { b.alt = v; }, withCaption ? {} : { optional: true, help: 'Obrigatória quando há imagem.' })];
+  if (withCaption) out.push(textField(`${prefix}.caption`, 'Legenda', b.caption, (v) => { b.caption = v; }, { optional: true }));
+  return out;
 }
 
 function listFields(b) {
@@ -203,6 +203,7 @@ function listFields(b) {
     card.append(
       textField(`${b.id}.items.${i}.title`, 'Título', it.title, (v) => { it.title = v; }),
       textField(`${b.id}.items.${i}.text`, 'Texto', it.text, (v) => { it.text = v; }, { multiline: true }),
+      ...imageFields(it, `${b.id}.items.${i}`, false),
       rm,
     );
     wrap.append(card);
@@ -213,7 +214,7 @@ function listFields(b) {
   add.innerHTML = icon('add');
   add.append('Adicionar item');
   add.addEventListener('click', () => {
-    b.items.push({ title: '', text: '' });
+    b.items.push({ title: '', text: '', src: '', alt: '' });
     dirty = true;
     draw(`#${ctlId(`${b.id}.items.${b.items.length - 1}.title`)}`);
   });
@@ -279,7 +280,8 @@ function blockRow(b, i, count, missing) {
   const actions = [];
   if (i > 0) actions.push(iconButton(`act-${b.id}-up`, 'up', `Subir ${name}`, () => move(-1, `#act-${b.id}-up`, `#act-${b.id}-dn`)));
   if (i < count - 1) actions.push(iconButton(`act-${b.id}-dn`, 'dn', `Descer ${name}`, () => move(1, `#act-${b.id}-dn`, `#act-${b.id}-up`)));
-  actions.push(iconButton(`act-${b.id}-rm`, 'trash', `Remover ${name}`, () => removeBlock(i)));
+  // The contact section is fixed: every "Fale conosco" button points at it.
+  if (b.type !== 'contato') actions.push(iconButton(`act-${b.id}-rm`, 'trash', `Remover ${name}`, () => removeBlock(i)));
   return {
     id: `blk-${b.id}`,
     type: b.type,
@@ -370,7 +372,9 @@ function overview(stored) {
   const addLbl = el('span', 'lbl', 'Adicionar bloco:');
   addLbl.id = 'add-block-lbl';
   add.append(addLbl);
+  const hasContato = getPage(pageId).blocks.some((x) => x.type === 'contato');
   for (const t of BLOCK_TYPES) {
+    if (t.id === 'contato' && (pageId !== 'quem-somos' || hasContato)) continue;
     const b = el('button', 'btn btn--tonal');
     b.type = 'button';
     b.dataset.add = t.id;
@@ -430,7 +434,7 @@ function draw(focusSel) {
 const trimBlock = (b) => {
   const out = { ...b };
   for (const k of ['title', 'text', 'buttonLabel', 'label', 'alt', 'caption']) if (typeof out[k] === 'string') out[k] = out[k].trim();
-  if (out.items) out.items = out.items.map((it) => ({ title: it.title.trim(), text: it.text.trim() }));
+  if (out.items) out.items = out.items.map((it) => ({ title: it.title.trim(), text: it.text.trim(), src: it.src || '', alt: (it.alt ?? '').trim() }));
   return out;
 };
 

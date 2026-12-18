@@ -624,13 +624,49 @@ a.contact-row:focus-visible { outline: 3px solid var(--mud-palette-primary); out
 .pg .p-hero .hero-h { margin: 0 0 2px; }
 .pg .p-hero .btn { align-self: flex-start; }
 .pg-img { margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.pg-img img { display: block; width: 100%; height: auto; border-radius: var(--r-card); }
+.pg-img img { display: block; width: 100%; height: auto; max-height: 440px; object-fit: cover; border-radius: var(--r-card); }
 .pg-img figcaption { font-size: .875rem; color: var(--mud-palette-text-secondary); }
 .svc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
 .svc li { padding: 16px; border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-card); background: var(--mud-palette-surface); }
 .svc .t-h3 { margin: 0 0 4px; overflow-wrap: anywhere; }
 .svc p { margin: 0; }
-.pj { display: flex; flex-direction: column; gap: 8px; }
+.pj { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.pj .t-h2, .pg-moments .t-h2 { margin: 0; }
+.pj-grid { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: 1fr; gap: 16px; align-items: stretch; }
+.pj-card { min-width: 0; padding: 12px 12px 16px; border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-card); background: var(--mud-palette-surface); }
+.pj-card .feat { height: 100%; }
+.pj-card .feat .t-h2 { font-size: 1.25rem; }
+.pg--home .pg-moments { margin-top: 16px; padding-top: 32px; border-top: 1px solid var(--mud-palette-lines-default); }
+/* Início intro: the mission line on the page, not a coloured panel */
+.pg.pg--home .p-hero { background: none; color: var(--mud-palette-text-primary); padding: 8px 0 0; border-radius: 0; }
+.pg--home .p-hero .hero-h { font-size: 2.25rem; line-height: 1.05; letter-spacing: -.03em; }
+.pg--home .p-hero p:not(.hero-h) { max-width: 60ch; }
+/* O que realizamos: photo + text rows */
+.svc.svc--media { grid-template-columns: 1fr; gap: 24px; }
+.svc--media li { display: flex; flex-direction: column; gap: 12px; padding: 0; border: 0; background: none; }
+.svc-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-card); }
+.svc-body { min-width: 0; }
+.svc--media .svc-body .t-h3 { margin-bottom: 6px; }
+@media (min-width: 720px) {
+  .svc--media li { flex-direction: row; align-items: center; gap: 24px; }
+  .svc--media li:nth-child(even) { flex-direction: row-reverse; }
+  .svc--media .svc-img { flex: 0 0 44%; width: 44%; }
+  .svc--media .svc-body { flex: 1; }
+}
+/* Fale conosco (end of Quem somos): data as a plain list, form on a panel */
+.pg:has(.pg-contato) { max-width: 960px; }
+.pg:has(.pg-contato) > p, .pg:has(.pg-contato) > .t-h2 { max-width: 760px; }
+.pg-contato { margin-top: 24px; padding-top: 32px; border-top: 1px solid var(--mud-palette-lines-default); scroll-margin-top: 16px; }
+.pg-contato .contato { max-width: none; }
+.contato-head .t-h2 { margin: 0 0 4px; }
+.contato-data { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.contato-data .t-h3 { margin: 0; }
+.contato .contact-data { gap: 0; }
+.contato .contact-row { min-height: 56px; padding: 8px 0; border: 0; border-radius: 0; background: none; gap: 14px; }
+.contato .contact-badge { width: 40px; height: 40px; }
+.contato .contact-val { font-size: 1rem; }
+.contato-form { padding: 20px; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
+@media (min-width: 840px) { .pg-contato .contato { grid-template-columns: 4fr 6fr; column-gap: 40px; } }
 .feat-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r-card); }
 .feat .chip { align-self: flex-start; }
 .feat .feat-t { margin: 0; overflow-wrap: anywhere; }
@@ -645,7 +681,7 @@ a.contact-row:focus-visible { outline: 3px solid var(--mud-palette-primary); out
   .pg .p-hero { padding: 48px 40px 40px; }
   .pg .p-hero .hero-h { font-size: 4rem; }
   .svc { grid-template-columns: 1fr 1fr; }
-  .pj { display: grid; grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }
+  .pj-grid { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 }
 @media (max-width: 420px) { .colab .tiles { grid-template-columns: 1fr; } .colab .tile { min-height: 0; } }
 .sf-skip { align-self: flex-start; }
@@ -693,9 +729,9 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
   .pub-top { display: none; }
   .p-bar { display: flex; }
   .app-bnav { display: grid; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; }
-  .pub-foot:not(.pub-foot--demo) { padding-bottom: calc(80px + 16px); }
-  /* Logo is already in the top bar: the footer keeps only the legal links and the place line */
-  .pub-foot img { display: none; }
+  /* The footer only repeated the logo and the place: on a phone the bar and the page already say it. */
+  .pub-foot:not(.pub-foot--demo) { display: none; }
+  .pub .pub-main { padding-bottom: calc(80px + 24px); }
   body:has(.app-bnav) .snack:not(.snack--demo) { bottom: calc(80px + 8px); }
   .mais-menu:not([hidden]) { display: flex; flex-direction: column; position: fixed; right: 8px; bottom: 88px; z-index: 41; min-width: 220px; padding: 8px 0; border-radius: var(--r-card); background: var(--pro-surface-2); border: 1px solid var(--mud-palette-lines-default); box-shadow: var(--pro-shadow-float); }
   .mais-menu a { display: flex; align-items: center; min-height: 48px; padding: 0 20px; font-weight: 700; color: var(--mud-palette-text-primary); text-decoration: none; }
@@ -703,7 +739,6 @@ fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
   .mais-menu a:focus-visible { outline-offset: -3px; }
   /* Floating toolbar (design-long-forms.md): a page with its own actions hides the destinations */
   .pub:has(.pub-main .p-sticky) .app-bnav { display: none; }
-  .pub:has(.pub-main .p-sticky) .pub-foot { padding-bottom: calc(80px + 16px); }
   body:has(.pub-main .p-sticky) .snack:not(.snack--demo) { bottom: calc(80px + 8px); }
   .pub-main:has(.p-sticky) { padding-bottom: 96px; }
   .pub-main:has(.p-sticky) :is(input, textarea, select, button, a) { scroll-margin-bottom: 96px; }

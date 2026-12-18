@@ -7,6 +7,7 @@ import { projectState, publicChip, remainingVacancies } from '../projects.js';
 import { icon } from '../ui.js';
 import { latestMoments } from '../moments.js';
 import { momentList } from './moment-card.js';
+import { contatoSection, isSaving } from './contato.js';
 
 let mounted = null;
 let currentId = null;
@@ -51,12 +52,23 @@ function imagem(b) {
 }
 
 function lista(b, lvl) {
-  // <!-- MudList: one MudListItem per item (MudText heading + body) -->
-  const ul = el('ul', 'svc');
-  for (const it of b.items ?? []) {
+  // <!-- MudList: one MudListItem per item (MudText heading + body); with a photo: MudGrid row, MudImage + text -->
+  const items = b.items ?? [];
+  const media = items.some((it) => it.src);
+  const ul = el('ul', media ? 'svc svc--media' : 'svc');
+  for (const it of items) {
     const li = el('li');
-    li.append(el(`h${lvl}`, 't-h3', it.title));
-    if (String(it.text ?? '').trim()) li.append(el('p', '', it.text));
+    if (it.src) {
+      const img = el('img', 'svc-img');
+      img.src = it.src;
+      img.alt = it.alt ?? '';
+      img.loading = 'lazy';
+      li.append(img);
+    }
+    const body = el('div', 'svc-body');
+    body.append(el(`h${lvl}`, 't-h3', it.title));
+    if (String(it.text ?? '').trim()) body.append(el('p', '', it.text));
+    li.append(body);
     ul.append(li);
   }
   return [ul];
@@ -70,6 +82,16 @@ function cover(p, cls) {
   img.alt = ph.alt;
   img.loading = 'lazy';
   return img;
+}
+
+let pendingContato = null;
+
+function contatoHost() {
+  // <!-- ContatoSecao: MudGrid (data list + message form) -->
+  const host = el('section', 'pg-contato');
+  host.id = 'fale-conosco';
+  pendingContato = host;
+  return host;
 }
 
 function chip(state) {
@@ -115,48 +137,39 @@ function featured(p, lvl) {
   return box;
 }
 
-function row(p) {
-  // <!-- MudListItem Href: thumbnail + title + MudChip -->
-  const li = el('li');
-  const a = el('a', 'row-link');
-  a.href = `#/projetos/${p.id}`;
-  const img = cover(p, 'thumb');
-  if (img) { img.alt = ''; a.append(img); }
-  const txt = el('span', 'txt');
-  txt.append(el('span', 'ttl', p.title), chip(projectState(p, today(), signupCount(p.id))));
-  a.append(txt);
-  a.insertAdjacentHTML('beforeend', icon('chev').replace('class="ico"', 'class="ico ico-end"'));
-  li.append(a);
-  return li;
-}
-
 function projetos(lvl) {
   const list = openProjects(getProjects(), today(), signupCount);
+  const sec = el('section', 'pj');
+  sec.append(el(`h${lvl}`, 't-h2', 'Inscrições abertas'));
   if (!list.length) {
     const box = el('div', 'pj-none mission');
     const a = el('a', '', 'Ver todos os projetos');
     a.href = '#/projetos';
     box.append(el('p', '', 'Nenhuma inscrição aberta agora.'), a);
-    return [box];
+    sec.append(box);
+    return [sec];
   }
-  const sec = el('div', 'pj');
-  sec.append(featured(list[0], lvl));
-  if (list.length > 1) {
-    const ul = el('ul', 'rows');
-    for (const p of list.slice(1)) ul.append(row(p));
-    sec.append(ul);
+  // <!-- MudGrid: one MudItem + MudCard per project, all the same size -->
+  const ul = el('ul', 'pj-grid');
+  for (const p of list) {
+    const li = el('li', 'pj-card');
+    li.append(featured(p, lvl + 1));
+    ul.append(li);
   }
+  const all = el('a', 'btn btn--outlined', 'Ver todos os projetos');
+  all.href = '#/projetos';
+  sec.append(ul, all);
   return [sec];
 }
 
-function momentos() {
+function momentos(lvl) {
   // <!-- MudText Typo.h2 + three MomentCards + MudLink; the whole block is left out when there is nothing -->
   const list = latestMoments(getMoments());
   if (!list.length) return [];
   const sec = el('section', 'pg-moments');
   const all = el('a', '', 'Ver todos os momentos');
   all.href = '#/momentos';
-  sec.append(el('h2', 't-h2', 'Momentos'), momentList(list, getProjects(), { lvl: 3, compact: true }), all);
+  sec.append(el(`h${lvl}`, 't-h2', 'Momentos'), momentList(list, getProjects(), { lvl: lvl + 1, compact: true }), all);
   return [sec];
 }
 
@@ -170,12 +183,15 @@ function block(b, lvl) {
     case 'botao': return String(b.label ?? '').trim() ? [button(b.label, b.link)] : [];
     case 'lista': return lista(b, lvl);
     case 'projetos': return projetos(lvl);
-    case 'momentos': return momentos();
+    case 'momentos': return momentos(lvl);
+    // Only Quem somos carries the contact section, and only once (the editor enforces it too).
+    case 'contato': return currentId === 'quem-somos' && !pendingContato ? [contatoHost()] : [];
     default: return [];
   }
 }
 
-function draw() {
+function draw(reset = true) {
+  pendingContato = null;
   const page = getPage(currentId);
   const blocks = page?.blocks ?? [];
   const col = el('div', currentId === 'inicio' ? 'pg pg--home' : 'pg');
@@ -191,11 +207,12 @@ function draw() {
     if (b.type === 'titulo') lvl = 3;
   }
   mounted.replaceChildren(col);
+  if (pendingContato) contatoSection(pendingContato, reset);
 }
 
 function refresh() {
-  if (!mounted || !document.contains(mounted)) return;
-  draw();
+  if (!mounted || !document.contains(mounted) || isSaving()) return;
+  draw(false);
   const a = document.activeElement;
   if (!a || a === document.body || !document.contains(a)) mounted.querySelector('h1')?.focus();
 }
@@ -205,4 +222,20 @@ window.addEventListener('storage', (e) => { if (!e.key || e.key.startsWith('proa
 
 for (const [id, hash] of Object.entries(PAGE_ROUTES)) {
   addRoute(hash, (main) => { mounted = main; currentId = id; draw(); }, 'public');
+}
+
+// Contato is the last block of Quem somos: the old addresses open that page at the block.
+for (const hash of ['#/contato', '#/contato/mensagem']) {
+  addRoute(hash, (main) => {
+    mounted = main;
+    currentId = 'quem-somos';
+    draw();
+    // The router resets scroll and focus right after render; move to the block once that is done.
+    setTimeout(() => {
+      const host = main.querySelector('#fale-conosco');
+      if (!host) return;
+      host.scrollIntoView({ block: 'start' });
+      host.querySelector('h2')?.focus({ preventScroll: true });
+    }, 0);
+  }, 'public');
 }

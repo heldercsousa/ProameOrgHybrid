@@ -159,13 +159,14 @@ async (page) => {
         const asked = () => txt(dialog()).includes('Sair sem enviar?');
 
         await go('#/contato');
-        eq('h1', txt($('main h1')), 'Contato');
+        eq('h1', txt($('main h1')), 'Quem somos nós');
+        eq('h2', txt($('main .pg-contato h2')), 'Fale conosco');
         eq('intro', txt($('main .colab-intro')), s.getContactPage().intro.replace(/\s+/g, ' ').trim());
         eq('contact data', $$('main .contact-data li').length > 0, true);
         eq('no open button', !!$$('main a.btn').find((a) => txt(a) === 'Enviar mensagem'), false);
         eq('fields', ['#m-name', '#m-email', '#m-phone', '#m-message', '#m-agree'].map((x) => !!$(x)), [true, true, true, true, true]);
-        eq('toolbar', barTexts(), ['Enviar']);
-        eq('no nav bar', shown($('.app-bnav')), false);
+        eq('inline send, no floating toolbar', [barTexts(), txt($('main .contato .p-inline .btn'))], [[], 'Enviar']);
+        eq('nav bar stays', shown($('.app-bnav')), true);
         await go('#/contato/mensagem');
         eq('old address', !!$('#m-name'), true);
 
@@ -193,8 +194,8 @@ async (page) => {
         setVal('#m-phone', '61999990000');
         setVal('#m-message', 'Quero saber dos cursos.');
         $('#m-agree').click();
-        await click(barBtn('Enviar'));
-        eq('sent', txt($('main .contato-form h2')), 'Mensagem enviada');
+        await click($('main .contato .p-inline .btn'));
+        eq('sent', txt($('main .contato-form h3')), 'Mensagem enviada');
         eq('sent keeps data', [$$('main .contact-data li').length > 0, !!bar()], [true, false]);
         location.hash = '#/transparencia'; await wait(350);
         eq('leaving sent asks nothing', [!!dialog(), location.hash], [false, '#/transparencia']);
@@ -211,7 +212,7 @@ async (page) => {
     // limit = widest window where that bar floats
     const cases = [
       ['#/colaborar', null],
-      ['#/colaborar/oferta/cesta', 'main .p-sticky'], ['#/contato', 'main .p-sticky'],
+      ['#/colaborar/oferta/cesta', 'main .p-sticky'], ['#/contato', ''],
       ['#/projetos/bale', 'main .p-sticky'], ['#/projetos/bale/inscricao', 'main .p-sticky'],
       ['#/admin/contato/pagina', '.ed-bar'], ['#/admin/momentos/mostra-de-danca', '.ed-bar'],
       ['#/admin/ofertas/pagina', ''], ['#/admin/paginas/inicio', ''], // '' = admin overview: no toolbar
@@ -397,16 +398,16 @@ async (page) => {
           eq('undone in store', ids(), seed);
 
           // block page
-          const text = s.getPage('inicio').blocks[4];
+          const text = s.getPage('inicio').blocks.find((b) => b.type === 'texto');
           await click($(`main .sec-list a[href="${base}/${text.id}"]`));
           eq('block page', [location.hash, $('main a.back-link')?.getAttribute('href'), bar()], [`${base}/${text.id}`, base, ['Cancelar', 'Salvar']]);
           eq('only own fields', $$('main input, main textarea, main select').map((n) => n.id), [`f-${text.id}-text`]);
           setVal(`#f-${text.id}-text`, '');
           await click(barBtn('Salvar'));
-          eq('own error', [location.hash, txt($(`#f-${text.id}-text-err`)), s.getPage('inicio').blocks[4].text], [`${base}/${text.id}`, 'Escreva o texto ou remova o bloco.', text.text]);
+          eq('own error', [location.hash, txt($(`#f-${text.id}-text-err`)), s.getPage('inicio').blocks.find((b) => b.id === text.id).text], [`${base}/${text.id}`, 'Escreva o texto ou remova o bloco.', text.text]);
           setVal(`#f-${text.id}-text`, 'Texto novo.');
           await click(barBtn('Salvar'));
-          eq('saved', [location.hash, s.getPage('inicio').blocks[4].text, toast()], [base, 'Texto novo.', 'Página salva']);
+          eq('saved', [location.hash, s.getPage('inicio').blocks.find((b) => b.id === text.id).text, toast()], [base, 'Texto novo.', 'Página salva']);
 
           // title page, not blocked by another block's error
           const p = s.getPage('inicio');
