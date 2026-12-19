@@ -38,3 +38,4 @@ __pycache__/
 
 # Local reference photos (real people, never commit)
 Docs/References-local/
+.claude/session-state/
