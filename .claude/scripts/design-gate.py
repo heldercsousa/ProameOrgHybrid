@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from hook_out import deny  # noqa: E402
 
 CATALOG = "docs/benchmark/prototype/identity/catalog.html"
+CATALOG_FILE = os.path.join("Docs", "Benchmark", "prototype", "identity", "catalog.html")
 DESIGN = "prototype-v5-cerrado-catalog-pairwise-admin-public/design.md"
 
 # key -> (pt of the deny message, predicate on (tool_name, tool_input))
@@ -79,6 +80,44 @@ def _load(path) -> set:
         return set()
 
 
+# Pattern names an edit adds: data-pattern="x", dataset.pattern = 'x', setAttribute('data-pattern', 'x');
+# in prototype JS also openDialog({ pattern: 'x' }) and the ['.selector', 'x'] rows of v5/js/patterns.js.
+# A name is word characters and dashes, so a regex such as data-pattern="([^"]+)" is not read as one.
+_Q = r"""["'`]"""
+_SLUG = _Q + r"([\w-]+)" + _Q
+_USES = re.compile(r"data-pattern\s*=\s*" + _SLUG
+                   + r"|dataset(?:\.pattern|\[\s*" + _Q + r"pattern" + _Q + r"\s*\])\s*=\s*" + _SLUG
+                   + r"|setAttribute\(\s*" + _Q + r"data-pattern" + _Q + r"\s*,\s*" + _SLUG)
+_OPTION = re.compile(r"\bpattern\s*:\s*" + _SLUG)
+_MAP_ROW = re.compile(r"\[\s*" + _Q + r"[^\n]*?" + _Q + r"\s*,\s*" + _SLUG + r"\s*\]")
+_CATALOG_SLUG = re.compile(r"""data-pattern="([^"]+)\"""")
+
+
+def _new_text(tool_input) -> str:
+    parts = [tool_input.get("content") or "", tool_input.get("new_string") or ""]
+    parts += [(e or {}).get("new_string") or "" for e in tool_input.get("edits") or []]
+    return "\n".join(parts)
+
+
+def used_patterns(path: str, text: str) -> set:
+    found = {g for m in _USES.finditer(text) for g in m.groups() if g}
+    if "/prototype/" in path and path.endswith(".js"):
+        found |= set(_OPTION.findall(text))
+    if path.endswith("/v5/js/patterns.js"):
+        found |= set(_MAP_ROW.findall(text))
+    return found
+
+
+def catalog_patterns(data):
+    """Slugs in the catalog, or None when it cannot be read (fail-open)."""
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or "."
+    try:
+        with open(os.path.join(root, CATALOG_FILE), encoding="utf-8") as f:
+            return set(_CATALOG_SLUG.findall(f.read()))
+    except OSError:
+        return None
+
+
 def main(mode: str) -> int:
     try:
         data = json.load(sys.stdin)
@@ -111,6 +150,15 @@ def main(mode: str) -> int:
                  + ". Run skills through the Skill tool (a slash command typed by the user is not "
                    "logged). Decide the pattern in the catalog first and audit its siblings. "
                    "Wording-only or logic-only edits to these files still need the gate.")
+            return 0
+        path = _path(tool_input)
+        if not path.endswith(CATALOG):
+            known = catalog_patterns(data)
+            unknown = sorted(used_patterns(path, _new_text(tool_input)) - known) if known is not None else []
+            if unknown:
+                deny("Design gate: pattern " + ", ".join(unknown) + " is not in the catalog ("
+                     + CATALOG + "). Decide and write the pattern in the catalog first, with its "
+                     "data-pattern name, then use it here.")
     return 0
 
 

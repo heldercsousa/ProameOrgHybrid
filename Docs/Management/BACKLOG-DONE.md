@@ -15,3 +15,5 @@
 | 2026-12-19 | ↳ Reviewer model: `inherit` (same model as the building session), effort medium | ✅ Done |
 | 2026-12-19 | ↳ Impeccable trial run and dropped; worktree, branch, `~/.impeccable` and npx cache removed | ✅ Done |
 | 2026-12-19 | ↳ Free-hand planning run vs gated flow (evaluation §7: no planning cost from the gate; keep it) | ✅ Done |
+| 2026-12-19 | Claude Code guidelines and enforcement group closed (all children done) | ✅ Done |
+| 2026-12-19 | ↳ Catalog usage gate: `data-pattern` names in the catalog, v5 tagged via `js/patterns.js`, design-gate denies unknown names, `checks/catalog-checks.js` reports untagged elements | ✅ Done |

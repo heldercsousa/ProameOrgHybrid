@@ -176,7 +176,8 @@ Playwright at 1280 and 390, light and dark:
 - keyboard Tab order with visible focus;
 - no console errors;
 - no off-origin requests;
-- the pair's flow done end to end (admin change shows up on the public page).
+- the pair's flow done end to end (admin change shows up on the public page);
+- `checks/catalog-checks.js` (`?checks=catalog`): every `data-pattern` on a screen exists in the catalog. Inputs, buttons and dialogs without one are reported, and fail once the UI patterns round has named them.
 
 A fresh review checks the plan against project rules before building.
 
