@@ -51,6 +51,7 @@ async (page) => {
           if (!seen.has(next) && !todo.includes(next)) todo.push(next);
         }
       }
+      if (todo.some((h) => !seen.has(h))) failures.push(`crawl stopped at ${seen.size} routes; raise the cap`);
       return { failures: [...new Set(failures)], untagged, routes: seen.size };
     }) };
   }

@@ -144,19 +144,30 @@ class DesignGateTests(unittest.TestCase):
         self._catalog("button")
         for ti in [{"new_string": '<div data-pattern="stepper">'},
                    {"new_string": "n.dataset.pattern = 'stepper';"},
-                   {"edits": [{"new_string": "pattern: 'stepper',"}]}]:
+                   {"edits": [{"new_string": "pattern: 'stepper',"}]},
+                   {"new_string": "n.setAttribute('data-pattern', 'stepper');"},
+                   {"new_string": "n.dataset['pattern'] = `stepper`;"},
+                   {"new_string": '<div data-pattern="Stepper">'}]:
             out = self._check("Docs/Benchmark/prototype/v5/js/pages/x.js", **ti)
             self.assertIn('"deny"', out, ti)
-            self.assertIn("stepper", out)
+            self.assertIn("stepper", out.lower())
             self.assertIn("catalog first", out)
 
     def test_patterns_map_rows_are_checked(self):
         self._consult_all()
         self._catalog("button")
         out = self._check("Docs/Benchmark/prototype/v5/js/patterns.js",
-                          content="const MAP = [\n  ['.btn', 'button'],\n  ['.step', 'stepper'],\n];")
+                          content="const MAP = [\n  ['.btn', 'button'],\n  ['.step', 'stepper'],\n"
+                                  "  [\".tiles[data-kind='x']\", \"tiles\"],\n];")
         self.assertIn("stepper", out)
+        self.assertIn("tiles", out)
         self.assertNotIn("button,", out)
+
+    def test_pattern_option_only_counts_in_prototype_js(self):
+        self.assertEqual(set(), self.m.used_patterns(
+            "src/proame.ui/pages/x.razor", "Mask(new() { pattern: 'cpf' })"))
+        self.assertEqual({"cpf"}, self.m.used_patterns(
+            "docs/benchmark/prototype/v5/js/x.js", "openDialog({ pattern: 'cpf' })"))
 
     def test_catalog_edit_never_blocked_by_pattern_rule(self):
         self._consult_all()

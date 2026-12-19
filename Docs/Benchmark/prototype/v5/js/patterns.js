@@ -2,15 +2,16 @@
 // checks/catalog-checks.js can tell which pattern a screen uses. Attributes only: no look or
 // behaviour change. Prototype only; the real app names patterns by using the catalog's Mud component.
 // A pattern missing here is first decided and written into the catalog, then added to this map.
+// The first matching row wins, so a container goes before the parts it reuses (.msel holds .check rows).
 const MAP = [
   ['.btn', 'button'],
   ['.chip', 'status-chip'],
-  ['.field', 'text-field'],
+  ['.field:not(.photos)', 'text-field'],
   ['.adorn', 'field-icon'],
   ['.seg', 'single-choice'],
+  ['.msel', 'multi-select'],
   ['.check', 'checkbox'],
   ['.tiles[data-kind="cards"]', 'choice-cards'],
-  ['.msel', 'multi-select'],
   ['.note', 'alert'],
   ['.meter', 'capacity-meter'],
   ['.skel, .empty', 'load-state'],

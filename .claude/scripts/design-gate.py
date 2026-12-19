@@ -80,13 +80,16 @@ def _load(path) -> set:
         return set()
 
 
-# Pattern names an edit adds: data-pattern="x", dataset.pattern = 'x', openDialog({ pattern: 'x' }),
-# and the ['.selector', 'x'] rows of v5/js/patterns.js.
-# Names are kebab-case, so a regex or template that mentions data-pattern is not read as a name.
-_SLUG = r"""["']([a-z0-9]+(?:-[a-z0-9]+)*)["']"""
-_USES = re.compile(r"data-pattern\s*=\s*" + _SLUG + r"|dataset\.pattern\s*=\s*" + _SLUG
-                   + r"|\bpattern\s*:\s*" + _SLUG)
-_MAP_ROW = re.compile(r"""\[\s*'[^']*'\s*,\s*'([a-z0-9]+(?:-[a-z0-9]+)*)'\s*\]""")
+# Pattern names an edit adds: data-pattern="x", dataset.pattern = 'x', setAttribute('data-pattern', 'x');
+# in prototype JS also openDialog({ pattern: 'x' }) and the ['.selector', 'x'] rows of v5/js/patterns.js.
+# A name is word characters and dashes, so a regex such as data-pattern="([^"]+)" is not read as one.
+_Q = r"""["'`]"""
+_SLUG = _Q + r"([\w-]+)" + _Q
+_USES = re.compile(r"data-pattern\s*=\s*" + _SLUG
+                   + r"|dataset(?:\.pattern|\[\s*" + _Q + r"pattern" + _Q + r"\s*\])\s*=\s*" + _SLUG
+                   + r"|setAttribute\(\s*" + _Q + r"data-pattern" + _Q + r"\s*,\s*" + _SLUG)
+_OPTION = re.compile(r"\bpattern\s*:\s*" + _SLUG)
+_MAP_ROW = re.compile(r"\[\s*" + _Q + r"[^\n]*?" + _Q + r"\s*,\s*" + _SLUG + r"\s*\]")
 _CATALOG_SLUG = re.compile(r"""data-pattern="([^"]+)\"""")
 
 
@@ -98,6 +101,8 @@ def _new_text(tool_input) -> str:
 
 def used_patterns(path: str, text: str) -> set:
     found = {g for m in _USES.finditer(text) for g in m.groups() if g}
+    if "/prototype/" in path and path.endswith(".js"):
+        found |= set(_OPTION.findall(text))
     if path.endswith("/v5/js/patterns.js"):
         found |= set(_MAP_ROW.findall(text))
     return found
