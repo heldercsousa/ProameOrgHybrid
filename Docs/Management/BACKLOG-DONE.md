@@ -12,3 +12,5 @@
 | 2026-12-19 | Claude Code guidelines ↳ SDD docs inspected: mirrored folder absent; stale .claudeignore line removed | ✅ Done |
 | 2026-12-19 | ↳ Confirmed live: the gate denied a catalog.html edit, and the PostToolUse `Skill` matcher logged `ui-visual` (`design:*` uses the same Skill path) | ✅ Done |
 | 2026-12-19 | ↳ Disabled the `superpowers` and `ux` plugins for this project | ✅ Done |
+| 2026-12-19 | ↳ Reviewer model: `inherit` (same model as the building session), effort medium | ✅ Done |
+| 2026-12-19 | ↳ Impeccable trial run and dropped; worktree, branch, `~/.impeccable` and npx cache removed | ✅ Done |
