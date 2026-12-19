@@ -14,7 +14,7 @@ The rules live in one place each. Read them there before editing; do not copy th
 
 Work on the latest Opus and start in plan mode. Before the first edit to a prototype file or a `Proame.UI` `.razor`/`.css`/theme file, this session must:
 
-1. Read the catalog and find the pattern. If it is missing, decide it and write it into the catalog first.
+1. Read the catalog and find the pattern and its `data-pattern` name. If it is missing, decide it and write it into the catalog first, with a new `data-pattern` name. The screen element carries the same name (v5: `js/patterns.js` or a `pattern:` option); the hook denies names the catalog lacks.
 2. Read `design.md` §3.
 3. Run this skill.
 4. Query Context7 for the Material Design 3 guidance.

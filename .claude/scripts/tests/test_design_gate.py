@@ -121,6 +121,61 @@ class DesignGateTests(unittest.TestCase):
         with open(path, encoding="utf-8") as f:
             self.assertEqual(["ui-visual", "context7"], f.read().split())
 
+    def _catalog(self, *slugs):
+        path = os.path.join(self.root, self.m.CATALOG_FILE)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("".join(f'<div class="comp-info" data-pattern="{s}"></div>' for s in slugs))
+
+    def _check(self, path, **tool_input):
+        return self._run("check", "Edit" if "new_string" in tool_input else "Write",
+                         {"file_path": path, **tool_input})
+
+    def test_known_pattern_is_allowed(self):
+        self._consult_all()
+        self._catalog("button", "confirm-dialog")
+        self.assertEqual("", self._check("Docs/Benchmark/prototype/v5/js/ui.js",
+                                         new_string="openDialog({ pattern: 'confirm-dialog' })"))
+        self.assertEqual("", self._check("Docs/Benchmark/prototype/v5/index.html",
+                                         content='<a data-pattern="button">'))
+
+    def test_unknown_pattern_is_denied_with_its_name(self):
+        self._consult_all()
+        self._catalog("button")
+        for ti in [{"new_string": '<div data-pattern="stepper">'},
+                   {"new_string": "n.dataset.pattern = 'stepper';"},
+                   {"edits": [{"new_string": "pattern: 'stepper',"}]}]:
+            out = self._check("Docs/Benchmark/prototype/v5/js/pages/x.js", **ti)
+            self.assertIn('"deny"', out, ti)
+            self.assertIn("stepper", out)
+            self.assertIn("catalog first", out)
+
+    def test_patterns_map_rows_are_checked(self):
+        self._consult_all()
+        self._catalog("button")
+        out = self._check("Docs/Benchmark/prototype/v5/js/patterns.js",
+                          content="const MAP = [\n  ['.btn', 'button'],\n  ['.step', 'stepper'],\n];")
+        self.assertIn("stepper", out)
+        self.assertNotIn("button,", out)
+
+    def test_catalog_edit_never_blocked_by_pattern_rule(self):
+        self._consult_all()
+        self._catalog("button")
+        self.assertEqual("", self._check(r"C:\r\Docs\Benchmark\prototype\identity\catalog.html",
+                                         new_string='<div class="comp-info" data-pattern="stepper">'))
+
+    def test_missing_catalog_fails_open(self):
+        self._consult_all()
+        self.assertEqual("", self._check("Docs/Benchmark/prototype/v5/js/x.js",
+                                         new_string='data-pattern="anything"'))
+
+    def test_router_regex_pattern_is_not_a_slug(self):
+        self.assertEqual(set(), self.m.used_patterns(
+            "docs/benchmark/prototype/v5/js/router.js", "{ pattern: new RegExp(`^${s}$`) }"))
+        self.assertEqual(set(), self.m.used_patterns(
+            "docs/benchmark/prototype/v5/checks/catalog-checks.js",
+            """html.matchAll(/data-pattern="([^"]+)"/g); `data-pattern="${n.dataset.pattern}"`"""))
+
     def test_bad_payload_fails_open(self):
         with mock.patch("sys.stdin", io.StringIO("not json")):
             self.assertEqual(0, self.m.main("check"))

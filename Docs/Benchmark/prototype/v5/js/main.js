@@ -1,6 +1,7 @@
 // Entry point for prototype v5. Stands in for Program.cs / MauiProgram.cs wiring.
 import { resetToSeed, upgradeSavedData, getSession, getAdmins, signIn, signOut } from './store.js';
 import { startRouter, setGate } from './router.js';
+import './patterns.js';
 import './shell-admin.js';
 import './shell-public.js';
 import './pages/acessibilidade.js';
