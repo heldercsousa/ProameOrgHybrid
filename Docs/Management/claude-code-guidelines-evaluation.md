@@ -47,23 +47,16 @@ Outcome of the task group in `claude-code-guidelines-tasks.md`. Official facts c
 | Taste-Skill (Leonxlnx, 46-86k) | Anti-"AI slop" frontend taste rules | Do not install. Overlaps `frontend-design`. Several unrelated projects share the name, and no "v2" could be identified. |
 | Awesome Claude Design (VoltAgent, rohitg00) | A collection of brand DESIGN.md files | Reference only. PROAME has its own identity and catalog. |
 | Design Motion Principles (kylezantos, small) | Motion review based on Kowalski, Krehel and Tompkins | Do not install, same reason as emilkowalski. |
-| Impeccable (pbakaus, 128k, Apache-2.0) | 24 design commands; android/adaptive mode uses Material 3 | Most relevant, but it installs hooks, downloads a binary to `~/.impeccable/bin`, checks for updates daily and has opt-in telemetry. Trial 2026-12-19, see §4.1. Recommendation: do not keep. |
+| Impeccable (pbakaus, 128k, Apache-2.0) | 24 design commands; android/adaptive mode uses Material 3 | Most relevant, but it installs hooks, downloads a binary to `~/.impeccable/bin`, checks for updates daily and has opt-in telemetry. Tried and dropped 2026-12-19, see §4.1. |
 | Higgsfield MCP | Paid AI image/video generation | Off-scope. |
 | find-skills (vercel-labs/skills, `npx skills find/add`) | Installs skills from skills.sh | Do not install: it is a supply-chain path. The official route is the `/plugin` Discover tab with chosen marketplaces. |
 | Obsidian (MCP servers and plugins) | Knowledge-graph view of notes | Low payoff for one developer. The memory server, `Docs/` and the handoff already cover it. Revisit if the docs grow past what search handles. |
 
 Rule kept: install nothing third-party without review and Helder's go-ahead. Prefer official plugins.
 
-### 4.1 Impeccable trial (2026-12-19)
+### 4.1 Impeccable trial (2026-12-19): dropped
 
-- Isolation: git worktree `../Proame-impeccable-trial` on branch `trial/impeccable` (never merged). `npx impeccable detect` only, with no skill install, no hooks, `DO_NOT_TRACK=1` and `IMPECCABLE_NO_UPDATE_CHECK=1`. The worktree stayed clean. Global footprint: `~/.impeccable` (26.9 MB: engine, browser slots, config) plus the npx cache.
-- Static scan of `v5/` found nothing, because the pages are rendered by JS. Scan of `catalog.html`, 7 warnings:
-  - cramped padding: `file-chosen` (line 1127), the `tabs` bottom border (1597, 1649), `desk` (1716). Worth a look in the UI patterns round.
-  - radial halo: false positive. The `.ph--*` and `.empty-art` gradients are hard-edged illustration shapes, not glows.
-  - dark glow (computed, on the dark page): not traced to a rule in the source; low value.
-  - aphoristic cadence: pt-BR tooltip copy; false positive.
-- URL scan of rendered v5 pages (Início, Colaborar, Projetos, Transparência, Quem somos, Contato; 1280x800 and 390x844): advisory only, single words left alone on the last line of a heading or paragraph. `text-wrap: pretty` / `balance` would address them in the final UI. Colaborar and Transparência: no findings. The `#/admin` hash fell back to Início.
-- Verdict: do not keep. The detector found no contrast, layout or accessibility problems that the gate, the `design:*` skills and `ui-verifier` would miss. The LLM commands (`/impeccable critique`, `audit`) overlap `design:design-critique` and `design:accessibility-review`, and they would need the skill installed. Cleanup: `git worktree remove ../Proame-impeccable-trial`, `git branch -D trial/impeccable`, delete `~/.impeccable`.
+Its read-only detector ran in a throw-away worktree with telemetry off, on the catalog and on the rendered v5 pages at desktop and phone width. It found only minor typography advisories (single words left alone on the last line), plus padding warnings on the catalog's `file-chosen`, `tabs` and `desk` (worth a look in the UI patterns round), and false positives. Nothing the gate, the `design:*` skills and `ui-verifier` would miss. Helder dropped it; the worktree, the branch, `~/.impeccable` and its npx cache were removed.
 
 ## 5. Enforcement in place
 
@@ -83,7 +76,7 @@ Rule kept: install nothing third-party without review and Helder's go-ahead. Pre
 
 ## 6. Agents and SDD
 
-- `reviewer`: keep. Its checks (LGPD, business logic in services, no weakened tests) are PROAME-specific. The built-in `/code-review` is generic. Model stays `sonnet`; open decision whether to move it to Opus.
+- `reviewer`: keep. Its checks (LGPD, business logic in services, no weakened tests) are PROAME-specific. The built-in `/code-review` is generic. `model: inherit` (2026-12-19): it runs on the model of the session that built the change, so Opus work gets an Opus review and Sonnet work a Sonnet review. `effort: medium` stays fixed. Cost is held down by when it runs: only after non-trivial features, never for small edits.
 - `ui-verifier`: keep. Now uses `playwright-cli` through the skill instead of the Playwright MCP.
 - SDD: the MyVocaList SDD theory files are not in this repo; `.claudeignore` pointed to a missing folder, and that line is removed. The flow in CLAUDE.md (interview, one spec, fresh session, reviewer) is enough. No official skill replaces it, and the built-in Plan agent covers the planning step.
 
@@ -92,7 +85,7 @@ Rule kept: install nothing third-party without review and Helder's go-ahead. Pre
 Item: the phone helper-label pattern (`v5-ui-patterns-issues.md` §2). Two new sessions, both plan-only, same prompt:
 
 - G (gated): `claude` (Opus, plan mode from settings).
-- F (free-hand): `claude --settings "{\"disableAllHooks\": true}"`, then `/model opus` and Shift+Tab to plan mode.
+- F (free-hand): `claude --settings <file>`, where the file holds `{ "disableAllHooks": true }` (a file avoids PowerShell quoting problems), then `/model opus` and Shift+Tab to plan mode.
 - Approve no edits. End each with `/cost`.
 - Compare: patterns respected from the catalog, siblings audited, MD3/MudBlazor/accessibility checks, tools consulted, tokens and cost.
 

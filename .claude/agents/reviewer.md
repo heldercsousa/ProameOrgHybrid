@@ -2,7 +2,7 @@
 name: reviewer
 description: Fresh-context review of a finished change in PROAME. Use after building a non-trivial feature; give it the spec path and the diff range. Reports findings only.
 tools: Read, Grep, Glob, Bash
-model: sonnet
+model: inherit
 effort: medium
 ---
 
