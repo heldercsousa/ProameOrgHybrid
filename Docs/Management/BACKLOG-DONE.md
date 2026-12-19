@@ -14,3 +14,4 @@
 | 2026-12-19 | ↳ Disabled the `superpowers` and `ux` plugins for this project | ✅ Done |
 | 2026-12-19 | ↳ Reviewer model: `inherit` (same model as the building session), effort medium | ✅ Done |
 | 2026-12-19 | ↳ Impeccable trial run and dropped; worktree, branch, `~/.impeccable` and npx cache removed | ✅ Done |
+| 2026-12-19 | ↳ Free-hand planning run vs gated flow (evaluation §7: no planning cost from the gate; keep it) | ✅ Done |

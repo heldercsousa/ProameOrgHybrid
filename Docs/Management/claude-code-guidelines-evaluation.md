@@ -86,10 +86,16 @@ Item: the phone helper-label pattern (`v5-ui-patterns-issues.md` §2). Two new s
 
 - G (gated): `claude` (Opus, plan mode from settings).
 - F (free-hand): `claude --settings <file>`, where the file holds `{ "disableAllHooks": true }` (a file avoids PowerShell quoting problems), then `/model opus` and Shift+Tab to plan mode.
-- Approve no edits. End each with `/cost`.
+- Approve no edits. On a subscription `/cost` shows plan usage only, so tokens come from the session transcripts (`~/.claude/projects/...`).
 - Compare: patterns respected from the catalog, siblings audited, MD3/MudBlazor/accessibility checks, tools consulted, tokens and cost.
 
-Result: pending.
+Result (run 2026-12-19, both on Opus 5.5, both about 15 min). G was identified by its design-gate log, which F (hooks off) did not produce. Helder gave both sessions the same answers.
+
+- **Tokens:** G had 14 turns, 8.4k output, 63k cache write, 1.05M cache read. F had 18 turns, 9.1k output, 55k cache write, 1.26M cache read. That is within about 15%, with F slightly higher. The gate adds no planning cost, because it only acts on edits.
+- **Tools:** G used Context7 once and the MudBlazor MCP not at all. F used the MudBlazor MCP twice (its lookup failed) and Context7 not at all. Both read the catalog and asked about two decisions.
+- **Quality:** F's plan was more complete. It covered all four phone fields (admin Contato gets the hint and the mask) and its check covered all four. G kept admin Contato's placeholder with no hint, which breaks its own "every phone field" rule. G was leaner (it removes the unused `hint` slot) and more thorough on doc bookkeeping. Both held the catalog-first order and the predecessor gate.
+- **Verdict:** the gate neither costs nor improves planning. Its value is at edit time, where it forces the catalog, MD3 and MudBlazor checks before visual changes. Keep it. With one run, the quality gap is normal run-to-run variance, not an effect of the gate. Plan review, not the gate, is what catches gaps like G's admin Contato miss.
+- **Open for the UI patterns round:** whether masked fields (phone, CPF, NIS, CEP) may carry a format placeholder. G allows it, F forbids it. Recommendation: forbid it; the mask shows the format.
 
 ## Sources
 
