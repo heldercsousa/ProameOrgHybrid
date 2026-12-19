@@ -4,3 +4,9 @@
 
 | Done | Item |
 |------|------|
+| 2026-12-19 | Claude Code guidelines ↳ Design-activity enforcement: `design-gate.py` hook blocks visual edits until catalog, design.md, ui-visual, Context7, MudBlazor MCP and a design:* skill are consulted | ✅ Done |
+| 2026-12-19 | Claude Code guidelines ↳ Model and mode policy: project `model: opus`, `defaultMode: plan`, SessionStart reminder off Opus | ✅ Done |
+| 2026-12-19 | Claude Code guidelines ↳ Prefer official/reliable tooling: commands, tools and candidates evaluated (`claude-code-guidelines-evaluation.md`); none installed | ✅ Done |
+| 2026-12-19 | Claude Code guidelines ↳ Built-in agent evaluation: `reviewer` kept, `ui-verifier` moved to `playwright-cli` skill | ✅ Done |
+| 2026-12-19 | Claude Code guidelines ↳ Enforce defined patterns: MudBlazor MCP pinned to 9.14.0, playwright-cli, CLAUDE.md tools rule | ✅ Done |
+| 2026-12-19 | Claude Code guidelines ↳ SDD docs inspected: mirrored folder absent; stale .claudeignore line removed | ✅ Done |

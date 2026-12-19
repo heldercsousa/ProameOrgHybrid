@@ -36,6 +36,7 @@ Institutional and operational app for **PROAME**, an NGO in Gama, Distrito Feder
 - Library questions go to Context7, Microsoft Learn or MudBlazor MCP, at the version in the manifest.
 - Browser checks go to the `ui-verifier` agent. GitHub goes through `gh`.
 - No database MCP. Never query production data.
+- Design, UI/UX and guideline work: latest Opus, plan mode first, the `ui-visual` order (a hook blocks visual edits until it is followed). Install no third-party skill, plugin or MCP without Helder's go-ahead; verdicts in `Docs/Management/claude-code-guidelines-evaluation.md`.
 
 ## Commands
 

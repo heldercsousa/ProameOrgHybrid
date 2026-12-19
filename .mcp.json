@@ -21,9 +21,9 @@
         "--",
         "--stdio",
         "--version",
-        "9.5.0"
+        "9.14.0"
       ],
-      "_comment": "MudBlazor component docs MCP — community project mcbodge/MudMCP. Used during Blazor Hybrid spike and migration. Version 9.0.0 = MudBlazor package version queried."
+      "_comment": "MudBlazor component docs MCP — community project mcbodge/MudMCP. --version = MudBlazor package version queried; keep it equal to Directory.Packages.props."
     }
   }
 }
