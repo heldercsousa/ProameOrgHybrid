@@ -95,7 +95,7 @@ Result (run 2026-12-19, both on Opus 5.5, both about 15 min). G was identified b
 - **Tools:** G used Context7 once and the MudBlazor MCP not at all. F used the MudBlazor MCP twice (its lookup failed) and Context7 not at all. Both read the catalog and asked about two decisions.
 - **Quality:** F's plan was more complete. It covered all four phone fields (admin Contato gets the hint and the mask) and its check covered all four. G kept admin Contato's placeholder with no hint, which breaks its own "every phone field" rule. G was leaner (it removes the unused `hint` slot) and more thorough on doc bookkeeping. Both held the catalog-first order and the predecessor gate.
 - **Verdict:** the gate neither costs nor improves planning. Its value is at edit time, where it forces the catalog, MD3 and MudBlazor checks before visual changes. Keep it. With one run, the quality gap is normal run-to-run variance, not an effect of the gate. Plan review, not the gate, is what catches gaps like G's admin Contato miss.
-- **Open for the UI patterns round:** whether masked fields (phone, CPF, NIS, CEP) may carry a format placeholder. G allows it, F forbids it. Recommendation: forbid it; the mask shows the format.
+- **Placeholders on masked fields:** G allowed a format placeholder, F forbade one. Helder decided on 2026-12-19: masked fields get no placeholder (recorded in `v5-ui-patterns-issues.md` §2).
 
 ## Sources
 

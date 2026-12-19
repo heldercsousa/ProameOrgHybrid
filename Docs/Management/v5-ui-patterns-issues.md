@@ -8,6 +8,12 @@
 ## 2. Telefone field
 - Every phone field needs the **same helper-label pattern** below it. Today the inscrição form shows only "Número de fora do Brasil? Comece com +", while Colaborar adds "Usamos só para combinar a ajuda." above it.
 - Proposal to evaluate: custom explanation as **placeholder** (con: truncated on narrow mobile inputs). Decide one rule for helper vs placeholder for all fields and document it in the catalog.
+- **Decided (Helder, 2026-12-19), not built yet:**
+  - All explanations go in the helper text below the input, always visible. The placeholder never holds information someone needs.
+  - Every phone field, public and admin, shows exactly one helper line below it: "Número de fora do Brasil? Comece com +". No purpose sentence (Colaborar's "Usamos só…" goes). No placeholder.
+  - Masked fields (phone, CPF, NIS, CEP, CadÚnico) have no placeholder: the mask shows the format.
+  - The Inscrição question's "Explicação" stays above the input, as the question's heading.
+  - Build from the free-hand plan, which covers all four phone fields (see handoff).
 
 ## 3. Colaborar error state
 - On submit with nothing filled, the type picker, the "Outro / observações" field and the error "Escolha um tipo de ajuda ou escreva em Outro…" read as if the error belonged only to "Outro". Make the group clearly one family (fieldset with group outline/legend; the error belongs to the group, not to the Outro input; the Outro input must not turn red on its own unless it is the only invalid part).
