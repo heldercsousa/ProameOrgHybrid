@@ -5,3 +5,5 @@ Copied verbatim from the `dotnet-skills` plugin v1.7.1 (commit `5ca5db8c`, MIT, 
 `modern-csharp-coding-standards` (upstream folder `csharp-coding-standards`) · `dependency-injection-patterns` (`microsoft-extensions-dependency-injection`) · `efcore-patterns` · `database-performance`.
 
 Update: re-copy from a newer plugin version on purpose; never edit in place.
+
+Verdicts on every current and candidate tool (2026-12-19): `Docs/Management/claude-code-guidelines-evaluation.md`.

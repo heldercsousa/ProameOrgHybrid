@@ -12,6 +12,16 @@
 | 2026-12-02 | ↳ Evaluate PostgreSQL masking of sensitive data | 💡 Pending |
 | 2026-12-02 | ↳ Privacy policy page and link | 💡 Pending |
 | — | ↳ MANDATORY before production launch: lawyer review of consent and legal texts | 💡 Pending |
+| 2026-12-19 | ↳ Admin-editable termo de privacidade: versioned; a new version asks for re-consent; signups keep the version they accepted | 💡 Pending |
+| 2026-12-19 | ↳ Admin erases one person's data on request (LGPD art. 18): per-subject delete or anonymise across signups/offers, audited, irreversible confirmation | 💡 Pending |
+| — | Public site SEO and analytics (after prototype approval) | 💡 Pending |
+| 2026-12-19 | ↳ Custom 404 page | 💡 Pending |
+| 2026-12-19 | ↳ robots.txt (advisory only; admin and private API also need auth and noindex) | 💡 Pending |
+| 2026-12-19 | ↳ Unique title on every page; meta description on public pages (admin-editable) | 💡 Pending |
+| 2026-12-19 | ↳ Internal links and breadcrumbs | 💡 Pending |
+| 2026-12-19 | ↳ Alt text on every image (admin-required on upload) | 💡 Pending |
+| 2026-12-19 | ↳ Privacy/cookie page covering Analytics and Ads (shares the termo work above) | 💡 Pending |
+| 2026-12-19 | ↳ Google Analytics behind cookie consent (compare a cookieless alternative first) | 💡 Pending |
 
 ## Cross-cutting
 | Target | Activity | Status |
@@ -43,13 +53,11 @@
 | 2026-12-02 | ↳ API endpoint security patterns | 💡 Pending |
 | 2026-12-02 | ↳ Front-end and back-end security integration | 💡 Pending |
 | 2026-12-02 | ↳ Sensitive-data masking (see LGPD item) | 💡 Pending |
-| — | Claude Code guidelines and enforcement (see `claude-code-guidelines-tasks.md`) — **PREDECESSOR: runs first, before any prototype work** | 💡 Pending |
-| 2026-12-18 | ↳ Design-activity enforcement: every visual/UI/UX task must first consult the catalog, `ui-visual` skill, Context7 (MD3), MudBlazor MCP and the design plugin skills, via a hook or gate, not advice only | 💡 Pending |
-| 2026-12-18 | ↳ Model and mode policy: design and guideline work runs on the latest Opus (Opus 5.5), always starting in plan mode; other modes only to apply approved changes | 💡 Pending |
-| 2026-12-18 | ↳ Prefer official/reliable tooling: never recreate what Anthropic or a reliable community provider already offers free (MCPs, skills, plugins, agents); only PROAME-specific dev-cycle guides may be written from scratch | 💡 Pending |
-| 2026-12-18 | ↳ Evaluate built-in agent definitions instead of reinventing `reviewer` and `ui-verifier` (compare with the MyVocaList project setup) | 💡 Pending |
-| 2026-12-18 | ↳ Enforce the patterns already defined: MAUI 10 (Microsoft docs/MCP), MudBlazor + Blazor (MudBlazor MCP), PostgreSQL specialised tools, MD3 via Context7, `playwright-cli` over Playwright MCP (re-check newer, better options) | 💡 Pending |
-| 2026-12-18 | ↳ SDD (spec-driven development): inspect the SDD docs mirrored from MyVocaList for availability via Context7, specialised skills or a built-in official agent; replace local copies where one exists | 💡 Pending |
+| — | Claude Code guidelines and enforcement (see `claude-code-guidelines-tasks.md`; verdicts in `claude-code-guidelines-evaluation.md`) — **PREDECESSOR: runs first, before any prototype work** | 🟡 In Progress |
+| 2026-12-19 | ↳ Confirm in the first real design session that the PostToolUse `Skill` matcher logs `ui-visual` and `design:*` (gate otherwise blocks forever; fallback: log from the skill read) | 💡 Pending |
+| 2026-12-19 | ↳ Decide: disable the `superpowers` and `ux` plugins for this project (recommended in the evaluation) | 💡 Pending |
+| 2026-12-19 | ↳ Decide: keep `reviewer` on Sonnet or move it to Opus | 💡 Pending |
+| 2026-12-19 | ↳ Optional, needs Helder's go-ahead: trial Impeccable on a throw-away branch | 💡 Pending |
 | 2026-12-18 | ↳ Free-hand planning run: planning sessions on Opus with no tool restrictions, to compare against the guarded flow | 💡 Pending |
 | 2026-12-18 | ↳ Catalog usage gate: the catalog is the source of truth; each pattern in the UI patterns round is decided in the catalog first (predecessor of the round) | 💡 Pending |
 

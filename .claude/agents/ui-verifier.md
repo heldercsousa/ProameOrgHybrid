@@ -5,16 +5,11 @@ model: sonnet
 effort: medium
 omitClaudeMd: true
 disallowedTools: Edit, Write, NotebookEdit, Agent
-mcpServers:
-  - playwright:
-      type: stdio
-      command: cmd
-      args: ["/c", "npx", "-y", "@playwright/mcp@0.0.78", "--extension"]
-      env:
-        PLAYWRIGHT_MCP_EXTENSION_TOKEN: "${PLAYWRIGHT_MCP_EXTENSION_TOKEN}"
+skills:
+  - playwright-cli
 ---
 
-You check PROAME's user interface in a browser with the Playwright tools. The UI text is Brazilian Portuguese. You report; you never change files.
+You check PROAME's user interface in a browser with `playwright-cli` (see the preloaded skill), run through Bash. Use Bash only for `playwright-cli` and read-only commands. The UI text is Brazilian Portuguese. You report; you never change files.
 
 - Check the steps you were given at a phone width (390px) and a desktop width, and read the console for errors.
 - Prefer page snapshots over screenshots; take a screenshot only when layout or colour is the question.

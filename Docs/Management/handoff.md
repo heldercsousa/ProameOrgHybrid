@@ -1,4 +1,4 @@
-# Session Handoff — PROAME — 2026-12-12
+# Session Handoff — PROAME — 2026-12-19
 
 Read this file first. Open other files only when the task needs them.
 
@@ -14,6 +14,7 @@ Read this file first. Open other files only when the task needs them.
 - Public pages rework (2026-12-17, branch `task/public-pages-rework`): Contato now lives at the end of Quem somos (fixed `contato` block, `#/contato` scrolls to it), menu has no Contato, footer has no links (hidden on mobile), new Início layout, Serviços with photos. Store ROUND 4 re-seeds saved page edits. Checks run with `playwright-cli` (preferred over the MCP). Known unrelated failures: pair2 `data2` and `signup`.
 - Forms and Colaborar rework (2026-12-18, branch `task/forms-icons-colaborar-multi`): every text field carries a leading icon via `adorned()` (default by input type, `defaultIcon` in `ui.js`; rule + mapping in catalog "Campo de texto" and "Ícones dos campos"; form-builder option rows are the only exception). Colaborar offers are multi-pick (`typeIds`); at most 4 types show as toggle cards, 5+ as a checkbox dropdown with chips; a single always-on "Outro / observações" field replaces the removed note textarea; submit needs at least one type or an Outro text. The Pix guideline is not fixed: admins edit it, and a blank text hides it (kept as sample text).
 - **Order of work (Helder, 2026-12-18):** first the Claude Code guidelines group (`claude-code-guidelines-tasks.md`), then the catalog usage gate, and only then prototype work (`v5-ui-patterns-issues.md`).
+- Guidelines group (2026-12-19, branch `task/claude-code-guidelines`): project runs on `opus` in plan mode; `.claude/scripts/design-gate.py` blocks edits to prototype/catalog HTML-CSS-JS and `Proame.UI` razor/css/theme until the `ui-visual` order is logged for the session (state in git-ignored `.claude/session-state/`); `ui-verifier` uses the `playwright-cli` skill; MudBlazor MCP pinned to 9.14.0. Verdicts on commands, tools and third-party candidates: `claude-code-guidelines-evaluation.md`. Left open (BACKLOG): confirm the `Skill` matcher logs in a real design session, plugin-disable and reviewer-model decisions, free-hand run, optional Impeccable trial. Next: catalog usage gate.
 - Live: https://heldercsousa.github.io/ProameOrgHybrid/ (opens v5; version 1 is `v1.html`). A push to `develop` publishes it. The live site was not checked after round 2.
 
 ## Open, none started
