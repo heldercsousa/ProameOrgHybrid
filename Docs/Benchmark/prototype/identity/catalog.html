@@ -733,6 +733,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     <h1 class="t-h1" id="intro-h">Catálogo Cerrado</h1>
     <p>O verde do logo deixa de ser um detalhe e vira campo de cor. O amarelo do ipê, árvore do cerrado de Gama, é a segunda cor. As letras foram escolhidas para quem enxerga pouco ou lê com dificuldade, no celular. Cada valor desta página já é um token do MudTheme.</p>
     <p>Valem em todas as telas: orientação do formulário de inscrição, cuidado com dados pessoais (LGPD), menu de administração agrupado, contraste AA e anel de foco.</p>
+    <p><strong>Como usar este catálogo:</strong> cada componente abaixo tem um nome de padrão (<code>data-pattern</code>). A tela que usa o componente leva o mesmo nome. Componente novo entra aqui primeiro, depois vai para a tela.</p>
     <ul class="intro-facts">
       <li><svg class="ico"><use href="#i-check-c"/></svg>Contraste AA nos dois temas</li>
       <li><svg class="ico"><use href="#i-check-c"/></svg>Alvos de toque com 48 px</li>
@@ -946,7 +947,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Botões</h3><p>Pílula com 48 px de altura. Um botão cheio por tela. O texto diz o que acontece.</p><code>MudButton Variant.Filled | Outlined | Text, Color.Primary</code></div>
+      <div class="comp-info" data-pattern="button"><h3 class="t-h3">Botões</h3><p>Pílula com 48 px de altura. Um botão cheio por tela. O texto diz o que acontece.</p><code>MudButton Variant.Filled | Outlined | Text, Color.Primary</code></div>
       <div class="comp-demo">
         <button class="btn btn--filled" type="button">Quero me inscrever</button>
         <button class="btn btn--tonal" type="button">Salvar comprovante</button>
@@ -960,7 +961,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Situação do projeto</h3><p>Ícone e texto, sempre. Não são clicáveis.</p><code>MudChip T="string" Color.Tertiary | Secondary, Variant.Outlined</code></div>
+      <div class="comp-info" data-pattern="status-chip"><h3 class="t-h3">Situação do projeto</h3><p>Ícone e texto, sempre. Não são clicáveis.</p><code>MudChip T="string" Color.Tertiary | Secondary, Variant.Outlined</code></div>
       <div class="comp-demo">
         <span class="chip chip--open"><svg class="ico"><use href="#i-check-c"/></svg>Inscrições abertas</span>
         <span class="chip chip--last"><svg class="ico"><use href="#i-warn"/></svg>Últimas vagas</span>
@@ -970,7 +971,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Campo de texto</h3><p>Rótulo sempre visível acima do campo. Todo campo traz à esquerda um ícone que diz o que se escreve (veja “Ícones dos campos”). Erro diz o que falta e como corrigir.</p><code>MudTextField Variant.Outlined, ShrinkLabel, Mask, HelperText, Error, ErrorText, Adornment.Start, AdornmentIcon</code></div>
+      <div class="comp-info" data-pattern="text-field"><h3 class="t-h3">Campo de texto</h3><p>Rótulo sempre visível acima do campo. Todo campo traz à esquerda um ícone que diz o que se escreve (veja “Ícones dos campos”). Erro diz o que falta e como corrigir.</p><code>MudTextField Variant.Outlined, ShrinkLabel, Mask, HelperText, Error, ErrorText, Adornment.Start, AdornmentIcon</code></div>
       <div class="comp-demo col">
         <div class="field"><label for="c-nome">Nome completo</label><div class="adorn"><svg class="ico"><use href="#i-person"/></svg><input class="input" id="c-nome" value="Maria Aparecida Souza"></div></div>
         <div class="field"><label for="c-tel">Telefone com DDD</label><div class="adorn"><svg class="ico"><use href="#i-phone"/></svg><input class="input" id="c-tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="c-tel-e"></div><span class="err" id="c-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
@@ -980,7 +981,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Ícones dos campos</h3><p>Regra: todo campo de texto, busca, lista de opções e área de texto tem um ícone à esquerda, escolhido pelo que a pessoa escreve. O ícone é só enfeite (aria-hidden): o rótulo continua sendo o nome do campo. Em área de texto o ícone fica no alto. A única exceção são as linhas de opção do construtor de perguntas, que já começam com a marca da opção (círculo ou caixa).</p><code>MudTextField Adornment.Start AdornmentIcon (Icons.Material.Filled.*)</code></div>
+      <div class="comp-info" data-pattern="field-icon"><h3 class="t-h3">Ícones dos campos</h3><p>Regra: todo campo de texto, busca, lista de opções e área de texto tem um ícone à esquerda, escolhido pelo que a pessoa escreve. O ícone é só enfeite (aria-hidden): o rótulo continua sendo o nome do campo. Em área de texto o ícone fica no alto. A única exceção são as linhas de opção do construtor de perguntas, que já começam com a marca da opção (círculo ou caixa).</p><code>MudTextField Adornment.Start AdornmentIcon (Icons.Material.Filled.*)</code></div>
       <div class="comp-demo col">
         <table class="ico-table">
           <tbody>
@@ -1004,7 +1005,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Escolha única curta</h3><p>Até quatro opções curtas. Mais que isso vira lista de opções.</p><code>MudToggleGroup T="string" SelectionMode.SingleSelection, CheckMark</code></div>
+      <div class="comp-info" data-pattern="single-choice"><h3 class="t-h3">Escolha única curta</h3><p>Até quatro opções curtas. Mais que isso vira lista de opções.</p><code>MudToggleGroup T="string" SelectionMode.SingleSelection, CheckMark</code></div>
       <div class="comp-demo">
         <div class="seg" role="radiogroup" aria-label="Turno">
           <button type="button" role="radio" aria-checked="false">Manhã</button>
@@ -1015,7 +1016,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Caixa de marcação</h3><p>A linha inteira é o alvo de toque, com no mínimo 48 px.</p><code>MudCheckBox T="bool" Size.Large, Label</code></div>
+      <div class="comp-info" data-pattern="checkbox"><h3 class="t-h3">Caixa de marcação</h3><p>A linha inteira é o alvo de toque, com no mínimo 48 px.</p><code>MudCheckBox T="bool" Size.Large, Label</code></div>
       <div class="comp-demo col">
         <label class="check"><input type="checkbox" checked><span>Concordo que o PROAME use estes dados para a inscrição, conforme o termo (versão 2026-11).</span></label>
         <label class="check"><input type="checkbox"><span>Quero receber avisos de novos projetos.</span></label>
@@ -1023,7 +1024,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Cartões de escolha</h3><p>Para escolher um ou mais itens quando são no máximo quatro, como o tipo de ajuda em Colaborar. Cada toque marca ou desmarca. Com cinco ou mais opções, use a lista de múltipla escolha.</p><code>MudToggleGroup SelectionMode.MultiSelection com MudToggleItem de conteúdo próprio</code></div>
+      <div class="comp-info" data-pattern="choice-cards"><h3 class="t-h3">Cartões de escolha</h3><p>Para escolher um ou mais itens quando são no máximo quatro, como o tipo de ajuda em Colaborar. Cada toque marca ou desmarca. Com cinco ou mais opções, use a lista de múltipla escolha.</p><code>MudToggleGroup SelectionMode.MultiSelection com MudToggleItem de conteúdo próprio</code></div>
       <div class="comp-demo col">
         <div class="tiles tiles--list" data-tiles>
           <button class="tile" type="button" aria-pressed="false"><strong>Doação em dinheiro</strong><small>Pix ou depósito, qualquer valor.</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
@@ -1034,7 +1035,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Lista de múltipla escolha</h3><p>Cinco ou mais opções que se podem somar. O botão mostra quantas foram escolhidas, a lista abre com caixas de marcação (Esc fecha) e as escolhas aparecem como chips que se removem com o X.</p><code>MudSelect T="string" MultiSelection, SelectAll=false + MudChip (CloseIcon)</code></div>
+      <div class="comp-info" data-pattern="multi-select"><h3 class="t-h3">Lista de múltipla escolha</h3><p>Cinco ou mais opções que se podem somar. O botão mostra quantas foram escolhidas, a lista abre com caixas de marcação (Esc fecha) e as escolhas aparecem como chips que se removem com o X.</p><code>MudSelect T="string" MultiSelection, SelectAll=false + MudChip (CloseIcon)</code></div>
       <div class="comp-demo col">
         <div class="msel" data-msel>
           <button type="button" class="input msel-btn" aria-haspopup="true" aria-expanded="false"><span class="msel-text">2 tipos escolhidos</span><svg class="ico"><use href="#i-down"/></svg></button>
@@ -1052,7 +1053,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Avisos</h3><p>Sem azul. Título curto e o que fazer.</p><code>MudAlert Severity.Normal | Success | Warning | Error, Variant.Text</code></div>
+      <div class="comp-info" data-pattern="alert"><h3 class="t-h3">Avisos</h3><p>Sem azul. Título curto e o que fazer.</p><code>MudAlert Severity.Normal | Success | Warning | Error, Variant.Text</code></div>
       <div class="comp-demo col">
         <div class="note" role="note"><svg class="ico"><use href="#i-info"/></svg><div><strong>Não sabe se tem CadÚnico?</strong>Procure o CRAS mais perto de casa. A inscrição pode ser feita sem ele.</div></div>
         <div class="note note--ok" role="status"><svg class="ico"><use href="#i-check-c"/></svg><div><strong>Edital publicado</strong>Ele já aparece em Transparência.</div></div>
@@ -1062,7 +1063,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Medidor de vagas</h3><p>Frase primeiro, barra depois. A barra sozinha não informa.</p><code>MudProgressLinear Value, Max, Rounded, Size.Large + MudText</code></div>
+      <div class="comp-info" data-pattern="capacity-meter"><h3 class="t-h3">Medidor de vagas</h3><p>Frase primeiro, barra depois. A barra sozinha não informa.</p><code>MudProgressLinear Value, Max, Rounded, Size.Large + MudText</code></div>
       <div class="comp-demo col">
         <div class="meter"><div class="meter-txt"><strong>Restam 8 vagas</strong><span class="muted">12 de 20 preenchidas</span></div><div class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="20" aria-valuenow="12" aria-label="Vagas preenchidas"><span style="width:60%"></span></div></div>
         <div class="meter"><div class="meter-txt"><strong>Restam 2 vagas</strong><span class="muted">18 de 20 preenchidas</span></div><div class="meter-bar" role="meter" aria-valuemin="0" aria-valuemax="20" aria-valuenow="18" aria-label="Vagas preenchidas"><span style="width:90%"></span></div></div>
@@ -1070,7 +1071,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Carregando, vazio e erro</h3><p>Esqueleto do formato real. Vazio convida a agir. Erro diz o que fazer.</p><code>MudSkeleton SkeletonType.Rectangle | Text; componente ProameEmptyState</code></div>
+      <div class="comp-info" data-pattern="load-state"><h3 class="t-h3">Carregando, vazio e erro</h3><p>Esqueleto do formato real. Vazio convida a agir. Erro diz o que fazer.</p><code>MudSkeleton SkeletonType.Rectangle | Text; componente ProameEmptyState</code></div>
       <div class="comp-demo">
         <div style="display:flex;flex-direction:column;gap:10px;width:260px" aria-label="Carregando projetos" role="status">
           <div class="skel" style="height:140px;border-radius:20px"></div>
@@ -1083,7 +1084,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Confirmação</h3><p>Pergunta no título, consequência no texto, a ação repete o verbo.</p><code>MudMessageBox (ou IDialogService.ShowMessageBoxAsync)</code></div>
+      <div class="comp-info" data-pattern="confirm-dialog"><h3 class="t-h3">Confirmação</h3><p>Pergunta no título, consequência no texto, a ação repete o verbo.</p><code>MudMessageBox (ou IDialogService.ShowMessageBoxAsync)</code></div>
       <div class="comp-demo">
         <div class="scrim">
           <div class="dialog" role="dialog" aria-modal="false" aria-labelledby="dlg-h">
@@ -1096,7 +1097,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info"><h3 class="t-h3">Barra de navegação inferior</h3><p>Só no celular, área pública. Quatro destinos com ícone e nome, mais o item “Mais”. Componente próprio, porque o MudBlazor não tem um.</p><code>ProameBottomNav: MudPaper Elevation="8" + MudButton (custom)</code></div>
+      <div class="comp-info" data-pattern="bottom-nav"><h3 class="t-h3">Barra de navegação inferior</h3><p>Só no celular, área pública. Quatro destinos com ícone e nome, mais o item “Mais”. Componente próprio, porque o MudBlazor não tem um.</p><code>ProameBottomNav: MudPaper Elevation="8" + MudButton (custom)</code></div>
       <div class="comp-demo col">
         <nav class="bnav bnav-float" aria-label="Exemplo de navegação">
           <button type="button" aria-current="page"><span class="pill"><svg class="ico"><use href="#i-home"/></svg></span>Início</button>
@@ -1110,7 +1111,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- MudSnackbar -->
     <div class="comp" id="c-snack">
-      <div class="comp-info"><h3 class="t-h3">Aviso rápido</h3><p>Confirma o que acabou de acontecer, com uma ação para desfazer quando faz sentido. Sem botão, some sozinho em 4 segundos; com botão, em 15. O tempo para enquanto o ponteiro ou o foco estão nele. No celular, fica acima da barra inferior.</p><code>ISnackbar.Add(..., Severity.Normal, c =&gt; c.Action = "Desfazer")</code></div>
+      <div class="comp-info" data-pattern="snackbar"><h3 class="t-h3">Aviso rápido</h3><p>Confirma o que acabou de acontecer, com uma ação para desfazer quando faz sentido. Sem botão, some sozinho em 4 segundos; com botão, em 15. O tempo para enquanto o ponteiro ou o foco estão nele. No celular, fica acima da barra inferior.</p><code>ISnackbar.Add(..., Severity.Normal, c =&gt; c.Action = "Desfazer")</code></div>
       <div class="comp-demo col">
         <div class="snack snack--demo" role="status"><span class="msg">Edital publicado.</span><button class="btn btn--text" type="button">Desfazer</button></div>
       </div>
@@ -1118,7 +1119,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- MudFileUpload -->
     <div class="comp" id="c-file">
-      <div class="comp-info"><h3 class="t-h3">Escolher arquivo PDF</h3><p>Botão que abre o seletor do aparelho. Depois de escolher, mostra o nome e o tamanho, com opção de remover. O limite vem das configurações.</p><code>MudFileUpload T="IBrowserFile" Accept=".pdf" + ActivatorContent</code></div>
+      <div class="comp-info" data-pattern="pdf-upload"><h3 class="t-h3">Escolher arquivo PDF</h3><p>Botão que abre o seletor do aparelho. Depois de escolher, mostra o nome e o tamanho, com opção de remover. O limite vem das configurações.</p><code>MudFileUpload T="IBrowserFile" Accept=".pdf" + ActivatorContent</code></div>
       <div class="comp-demo col">
         <div class="file-pick">
           <label class="btn btn--outlined"><svg class="ico"><use href="#i-doc"/></svg>Escolher PDF<input type="file" accept="application/pdf" class="vh"></label>
@@ -1131,7 +1132,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- MudAppBar (public, desktop) -->
     <div class="comp" id="c-pubtop">
-      <div class="comp-info"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os seis destinos da área pública (o contato fica no fim de Quem somos). Em telas estreitas ela some e a barra de navegação inferior assume (abaixo de 840 px, como no MD3). De 840 a 1000 px os nomes passam para uma segunda linha, porque não cabem ao lado do logo.</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
+      <div class="comp-info" data-pattern="top-bar"><h3 class="t-h3">Barra superior pública</h3><p>No computador, logo e os seis destinos da área pública (o contato fica no fim de Quem somos). Em telas estreitas ela some e a barra de navegação inferior assume (abaixo de 840 px, como no MD3). De 840 a 1000 px os nomes passam para uma segunda linha, porque não cabem ao lado do logo.</p><code>MudAppBar Elevation="0" + MudNavLink (Match="NavLinkMatch.Prefix")</code></div>
       <div class="comp-demo col" style="max-width:none">
         <header class="pub-top"><div class="in">
           <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
@@ -1143,7 +1144,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- Public footer -->
     <div class="comp" id="c-pubfoot">
-      <div class="comp-info"><h3 class="t-h3">Rodapé público</h3><p>Só logo e onde fica o PROAME, sem links: tudo o que o menu já oferece não se repete aqui. Os links de privacidade e acessibilidade aparecem onde fazem sentido (ao lado do consentimento e no fim do termo). No celular o rodapé some.</p><code>MudPaper Elevation="0" Class="pub-foot"</code></div>
+      <div class="comp-info" data-pattern="footer"><h3 class="t-h3">Rodapé público</h3><p>Só logo e onde fica o PROAME, sem links: tudo o que o menu já oferece não se repete aqui. Os links de privacidade e acessibilidade aparecem onde fazem sentido (ao lado do consentimento e no fim do termo). No celular o rodapé some.</p><code>MudPaper Elevation="0" Class="pub-foot"</code></div>
       <div class="comp-demo col">
         <footer class="pub-foot pub-foot--demo"><div class="in">
           <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
@@ -1154,7 +1155,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- MudList (admin section list) -->
     <div class="comp" id="c-seclist">
-      <div class="comp-info"><h3 class="t-h3">Lista de seções</h3><p>Editores longos do painel viram uma visão geral. Cada linha tem título, resumo de uma linha e, quando falta algo, o que falta. A linha inteira é o link.</p><code>MudList + MudListItem Href</code></div>
+      <div class="comp-info" data-pattern="section-list"><h3 class="t-h3">Lista de seções</h3><p>Editores longos do painel viram uma visão geral. Cada linha tem título, resumo de uma linha e, quando falta algo, o que falta. A linha inteira é o link.</p><code>MudList + MudListItem Href</code></div>
       <div class="comp-demo col">
         <ul class="sec-list">
           <li><a href="#c-seclist"><span class="txt"><strong>Nome e descrição</strong><span>Oficina de violão · Cultura · para jovens</span></span><svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></a></li>
@@ -1166,7 +1167,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 
     <!-- MudPaper + MudToolBar (floating toolbar) -->
     <div class="comp" id="c-toolbar">
-      <div class="comp-info"><h3 class="t-h3">Barra de ações flutuante</h3><p>Em páginas de formulário no celular. Fica a 16 px das bordas, centralizada, só com a largura dos botões, e tem um único botão cheio. Ela substitui a barra de navegação inferior: nunca as duas juntas.</p><code>MudPaper (estilo próprio) + MudToolBar</code></div>
+      <div class="comp-info" data-pattern="action-bar"><h3 class="t-h3">Barra de ações flutuante</h3><p>Em páginas de formulário no celular. Fica a 16 px das bordas, centralizada, só com a largura dos botões, e tem um único botão cheio. Ela substitui a barra de navegação inferior: nunca as duas juntas.</p><code>MudPaper (estilo próprio) + MudToolBar</code></div>
       <div class="comp-demo col">
         <div class="tbar-stage">
           <div class="field"><label for="tbar-nome">Nome do projeto</label><input class="input" id="tbar-nome" value="Oficina de violão"></div>
@@ -1175,7 +1176,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       </div>
     </div>
     <div class="comp" id="c-mais">
-      <div class="comp-info"><h3 class="t-h3">Menu “Mais”</h3><p>Quinto item da barra inferior. Abre acima dela com os destinos que não couberam. Fecha com Esc, com um toque fora ou ao escolher.</p><code>MudMenu AnchorOrigin="Origin.TopRight" + MudMenuItem Href</code></div>
+      <div class="comp-info" data-pattern="more-menu"><h3 class="t-h3">Menu “Mais”</h3><p>Quinto item da barra inferior. Abre acima dela com os destinos que não couberam. Fecha com Esc, com um toque fora ou ao escolher.</p><code>MudMenu AnchorOrigin="Origin.TopRight" + MudMenuItem Href</code></div>
       <div class="comp-demo col">
         <div class="mais-demo">
           <div class="mais-menu" id="maisDemo"><a href="#c-mais">Quem somos</a><a href="#c-mais">Serviços</a><a href="#c-mais">Contato</a></div>
@@ -1185,7 +1186,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp" id="c-drawer">
-      <div class="comp-info"><h3 class="t-h3">Menu do painel no celular</h3><p>O botão de três linhas abre o menu por cima da tela, com fundo escurecido. O foco fica preso no menu até fechar (botão, Esc ou toque fora).</p><code>MudDrawer Variant="DrawerVariant.Temporary" + MudNavMenu</code></div>
+      <div class="comp-info" data-pattern="admin-drawer"><h3 class="t-h3">Menu do painel no celular</h3><p>O botão de três linhas abre o menu por cima da tela, com fundo escurecido. O foco fica preso no menu até fechar (botão, Esc ou toque fora).</p><code>MudDrawer Variant="DrawerVariant.Temporary" + MudNavMenu</code></div>
       <div class="comp-demo col">
         <div class="drawer-stage"><div class="drawer-scrim"></div>
           <nav class="side" aria-label="Menu do painel no celular (exemplo)">
@@ -1206,14 +1207,14 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp" id="c-filters">
-      <div class="comp-info"><h3 class="t-h3">Filtros</h3><p>Uma escolha por vez, com a contagem ao lado. O escolhido ganha cor e um sinal de marcado: a cor nunca é o único aviso.</p><code>MudChipSet T="string" SelectionMode.SingleSelection CheckMark="true"</code></div>
+      <div class="comp-info" data-pattern="filter-chips"><h3 class="t-h3">Filtros</h3><p>Uma escolha por vez, com a contagem ao lado. O escolhido ganha cor e um sinal de marcado: a cor nunca é o único aviso.</p><code>MudChipSet T="string" SelectionMode.SingleSelection CheckMark="true"</code></div>
       <div class="comp-demo col">
         <div class="filters" role="group" aria-label="Filtrar documentos (exemplo)" data-filters><button type="button" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Todos <span class="n">7</span></button><button type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Editais <span class="n">4</span></button><button type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Prestação de contas <span class="n">2</span></button><button type="button" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Atas <span class="n">1</span></button></div>
       </div>
     </div>
 
     <div class="comp" id="c-cats">
-      <div class="comp-info"><h3 class="t-h3">Categorias de documentos</h3><p>A equipe cria, renomeia e exclui as categorias usadas nos filtros da Transparência.</p><code>MudList + MudIconButton</code></div>
+      <div class="comp-info" data-pattern="category-list"><h3 class="t-h3">Categorias de documentos</h3><p>A equipe cria, renomeia e exclui as categorias usadas nos filtros da Transparência.</p><code>MudList + MudIconButton</code></div>
       <div class="comp-demo col">
         <ul class="cat-list">
           <li><span class="cat-txt"><strong>Editais</strong><span class="t-small muted">4 documentos</span></span><button class="btn btn--icon" type="button" aria-label="Renomear categoria Editais"><svg class="ico" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="btn btn--icon" type="button" aria-label="Excluir categoria Editais"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></li>
@@ -1223,7 +1224,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp" id="c-moments">
-      <div class="comp-info"><h3 class="t-h3">Momentos</h3><p>Relatos curtos com foto. O cartão mostra data, projeto, texto e, quando há, miniaturas das outras fotos. Na página do projeto as fotos aparecem em galeria.</p><code>MudPaper Elevation="0" + MudImage; MudGrid na galeria</code></div>
+      <div class="comp-info" data-pattern="moment-card"><h3 class="t-h3">Momentos</h3><p>Relatos curtos com foto. O cartão mostra data, projeto, texto e, quando há, miniaturas das outras fotos. Na página do projeto as fotos aparecem em galeria.</p><code>MudPaper Elevation="0" + MudImage; MudGrid na galeria</code></div>
       <div class="comp-demo col">
         <ul class="moments-demo">
           <li class="moment"><div class="ph ph--a moment-img" role="img" aria-label="Ilustração: apresentação de balé"></div><div class="moment-b"><div class="moment-meta"><span class="t-small muted">30 de novembro</span><span class="chip chip--soon">Balé infantil</span></div><p>Apresentação de fim de ano na sede.</p><div class="moment-more"><div class="ph ph--b" role="img" aria-label="Ilustração: ensaio"></div><div class="ph ph--c" role="img" aria-label="Ilustração: figurinos"></div><div class="ph ph--d" role="img" aria-label="Ilustração: plateia"></div></div></div></li>
@@ -1234,7 +1235,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp" id="c-copy">
-      <div class="comp-info"><h3 class="t-h3">Copiar mensagem pronta</h3><p>A equipe escolhe uma mensagem, copia e cola no aplicativo de conversa. O site não envia nada sozinho.</p><code>MudDialog + MudRadioGroup T="string"</code></div>
+      <div class="comp-info" data-pattern="message-copy"><h3 class="t-h3">Copiar mensagem pronta</h3><p>A equipe escolhe uma mensagem, copia e cola no aplicativo de conversa. O site não envia nada sozinho.</p><code>MudDialog + MudRadioGroup T="string"</code></div>
       <div class="comp-demo col">
         <fieldset class="copy-list"><legend class="t-h3">Qual mensagem?</legend>
           <label class="copy-opt"><input type="radio" name="copy-demo" checked><span><strong>Inscrição aprovada</strong><span>Com o nome do projeto e a data de início.</span></span></label>
@@ -1245,7 +1246,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp" id="c-set">
-      <div class="comp-info"><h3 class="t-h3">Escolha do conjunto de cores</h3><p>Em Configurações, no painel. Aqui ela troca de verdade as cores desta página.</p><code>MudRadioGroup T="string"; dois MudTheme no servidor</code></div>
+      <div class="comp-info" data-pattern="color-set-picker"><h3 class="t-h3">Escolha do conjunto de cores</h3><p>Em Configurações, no painel. Aqui ela troca de verdade as cores desta página.</p><code>MudRadioGroup T="string"; dois MudTheme no servidor</code></div>
       <div class="comp-demo col">
         <fieldset class="set-pick"><legend class="vh">Conjunto de cores</legend>
           <label class="set-opt"><input type="radio" name="set" value="cerrado" checked><span><strong>Cerrado</strong><span>Faixas verde-folha, sem borda nos cartões.</span></span></label>
@@ -1257,7 +1258,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp" id="c-auth">
-      <div class="comp-info"><h3 class="t-h3">Cartão de entrar</h3><p>Só e-mail e senha, um botão cheio e o caminho de volta ao site.</p><code>MudPaper Elevation="0" + MudTextField + MudButton</code></div>
+      <div class="comp-info" data-pattern="login-card"><h3 class="t-h3">Cartão de entrar</h3><p>Só e-mail e senha, um botão cheio e o caminho de volta ao site.</p><code>MudPaper Elevation="0" + MudTextField + MudButton</code></div>
       <div class="comp-demo col">
         <div class="auth-card">
           <p class="t-h2" style="margin:0">Entrar no painel</p>

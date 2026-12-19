@@ -41,8 +41,9 @@ const VARIANT_CLASS = { filled: 'btn btn--filled', text: 'btn btn--text', danger
 /**
  * Modal dialog. Focus moves inside and is trapped; Esc closes; focus returns to the opener.
  * An action whose onClick returns false keeps the dialog open.
+ * `pattern` names the catalog pattern (data-pattern); leave it empty for a dialog the catalog does not cover yet.
  */
-export function openDialog({ title, body, actions = [], onClose, className = '' }) {
+export function openDialog({ title, body, actions = [], onClose, className = '', pattern = '' }) {
   const opener = document.activeElement;
   const id = `dlg-t-${++dialogSeq}`;
 
@@ -54,6 +55,7 @@ export function openDialog({ title, body, actions = [], onClose, className = '' 
   dlg.setAttribute('role', 'dialog');
   dlg.setAttribute('aria-modal', 'true');
   dlg.setAttribute('aria-labelledby', id);
+  if (pattern) dlg.dataset.pattern = pattern;
 
   const h = document.createElement('h2');
   h.className = 't-h2';
@@ -122,6 +124,7 @@ export function confirmDialog({ title, body, confirmLabel, danger = false }) {
     openDialog({
       title,
       body,
+      pattern: 'confirm-dialog',
       actions: [
         { label: 'Cancelar', variant: 'text' },
         { label: confirmLabel, variant: danger ? 'danger' : 'filled', onClick: () => { answer = true; } },

@@ -43,7 +43,7 @@
 | 2026-12 | Logging and observability with personal-data redaction | 💡 Pending |
 | 2026-12 | Notification channels foundation (e-mail / push) | 💡 Pending |
 | 2026-12 | Prototype v4 (v3 identity + v2 strengths + guided forms) | 💡 Pending |
-| 2026-12 | Prototype v5 (Cerrado catalog, pairwise admin+public) — blocked by predecessors: Claude Code guidelines group, then catalog usage gate | 🟡 In Progress |
+| 2026-12 | Prototype v5 (Cerrado catalog, pairwise admin+public) | 🟡 In Progress |
 | 2026-12 | UI shell and shared components | 💡 Pending |
 | 2026-12 | Visual identity manual (brand guidelines) | 💡 Pending |
 | 2026-12 | Web head interactive render mode for admin | 💡 Pending |
@@ -53,7 +53,5 @@
 | 2026-12-02 | ↳ API endpoint security patterns | 💡 Pending |
 | 2026-12-02 | ↳ Front-end and back-end security integration | 💡 Pending |
 | 2026-12-02 | ↳ Sensitive-data masking (see LGPD item) | 💡 Pending |
-| — | Claude Code guidelines and enforcement (see `claude-code-guidelines-tasks.md`; verdicts in `claude-code-guidelines-evaluation.md`) — **PREDECESSOR: runs first, before any prototype work** | 🟡 In Progress |
-| 2026-12-18 | ↳ Catalog usage gate: the catalog is the source of truth; each pattern in the UI patterns round is decided in the catalog first (predecessor of the round) | 💡 Pending |
 
-| 2026-12-18 | Prototype v5 UI patterns round (`v5-ui-patterns-issues.md`) — **starts only after the guidelines group and the catalog usage gate are done** | 💡 Pending |
+| 2026-12-18 | Prototype v5 UI patterns round (`v5-ui-patterns-issues.md`) — next: predecessors (guidelines group, catalog usage gate) done 2026-12-19 | 💡 Pending |
