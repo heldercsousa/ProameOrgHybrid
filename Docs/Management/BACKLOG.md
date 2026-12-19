@@ -54,8 +54,6 @@
 | 2026-12-02 | ↳ Front-end and back-end security integration | 💡 Pending |
 | 2026-12-02 | ↳ Sensitive-data masking (see LGPD item) | 💡 Pending |
 | — | Claude Code guidelines and enforcement (see `claude-code-guidelines-tasks.md`; verdicts in `claude-code-guidelines-evaluation.md`) — **PREDECESSOR: runs first, before any prototype work** | 🟡 In Progress |
-| 2026-12-19 | ↳ Decide: keep `reviewer` on Sonnet or move it to Opus | 💡 Pending |
-| 2026-12-19 | ↳ Impeccable trial run (evaluation §4.1, recommendation: drop). Decide keep or drop; on drop remove the worktree, the `trial/impeccable` branch and `~/.impeccable` | 💡 Pending |
 | 2026-12-18 | ↳ Free-hand planning run: planning sessions on Opus with no tool restrictions, to compare against the guarded flow | 💡 Pending |
 | 2026-12-18 | ↳ Catalog usage gate: the catalog is the source of truth; each pattern in the UI patterns round is decided in the catalog first (predecessor of the round) | 💡 Pending |
 
