@@ -10,3 +10,5 @@
 | 2026-12-19 | Claude Code guidelines ↳ Built-in agent evaluation: `reviewer` kept, `ui-verifier` moved to `playwright-cli` skill | ✅ Done |
 | 2026-12-19 | Claude Code guidelines ↳ Enforce defined patterns: MudBlazor MCP pinned to 9.14.0, playwright-cli, CLAUDE.md tools rule | ✅ Done |
 | 2026-12-19 | Claude Code guidelines ↳ SDD docs inspected: mirrored folder absent; stale .claudeignore line removed | ✅ Done |
+| 2026-12-19 | ↳ Confirmed live: the gate denied a catalog.html edit, and the PostToolUse `Skill` matcher logged `ui-visual` (`design:*` uses the same Skill path) | ✅ Done |
+| 2026-12-19 | ↳ Disabled the `superpowers` and `ux` plugins for this project | ✅ Done |

@@ -33,7 +33,7 @@ Outcome of the task group in `claude-code-guidelines-tasks.md`. Official facts c
 | dotnet-skills vendored four (see `.claude/skills/VENDORED.md`) | Keep. `efcore-patterns` covers PostgreSQL/EF Core; there is no DB MCP by rule. |
 | `design@anthropic-plugin-directory` (design-critique, design-system, accessibility-review) | Keep. Official and required by the gate. |
 | `frontend-design` (official) | Keep for aesthetic direction. It is web/React-leaning, so MudBlazor + MD3 win on conflict. |
-| `superpowers`, `ux@teslasoft` | Enabled in the project, disabled locally. Recommendation: disable both in the project too. Superpowers' process skills overlap with plan mode and our spec flow. The ux skills duplicate the design plugin. |
+| `superpowers`, `ux@teslasoft` | Disabled in the project on 2026-12-19 (Helder's decision). Superpowers' process skills overlap with plan mode and our spec flow. The ux skills duplicate the design plugin. |
 | `ui-visual` (local) | Keep. PROAME-specific; now states the consultation order the gate enforces. |
 | Playwright MCP in `ui-verifier` | Replaced by `playwright-cli` (installed, 10.9.2) through the `playwright-cli` skill, as the 2026-12-18 rule prefers. |
 
@@ -47,12 +47,23 @@ Outcome of the task group in `claude-code-guidelines-tasks.md`. Official facts c
 | Taste-Skill (Leonxlnx, 46-86k) | Anti-"AI slop" frontend taste rules | Do not install. Overlaps `frontend-design`. Several unrelated projects share the name, and no "v2" could be identified. |
 | Awesome Claude Design (VoltAgent, rohitg00) | A collection of brand DESIGN.md files | Reference only. PROAME has its own identity and catalog. |
 | Design Motion Principles (kylezantos, small) | Motion review based on Kowalski, Krehel and Tompkins | Do not install, same reason as emilkowalski. |
-| Impeccable (pbakaus, 128k, Apache-2.0) | 24 design commands; android/adaptive mode uses Material 3 | Most relevant, but it installs hooks, downloads a binary to `~/.impeccable/bin`, checks for updates daily and has opt-in telemetry. Candidate for a separate trial on a throw-away branch, with Helder's approval. |
+| Impeccable (pbakaus, 128k, Apache-2.0) | 24 design commands; android/adaptive mode uses Material 3 | Most relevant, but it installs hooks, downloads a binary to `~/.impeccable/bin`, checks for updates daily and has opt-in telemetry. Trial 2026-12-19, see §4.1. Recommendation: do not keep. |
 | Higgsfield MCP | Paid AI image/video generation | Off-scope. |
 | find-skills (vercel-labs/skills, `npx skills find/add`) | Installs skills from skills.sh | Do not install: it is a supply-chain path. The official route is the `/plugin` Discover tab with chosen marketplaces. |
 | Obsidian (MCP servers and plugins) | Knowledge-graph view of notes | Low payoff for one developer. The memory server, `Docs/` and the handoff already cover it. Revisit if the docs grow past what search handles. |
 
 Rule kept: install nothing third-party without review and Helder's go-ahead. Prefer official plugins.
+
+### 4.1 Impeccable trial (2026-12-19)
+
+- Isolation: git worktree `../Proame-impeccable-trial` on branch `trial/impeccable` (never merged). `npx impeccable detect` only, with no skill install, no hooks, `DO_NOT_TRACK=1` and `IMPECCABLE_NO_UPDATE_CHECK=1`. The worktree stayed clean. Global footprint: `~/.impeccable` (26.9 MB: engine, browser slots, config) plus the npx cache.
+- Static scan of `v5/` found nothing, because the pages are rendered by JS. Scan of `catalog.html`, 7 warnings:
+  - cramped padding: `file-chosen` (line 1127), the `tabs` bottom border (1597, 1649), `desk` (1716). Worth a look in the UI patterns round.
+  - radial halo: false positive. The `.ph--*` and `.empty-art` gradients are hard-edged illustration shapes, not glows.
+  - dark glow (computed, on the dark page): not traced to a rule in the source; low value.
+  - aphoristic cadence: pt-BR tooltip copy; false positive.
+- URL scan of rendered v5 pages (Início, Colaborar, Projetos, Transparência, Quem somos, Contato; 1280x800 and 390x844): advisory only, single words left alone on the last line of a heading or paragraph. `text-wrap: pretty` / `balance` would address them in the final UI. Colaborar and Transparência: no findings. The `#/admin` hash fell back to Início.
+- Verdict: do not keep. The detector found no contrast, layout or accessibility problems that the gate, the `design:*` skills and `ui-verifier` would miss. The LLM commands (`/impeccable critique`, `audit`) overlap `design:design-critique` and `design:accessibility-review`, and they would need the skill installed. Cleanup: `git worktree remove ../Proame-impeccable-trial`, `git branch -D trial/impeccable`, delete `~/.impeccable`.
 
 ## 5. Enforcement in place
 
@@ -63,7 +74,7 @@ Rule kept: install nothing third-party without review and Helder's go-ahead. Pre
 - Tests: `.claude/scripts/tests/test_design_gate.py`.
 - Known limits:
   - The log lasts for the whole session id.
-  - The docs don't confirm that a `Skill` PostToolUse matcher fires; the first real design session must confirm that `ui-visual` gets logged.
+  - Confirmed live on 2026-12-19: an Edit on `catalog.html` was denied with the missing list, and running `ui-visual` through the Skill tool was logged.
   - Code-behind (`.razor.cs`) is not gated, so logic edits stay free.
   - Skills count only when run through the Skill tool; a slash command typed by Helder is not logged (the deny message says so).
   - A Grep that only names the catalog or `design.md` as its path counts as a consultation.
@@ -78,7 +89,14 @@ Rule kept: install nothing third-party without review and Helder's go-ahead. Pre
 
 ## 7. Free-hand comparison
 
-Still to run in the first design task after this group: plan the same change once with no gate (hooks off through `/hooks`) and once with the gate, then compare which catalog patterns each plan respects. Recorded as a backlog row.
+Item: the phone helper-label pattern (`v5-ui-patterns-issues.md` §2). Two new sessions, both plan-only, same prompt:
+
+- G (gated): `claude` (Opus, plan mode from settings).
+- F (free-hand): `claude --settings "{\"disableAllHooks\": true}"`, then `/model opus` and Shift+Tab to plan mode.
+- Approve no edits. End each with `/cost`.
+- Compare: patterns respected from the catalog, siblings audited, MD3/MudBlazor/accessibility checks, tools consulted, tokens and cost.
+
+Result: pending.
 
 ## Sources
 
