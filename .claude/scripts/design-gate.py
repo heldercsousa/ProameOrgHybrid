@@ -6,7 +6,8 @@
   design-gate.py check  PreToolUse on Write/Edit/MultiEdit: deny a visual edit until every
                         required consultation is in this session's log.
 
-State: .claude/session-state/design-<session_id>.json (git-ignored). Fail-open on bad input.
+State: $CLAUDE_PROJECT_DIR/.claude/session-state/design-<session_id>.log, one key per line
+(git-ignored). Fail-open on bad input.
 """
 import json
 import os
@@ -63,16 +64,18 @@ def missing(done) -> list:
 
 
 def _state_file(data) -> str:
-    root = data.get("cwd") or os.environ.get("CLAUDE_PROJECT_DIR") or "."
+    # The project dir is stable; the payload cwd moves with every `cd`.
+    root = os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or "."
     sid = re.sub(r"[^A-Za-z0-9_-]", "", data.get("session_id") or "unknown")
-    return os.path.join(root, ".claude", "session-state", f"design-{sid}.json")
+    return os.path.join(root, ".claude", "session-state", f"design-{sid}.log")
 
 
 def _load(path) -> set:
+    """One key per line; appends from parallel PostToolUse hooks never overwrite each other."""
     try:
-        with open(path, encoding="utf-8") as f:
-            return set(json.load(f))
-    except Exception:
+        with open(path, encoding="utf-8", errors="ignore") as f:
+            return {line.strip() for line in f} & REQUIRED.keys()
+    except OSError:
         return set()
 
 
@@ -95,10 +98,9 @@ def main(mode: str) -> int:
     if mode == "log":
         keys = matched_keys(tool_name, tool_input)
         if keys:
-            done = _load(state) | set(keys)
             os.makedirs(os.path.dirname(state), exist_ok=True)
-            with open(state, "w", encoding="utf-8") as f:
-                json.dump(sorted(done), f)
+            with open(state, "a", encoding="utf-8") as f:
+                f.write("".join(k + "\n" for k in keys))
         return 0
 
     if mode == "check" and is_visual(_path(tool_input)):
@@ -106,7 +108,8 @@ def main(mode: str) -> int:
         if todo:
             deny("Design gate: before a visual edit, this session must still "
                  + "; ".join(todo)
-                 + ". Decide the pattern in the catalog first and audit its siblings. "
+                 + ". Run skills through the Skill tool (a slash command typed by the user is not "
+                   "logged). Decide the pattern in the catalog first and audit its siblings. "
                    "Wording-only or logic-only edits to these files still need the gate.")
     return 0
 

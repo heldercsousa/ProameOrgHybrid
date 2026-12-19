@@ -65,6 +65,10 @@ Rule kept: install nothing third-party without review and Helder's go-ahead. Pre
   - The log lasts for the whole session id.
   - The docs don't confirm that a `Skill` PostToolUse matcher fires; the first real design session must confirm that `ui-visual` gets logged.
   - Code-behind (`.razor.cs`) is not gated, so logic edits stay free.
+  - Skills count only when run through the Skill tool; a slash command typed by Helder is not logged (the deny message says so).
+  - A Grep that only names the catalog or `design.md` as its path counts as a consultation.
+  - Not gated: head assets (`src/Proame.Web/wwwroot`, `src/Proame.App`) and edits made through Bash (`sed`, redirects).
+  - `ui-verifier` preloads the user-level `playwright-cli` skill (`npm i -g @playwright/cli`; the skill ships in that package and must sit in `~/.claude/skills/playwright-cli`); a clone without it has no browser skill.
 
 ## 6. Agents and SDD
 

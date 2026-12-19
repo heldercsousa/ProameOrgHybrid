@@ -28,11 +28,12 @@ class DesignGateTests(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.root, ignore_errors=True)
 
-    def _run(self, mode, tool_name, tool_input):
-        payload = {"session_id": "s1", "cwd": self.root,
+    def _run(self, mode, tool_name, tool_input, cwd=None):
+        payload = {"session_id": "s1", "cwd": cwd or self.root,
                    "tool_name": tool_name, "tool_input": tool_input}
         out = io.StringIO()
-        with mock.patch("sys.stdin", io.StringIO(json.dumps(payload))), redirect_stdout(out):
+        with mock.patch("sys.stdin", io.StringIO(json.dumps(payload))), \
+                mock.patch.dict(os.environ, {"CLAUDE_PROJECT_DIR": self.root}), redirect_stdout(out):
             self.m.main(mode)
         return out.getvalue()
 
@@ -86,6 +87,39 @@ class DesignGateTests(unittest.TestCase):
             with mock.patch("sys.stdin", io.StringIO(payload)), redirect_stdout(out):
                 self.m.main("session")
             self.assertEqual(expect, "latest Opus" in out.getvalue(), model)
+
+    def test_deny_is_pretooluse_json_and_names_the_skill_tool(self):
+        out = json.loads(self._edit("src/Proame.UI/Theme/ProameTheme.cs"))
+        hso = out["hookSpecificOutput"]
+        self.assertEqual("PreToolUse", hso["hookEventName"])
+        self.assertEqual("deny", hso["permissionDecision"])
+        self.assertIn("Skill tool", hso["permissionDecisionReason"])
+
+    def test_razor_css_is_gated(self):
+        self.assertIn('"deny"', self._edit(r"C:\r\src\Proame.UI\Pages\Home.razor.css"))
+
+    def test_state_follows_project_dir_not_cwd(self):
+        sub = os.path.join(self.root, "src", "Proame.UI")
+        os.makedirs(sub)
+        self._consult_all()
+        out = self._run("check", "Edit", {"file_path": "src/Proame.UI/Pages/Home.razor"}, cwd=sub)
+        self.assertEqual("", out)
+        self.assertFalse(os.path.exists(os.path.join(sub, ".claude")))
+
+    def test_corrupt_state_is_ignored_and_logging_recovers(self):
+        state = os.path.join(self.root, ".claude", "session-state")
+        os.makedirs(state)
+        with open(os.path.join(state, "design-s1.log"), "wb") as f:
+            f.write(b"\xff\xfe garbage\n")
+        self._consult_all()
+        self.assertEqual("", self._edit("Docs/Benchmark/prototype/styles.css"))
+
+    def test_log_appends_so_concurrent_writers_keep_keys(self):
+        self._run("log", "Skill", {"skill": "ui-visual"})
+        self._run("log", "mcp__context7__query-docs", {})
+        path = os.path.join(self.root, ".claude", "session-state", "design-s1.log")
+        with open(path, encoding="utf-8") as f:
+            self.assertEqual(["ui-visual", "context7"], f.read().split())
 
     def test_bad_payload_fails_open(self):
         with mock.patch("sys.stdin", io.StringIO("not json")):
