@@ -11,7 +11,7 @@
 4. Write the pattern into the catalog with a `data-pattern` name. Then apply it everywhere and map the v5 elements to that name in `v5/js/patterns.js`.
 5. Add the item's section to `v5/checks/catalog-checks.js` (plus behaviour checks where needed), and update any old check whose expectation the spec changed (say so in the commit).
 6. Task branch off `develop`. Verify with `ui-verifier` at 1280 and 390, light and dark. Run the `reviewer` agent, then commit, merge and push.
-7. After the last item: in `catalog-checks.js`, make untagged inputs, buttons and dialogs fail instead of only being reported.
+7. After the last item: in `catalog-checks.js`, make untagged inputs, buttons and dialogs fail instead of only being reported. **DONE (2026-12-20)**: the 47 untagged elements were 5 unnamed components, now catalog patterns `radio-list`, `switch`, `tabs`, `accordion`, `question-card`. Blind spot: controls inside a tagged container (open question card, page section, drawer) count as tagged through the ancestor.
 
 **Rules that still hold:** Start in a **fresh session**, in plan mode, on the latest Opus. Before any visual change: read the `ui-visual` skill, the catalog (`Docs/Benchmark/prototype/identity/catalog.html`) and `design.md` §3; query Context7 / MudBlazor MCP / Microsoft Learn for the MD3 pattern of each item; use the design plugin skills (`design:design-critique`, `design:design-system`, `design:accessibility-review`). Decide the **pattern first and write it into the catalog**, then apply it everywhere, then add one check per pattern. Do the audit across all pages before fixing (Helder reported these one by one; find the siblings of each).
 
