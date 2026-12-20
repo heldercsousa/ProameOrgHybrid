@@ -3,8 +3,10 @@
 //   v5/index.html?checks=catalog&hoje=2026-12-05
 // Visits every public and admin route reachable by links from the start pages, then:
 //   failures  a data-pattern value that the catalog (identity/catalog.html) does not have
-//   untagged  inputs, buttons and dialogs with no data-pattern on them or an ancestor: report only,
-//             until the UI patterns round names them (then they move to failures)
+//   untagged  inputs, buttons and dialogs with no data-pattern on them or an ancestor: each one is
+//             also a failure (UI patterns round step 7); the map stays for diagnostics. Controls
+//             inside a tagged container (open .qcard, .pg-sec, .drawer) count as tagged: the gate
+//             does not see an untagged control added there
 // Each UI patterns round item adds its own assertions as a new section here:
 //   phone     §2 Telefone, v5/index.html?checks=phone&hoje=2026-12-05
 //   labels    §4 Field labels, v5/index.html?checks=labels&hoje=2026-12-05
@@ -50,6 +52,7 @@ async (page) => {
           .filter((n) => n.getClientRects().length && !n.closest('[data-pattern]'))
           .map(describe);
         if (loose.length) untagged[h] = [...new Set(loose)];
+        for (const d of new Set(loose)) failures.push(`catalog: untagged on ${h}: ${d}`);
         for (const a of document.querySelectorAll('a[href^="#/"]')) {
           const next = a.getAttribute('href');
           if (!seen.has(next) && !todo.includes(next)) todo.push(next);

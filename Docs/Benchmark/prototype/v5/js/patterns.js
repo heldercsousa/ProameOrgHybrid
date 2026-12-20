@@ -4,6 +4,11 @@
 // A pattern missing here is first decided and written into the catalog, then added to this map.
 // The first matching row wins, so a container goes before the parts it reuses (.msel holds .check rows).
 const MAP = [
+  ['.qcard', 'question-card'],
+  ['.tabs', 'tabs'],
+  ['.switch', 'switch'],
+  ['.acc', 'accordion'],
+  ['.mode-opts, .opts[role=radiogroup]', 'radio-list'],
   ['.btn', 'button'],
   ['.chip', 'status-chip'],
   ['.group-note', 'group-note'],

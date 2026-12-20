@@ -376,7 +376,9 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .doc { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; border-bottom: 1px solid var(--mud-palette-lines-default); }
 .doc-head { display: flex; gap: 12px; align-items: flex-start; }
 .doc-head .ico { color: var(--mud-palette-primary); width: 28px; height: 28px; }
-.acc { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--mud-palette-lines-default); background: transparent; cursor: pointer; font-weight: 700; font-size: 1.125rem; text-align: left; }
+.acc { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 56px; padding: 0 4px; border: 0; border-bottom: 1px solid var(--mud-palette-lines-default); background: transparent; color: inherit; font-family: inherit; cursor: pointer; font-weight: 700; font-size: 1.125rem; text-align: left; }
+.acc .ico { transition: transform .2s; }
+.acc[aria-expanded="true"] .ico { transform: rotate(180deg); }
 
 /* desktop frames: admin */
 .desk { border: 1px solid var(--mud-palette-lines-default); border-radius: var(--r-card); overflow: hidden; background: var(--mud-palette-background); }
@@ -428,6 +430,20 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .switch .track::after { content: ""; position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--mud-palette-primary-text); }
 .switch .track[aria-checked="false"] { background: var(--mud-palette-surface); box-shadow: inset 0 0 0 2px var(--mud-palette-lines-inputs); }
 .switch .track[aria-checked="false"]::after { right: auto; left: 8px; top: 8px; width: 16px; height: 16px; background: var(--mud-palette-lines-inputs); }
+.switch:focus-visible { outline: 3px solid var(--pro-focus); outline-offset: 2px; }
+.qcard:not(.qcard--open) { padding: 0; }
+.qcard-head { display: flex; align-items: center; gap: 12px; min-height: 56px; width: 100%; padding: 8px 12px 8px 16px; text-align: left; font: inherit; color: inherit; background: transparent; border: 0; border-radius: var(--r-card); cursor: pointer; }
+.qcard--open .qcard-head { min-height: 48px; padding: 0; color: var(--mud-palette-text-secondary); font-weight: 700; }
+.qcard-head .ico { flex: none; color: var(--mud-palette-primary); }
+.qcard-head:focus-visible { outline: 3px solid var(--pro-focus); outline-offset: 2px; }
+.qcard .txt { overflow-wrap: anywhere; }
+.qcard .txt strong { display: block; }
+.opts { display: flex; flex-direction: column; }
+.opt { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 4px; border-bottom: 1px solid var(--mud-palette-lines-default); cursor: pointer; }
+.opt input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--mud-palette-primary); cursor: pointer; }
+fieldset.opts { border: 0; margin: 0; padding: 0; min-width: 0; }
+fieldset.opts legend { padding: 0 0 4px; font-weight: 600; }
+fieldset.opts > p { margin: 8px 0 16px; }
 .sheet { background: var(--pro-surface-2); border-radius: var(--r-sheet); padding: 20px; box-shadow: var(--pro-shadow-float); display: flex; flex-direction: column; gap: 12px; }
 .sheet .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sheet .tile { min-height: 72px; padding: 12px; gap: 6px; }
@@ -1116,6 +1132,56 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
+      <div class="comp-info" data-pattern="radio-list"><h3 class="t-h3">Lista de escolha única</h3><p>Uma opção entre cinco ou mais, ou opções com texto longo. Cada linha tem no mínimo 56 px e a linha inteira é o alvo. A pergunta é a legenda do grupo. Nunca use interruptor para escolher uma entre várias.</p><code>MudRadioGroup T="string" + MudRadio por opção</code></div>
+      <div class="comp-demo col">
+        <fieldset class="opts" aria-describedby="c-mode-help"><legend>Inscrição</legend>
+          <label class="opt"><input type="radio" name="c-mode" checked><span>Abertas pelo site</span></label>
+          <label class="opt"><input type="radio" name="c-mode"><span>Encerradas</span></label>
+          <label class="opt"><input type="radio" name="c-mode"><span>Sem formulário</span></label>
+          <p class="muted" id="c-mode-help">O botão Inscrever-se aparece na página do projeto.</p>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info" data-pattern="switch"><h3 class="t-h3">Interruptor</h3><p>Liga ou desliga um item sozinho, como uma pergunta obrigatória. A linha inteira, com o texto, é o alvo de no mínimo 48 px. Para várias opções que se somam, use caixas de marcação.</p><code>MudSwitch T="bool" Color.Primary, Label</code></div>
+      <div class="comp-demo col">
+        <button class="switch" type="button" role="switch" aria-checked="true"><span>Mostrar no site</span><span class="track" aria-hidden="true" aria-checked="true"></span></button>
+        <button class="switch" type="button" role="switch" aria-checked="false"><span>Obrigatória</span><span class="track" aria-hidden="true" aria-checked="false"></span></button>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info" data-pattern="tabs"><h3 class="t-h3">Abas</h3><p>Duas a quatro partes de um mesmo editor. A aba escolhida tem o sublinhado verde, e as setas passam de uma aba a outra. Nunca use abas para ir de uma página a outra.</p><code>MudTabs + MudTabPanel Text, BadgeData</code></div>
+      <div class="comp-demo col">
+        <div class="tabs" role="tablist" aria-label="Partes do projeto (exemplo)" data-tabs>
+          <button type="button" role="tab" id="ct-a" aria-controls="cp-a" aria-selected="true">Projeto</button>
+          <button type="button" role="tab" id="ct-b" aria-controls="cp-b" aria-selected="false" tabindex="-1">Inscrição</button>
+        </div>
+        <div role="tabpanel" id="cp-a" aria-labelledby="ct-a"><p class="muted">Título, datas, fotos e texto do projeto.</p></div>
+        <div role="tabpanel" id="cp-b" aria-labelledby="ct-b" hidden><p class="muted">Modo de inscrição e perguntas.</p></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info" data-pattern="accordion"><h3 class="t-h3">Lista que abre</h3><p>Grupos antigos ficam fechados, e o título já diz quantos itens tem. Cada grupo abre e fecha sozinho, sem fechar os outros.</p><code>MudExpansionPanels MultiExpansion + MudExpansionPanel</code></div>
+      <div class="comp-demo col">
+        <button class="acc" type="button" aria-expanded="false" aria-controls="ca-25"><span>2025 (4 editais)</span><svg class="ico"><use href="#i-down"/></svg></button>
+        <div id="ca-25" hidden><p class="muted">Edital 01/2025, Edital 02/2025, Prestação de contas 2025, Relatório anual 2025.</p></div>
+        <button class="acc" type="button" aria-expanded="false" aria-controls="ca-24"><span>2024 (2 editais)</span><svg class="ico"><use href="#i-down"/></svg></button>
+        <div id="ca-24" hidden><p class="muted">Edital 01/2024, Relatório anual 2024.</p></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info" data-pattern="question-card"><h3 class="t-h3">Cartão de pergunta</h3><p>Fechado, é um botão inteiro com o tipo, a pergunta e o resumo. Aberto, vira o editor da pergunta, com Subir, Descer, Duplicar e Remover em botões de texto e Pronto para fechar. Só um cartão fica aberto por vez.</p><code>MudPaper Elevation="0" (fundo tonal) + MudButton FullWidth</code></div>
+      <div class="comp-demo col">
+        <div class="qcard"><button class="qcard-head" type="button" aria-expanded="false"><svg class="ico"><use href="#i-text"/></svg><span class="txt"><strong>Nome da criança</strong><span>Resposta curta · Obrigatória</span></span><svg class="ico"><use href="#i-edit"/></svg></button></div>
+        <div class="qcard"><button class="qcard-head" type="button" aria-expanded="false"><svg class="ico"><use href="#i-check-c"/></svg><span class="txt"><strong>Turno preferido</strong><span>Escolha uma opção · Manhã, Tarde</span></span><svg class="ico"><use href="#i-edit"/></svg></button></div>
+      </div>
+    </div>
+
+    <div class="comp">
       <div class="comp-info" data-pattern="alert"><h3 class="t-h3">Avisos</h3><p>Sem azul. Título curto e o que fazer.</p><code>MudAlert Severity.Normal | Success | Warning | Error, Variant.Text</code></div>
       <div class="comp-demo col">
         <div class="note" role="note"><svg class="ico"><use href="#i-info"/></svg><div><strong>Não sabe se tem CadÚnico?</strong>Procure o CRAS mais perto de casa. A inscrição pode ser feita sem ele.</div></div>
@@ -1693,21 +1759,23 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
           <div class="ed-grid">
             <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
               <!-- MudSwitch Color.Primary -->
-              <div class="switch"><span>Receber inscrições</span><span class="track" role="switch" aria-checked="true" aria-label="Receber inscrições" tabindex="0"></span></div>
+              <button class="switch" type="button" role="switch" aria-checked="true"><span>Receber inscrições</span><span class="track" aria-hidden="true" aria-checked="true"></span></button>
               <!-- MudPaper Elevation=0 per question; MudIconButton actions -->
-              <div class="qcard"><span class="txt"><strong>Nome da criança</strong><span>Resposta curta · Obrigatória</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Nome da criança"><svg class="ico"><use href="#i-edit"/></svg></button></div>
+              <div class="qcard"><button class="qcard-head" type="button" aria-expanded="false"><svg class="ico"><use href="#i-text"/></svg><span class="txt"><strong>Nome da criança</strong><span>Resposta curta · Obrigatória</span></span><svg class="ico"><use href="#i-edit"/></svg></button></div>
               <div class="qcard qcard--open">
+                <button class="qcard-head" type="button" aria-expanded="true"><svg class="ico"><use href="#i-text"/></svg><span class="kind">Telefone</span></button>
                 <div class="field"><label for="e-q">Pergunta</label><input class="input" id="e-q" value="Qual é o telefone para falar com você?"></div>
                 <div class="field"><label for="e-h">Explicação <span class="opt-tag">(opcional)</span></label><input class="input" id="e-h" value="Vamos usar só para avisar sobre a inscrição."></div>
-                <div class="switch"><span>Obrigatória</span><span class="track" role="switch" aria-checked="false" aria-label="Obrigatória" tabindex="0"></span></div>
+                <button class="switch" type="button" role="switch" aria-checked="false"><span>Obrigatória</span><span class="track" aria-hidden="true" aria-checked="false"></span></button>
                 <div class="q-acts">
-                  <button class="btn btn--icon" type="button" aria-label="Subir pergunta"><svg class="ico"><use href="#i-up"/></svg></button>
-                  <button class="btn btn--icon" type="button" aria-label="Descer pergunta"><svg class="ico" style="transform:rotate(180deg)"><use href="#i-up"/></svg></button>
-                  <button class="btn btn--icon" type="button" aria-label="Duplicar pergunta"><svg class="ico"><use href="#i-add"/></svg></button>
-                  <button class="btn btn--icon" type="button" aria-label="Remover pergunta"><svg class="ico"><use href="#i-trash"/></svg></button>
+                  <button class="btn btn--text" type="button" disabled><svg class="ico"><use href="#i-up"/></svg>Subir</button>
+                  <button class="btn btn--text" type="button"><svg class="ico"><use href="#i-dn"/></svg>Descer</button>
+                  <button class="btn btn--text" type="button">Duplicar</button>
+                  <button class="btn btn--text" type="button"><svg class="ico"><use href="#i-trash"/></svg>Remover</button>
+                  <button class="btn btn--tonal" type="button">Pronto</button>
                 </div>
               </div>
-              <div class="qcard"><span class="txt"><strong>Turno preferido</strong><span>Escolha uma opção · Manhã, Tarde</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Turno preferido"><svg class="ico"><use href="#i-edit"/></svg></button></div>
+              <div class="qcard"><button class="qcard-head" type="button" aria-expanded="false"><svg class="ico"><use href="#i-check-c"/></svg><span class="txt"><strong>Turno preferido</strong><span>Escolha uma opção · Manhã, Tarde</span></span><svg class="ico"><use href="#i-edit"/></svg></button></div>
               <button class="btn btn--outlined" type="button" style="align-self:flex-start"><svg class="ico"><use href="#i-add"/></svg>Adicionar pergunta</button>
             </div>
             <!-- MudDialog (FullScreen on phone): "Adicionar pergunta" -->
@@ -1738,9 +1806,9 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <div class="phone">
           <div class="p-bar"><button class="btn btn--icon" type="button" aria-label="Voltar para Projetos"><svg class="ico"><use href="#i-back"/></svg></button><span class="grow">Balé infantil</span><span class="chip chip--soon">Rascunho</span></div>
           <div class="p-body">
-            <div class="tabs" role="tablist" aria-label="Partes do projeto"><button type="button" role="tab" aria-selected="false">Projeto</button><button type="button" role="tab" aria-selected="true">Inscrição</button></div>
-            <div class="qcard"><span class="txt"><strong>Nome da criança</strong><span>Resposta curta · Obrigatória</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Nome da criança"><svg class="ico"><use href="#i-edit"/></svg></button></div>
-            <div class="qcard"><span class="txt"><strong>Telefone</strong><span>Telefone · Opcional</span></span><button class="btn btn--icon" type="button" aria-label="Editar pergunta Telefone"><svg class="ico"><use href="#i-edit"/></svg></button></div>
+            <div class="tabs" role="tablist" aria-label="Partes do projeto"><button type="button" role="tab" aria-selected="false" tabindex="-1">Projeto</button><button type="button" role="tab" aria-selected="true">Inscrição</button></div>
+            <div class="qcard"><button class="qcard-head" type="button" aria-expanded="false"><svg class="ico"><use href="#i-text"/></svg><span class="txt"><strong>Nome da criança</strong><span>Resposta curta · Obrigatória</span></span><svg class="ico"><use href="#i-edit"/></svg></button></div>
+            <div class="qcard"><button class="qcard-head" type="button" aria-expanded="false"><svg class="ico"><use href="#i-text"/></svg><span class="txt"><strong>Telefone</strong><span>Telefone · Opcional</span></span><svg class="ico"><use href="#i-edit"/></svg></button></div>
             <button class="btn btn--outlined" type="button" style="align-self:flex-start"><svg class="ico"><use href="#i-add"/></svg>Adicionar pergunta</button>
           </div>
           <div class="p-sticky"><button class="btn btn--outlined" type="button">Salvar</button><button class="btn btn--filled" type="button">Publicar</button></div>
@@ -1942,6 +2010,46 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         var b = ev.target.closest('button');
         if (!b) { return; }
         group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-checked', x === b ? 'true' : 'false'); });
+      });
+    });
+
+    // Switches: the whole row toggles; the track mirrors the state for the CSS.
+    document.querySelectorAll('button.switch[role="switch"]').forEach(function (sw) {
+      sw.addEventListener('click', function () {
+        var on = sw.getAttribute('aria-checked') !== 'true';
+        sw.setAttribute('aria-checked', String(on));
+        sw.querySelector('.track').setAttribute('aria-checked', String(on));
+      });
+    });
+
+    // Accordion rows open and close on their own (MultiExpansion).
+    document.querySelectorAll('button.acc[aria-controls]').forEach(function (acc) {
+      acc.addEventListener('click', function () {
+        var panel = document.getElementById(acc.getAttribute('aria-controls'));
+        var open = acc.getAttribute('aria-expanded') !== 'true';
+        acc.setAttribute('aria-expanded', String(open));
+        panel.hidden = !open;
+      });
+    });
+
+    // Tabs: click or arrow keys select; roving tabindex.
+    document.querySelectorAll('[data-tabs]').forEach(function (list) {
+      var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+      function select(t) {
+        tabs.forEach(function (x) {
+          var on = x === t;
+          x.setAttribute('aria-selected', String(on));
+          x.tabIndex = on ? 0 : -1;
+          document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+        });
+        t.focus();
+      }
+      list.addEventListener('click', function (ev) { var t = ev.target.closest('[role="tab"]'); if (t) { select(t); } });
+      list.addEventListener('keydown', function (ev) {
+        var i = tabs.indexOf(document.activeElement);
+        if (i < 0) { return; }
+        if (ev.key === 'ArrowRight') { select(tabs[(i + 1) % tabs.length]); ev.preventDefault(); }
+        if (ev.key === 'ArrowLeft') { select(tabs[(i - 1 + tabs.length) % tabs.length]); ev.preventDefault(); }
       });
     });
   })();
