@@ -83,9 +83,10 @@ function modeChoice(current, onPick) {
 }
 
 /** <!-- MudTextField Label="..." Variant.Outlined --> */
-function field(id, label, value, { type = 'text', multiline = false, rows = 3, help, onInput } = {}) {
+function field(id, label, value, { type = 'text', multiline = false, rows = 3, help, onInput, optional = false } = {}) {
   const wrap = el('div', 'field');
   const lab = el('label', '', label);
+  if (optional) lab.append(' ', el('span', 'opt-tag', '(opcional)'));
   lab.htmlFor = id;
   const input = multiline ? el('textarea', 'input') : el('input', 'input');
   input.id = id;
@@ -128,7 +129,7 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
       // <!-- MudGrid: MudNumericField Vagas + MudDatePicker Inscrições até -->
       const pair = el('div', 'field-pair');
       pair.append(
-        field('f-vacancies', 'Vagas', s.vacancies ?? '', { type: 'number', help: 'Deixe em branco para não limitar.', onInput: (v) => { s.vacancies = numOrNull(v); dirty(); } }),
+        field('f-vacancies', 'Vagas', s.vacancies ?? '', { type: 'number', optional: true, help: 'Deixe em branco para não limitar.', onInput: (v) => { s.vacancies = numOrNull(v); dirty(); } }),
         field('f-deadline', 'Inscrições até', s.deadline, { type: 'date', help: 'Depois desta data o botão some.', onInput: (v) => { s.deadline = v; dirty(); } }),
       );
       nodes.push(pair);
@@ -158,7 +159,7 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
   // ---------- Depois do envio ----------
   function stepsSection() {
     const sec = el('section', 'ed-col');
-    sec.append(el('p', 'help', 'Os próximos passos que a família vê depois de enviar.'));
+    sec.append(el('p', 'group-note', 'Os próximos passos que a família vê depois de enviar.'));
     if (s.after.length) {
       // <!-- MudList: one MudTextField per step -->
       const ol = el('ol', 'fb-steps');
@@ -264,7 +265,7 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
 
     card.append(
       field(`q-${q.id}-label`, 'Pergunta', q.label, { onInput: (v) => { q.label = v; dirty(); } }),
-      field(`q-${q.id}-help`, 'Explicação (opcional)', q.help, { onInput: (v) => { q.help = v; dirty(); } }),
+      field(`q-${q.id}-help`, 'Explicação', q.help, { optional: true, onInput: (v) => { q.help = v; dirty(); } }),
       switchControl('Obrigatória', q.required, () => { q.required = !q.required; dirty(); draw(`[data-qid="${q.id}"] [role=switch]`); }),
     );
 
@@ -273,8 +274,8 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
     if (q.kind === 'number') {
       const pair = el('div', 'field-pair');
       pair.append(
-        field(`q-${q.id}-min`, 'Mínimo', q.min ?? '', { type: 'number', onInput: (v) => { q.min = numOrNull(v); dirty(); } }),
-        field(`q-${q.id}-max`, 'Máximo', q.max ?? '', { type: 'number', onInput: (v) => { q.max = numOrNull(v); dirty(); } }),
+        field(`q-${q.id}-min`, 'Mínimo', q.min ?? '', { type: 'number', optional: true, onInput: (v) => { q.min = numOrNull(v); dirty(); } }),
+        field(`q-${q.id}-max`, 'Máximo', q.max ?? '', { type: 'number', optional: true, onInput: (v) => { q.max = numOrNull(v); dirty(); } }),
       );
       card.append(pair);
     }
@@ -371,7 +372,7 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
     };
     row.append(one('Data mínima', q.minDate, (v) => { q.minDate = v; }), one('Data máxima', q.maxDate, (v) => { q.maxDate = v; }));
     const wrap = el('div', 'ed-col');
-    wrap.append(row, el('p', 'help', 'Opcional. Deixe em branco o limite que não se aplica.'));
+    wrap.append(row, el('p', 'group-note', 'Os dois limites são opcionais. Deixe em branco o que não se aplica.'));
     return wrap;
   }
 
@@ -451,7 +452,7 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
       group.append(lab);
     });
     renderPreview();
-    body.append(group, preview, el('p', 'help', 'As perguntas entram no fim do formulário. Você pode editar depois.'));
+    body.append(group, preview, el('p', 'group-note', 'As perguntas entram no fim do formulário. Você pode editar depois.'));
     openDialog({
       title: 'Copiar de outro projeto',
       body,
