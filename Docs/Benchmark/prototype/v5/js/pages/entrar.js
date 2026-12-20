@@ -35,6 +35,7 @@ function field(id, key, label, type, autocomplete, error) {
   input.id = id;
   input.type = type;
   input.autocomplete = autocomplete;
+  input.setAttribute('aria-required', 'true');
   input.value = draft[key];
   input.addEventListener('input', () => { draft[key] = input.value; });
   f.append(lb, adorned(type === 'text' ? 'person' : '', input));
@@ -78,7 +79,7 @@ function draw(main, errors = {}, wrong = false) {
   const send = el('button', 'btn btn--filled', 'Entrar');
   send.type = 'submit';
   card.append(send);
-  card.append(el('p', 'help auth-hint', 'Protótipo: os dados de acesso já vêm preenchidos. É só escolher Entrar.'));
+  card.append(el('p', 'group-note', 'Protótipo: os dados de acesso já vêm preenchidos. É só escolher Entrar.'));
   card.addEventListener('submit', (e) => { e.preventDefault(); submit(main); });
 
   const back = el('a', 'btn btn--text auth-back');

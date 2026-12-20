@@ -146,14 +146,15 @@ code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-siz
 
 .field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .field label, .field .lbl { font-weight: 700; font-size: 1rem; }
-.field .opt-tag { font-weight: 400; color: var(--mud-palette-text-secondary); }
+.opt-tag { font-weight: 400; color: var(--mud-palette-text-secondary); }
 .input { width: 100%; min-height: 56px; padding: 0 16px; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-input); background: var(--mud-palette-surface); color: var(--mud-palette-text-primary); font: inherit; font-size: 1.0625rem; }
 textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .input::placeholder { color: var(--mud-palette-text-secondary); opacity: 1; }
 .input:focus { outline: none; border-color: var(--mud-palette-primary); box-shadow: inset 0 0 0 1px var(--mud-palette-primary); }
 .input[aria-invalid="true"] { border-color: var(--mud-palette-error); box-shadow: inset 0 0 0 1px var(--mud-palette-error); }
 .input:disabled { border-style: dashed; color: var(--mud-palette-text-disabled); background: transparent; }
-.help { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.help, .group-note { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.group-note { margin: 0; }
 .err { display: flex; gap: 6px; align-items: flex-start; font-size: .9375rem; color: var(--mud-palette-error); font-weight: 700; }
 .err .ico { width: 20px; height: 20px; margin-top: 1px; }
 
@@ -364,7 +365,6 @@ main:focus { outline: none; }
 .auth-card h1 { margin: 0; }
 .auth-card > .muted { margin: -8px 0 4px; }
 .auth-card > .btn--filled { width: 100%; }
-.auth-hint { margin: 0; }
 .auth-back { align-self: center; }
 .bnav a { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 64px; padding: 4px 2px; font-size: .8125rem; font-weight: 700; color: var(--mud-palette-text-secondary); text-decoration: none; border-radius: 16px; }
 .app-bnav { display: none; }
@@ -608,7 +608,6 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
 .cchip-x { display: grid; place-content: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
 .cchip-x .ico { width: 18px; height: 18px; }
 .cchip-x:focus-visible { outline: 3px solid var(--mud-palette-primary); outline-offset: 1px; }
-.colab-pick-hint { margin: 0; }
 /* Contact page (MudList) and "Mostrar" / "Obrigatório" rows (MudSwitch) */
 .contact-data { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 12px; }
 @media (min-width: 840px) { .contact-data { grid-template-columns: 1fr 1fr; } }

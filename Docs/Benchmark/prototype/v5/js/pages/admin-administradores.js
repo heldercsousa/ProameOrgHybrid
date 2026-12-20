@@ -117,7 +117,7 @@ function draw(focusErr = false) {
   form.append(
     field('adm-name', 'name', 'Nome', 'text', 'off'),
     field('adm-mail', 'email', 'E-mail', 'email', 'off'),
-    el('p', 'help', 'No sistema final, a pessoa recebe um convite por e-mail para criar a senha.'),
+    el('p', 'group-note', 'No sistema final, a pessoa recebe um convite por e-mail para criar a senha.'),
     add,
   );
   form.addEventListener('submit', (e) => { e.preventDefault(); submit(); });

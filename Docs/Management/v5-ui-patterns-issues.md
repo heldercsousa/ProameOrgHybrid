@@ -40,9 +40,15 @@
 ## 3. Colaborar error state
 - On submit with nothing filled, the type picker, the "Outro / observações" field and the error "Escolha um tipo de ajuda ou escreva em Outro…" read as if the error belonged only to "Outro". Make the group clearly one family (fieldset with group outline/legend; the error belongs to the group, not to the Outro input; the Outro input must not turn red on its own unless it is the only invalid part).
 
-## 4. Field title/label pattern
+## 4. Field title/label pattern — DONE 2026-12-20
 - Labels are inconsistent across forms (compare public project signup vs Colaborar: required/optional markers, "(opcional)", capitalisation, group titles such as "Como você quer ajudar?"). Review every public form, define the pattern (label text, optional/required marker, helper, error position), write it in the catalog, apply it.
 - Carried over from §2: the catalog CadÚnico placeholder sample (`catalog.html:~978`); the admin Contato placeholders `nome@exemplo.org` and `@seuperfil`. `patterns.js` maps every `.help` to `field-helper`, which also tags help text that is not tied to an input: `entrar.js:~81`, `admin-administradores.js:~120`, `admin-projeto-editor.js:~516`, `form-builder.js:~161,454`, `colaborar.js:~215`. Decide whether those are a separate pattern (e.g. a section note).
+- **Decided by Helder 2026-12-19:**
+  - (a) Only optional fields are marked, with the catalog's lighter `(opcional)` tag after the label, Inscrição included in place of its separate "Opcional" line. Required fields have no symbol, only `aria-required`.
+  - (b) Split by role: a question's explanation stays above the control in Inscrição; format hints stay below the input as `field-helper`.
+  - (c) Group legends keep the `t-h3` section-heading style, sentence case. A note under a group, or a note not tied to one input, is a new pattern `group-note`.
+  - (d) Placeholders: "Ex.: …" on free text only, none on masked fields. CadÚnico loses its placeholder; the admin e-mail and social fields become "Ex.: nome@exemplo.org" and "Ex.: @seuperfil".
+  - Labels use sentence case everywhere.
 
 ## 5. Home page cards and sections
 - "Inscrições abertas" cards and "Momentos" cards use different internal layouts (image arrangement inside the card). Unify (one card anatomy).

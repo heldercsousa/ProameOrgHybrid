@@ -206,14 +206,15 @@ code { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-siz
 
 .field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
 .field label, .field .lbl { font-weight: 700; font-size: 1rem; }
-.field .opt-tag { font-weight: 400; color: var(--mud-palette-text-secondary); }
+.opt-tag { font-weight: 400; color: var(--mud-palette-text-secondary); }
 .input { width: 100%; min-height: 56px; padding: 0 16px; border: 1px solid var(--mud-palette-lines-inputs); border-radius: var(--r-input); background: var(--mud-palette-surface); color: var(--mud-palette-text-primary); font: inherit; font-size: 1.0625rem; }
 textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .input::placeholder { color: var(--mud-palette-text-secondary); opacity: 1; }
 .input:focus { outline: none; border-color: var(--mud-palette-primary); box-shadow: inset 0 0 0 1px var(--mud-palette-primary); }
 .input[aria-invalid="true"] { border-color: var(--mud-palette-error); box-shadow: inset 0 0 0 1px var(--mud-palette-error); }
 .input:disabled { border-style: dashed; color: var(--mud-palette-text-disabled); background: transparent; }
-.help { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.help, .group-note { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.group-note { margin: 0; }
 .err { display: flex; gap: 6px; align-items: flex-start; font-size: .9375rem; color: var(--mud-palette-error); font-weight: 700; }
 .err .ico { width: 20px; height: 20px; margin-top: 1px; }
 
@@ -973,10 +974,27 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     <div class="comp">
       <div class="comp-info" data-pattern="text-field"><h3 class="t-h3">Campo de texto</h3><p>Rótulo sempre visível acima do campo. Todo campo traz à esquerda um ícone que diz o que se escreve (veja “Ícones dos campos”). Erro diz o que falta e como corrigir.</p><code>MudTextField Variant.Outlined, ShrinkLabel, Mask, HelperText, Error, ErrorText, Adornment.Start, AdornmentIcon</code></div>
       <div class="comp-demo col">
-        <div class="field"><label for="c-nome">Nome completo</label><div class="adorn"><svg class="ico"><use href="#i-person"/></svg><input class="input" id="c-nome" value="Maria Aparecida Souza"></div></div>
-        <div class="field"><label for="c-tel">Telefone com DDD</label><div class="adorn"><svg class="ico"><use href="#i-phone"/></svg><input class="input" id="c-tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="c-tel-h c-tel-e"></div><span class="help" id="c-tel-h">Número de fora do Brasil? Comece com +</span><span class="err" id="c-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
-        <div class="field"><label for="c-cad">Número do CadÚnico <span class="opt-tag">(se tiver)</span></label><div class="adorn"><svg class="ico"><use href="#i-doc"/></svg><input class="input" id="c-cad" placeholder="000.00000.00-0" aria-describedby="c-cad-h"></div><span class="help" id="c-cad-h">Está no cartão do Bolsa Família ou no comprovante do CRAS.</span></div>
+        <div class="field"><label for="c-nome">Nome completo</label><div class="adorn"><svg class="ico"><use href="#i-person"/></svg><input class="input" id="c-nome" value="Maria Aparecida Souza" aria-required="true"></div></div>
+        <div class="field"><label for="c-tel">Telefone com DDD</label><div class="adorn"><svg class="ico"><use href="#i-phone"/></svg><input class="input" id="c-tel" aria-required="true" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="c-tel-h c-tel-e"></div><span class="help" id="c-tel-h">Número de fora do Brasil? Comece com +</span><span class="err" id="c-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
+        <div class="field"><label for="c-cad">Número do CadÚnico <span class="opt-tag">(opcional)</span></label><div class="adorn"><svg class="ico"><use href="#i-doc"/></svg><input class="input" id="c-cad" inputmode="numeric" aria-describedby="c-cad-h"></div><span class="help" id="c-cad-h">Está no cartão do Bolsa Família ou no comprovante do CRAS.</span></div>
         <div class="field"><label for="c-dis">Projeto</label><div class="adorn"><svg class="ico"><use href="#i-apps"/></svg><input class="input" id="c-dis" value="Balé infantil" disabled></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info" data-pattern="field-label"><h3 class="t-h3">Rótulo do campo</h3><p>Rótulo em frase curta, só a primeira letra maiúscula. Só o campo opcional leva marca: “(opcional)” em texto mais leve logo depois do rótulo. Campo obrigatório não tem símbolo nenhum (nem asterisco); para o leitor de tela, leva aria-required. Na inscrição, a marca vai no título da pergunta. A explicação de uma pergunta fica acima do campo; dica de formato fica abaixo (veja “Texto de apoio e exemplo”).</p><code>MudTextField Label="… (opcional)" no opcional; Required="true" no obrigatório, sem asterisco visível (conferir no código final)</code></div>
+      <div class="comp-demo col">
+        <div class="field"><label for="l-nome">Seu nome</label><div class="adorn"><svg class="ico"><use href="#i-person"/></svg><input class="input" id="l-nome" autocomplete="name" aria-required="true"></div></div>
+        <div class="field"><label for="l-mail">E-mail <span class="opt-tag">(opcional)</span></label><div class="adorn"><svg class="ico"><use href="#i-mail"/></svg><input class="input" id="l-mail" type="email" autocomplete="email" placeholder="Ex.: nome@exemplo.org"></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info" data-pattern="group-note"><h3 class="t-h3">Nota do grupo</h3><p>Frase curta logo abaixo do título de um grupo ou seção, que vale para o grupo todo e não para um campo só. Mesmo texto do “Texto de apoio”, sem ícone e sem caixa; não confundir com o aviso, que tem ícone e fundo. Dentro de um grupo de campos (fieldset), o grupo aponta para ela com aria-describedby. O título do grupo segue o estilo de título de seção.</p><code>MudText Typo.body2 Color.Secondary abaixo do título do grupo; aria-describedby no grupo</code></div>
+      <div class="comp-demo col">
+        <fieldset class="field" aria-describedby="g-note" style="border:0;padding:0;margin:0"><legend class="t-h3">Como você quer ajudar?</legend><p class="group-note" id="g-note">Pode escolher mais de um tipo, ou escrever em “Outro / observações”.</p>
+          <label class="check"><input type="checkbox"><span>Cesta básica</span></label>
+        </fieldset>
       </div>
     </div>
 
@@ -1146,7 +1164,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
           <img class="logo-on-light" src="../assets/logo/logo-full@2x.png" alt="PROAME"><img class="logo-on-dark" src="../assets/logo/logo-light@2x.png" alt="PROAME">
           <nav class="pub-nav" aria-label="Área pública (exemplo)"><a href="#c-pubtop">Início</a><a href="#c-pubtop">Quem somos</a><a href="#c-pubtop">Serviços</a><a href="#c-pubtop">Projetos</a><a href="#c-pubtop">Colaborar</a><a href="#c-pubtop" aria-current="page">Transparência</a></nav>
         </div></header>
-        <span class="help">Com a janela estreita, esta barra fica escondida, como no aplicativo.</span>
+        <p class="group-note">Com a janela estreita, esta barra fica escondida, como no aplicativo.</p>
       </div>
     </div>
 
@@ -1416,9 +1434,9 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
           <div class="p-bar"><button class="btn btn--icon" type="button" aria-label="Sair da inscrição"><svg class="ico"><use href="#i-close"/></svg></button><span class="grow">Inscrição: Balé infantil</span></div>
           <div class="p-body">
             <div class="progress-top"><span class="t-small muted">Pergunta 3 de 7</span><div class="meter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="3" aria-label="Progresso da inscrição"><span style="width:43%"></span></div></div>
-            <p class="q" style="margin:8px 0 0">Qual é o telefone para falar com você?</p>
+            <p class="q" style="margin:8px 0 0">Qual é o telefone para falar com você? <span class="opt-tag">(opcional)</span></p>
             <p class="muted" style="margin:0">Vamos usar só para avisar sobre a inscrição. Se não quiser informar, pule esta pergunta.</p>
-            <div class="field"><label for="s-tel">Telefone com DDD (opcional)</label><input class="input" id="s-tel" inputmode="tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="s-tel-h s-tel-e"><span class="help" id="s-tel-h">Número de fora do Brasil? Comece com +</span><span class="err" id="s-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
+            <div class="field"><label for="s-tel">Telefone com DDD</label><input class="input" id="s-tel" inputmode="tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="s-tel-h s-tel-e"><span class="help" id="s-tel-h">Número de fora do Brasil? Comece com +</span><span class="err" id="s-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
             <button class="btn btn--text" type="button" style="align-self:flex-start">Pular</button>
           </div>
           <div class="p-sticky"><button class="btn btn--outlined" type="button">Voltar</button><button class="btn btn--filled" type="button">Continuar</button></div>
@@ -1477,8 +1495,8 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
               <button class="tile" type="button" aria-pressed="false"><svg class="ico"><use href="#i-tool"/></svg>Mão de obra ou serviço<small>Reparos, transporte</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
               <button class="tile" type="button" aria-pressed="false"><svg class="ico"><use href="#i-school"/></svg>Dar uma formação<small>Aula ou oficina</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
             </div>
-            <div class="field"><label for="k-nome">Seu nome</label><input class="input" id="k-nome"></div>
-            <div class="field"><label for="k-tel">Telefone</label><input class="input" id="k-tel" inputmode="tel" autocomplete="tel" aria-describedby="k-tel-h"><span class="help" id="k-tel-h">Número de fora do Brasil? Comece com +</span></div>
+            <div class="field"><label for="k-nome">Seu nome</label><input class="input" id="k-nome" aria-required="true"></div>
+            <div class="field"><label for="k-tel">Telefone</label><input class="input" id="k-tel" aria-required="true" inputmode="tel" autocomplete="tel" aria-describedby="k-tel-h"><span class="help" id="k-tel-h">Número de fora do Brasil? Comece com +</span></div>
             <div class="field"><label for="k-mail">E-mail <span class="opt-tag">(opcional)</span></label><input class="input" id="k-mail" type="email" autocomplete="email"></div>
             <div class="field"><label for="k-obs">Observação <span class="opt-tag">(opcional)</span></label><textarea class="input" id="k-obs" placeholder="Ex.: 10 cestas por mês, ou consertos elétricos aos sábados"></textarea></div>
           </div>
@@ -1764,6 +1782,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Opções lado a lado</td><td data-k="MD3 recomenda">Grupo de botões conectados, no lugar do botão segmentado.</td><td data-k="Aqui">MudToggleGroup.</td><td data-k="Motivo">O grupo conectado não existe no MudBlazor.</td></tr>
         <tr><td>Forma</td><td data-k="MD3 recomenda">Cartão com raio 12, janela 28, chip 8, aviso rápido 4.</td><td data-k="Aqui">Campo e aviso 12, cartão 20, janela 32, botão, chip e filtro em pílula.</td><td data-k="Motivo">Forma da marca aprovada no catálogo.</td></tr>
         <tr><td>Campos</td><td data-k="MD3 recomenda">Rótulo flutuando dentro do campo.</td><td data-k="Aqui">Rótulo sempre acima do campo.</td><td data-k="Motivo">O rótulo não some nem encolhe enquanto a pessoa digita.</td></tr>
+        <tr><td>Campos obrigatórios</td><td data-k="MD3 recomenda">Asterisco (*) no rótulo dos campos obrigatórios, com uma linha explicando o asterisco.</td><td data-k="Aqui">Só o campo opcional tem marca: “(opcional)” em texto mais leve. O obrigatório não tem símbolo.</td><td data-k="Motivo">Quase todo campo é obrigatório, e o asterisco é um código que muita gente não conhece; a palavra “opcional” se explica sozinha.</td></tr>
         <tr><td>Texto de apoio com erro</td><td data-k="MD3 recomenda">A mensagem de erro substitui o texto de apoio.</td><td data-k="Aqui">O texto de apoio continua e o erro aparece abaixo dele.</td><td data-k="Motivo">Quem errou ainda vê como preencher, por exemplo o “Comece com +” do telefone.</td></tr>
         <tr><td>Ícone nos campos</td><td data-k="MD3 recomenda">Ícone inicial opcional, só quando ajuda.</td><td data-k="Aqui">Todo campo de texto, busca, lista e área de texto tem ícone à esquerda.</td><td data-k="Motivo">Quem lê pouco reconhece o campo pelo desenho; o padrão fica igual no site e no painel.</td></tr>
         <tr><td>Várias escolhas</td><td data-k="MD3 recomenda">Chips de filtro ou menu com seleção.</td><td data-k="Aqui">Até quatro opções: cartões que se somam. Cinco ou mais: lista de múltipla escolha com chips.</td><td data-k="Motivo">Poucas opções cabem na tela; muitas viram uma lista curta para não alongar o formulário.</td></tr>

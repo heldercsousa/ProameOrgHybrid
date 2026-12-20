@@ -262,7 +262,7 @@ function drawDetail() {
 
 /* ---------- page editor ---------- */
 
-const DATA = [['address', 'Endereço', 'place', 'Rua, número, bairro, cidade'], ['phone', 'Telefone', 'phone', ''] /* masked: no placeholder (catalog field-helper) */, ['email', 'E-mail', 'mail', 'nome@exemplo.org'], ['instagram', 'Instagram', 'instagram', '@seuperfil'], ['youtube', 'YouTube', 'youtube', '@seucanal']];
+const DATA = [['address', 'Endereço', 'place', 'Ex.: Rua, número, bairro, cidade'], ['phone', 'Telefone', 'phone', ''] /* masked: no placeholder (catalog field-helper) */, ['email', 'E-mail', 'mail', 'Ex.: nome@exemplo.org'], ['instagram', 'Instagram', 'instagram', 'Ex.: @seuperfil'], ['youtube', 'YouTube', 'youtube', 'Ex.: @seucanal']];
 const LABELS = [['name', 'Nome'], ['email', 'E-mail'], ['phone', 'Telefone'], ['message', 'Mensagem']];
 let editor = null; // { main, draft, dirty }
 

@@ -399,7 +399,7 @@ function photosEditor(draft, changed) {
     input.multiple = true;
     up.append(input);
     head.append(lbl, up);
-    box.append(head, el('p', 'help', `A primeira foto é a capa. Até ${MAX_PHOTOS} fotos.`));
+    box.append(head, el('p', 'group-note', `A primeira foto é a capa. Até ${MAX_PHOTOS} fotos.`));
 
     if (photosError) {
       const err = el('span', 'err');
@@ -513,7 +513,7 @@ function previewRow(draft) {
     renderSignupFlow(box, structuredClone(draft), { preview: true, onExit: () => dlg.close() });
     box.querySelector('.q')?.focus();
   });
-  row.append(b, el('span', 'help', 'Abre o formulário como no site, com as mudanças ainda não salvas. Nada é salvo.'));
+  row.append(b, el('span', 'group-note', 'Abre o formulário como no site, com as mudanças ainda não salvas. Nada é salvo.'));
   return row;
 }
 

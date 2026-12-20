@@ -7,6 +7,7 @@
 //             until the UI patterns round names them (then they move to failures)
 // Each UI patterns round item adds its own assertions as a new section here:
 //   phone     §2 Telefone, v5/index.html?checks=phone&hoje=2026-12-05
+//   labels    §4 Field labels, v5/index.html?checks=labels&hoje=2026-12-05
 // Returns { section, failures: string[], untagged: { [route]: string[] }, routes: number }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -142,6 +143,102 @@ async (page) => {
     await page.evaluate(async () => (await import('/v5/js/store.js')).resetToSeed());
     await visit('#/');
     return { section, failures, fields: 4 };
+  }
+
+  // §4 Field labels (v5-ui-patterns-issues.md): only optional fields are marked, with the opt-tag
+  // "(opcional)" (catalog field-label); required public inputs carry aria-required; notes not tied to
+  // one input are group-note; placeholders are "Ex.: …" or empty, never on masked fields.
+  // Returns { section, failures, routes }.
+  if (section === 'labels') {
+    return { section, ...await page.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const go = async (h) => { location.hash = '#/x'; await wait(80); location.hash = h; await wait(300); };
+      const failures = [];
+      const s = await import('/v5/js/store.js');
+      s.resetToSeed();
+      const fut = s.getProjects().find((p) => p.id === 'futsal');
+      fut.signup.open = true;
+      fut.signup.questions = [{ id: 'q-l-opt', kind: 'short', label: 'Apelido', help: '', required: false },
+        { id: 'q-l-req', kind: 'short', label: 'Nome da criança', help: '', required: true }];
+      s.saveProject(fut);
+
+      const own = (n) => [...n.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join('').trim();
+      const general = (h) => {
+        const main = document.querySelector('main') ?? document.body;
+        if (/\(se tiver\)/i.test(main.textContent)) failures.push(`${h}: "(se tiver)" still shown`);
+        for (const n of main.querySelectorAll('*')) {
+          if (/\(opcional\)/i.test(own(n)) && !n.classList.contains('opt-tag')) failures.push(`${h}: "(opcional)" outside .opt-tag in ${n.tagName.toLowerCase()} "${n.textContent.trim().slice(0, 40)}"`);
+          if (/^opcional\b/i.test(own(n))) failures.push(`${h}: standalone "${own(n).slice(0, 40)}"`);
+        }
+        for (const t of main.querySelectorAll('.opt-tag')) {
+          if (t.textContent !== '(opcional)') failures.push(`${h}: opt-tag "${t.textContent}"`);
+          if (t.dataset.pattern !== 'field-label') failures.push(`${h}: opt-tag data-pattern "${t.dataset.pattern}"`);
+        }
+        for (const g of main.querySelectorAll('.group-note')) {
+          if (g.dataset.pattern !== 'group-note') failures.push(`${h}: group-note data-pattern "${g.dataset.pattern}"`);
+        }
+        for (const i of main.querySelectorAll('input, textarea')) {
+          const ph = i.getAttribute('placeholder');
+          if (!ph) continue;
+          if (!ph.startsWith('Ex.: ')) failures.push(`${h}: #${i.id} placeholder "${ph}" is not an example`);
+          if (['tel', 'numeric'].includes(i.inputMode)) failures.push(`${h}: masked #${i.id} has a placeholder`);
+        }
+      };
+      // Public forms: a labelled input without an opt-tag is required and says so to assistive tech.
+      const required = (h) => {
+        for (const lb of document.querySelectorAll('main label[for]')) {
+          const i = document.getElementById(lb.htmlFor);
+          if (!i || !['INPUT', 'TEXTAREA'].includes(i.tagName) || ['checkbox', 'radio'].includes(i.type)) continue;
+          const want = lb.querySelector('.opt-tag') ? null : 'true';
+          if (i.getAttribute('aria-required') !== want) failures.push(`${h}: #${i.id} aria-required "${i.getAttribute('aria-required')}", expected "${want}"`);
+        }
+      };
+
+      const pub = ['#/colaborar', '#/contato', '#/admin/entrar'];
+      const adm = ['#/admin/contato/pagina', '#/admin/momentos/mostra-de-danca', '#/admin/momentos/novo',
+        '#/admin/administradores', '#/admin/projetos/bale/fotos', '#/admin/projetos/bale/depois', '#/admin/projetos/bale/perguntas'];
+      for (const h of pub) { await go(h); general(h); required(h); }
+
+      await go('#/colaborar');
+      const fs = document.querySelector('fieldset.colab-types');
+      const note = document.getElementById(fs?.getAttribute('aria-describedby') || '');
+      if (!note?.classList.contains('group-note') || !fs.contains(note)) failures.push('#/colaborar: fieldset aria-describedby does not point to its group-note');
+      if (!document.querySelector('label[for=c-other] .opt-tag')) failures.push('#/colaborar: "Outro / observações" lacks the opt-tag');
+
+      await go('#/projetos/futsal/inscricao');
+      for (let k = 0; k < 4 && !document.querySelector('#sf-q-l-opt'); k++) {
+        [...document.querySelectorAll('main button')].find((b) => /^(Começar|Continuar|Próxima)$/.test(b.textContent.trim()))?.click();
+        await wait(250);
+      }
+      if (!document.querySelector('#sf-q-l-opt')) failures.push('inscricao: optional question not reached');
+      else {
+        if (!document.querySelector('.sf-body .opt-tag')) failures.push('inscricao: optional question title lacks the opt-tag');
+        if (document.querySelector('#sf-q-l-opt').hasAttribute('aria-required')) failures.push('inscricao: optional input has aria-required');
+        general('inscricao q1');
+        [...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === 'Pular')?.click();
+        await wait(250);
+        const req = document.querySelector('#sf-q-l-req');
+        if (req?.getAttribute('aria-required') !== 'true') failures.push('inscricao: required input lacks aria-required');
+        if (document.querySelector('.sf-body .opt-tag')) failures.push('inscricao: required question shows the opt-tag');
+      }
+
+      for (const h of adm) {
+        await go(h);
+        document.querySelector('.qcard-head')?.click();
+        await wait(150);
+        general(h);
+      }
+      await go('#/admin/projetos/bale/perguntas');
+      document.querySelector('.qcard-head')?.click();
+      await wait(150);
+      const helpLabel = document.querySelector('label[for$="-help"]');
+      if (!helpLabel?.querySelector('.opt-tag')) failures.push('perguntas: open question card has no "Explicação" opt-tag');
+      const loose = [...document.querySelectorAll('main .help')].filter((n) => !n.closest('.field'));
+      if (loose.length) failures.push(`perguntas: .help outside a field: ${loose.map((n) => n.textContent.slice(0, 40)).join(' | ')}`);
+      s.resetToSeed();
+      location.hash = '#/';
+      return { failures: [...new Set(failures)], routes: pub.length + adm.length + 1 };
+    }) };
   }
 
   return { section, failures: [`unknown section "${section}"`] };

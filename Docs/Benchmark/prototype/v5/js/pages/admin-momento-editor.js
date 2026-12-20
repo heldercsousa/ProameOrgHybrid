@@ -80,10 +80,11 @@ function render(main, params) {
   }
 
   /** One labelled control bound to draft[key]. `control` is already created with its options. */
-  function field(label, key, control, help = '') {
+  function field(label, key, control, help = '', optional = false) {
     // <!-- MudTextField / MudSelect Variant.Outlined -->
     const f = el('div', 'field');
     const lb = el('label', '', label);
+    if (optional) lb.append(' ', el('span', 'opt-tag', '(opcional)'));
     control.id = `f-m-${key === 'projectId' ? 'project' : key}`;
     lb.htmlFor = control.id;
     control.classList.add('input');
@@ -181,7 +182,7 @@ function render(main, params) {
     file.multiple = true;
     up.append(file);
     head.append(el('span', 'label', 'Fotos'), up);
-    box.append(head, el('p', 'help', `Até ${MAX_MOMENT_PHOTOS} fotos. A primeira aparece em destaque.`));
+    box.append(head, el('p', 'group-note', `Até ${MAX_MOMENT_PHOTOS} fotos. A primeira aparece em destaque.`));
     if (photosError) {
       file.setAttribute('aria-describedby', 'f-m-photos-err');
       box.append(errorNode('f-m-photos', photosError));
@@ -256,8 +257,8 @@ function render(main, params) {
     const right = el('div', 'ed-col');
     right.append(
       field('Data', 'date', input('date'), 'De hoje em diante aparece como "Vai acontecer".'),
-      field('Projeto (opcional)', 'projectId', projectSelect()),
-      field('Vídeo no YouTube (opcional)', 'video', input('url'), 'Cole o endereço que começa com https://'),
+      field('Projeto', 'projectId', projectSelect(), '', true),
+      field('Vídeo no YouTube', 'video', input('url'), 'Cole o endereço que começa com https://', true),
       publishedSwitch(),
     );
     grid.append(left, right);
