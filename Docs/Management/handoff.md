@@ -19,6 +19,7 @@ Read this file first. Open other files only when the task needs them.
 - **Start here (2026-12-19):** UI patterns round, one item per fresh session. Order, per-item steps, and the §2 build plan: `v5-ui-patterns-issues.md`. First: §2 Telefone (already decided; build only).
 - §2 Telefone DONE (2026-12-19, branch `task/ui-patterns-telefone`): catalog `field-helper` rule, one `PHONE_HINT` helper and no placeholder on all four phone fields, check `catalog-checks.js?checks=phone`. Next: §4 field labels (options to Helder first).
 - §4 field labels DONE (2026-12-20, branch `task/ui-patterns-labels`): catalog `field-label` (only optional fields get a lighter "(opcional)" `opt-tag`; required inputs carry `aria-required`) and new `group-note`; "Ex.:" placeholders on free text only; check `catalog-checks.js?checks=labels`. Check runs need `&reset=1` in the URL. Next: §3 Colaborar error state (options to Helder first), then §5 Home.
+- §3 Colaborar error state DONE (2026-12-20, branch `task/ui-patterns-colaborar-error`): catalog `group-error` (option A, chosen by Claude without asking; B/C on request, see issues doc §3). Colaborar type group and Inscrição choice questions; "Outro" + empty "Qual?" marks only that input. Check `catalog-checks.js?checks=grouperr`. Next: §5 Home.
 - Live: https://heldercsousa.github.io/ProameOrgHybrid/ (opens v5; version 1 is `v1.html`). A push to `develop` publishes it. The live site was not checked after round 2.
 
 ## Open, none started
