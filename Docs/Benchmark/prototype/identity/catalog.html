@@ -517,6 +517,31 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .moment-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .moment-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
 .moment-more .ph { aspect-ratio: 1; border-radius: 12px; }
+/* item-card: one card anatomy for projects and moments */
+.item-cards { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 16px; align-items: stretch; }
+.item-card { position: relative; display: flex; flex-direction: column; min-width: 0; height: 100%; overflow: hidden; border-radius: var(--r-card); background: var(--mud-palette-background-gray); }
+.item-card-media { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0; }
+.item-card-b { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; overflow-wrap: anywhere; }
+.item-card-t { margin: 0; }
+.item-card-t a { color: inherit; text-decoration: none; }
+.item-card-t a::after { content: ""; position: absolute; inset: 0; }
+.item-card-t a:focus-visible { outline: none; }
+.item-card:has(.item-card-t a:focus-visible) { outline: 3px solid var(--pro-focus); outline-offset: 2px; }
+.item-card:hover .item-card-t a { text-decoration: underline; }
+.item-card-meta { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
+.item-card-vagas { font-weight: 700; }
+.item-card--compact .item-card-b { gap: 4px; padding: 12px 16px 16px; }
+.item-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+/* page-section: bands that separate the sections of a content page */
+.pg-secs { display: flex; flex-direction: column; width: 100%; }
+.pg-sec { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 32px 24px; border-radius: var(--r-sheet); }
+.pg-sec > .t-h2 { margin: 0; overflow-wrap: anywhere; }
+.pg-sec > p { margin: 0; max-width: 60ch; overflow-wrap: anywhere; }
+.pg-sec > ul, .pg-sec > figure { width: 100%; }
+.pg-sec--band { background: var(--mud-palette-background-gray); }
+.pg-sec--band .item-card { background: var(--mud-palette-surface); }
+.pg-sec--cta { background: var(--pro-tonal); }
+@media (max-width: 599px) { .pg-sec { padding: 24px 16px; } }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 16px; width: 100%; }
 .gallery .ph { aspect-ratio: 4 / 3; }
 .copy-list { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 520px; border: 0; margin: 0; padding: 0; }
@@ -536,7 +561,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 /* ---------- colour set "Cerrado Cinza" (colour decision still open) ---------- */
 [data-set="cinza"][data-theme="light"] { --mud-palette-background: #F0F1EE; --mud-palette-lines-default: #D3D7CF; --pro-accent-fill: #EEF5E0; }
 [data-set="cinza"][data-theme="dark"] { --mud-palette-background: #121312; --mud-palette-background-gray: #1D1F1D; --mud-palette-surface: #1D1F1D; --pro-surface-2: #272A27; --mud-palette-text-primary: #ECEEEA; --mud-palette-text-secondary: #BCC1B9; --mud-palette-text-disabled: #989E95; --mud-palette-lines-default: #3D423C; --mud-palette-lines-inputs: #8D938A; --pro-track: #3D423C; --pro-accent-fill: #22301F; }
-:is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) :is(.tasks, .empty, .qcard:not(.qcard--open), .photo-card, .list-item, .panel, .pcard-a, .proj-side, .moment) { background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); }
+:is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) :is(.tasks, .empty, .qcard:not(.qcard--open), .photo-card, .list-item, .panel, .proj-side, .moment, .item-card) { background: var(--mud-palette-surface); border: 1px solid var(--mud-palette-lines-default); }
 :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) .side { background: var(--mud-palette-surface); border-right: 1px solid var(--mud-palette-lines-default); }
 :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) .pub-foot { background: var(--mud-palette-surface); border-top: 1px solid var(--mud-palette-lines-default); }
 :is([data-set="cinza"], [data-set="coral"], [data-set="sobrio"]) :is(.note:not(.note--ok):not(.note--warn):not(.note--err), .proj-side .note, .mission) { background: var(--pro-accent-fill); border: 1px solid var(--mud-palette-lines-default); }
@@ -949,7 +974,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
     </div>
 
     <div class="comp">
-      <div class="comp-info" data-pattern="button"><h3 class="t-h3">Botões</h3><p>Pílula com 48 px de altura. Um botão cheio por tela. O texto diz o que acontece.</p><code>MudButton Variant.Filled | Outlined | Text, Color.Primary</code></div>
+      <div class="comp-info" data-pattern="button"><h3 class="t-h3">Botões</h3><p>Pílula com 48 px de altura. Um botão cheio por tela: a ação principal da página (no Início, o da faixa). O bloco Botão das páginas sai contornado; só o da faixa é cheio. No Início, um Botão que fecha uma seção do meio sai como link Ver todos. "Ver todos" não é botão: é o link <a href="#c-seeall">Ver todos</a>. O texto diz o que acontece.</p><code>MudButton Variant.Filled | Outlined | Text, Color.Primary</code></div>
       <div class="comp-demo">
         <button class="btn btn--filled" type="button">Quero me inscrever</button>
         <button class="btn btn--tonal" type="button">Salvar comprovante</button>
@@ -1261,14 +1286,42 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       </div>
     </div>
 
+    <div class="comp" id="c-itemcard">
+      <div class="comp-info" data-pattern="item-card"><h3 class="t-h3">Cartão de item</h3><p>Um só desenho para projetos e momentos: foto de ponta a ponta em cima (4:3) e o texto embaixo. O cartão inteiro é um link: o título leva o único link e ele cobre o cartão. Não há outro link nem botão dentro. Compacto no Início (título e uma linha); detalhado nas listas (selo, título, quando, vagas ou data). Se um dia o cartão precisar de duas ações, ele vira contêiner: a foto e o texto não clicam e as ações são botões no rodapé.</p><code>MudCard Elevation="0" + MudCardMedia + MudCardContent; o link no título (MudLink) com ::after cobrindo o cartão. Contêiner: MudCardActions</code></div>
+      <div class="comp-demo col">
+        <ul class="item-cards">
+          <li><article class="item-card item-card--compact"><div class="ph ph--a item-card-media" role="img" aria-label="Ilustração: aula de balé"></div><div class="item-card-b"><h4 class="t-h3 item-card-t"><a href="#c-itemcard">Balé infantil</a></h4><span class="item-card-meta">Sábados, das 9h às 11h</span></div></article></li>
+          <li><article class="item-card"><div class="ph ph--d item-card-media" role="img" aria-label="Ilustração: treino de futebol"></div><div class="item-card-b"><span class="chip chip--open">Inscrições abertas</span><h4 class="t-h3 item-card-t"><a href="#c-itemcard">Futebol de base</a></h4><span class="item-card-meta">Terças e quintas, 17h</span><span class="item-card-vagas">8 de 20 vagas livres</span></div></article></li>
+          <li><article class="item-card item-card--container"><div class="ph ph--b item-card-media" role="img" aria-label="Ilustração: oficina de costura"></div><div class="item-card-b"><h4 class="t-h3 item-card-t">Oficina de costura</h4><span class="item-card-meta">Contêiner: duas ações explícitas</span><div class="item-card-actions"><button class="btn btn--tonal" type="button">Ver detalhes</button><button class="btn btn--text" type="button">Compartilhar</button></div></div></article></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="comp" id="c-seeall">
+      <div class="comp-info" data-pattern="see-all"><h3 class="t-h3">Ver todos</h3><p>No fim de uma seção que mostra só alguns itens. Link de texto com seta, de baixa ênfase, nunca botão. O texto diz para onde vai.</p><code>MudLink + MudIcon (ArrowForward)</code></div>
+      <div class="comp-demo">
+        <a class="jump" href="#c-seeall">Ver todos os projetos <span aria-hidden="true">→</span></a>
+        <a class="jump" href="#c-seeall">Leia mais sobre o que realizamos <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="comp" id="c-pgsec">
+      <div class="comp-info" data-pattern="page-section"><h3 class="t-h3">Seções da página</h3><p>Cada título de seção abre uma faixa. As faixas alternam fundo da página e fundo tingido; a última, o convite a colaborar, usa o tom do botão tonal. Só a seção-convite termina em botão (contornado); as outras terminam em "Ver todos" ou sem nada. No Início, a faixa de abertura traz uma foto ao lado do texto (embaixo no celular): a do momento publicado mais recente ou, sem momentos, a de um projeto aberto. A lista de serviços do Início mostra cada texto em até 3 linhas.</p><code>MudContainer + MudPaper Elevation="0" (Class com a cor de fundo) + MudText Typo.h2</code></div>
+      <div class="comp-demo col">
+        <div class="pg-secs">
+          <section class="pg-sec"><h4 class="t-h2">Inscrições abertas</h4><p>Até três cartões compactos.</p><a class="jump" href="#c-pgsec">Ver todos os projetos <span aria-hidden="true">→</span></a></section>
+          <section class="pg-sec pg-sec--band"><h4 class="t-h2">Novidades</h4><p>Os momentos mais recentes.</p><a class="jump" href="#c-pgsec">Ver todos os momentos <span aria-hidden="true">→</span></a></section>
+          <section class="pg-sec pg-sec--cta"><h4 class="t-h2">Quer ajudar?</h4><p>Doações, cestas, serviços e formação.</p><a class="btn btn--outlined" href="#c-pgsec">Como posso colaborar</a></section>
+        </div>
+      </div>
+    </div>
+
     <div class="comp" id="c-moments">
-      <div class="comp-info" data-pattern="moment-card"><h3 class="t-h3">Momentos</h3><p>Relatos curtos com foto. O cartão mostra data, projeto, texto e, quando há, miniaturas das outras fotos. Na página do projeto as fotos aparecem em galeria.</p><code>MudPaper Elevation="0" + MudImage; MudGrid na galeria</code></div>
+      <div class="comp-info" data-pattern="moment-card"><h3 class="t-h3">Momento na página do projeto</h3><p>Todo momento pertence a um projeto. Nas listas ele aparece como <a href="#c-itemcard">cartão de item</a> que leva à página do projeto; lá, cada momento mostra a data, o texto inteiro, as outras fotos em galeria e o vídeo, quando há.</p><code>MudPaper Elevation="0" + MudImage; MudGrid na galeria</code></div>
       <div class="comp-demo col">
         <ul class="moments-demo">
-          <li class="moment"><div class="ph ph--a moment-img" role="img" aria-label="Ilustração: apresentação de balé"></div><div class="moment-b"><div class="moment-meta"><span class="t-small muted">30 de novembro</span><span class="chip chip--soon">Balé infantil</span></div><p>Apresentação de fim de ano na sede.</p><div class="moment-more"><div class="ph ph--b" role="img" aria-label="Ilustração: ensaio"></div><div class="ph ph--c" role="img" aria-label="Ilustração: figurinos"></div><div class="ph ph--d" role="img" aria-label="Ilustração: plateia"></div></div></div></li>
-          <li class="moment"><div class="ph ph--d moment-img" role="img" aria-label="Ilustração: treino de futebol"></div><div class="moment-b"><div class="moment-meta"><span class="t-small muted">22 de novembro</span><span class="chip chip--soon">Futebol de base</span></div><p>Primeiro treino na quadra reformada.</p></div></li>
+          <li class="moment" id="momento-demo"><div class="ph ph--a moment-img" role="img" aria-label="Ilustração: apresentação de balé"></div><div class="moment-b"><div class="moment-meta"><span class="t-small muted">30 de novembro</span></div><p class="t-h3">Mostra de dança</p><p>Apresentação de fim de ano na sede, com as turmas da manhã e da tarde.</p><div class="moment-more"><div class="ph ph--b" role="img" aria-label="Ilustração: ensaio"></div><div class="ph ph--c" role="img" aria-label="Ilustração: figurinos"></div><div class="ph ph--d" role="img" aria-label="Ilustração: plateia"></div></div></div></li>
         </ul>
-        <div class="gallery"><div class="ph ph--a" role="img" aria-label="Ilustração: foto 1 do projeto"></div><div class="ph ph--b" role="img" aria-label="Ilustração: foto 2 do projeto"></div><div class="ph ph--c" role="img" aria-label="Ilustração: foto 3 do projeto"></div></div>
       </div>
     </div>
 
@@ -1397,7 +1450,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
             <p class="t-h1" style="font-size:2.25rem;margin:0">O que temos</p>
             <p>Cursos, esportes e oficinas gratuitos do PROAME.</p>
             <!-- MudLink: scrolls to the section and focuses its heading -->
-            <a class="jump" href="#telas">Ver momentos <span aria-hidden="true">↓</span></a>
+            <a class="jump jump--in" href="#telas">Ver momentos <span aria-hidden="true">↓</span></a>
             <ul class="rows">
               <li><a class="row-link" href="#telas"><span class="ph ph--a thumb" aria-hidden="true"></span><span class="txt"><span class="ttl">Balé infantil</span><span class="chip chip--open" style="align-self:flex-start"><svg class="ico"><use href="#i-check-c"/></svg>Inscrições abertas</span></span><svg class="ico ico-end"><use href="#i-chev"/></svg></a></li>
             </ul>

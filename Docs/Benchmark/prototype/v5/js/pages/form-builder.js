@@ -188,7 +188,7 @@ export function renderInscricaoTab(container, draft, onDirty, part) {
 
   // ---------- Perguntas ----------
   function addButtons() {
-    const add = button('Adicionar pergunta', 'btn btn--filled', 'add');
+    const add = button('Adicionar pergunta', 'btn btn--outlined', 'add');
     add.addEventListener('click', openAddDialog);
     const copy = button('Copiar de outro projeto', 'btn btn--outlined');
     copy.addEventListener('click', openCopyDialog);

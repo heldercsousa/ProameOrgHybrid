@@ -1,6 +1,7 @@
 // Page rules (stands in for the API page service): block types, new block, validation, move, paragraphs, link targets and open projects.
 // Pages are a fixed set; their content is a JSON list of blocks.
 import { projectState } from './projects.js';
+import { publicMoments } from './moments.js';
 
 export const PAGE_IDS = ['inicio', 'quem-somos', 'o-que-realizamos'];
 
@@ -107,6 +108,14 @@ export function openProjects(projects, todayIso, countFn, max = 3) {
     .filter((p) => projectState(p, todayIso, countFn(p.id)) === 'open')
     .sort((a, b) => (a.signup.deadline || '9999').localeCompare(b.signup.deadline || '9999') || a.title.localeCompare(b.title, 'pt-BR'))
     .slice(0, max);
+}
+
+/** Início's Faixa photo: the newest past public moment's, else the newest any; without moments, an open project's cover. */
+export function heroPhoto(moments, projects, todayIso, countFn) {
+  const withPhoto = publicMoments(moments, projects).filter((m) => m.photos?.[0]).sort((a, b) => b.date.localeCompare(a.date));
+  const m = withPhoto.find((x) => x.date <= todayIso) ?? withPhoto[0];
+  if (m) return m.photos[0];
+  return openProjects(projects, todayIso, countFn).find((p) => p.photos?.[0])?.photos[0] ?? null;
 }
 
 /** Store shape check for one page. */

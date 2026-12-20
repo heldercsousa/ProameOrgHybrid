@@ -725,6 +725,7 @@ async (page) => {
         let box = el;
         if (el.matches('input[type=checkbox], input[type=radio]')) box = el.closest('label') || el;
         if (el.matches('input[type=file]')) box = el.closest('label') || el.parentElement.querySelector('label.btn') || el;
+        if (el.matches('.item-card-t a')) box = el.closest('.item-card'); // stretched link: the card is the target
         if (!visible(box) || (box === el && isVh(el))) continue;
         const r = box.getBoundingClientRect();
         if (r.width < 48 || r.height < 48) failures.push(`target ${Math.round(r.width)}x${Math.round(r.height)} < 48 on ${name(box)}`);
@@ -736,6 +737,7 @@ async (page) => {
         if (el.matches('input[tabindex="-1"][aria-hidden="true"]')) continue; // out of tab order; a visible button opens it
         let ring = el;
         if (el.matches('input[type=file], input[type=checkbox], input[type=radio]')) ring = el.closest('label') || el.parentElement.querySelector('label.btn') || el;
+        if (el.matches('.item-card-t a')) ring = el.closest('.item-card'); // stretched link: the ring is on the card
         if (!visible(ring) && !el.matches('input[type=file]')) continue;
         el.focus();
         if (document.activeElement !== el) { failures.push(`focus: cannot focus ${name(el)}`); continue; }

@@ -6,8 +6,9 @@ import { getMoments, getProjects, onChange, signupCount, today } from '../store.
 import { projectState, publicChip, remainingVacancies } from '../projects.js';
 import { formatFullDate } from '../format.js';
 import { icon } from '../ui.js';
-import { sortMoments } from '../moments.js';
-import { momentList } from './moment-card.js';
+import { publicMoments, sortMoments } from '../moments.js';
+import { momentCard, momentList } from './moment-card.js';
+import { itemCard } from './item-card.js';
 
 let mounted = null;
 let currentId = null; // null = list page
@@ -44,28 +45,23 @@ function cover(p, cls) {
 }
 
 function card(p, state, count) {
-  // <!-- MudCard Elevation=0: MudCardMedia + MudCardContent (MudChip, MudText Typo.h3, body) ; whole card is a MudLink -->
-  const li = el('li', 'pcard');
+  const li = el('li');
   li.dataset.type = p.type;
-  const a = el('a', 'pcard-a');
-  a.href = `#/projetos/${p.id}`;
-  const img = cover(p, 'pcard-img');
-  if (img) a.append(img);
-  const body = el('div', 'pcard-b');
-  const chip = chipFor(p, state);
-  if (chip) body.append(chip);
-  body.append(el('h2', 'pcard-t', p.title));
-  if (p.when) body.append(el('p', 'muted', p.when));
   const vac = p.signup?.vacancies;
-  if (state === 'open' && vac) body.append(el('p', 'pcard-v', `${remainingVacancies(p, count)} de ${vac} vagas livres`));
-  a.append(body);
-  li.append(a);
+  li.append(itemCard({
+    title: p.title,
+    href: `#/projetos/${p.id}`,
+    media: p.photos?.[0] ?? null,
+    chip: chipFor(p, state),
+    meta: [p.when],
+    extra: state === 'open' && vac ? [el('span', 'item-card-vagas', `${remainingVacancies(p, count)} de ${vac} vagas livres`)] : [],
+  }, { lvl: 2 }));
   return li;
 }
 
 /** Up to 3 published moments, and the link under the intro that jumps to them. Null when there is none. */
 function momentsPreview() {
-  const list = sortMoments(getMoments().filter((m) => m.published), today()).slice(0, 3);
+  const list = sortMoments(publicMoments(getMoments(), getProjects()), today()).slice(0, 3);
   if (!list.length) return null;
   // <!-- MudText Typo.h2 + MudGrid of MomentCard + MudLink -->
   const section = el('section', 'list-moments');
@@ -76,9 +72,9 @@ function momentsPreview() {
   const all = el('a', 'jump', 'Ver todos os momentos');
   all.href = '#/momentos';
   all.insertAdjacentHTML('beforeend', '<span aria-hidden="true">→</span>');
-  section.append(h2, momentList(list, getProjects(), { lvl: 3, compact: true }), all);
+  section.append(h2, momentList(list, getProjects(), { lvl: 3 }), all);
 
-  const jump = el('a', 'jump', 'Ver momentos');
+  const jump = el('a', 'jump jump--in', 'Ver momentos');
   jump.href = '#/projetos'; // the hash routes pages, so the scroll is done here
   jump.insertAdjacentHTML('beforeend', '<span aria-hidden="true">↓</span>');
   jump.addEventListener('click', (e) => {
@@ -117,7 +113,7 @@ function drawList(main) {
     const bar = el('div', 'filters');
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', 'Filtrar por tipo');
-    const list = el('ul', 'pgrid');
+    const list = el('ul', 'item-cards');
     const apply = () => {
       for (const b of bar.children) b.setAttribute('aria-pressed', String(b.dataset.v === filter));
       for (const c of list.children) c.hidden = filter !== 'Todos' && c.dataset.type !== filter;
@@ -292,9 +288,21 @@ function drawProject(main, id) {
   if (moments.length) {
     // <!-- MudText Typo.h2 + one MomentCard per moment of this project -->
     const sec = el('section', 'proj-moments');
-    sec.append(el('h2', 't-h2', 'Momentos'), momentList(moments, [], { lvl: 3, noProjectLink: true }));
+    const ul = el('ul', 'moments');
+    for (const m of moments) { const li = el('li'); li.append(momentCard(m)); ul.append(li); }
+    sec.append(el('h2', 't-h2', 'Momentos'), ul);
     main.append(sec);
   }
+}
+
+/** `?momento=<id>` (a moment card's link): bring that moment into view once the page is drawn. */
+function showMoment() {
+  const id = new URLSearchParams(location.hash.split('?')[1] ?? '').get('momento');
+  const target = id && document.getElementById(`momento-${id}`);
+  if (!target) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
 }
 
 function draw() {
@@ -313,4 +321,4 @@ onChange(refresh);
 window.addEventListener('storage', (e) => { if (!e.key || e.key.startsWith('proame-v5-')) refresh(); });
 
 addRoute('#/projetos', (main) => { mounted = main; currentId = null; filter = 'Todos'; draw(); }, 'public');
-addRoute('#/projetos/:id', (main, params) => { mounted = main; currentId = params.id; draw(); }, 'public');
+addRoute('#/projetos/:id', (main, params) => { mounted = main; currentId = params.id; draw(); requestAnimationFrame(showMoment); }, 'public');

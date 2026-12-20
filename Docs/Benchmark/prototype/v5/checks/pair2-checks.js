@@ -90,14 +90,14 @@ async (page) => {
 
         // store
         const projects = s.getProjects();
-        eq('seed project count', projects.length, 6);
+        eq('seed project count', projects.length, 7);
         const bale = projects.find((x) => x.id === 'bale');
         eq('bale publishable', p.validateForPublish(bale), []);
         eq('bale signups', s.signupCount('bale'), 12);
         eq('bale state', p.projectState(bale, T, s.signupCount('bale')), 'open');
         const st = (id) => { const x = projects.find((y) => y.id === id); return p.projectState(x, T, s.signupCount(id)); };
         eq('seed states', ['futsal', 'informatica', 'reforco', 'costura'].map(st), ['open', 'closed', 'past', 'draft']);
-        eq('seed types', s.getTypes(), ['Dança', 'Esporte', 'Curso', 'Reforço escolar', 'Oficina']);
+        eq('seed types', s.getTypes(), ['Dança', 'Esporte', 'Curso', 'Reforço escolar', 'Oficina', 'Leitura']);
         eq('protocol 1', s.addSignup({ projectId: 'futsal', answers: {} }).protocol, 'PRO-2026-0013');
         eq('protocol 2', s.addSignup({ projectId: 'futsal', answers: {} }).protocol, 'PRO-2026-0014');
         eq('signups futsal', s.getSignups('futsal').length, 2);
@@ -105,7 +105,7 @@ async (page) => {
         eq('answeredCount turno', s.answeredCount('bale', turno.id) > 0, true);
 
         localStorage.setItem('proame-v5-projects', '{not json');
-        eq('projects after bad JSON', s.getProjects().length, 6);
+        eq('projects after bad JSON', s.getProjects().length, 7);
 
         const before = localStorage.getItem('proame-v5-projects');
         const origSet = Storage.prototype.setItem;
@@ -124,7 +124,7 @@ async (page) => {
         eq('addType', s.getTypes().includes('Música'), true);
         s.resetToSeed();
         eq('reset restores signups', s.signupCount('futsal'), 0);
-        eq('reset restores types', s.getTypes().length, 5);
+        eq('reset restores types', s.getTypes().length, 6);
 
         // router
         const seen = [];
@@ -188,7 +188,7 @@ async (page) => {
         await wait(300);
         eq('h1', txt(document.querySelector('h1')), 'Projetos');
         const rows = [...document.querySelectorAll('.tbl tbody tr')];
-        eq('row count', rows.length, 6);
+        eq('row count', rows.length, 7);
         const row = (title) => rows.find((r) => txt(r.querySelector('[data-k="Projeto"]'))?.startsWith(title));
         const bale = row('Balé infantil');
         eq('bale tipo', txt(bale?.querySelector('[data-k="Tipo"]')), 'Dança');
@@ -622,9 +622,9 @@ async (page) => {
         // List
         await go('#/projetos');
         eq('list h1', txt(document.querySelector('h1')), 'O que temos');
-        const cards = () => [...document.querySelectorAll('.pcard')].filter((c) => c.offsetParent !== null);
-        const ttl = (c) => txt(c.querySelector('.pcard-t'));
-        eq('card titles', cards().map(ttl), ['Balé infantil', 'Futsal na quadra', 'Informática básica', 'Jiu-Jitsu']);
+        const cards = () => [...document.querySelectorAll('li[data-type] > .item-card')].filter((c) => c.offsetParent !== null);
+        const ttl = (c) => txt(c.querySelector('.item-card-t'));
+        eq('card titles', cards().map(ttl), ['Balé infantil', 'Futsal na quadra', 'Informática básica', 'Jiu-Jitsu', 'Clube de leitura']);
         eq('oficina absent', document.body.textContent.includes('Oficina de costura'), false);
         const done = document.querySelector('#ja-realizados');
         eq('ja realizados heading', txt(done?.querySelector('h2')), 'Já realizados');
@@ -632,12 +632,12 @@ async (page) => {
         eq('every card cover alt', cards().every((c) => c.querySelector('img')?.alt?.length > 0), true);
         const card = (t) => cards().find((c) => ttl(c) === t);
         eq('bale chip', txt(card('Balé infantil')?.querySelector('.chip')), 'Inscrições abertas');
-        eq('bale vagas', txt(card('Balé infantil')?.querySelector('.pcard-v')), '8 de 20 vagas livres');
-        eq('futsal no vagas line', card('Futsal na quadra')?.querySelector('.pcard-v'), null);
+        eq('bale vagas', txt(card('Balé infantil')?.querySelector('.item-card-vagas')), '8 de 20 vagas livres');
+        eq('futsal no vagas line', card('Futsal na quadra')?.querySelector('.item-card-vagas'), null);
         eq('informatica chip', txt(card('Informática básica')?.querySelector('.chip')), 'Inscrições encerradas');
         eq('bale card href', card('Balé infantil')?.querySelector('a')?.getAttribute('href'), '#/projetos/bale');
         const chips = [...document.querySelectorAll('.filters button')];
-        eq('filter chips', chips.map(txt), ['Todos', 'Dança', 'Esporte', 'Curso']);
+        eq('filter chips', chips.map(txt), ['Todos', 'Dança', 'Esporte', 'Curso', 'Leitura']);
         eq('todos pressed', chips[0]?.getAttribute('aria-pressed'), 'true');
         chips.find((c) => txt(c) === 'Esporte')?.click();
         await wait(100);
@@ -645,7 +645,7 @@ async (page) => {
         eq('esporte pressed', document.querySelector('.filters button[aria-pressed="true"]')?.textContent.trim(), 'Esporte');
         [...document.querySelectorAll('.filters button')].find((c) => txt(c) === 'Todos')?.click();
         await wait(100);
-        eq('filter todos', cards().length, 4);
+        eq('filter todos', cards().length, 5);
 
         // Balé page
         await go('#/projetos/bale');

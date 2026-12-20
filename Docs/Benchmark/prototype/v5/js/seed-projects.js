@@ -1,6 +1,6 @@
 // Seed projects, project types and bale signups for prototype v5 (restored by ?reset=1).
 
-export const seedTypes = () => ['Dança', 'Esporte', 'Curso', 'Reforço escolar', 'Oficina'];
+export const seedTypes = () => ['Dança', 'Esporte', 'Curso', 'Reforço escolar', 'Oficina', 'Leitura'];
 
 const q = (id, kind, label, extra = {}) => ({ id, kind, label, help: '', required: false, ...extra });
 
@@ -81,6 +81,16 @@ export function seedProjects() {
       signup: {
         open: false, noForm: true, vacancies: null, deadline: '', before: '', after: [], questions: [],
         howToJoin: 'Venha à sede do PROAME em um dia de treino, com um responsável. Não há inscrição pelo site.',
+      },
+    }),
+    project({
+      id: 'clube-de-leitura', title: 'Clube de leitura', type: 'Leitura',
+      description: 'Rodas de leitura e troca de livros para crianças e famílias.',
+      when: 'Sábados, 9h às 11h', audience: 'Crianças e famílias', startDate: '2026-08-01',
+      photos: [{ src: 'assets/samples/reforco-1.jpg', alt: 'Crianças brincando e estudando em uma sala com mesa e brinquedos (imagem ilustrativa)' }],
+      signup: {
+        open: false, noForm: true, vacancies: null, deadline: '', before: '', after: [], questions: [],
+        howToJoin: 'É só chegar no sábado. Não há inscrição.',
       },
     }),
   ];
