@@ -56,6 +56,16 @@
 - On the Projetos page the cards are clickable; on Home they are not. Make behaviour consistent (all cards that represent an item are clickable, one affordance).
 - The hero text is glued to "Inscrições abertas" while "Momentos" is separated by a divider. Pick one section rhythm.
 - Each section's navigation action differs (link, transparent button, two primary buttons). Primary (filled) is for the main action only; section "see all" navigation must use one secondary/tertiary pattern. Fix all home sections and check other pages.
+- **Helder 2026-12-20:** cards by context density, whole card clickable, edge-to-edge images; a moment card with no action is useless, moments belong to projects; Home is not a place for a button under every section, needs clear sections and live images; see-all is a text link with →. UX calls come from MD3, MudBlazor and UX sources, not from him.
+- **Decided by Claude from those sources (2026-12-20):**
+  - Catalog `item-card`: edge-to-edge 4/3 media, one link on the title that covers the card, no nested links; `compact` (Home) and `detailed` (Projetos, Momentos) densities; `item-card--container` with explicit buttons when a card needs two actions. It replaces the old feat, pcard and moment cards.
+  - Moments belong to a project: Projeto is required, cards link to `#/projetos/<id>?momento=<mid>`, the project page shows the moment in full and focuses it. Moments of unpublished projects are hidden on the public site; deleting a project leaves its moments without one until they are edited.
+  - Início: catalog `page-section` bands; one filled button per screen (the hero's "Ver projetos"); hero photo = newest past public moment, else any public moment, else an open project's cover; "Novidades" (3 moments) and "Inscrições abertas" (3 projects) as compact item-cards; "O que realizamos" as photo + text, clamped to 3 lines, no card border, with the section's see-all instead of a per-item "Leia mais"; closing "Quer ajudar?" band with one outlined button. "Conheça o PROAME" left the seed.
+  - The Botão block is outlined; on Início a Botão that closes a middle section renders as the section's see-all (catalog `see-all`, text link with →). Only the Faixa button is filled.
+  - Seed: project "Clube de leitura" (type Leitura, no signup) holds the "Feira de leitura" moment. The round-5 data upgrade re-seeds pages and adds the project, the type and the moment's project to saved data.
+- **Open, follow-up:**
+  - Project types and settings: give projects settings for other kinds of action (events, ongoing services, activities with no signup) — Helder's idea, not designed yet.
+  - Broader review of page content and information architecture across the public pages, which Helder expects.
 
 ## Process note
 Helder lost many hours on piecemeal visual fixes. Do a complete catalog-first review per item, search all siblings, verify with screenshots at 1280 and 390, light and dark, before reporting done.

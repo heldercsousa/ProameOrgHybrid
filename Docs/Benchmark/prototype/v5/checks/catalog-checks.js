@@ -8,6 +8,8 @@
 // Each UI patterns round item adds its own assertions as a new section here:
 //   phone     §2 Telefone, v5/index.html?checks=phone&hoje=2026-12-05
 //   labels    §4 Field labels, v5/index.html?checks=labels&hoje=2026-12-05
+//   grouperr  §3 Group error state, v5/index.html?checks=grouperr&hoje=2026-12-05
+//   home      §5 Home: cards, sections, see-all, one filled action, v5/index.html?checks=home&hoje=2026-12-05
 // Returns { section, failures: string[], untagged: { [route]: string[] }, routes: number }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -358,6 +360,111 @@ async (page) => {
       s.resetToSeed();
       location.hash = '#/';
       return { failures: [...new Set(failures)], groups: 4 };
+    }) };
+  }
+
+  // §5 Home (v5-ui-patterns-issues.md): one filled action on Início (the Faixa's), sections as catalog
+  // page-section, see-alls as catalog see-all, cards as catalog item-card with one link named by the
+  // title, the lista clamped; moments belong to a published project. Returns { section, failures }.
+  if (section === 'home') {
+    return { section, ...await page.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const go = async (h) => { location.hash = '#/x'; await wait(80); location.hash = h; await wait(300); };
+      const failures = [];
+      const fail = (m) => failures.push(m);
+      const s = await import('/v5/js/store.js');
+      const { validateMoment, publicMoments, momentHiddenReason } = await import('/v5/js/moments.js');
+      s.resetToSeed();
+      const name = (n) => n.textContent.replace(/\s+/g, ' ').trim();
+      const cardsOk = (where) => {
+        const cards = [...document.querySelectorAll('main .item-card')];
+        if (!cards.length) fail(`${where}: no item-card`);
+        for (const c of cards) {
+          if (c.dataset.pattern !== 'item-card' && !c.closest('[data-pattern="item-card"]')) fail(`${where}: card not tagged item-card`);
+          const links = c.querySelectorAll('a[href]');
+          const t = c.querySelector('.item-card-t');
+          if (links.length !== 1) fail(`${where}: card "${t && name(t)}" has ${links.length} links`);
+          else if (!t?.contains(links[0]) || name(links[0]) !== name(t)) fail(`${where}: card link is not the title`);
+        }
+        return cards;
+      };
+
+      await go('#/');
+      const filled = [...document.querySelectorAll('main .btn--filled')].filter((b) => b.getClientRects().length);
+      if (filled.length !== 1 || !filled[0].closest('.p-hero')) fail(`inicio: ${filled.length} filled buttons, want 1 in the Faixa`);
+      if (!document.querySelector('main .p-hero .p-hero-img[src]')) fail('inicio: Faixa has no photo');
+      const secs = [...document.querySelectorAll('main .pg-sec')];
+      if (secs.length < 4) fail(`inicio: ${secs.length} page-sections, want at least 4`);
+      for (const sec of secs) {
+        if (sec.dataset.pattern !== 'page-section') fail('inicio: section not tagged page-section');
+        if (!sec.querySelector(':scope > h2')) fail(`inicio: section without an h2 (${sec.className})`);
+        const last = sec.lastElementChild;
+        if (last?.classList.contains('btn') && !sec.classList.contains('pg-sec--cta')) fail(`inicio: section "${name(sec.querySelector('h2'))}" ends with a button`);
+      }
+      const cta = document.querySelectorAll('main .pg-sec--cta');
+      if (cta.length !== 1 || cta[0] !== secs.at(-1)) fail(`inicio: ${cta.length} closing bands, want the last section`);
+      const jumps = [...document.querySelectorAll('main .jump')];
+      if (jumps.length < 2) fail(`inicio: ${jumps.length} see-alls, want at least 2`);
+      for (const j of jumps) {
+        if (j.dataset.pattern !== 'see-all') fail(`inicio: see-all "${name(j)}" not tagged see-all`);
+        if (j.classList.contains('btn')) fail(`inicio: see-all "${name(j)}" styled as a button`);
+      }
+      const ownSeeAll = (sel) => document.querySelector(sel)?.closest('.pg-sec')?.querySelector('.jump');
+      if (!ownSeeAll('main .svc')) fail('inicio: O que realizamos has no see-all');
+      const p = document.querySelector('main .svc--clamp .svc-body p');
+      if (!p) fail('inicio: lista not clamped');
+      else if (getComputedStyle(p).webkitLineClamp !== '3') fail(`inicio: lista clamp ${getComputedStyle(p).webkitLineClamp}, want 3`);
+      if (document.querySelector('main .svc li')?.dataset.pattern === 'item-card' || document.querySelector('main .svc .item-card')) fail('inicio: lista forced into cards');
+      const homeCards = cardsOk('inicio');
+      if (homeCards.some((c) => !c.classList.contains('item-card--compact'))) fail('inicio: cards not compact');
+      if (!document.querySelector('main .pg-moments .item-card')) fail('inicio: Novidades has no cards');
+
+      // Moments: every public card leads to a published project; saving one without a project fails.
+      const projects = s.getProjects();
+      const pub = new Set(projects.filter((x) => x.status === 'published').map((x) => x.id));
+      await go('#/momentos');
+      const mcards = cardsOk('momentos');
+      for (const c of mcards) {
+        const m = c.querySelector('a').getAttribute('href').match(/^#\/projetos\/([^?]+)\?momento=/);
+        if (!m || !pub.has(m[1])) fail(`momentos: card "${name(c.querySelector('a'))}" does not lead to a published project`);
+      }
+      if (mcards.length !== publicMoments(s.getMoments(), projects).length) fail(`momentos: ${mcards.length} cards, want ${publicMoments(s.getMoments(), projects).length}`);
+      if (!validateMoment({ date: '2026-12-01', title: 'Sem projeto' }).some((e) => e.field === 'projectId')) fail('moment without project validates');
+
+      await go('#/projetos');
+      if (cardsOk('projetos').some((c) => c.classList.contains('item-card--compact'))) fail('projetos: cards should be detailed');
+      const inPage = document.querySelector('main .jump--in');
+      if (!inPage || inPage.dataset.pattern === 'see-all') fail('projetos: "Ver momentos" jump missing or tagged see-all');
+      if (document.querySelector('main .list-moments .jump')?.dataset.pattern !== 'see-all') fail('projetos: "Ver todos os momentos" not tagged see-all');
+
+      // A moment on its project page is a region named by its title.
+      const shownM = publicMoments(s.getMoments(), projects)[0];
+      await go(`#/projetos/${shownM.projectId}?momento=${shownM.id}`);
+      const art = document.getElementById(`momento-${shownM.id}`);
+      const lab = art && document.getElementById(art.getAttribute('aria-labelledby'));
+      if (!lab || name(lab) !== shownM.title) fail('detalhe: moment article not labelled by its title');
+
+      // A published moment the site cannot show says why in the admin list.
+      const reasons = [momentHiddenReason({ projectId: '' }, projects), momentHiddenReason({ projectId: 'costura' }, projects), momentHiddenReason({ projectId: shownM.projectId }, projects)];
+      if (JSON.stringify(reasons) !== JSON.stringify(['no-project', 'project-hidden', null])) fail(`momentHiddenReason ${JSON.stringify(reasons)}`);
+      s.saveMoment({ ...shownM, projectId: '' });
+      await go('#/admin/momentos');
+      const row = [...document.querySelectorAll('main tr')].find((r) => r.textContent.includes(shownM.title));
+      if (name(row?.querySelector('[data-k="Situação"] .chip') ?? document.body) !== 'Fora do site: sem projeto') fail('admin momentos: orphan moment not flagged');
+
+      // A Momentos block with nothing to show at the end of Início: the section before it still closes the page.
+      s.resetToSeed();
+      for (const m of s.getMoments()) s.saveMoment({ ...m, published: false });
+      const ini = s.getPage('inicio');
+      const mom = ini.blocks.find((b) => b.type === 'momentos');
+      s.savePage({ ...ini, blocks: [...ini.blocks.filter((b) => b !== mom), mom] });
+      await go('#/');
+      const secs2 = [...document.querySelectorAll('main .pg-sec')];
+      const cta2 = secs2.at(-1);
+      if (!cta2?.classList.contains('pg-sec--cta') || !cta2.querySelector(':scope > .btn') || cta2.querySelector('.jump')) fail('inicio: trailing empty Momentos took the closing band away');
+      s.resetToSeed();
+      location.hash = '#/';
+      return { failures: [...new Set(failures)] };
     }) };
   }
 

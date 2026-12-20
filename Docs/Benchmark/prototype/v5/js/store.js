@@ -23,7 +23,7 @@ const KEYS = {
 };
 
 /** Bumped when saved data needs `upgradeSavedData`. */
-const ROUND = '4';
+const ROUND = '5';
 
 /** sessionStorage key holding the signed-in admin id (closing the tab signs out). */
 const SESSION = 'proame-v5-session';
@@ -369,13 +369,29 @@ function upgradeToRound3() {
   }
 }
 
+/** Round 5: moments belong to a project, so the reading fair gets the new Clube de leitura project and its type. */
+function upgradeToRound5() {
+  const id = 'clube-de-leitura';
+  if (localStorage.getItem(KEYS.projects) !== null) {
+    const projects = getProjects();
+    if (!projects.some((p) => p.id === id)) trySet([KEYS.projects, [...projects, seedProjects().find((p) => p.id === id)]]);
+  }
+  if (localStorage.getItem(KEYS.types) !== null && !getTypes().includes('Leitura')) trySet([KEYS.types, [...getTypes(), 'Leitura']]);
+  if (localStorage.getItem(KEYS.moments) !== null) {
+    const moments = getMoments();
+    const fair = moments.find((m) => m.id === 'feira-de-leitura' && !m.projectId);
+    if (fair) { fair.projectId = id; trySet([KEYS.moments, moments]); }
+  }
+}
+
 /** One-time upgrade of data saved by an earlier version. Missing contact, category and moment data is seeded on read. */
 export function upgradeSavedData() {
   const saved = localStorage.getItem(KEYS.round);
   if (saved === ROUND) return;
-  if (saved !== '2' && saved !== '3') upgradeToRound2();
-  if (saved !== '3') upgradeToRound3();
-  localStorage.removeItem(KEYS.pages); // round 4: the pages were rewritten (Contato inside Quem somos, services with photos); they are re-seeded on read
+  if (!['2', '3', '4'].includes(saved)) upgradeToRound2();
+  if (saved !== '3' && saved !== '4') upgradeToRound3();
+  upgradeToRound5();
+  localStorage.removeItem(KEYS.pages); // rounds 4 and 5 rewrote the pages (round 5: Home sections); they are re-seeded on read
   localStorage.setItem(KEYS.round, ROUND);
 }
 

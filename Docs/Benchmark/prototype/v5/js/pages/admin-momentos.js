@@ -1,7 +1,7 @@
 // Admin Momentos list (Momentos.razor). Same pattern as the projects list.
 import { addRoute } from '../router.js';
-import { getMoments, onChange, today } from '../store.js';
-import { sortMoments, momentWhen, whenLabel } from '../moments.js';
+import { getMoments, getProjects, onChange, today } from '../store.js';
+import { sortMoments, momentWhen, whenLabel, momentHiddenReason } from '../moments.js';
 import { formatFullDate } from '../format.js';
 import { icon } from '../ui.js';
 
@@ -31,8 +31,10 @@ function cell(k, content) {
 
 function row(m) {
   const tr = el('tr');
-  // <!-- MudChip Color by published -->
-  const chip = el('span', `chip ${m.published ? 'chip--ok' : 'chip--closed'}`, m.published ? 'No site' : 'Rascunho');
+  // <!-- MudChip Color by published; a published moment the site cannot show says why -->
+  const hidden = m.published ? momentHiddenReason(m, getProjects()) : null;
+  const chip = el('span', `chip ${m.published && !hidden ? 'chip--ok' : 'chip--closed'}`,
+    !m.published ? 'Rascunho' : hidden === 'no-project' ? 'Fora do site: sem projeto' : hidden ? 'Fora do site: projeto oculto' : 'No site');
   const edit = el('a', 'btn btn--tonal', 'Editar');
   edit.href = `#/admin/momentos/${encodeURIComponent(m.id)}`;
   edit.append(el('span', 'vh', ` ${m.title}`));

@@ -30,6 +30,7 @@ const isDate = (iso) => {
 export function validateMoment(m) {
   const errors = [];
   const add = (field, message) => errors.push({ field, message });
+  if (!String(m.projectId ?? '').trim()) add('projectId', 'Escolha o projeto do momento.');
   if (!isDate(m.date)) add('date', 'Informe a data do momento.');
   if (!String(m.title ?? '').trim()) add('title', 'Dê um título ao momento.');
   const video = String(m.video ?? '').trim();
@@ -42,15 +43,19 @@ export function validateMoment(m) {
   return errors;
 }
 
+/** Why a published moment is not on the site: 'no-project' or 'project-hidden'; null when it is shown. */
+export function momentHiddenReason(m, projects) {
+  const p = projects.find((x) => x.id === m.projectId);
+  if (!p) return 'no-project';
+  return p.status === 'published' ? null : 'project-hidden';
+}
+
+/** What the public site shows: published moments whose project is published, since every card leads to it. */
+export const publicMoments = (list, projects) => list.filter((m) => m.published && !momentHiddenReason(m, projects));
+
 /** Upcoming first (soonest first), then past (newest first). */
 export function sortMoments(list, todayIso) {
   const upcoming = list.filter((m) => momentWhen(m.date, todayIso) === 'upcoming').sort((a, b) => a.date.localeCompare(b.date));
   const past = list.filter((m) => momentWhen(m.date, todayIso) === 'past').sort((a, b) => b.date.localeCompare(a.date));
   return [...upcoming, ...past];
 }
-
-/** The three newest published moments by date, upcoming ones included. */
-export const latestMoments = (list, max = 3) => list
-  .filter((m) => m.published)
-  .sort((a, b) => b.date.localeCompare(a.date))
-  .slice(0, max);
