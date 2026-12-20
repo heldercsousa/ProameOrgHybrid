@@ -27,6 +27,7 @@ const SEG_LABEL_MAX = 16;
 const OTHER = 'Outro';
 const OTHER_MSG = 'Escreva qual é a outra opção.';
 
+const CHOICE_KINDS = new Set(['single', 'yesno', 'multi']);
 const useSeg = (opts) => opts.length <= SEG_MAX && opts.every((o) => o.length <= SEG_LABEL_MAX);
 
 /** Text shown for an answer on the review screen. */
@@ -134,7 +135,16 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
       err.hidden = !msg;
       err.innerHTML = msg ? icon('err') : '';
       if (msg) err.append(msg);
-      for (const inp of inputs) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      // "Outro" chosen with "Qual?" empty: only that input is wrong, so only it turns red.
+      const onOther = msg === OTHER_MSG;
+      for (const inp of inputs) inp.setAttribute('aria-invalid', msg && !onOther ? 'true' : 'false');
+      ctl.querySelector(`#sf-${q.id}-outro`)?.setAttribute('aria-invalid', String(onOther));
+      // Choice questions: otherwise the error belongs to the whole group (catalog group-error), not to each option.
+      if (CHOICE_KINDS.has(q.kind)) {
+        const on = Boolean(msg) && !onOther;
+        ctl.classList.toggle('group-err', on);
+        if (!on && ctl.dataset.pattern === 'group-error') delete ctl.dataset.pattern;
+      }
     };
     const describe = (inp) => {
       inp.setAttribute('aria-describedby', [q.help ? helpId : '', errId].filter(Boolean).join(' '));
@@ -313,6 +323,7 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
     const cont = () => {
       const msg = errorOf(q);
       showError(msg);
+      if (msg === OTHER_MSG) { ctl.querySelector(`#sf-${q.id}-outro`)?.focus(); return; }
       if (msg) { (inputs[0]?.matches?.('input, textarea') ? inputs[0] : inputs[0]?.querySelector('input, button'))?.focus(); return; }
       go(toReview || i === n - 1 ? n : i + 1);
     };
@@ -343,6 +354,7 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
     lb.htmlFor = inp.id;
     inp.value = o.text;
     if (q.required) inp.setAttribute('aria-required', 'true'); // must be filled once "Outro" is chosen
+    inp.setAttribute('aria-describedby', `sf-${q.id}-e`);
     inp.addEventListener('input', () => { o.text = inp.value; onChange(); });
     box.append(lb, adorned('text', inp));
     return box;
