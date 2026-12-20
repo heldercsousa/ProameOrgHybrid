@@ -431,7 +431,7 @@ async (page) => {
         await wait(100);
         eq('signups open', mode('open')?.checked, true);
         eq('choice keeps focus', document.activeElement === mode('open'), true);
-        eq('vagas label', txt(panel().querySelector('label[for="f-vacancies"]')), 'Vagas');
+        eq('vagas label', txt(panel().querySelector('label[for="f-vacancies"]')), 'Vagas (opcional)');
         eq('deadline label', txt(panel().querySelector('label[for="f-deadline"]')), 'Inscrições até');
         eq('before label', txt(panel().querySelector('label[for="f-before"]')), 'Antes de começar');
         btn('Salvar').click();
@@ -516,8 +516,8 @@ async (page) => {
         tile('Número').click();
         await wait(150);
         const nq = openCard().dataset.qid;
-        eq('min label', txt(openCard().querySelector(`label[for="q-${nq}-min"]`)), 'Mínimo');
-        eq('max label', txt(openCard().querySelector(`label[for="q-${nq}-max"]`)), 'Máximo');
+        eq('min label', txt(openCard().querySelector(`label[for="q-${nq}-min"]`)), 'Mínimo (opcional)');
+        eq('max label', txt(openCard().querySelector(`label[for="q-${nq}-max"]`)), 'Máximo (opcional)');
 
         // Tap closed card → opens in place
         cards()[0].querySelector('.qcard-head').click();
@@ -844,7 +844,7 @@ async (page) => {
         ];
         s.saveProject(fut);
         await go('#/projetos/futsal/inscricao');
-        eq('optional label', document.querySelector('.sf-body')?.textContent.includes('Opcional'), true);
+        eq('optional label', document.querySelector('.sf-body .opt-tag')?.textContent, '(opcional)');
         eq('Pular shown', !!btn('Pular'), true);
         btn('Pular').click(); await wait(120);
         eq('skipped to q2', prog(), 'Pergunta 2 de 3');

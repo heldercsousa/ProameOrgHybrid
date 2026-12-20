@@ -55,14 +55,16 @@ function openForm() {
 }
 
 /** Every text field carries a leading icon naming its meaning (see catalog "Campo de texto"). */
-function textField(id, key, label, { icon: ico, type = 'text', inputmode = '', help = '', placeholder = '', autocomplete = '', mask = '' } = {}) {
+function textField(id, key, label, { icon: ico, type = 'text', inputmode = '', help = '', placeholder = '', autocomplete = '', mask = '', optional = false } = {}) {
   // <!-- MudTextField Label Variant.Outlined HelperText Adornment.Start AdornmentIcon -->
   const f = el('div', 'field');
   const lb = el('label', '', label);
+  if (optional) lb.append(' ', el('span', 'opt-tag', '(opcional)'));
   lb.htmlFor = id;
   const input = el('input', 'input');
   input.id = id;
   input.type = type;
+  if (!optional) input.setAttribute('aria-required', 'true');
   if (inputmode) input.inputMode = inputmode;
   if (placeholder) input.placeholder = placeholder;
   if (autocomplete) input.autocomplete = autocomplete;
@@ -204,7 +206,7 @@ function drawForm(errors = {}) {
   }
 
   const rules = page.fields;
-  const label = (key, text) => (isRequired(rules, key) ? text : `${text} (opcional)`);
+  const optional = (key) => !isRequired(rules, key);
 
   const pixBox = pixNote(page);
   const syncPix = () => { pixBox.hidden = !showPix(getColaborarPage(), form.typeIds); };
@@ -212,9 +214,12 @@ function drawForm(errors = {}) {
 
   // Types: fieldset with a legend; cards for up to four, a multi-select list for more.
   const fs = el('fieldset', 'colab-types');
-  fs.append(el('legend', 't-h3', 'Como você quer ajudar?'), el('p', 'help colab-pick-hint', 'Pode escolher mais de um tipo, ou escrever em “Outro / observações”.'));
+  const pickNote = el('p', 'group-note', 'Pode escolher mais de um tipo, ou escrever em “Outro / observações”.');
+  pickNote.id = 'c-types-note';
+  fs.setAttribute('aria-describedby', pickNote.id);
+  fs.append(el('legend', 't-h3', 'Como você quer ajudar?'), pickNote);
   if (types.length) fs.append(types.length <= MAX_CARD_TYPES ? typeCards(types, syncPix) : typeSelect(types, syncPix));
-  const other = textField('c-other', 'other', 'Outro / observações (opcional)', { icon: 'text', placeholder: 'Ex.: 10 cestas por mês, ou consertos elétricos aos sábados' });
+  const other = textField('c-other', 'other', 'Outro / observações', { icon: 'text', optional: true, placeholder: 'Ex.: 10 cestas por mês, ou consertos elétricos aos sábados' });
   fs.append(other);
   if (errors.typeIds) {
     const oi = other.querySelector('input');
@@ -224,12 +229,12 @@ function drawForm(errors = {}) {
   }
 
   const fields = el('div', 'colab-fields');
-  if (rules.name.show) fields.append(textField('c-name', 'name', label('name', 'Seu nome'), { icon: 'person', autocomplete: 'name' }));
+  if (rules.name.show) fields.append(textField('c-name', 'name', 'Seu nome', { icon: 'person', autocomplete: 'name', optional: optional('name') }));
   if (rules.phone.show) {
-    fields.append(textField('c-phone', 'phone', label('phone', 'Telefone'),
-      { icon: 'phone', type: 'tel', help: PHONE_HINT, mask: 'phone', autocomplete: 'tel' }));
+    fields.append(textField('c-phone', 'phone', 'Telefone',
+      { icon: 'phone', type: 'tel', help: PHONE_HINT, mask: 'phone', autocomplete: 'tel', optional: optional('phone') }));
   }
-  if (rules.email.show) fields.append(textField('c-email', 'email', label('email', 'E-mail'), { icon: 'mail', type: 'email', autocomplete: 'email' }));
+  if (rules.email.show) fields.append(textField('c-email', 'email', 'E-mail', { icon: 'mail', type: 'email', autocomplete: 'email', optional: optional('email') }));
   for (const [key, id] of [['name', 'c-name'], ['phone', 'c-phone'], ['email', 'c-email']]) {
     if (!errors[key]) continue;
     const input = fields.querySelector(`#${id}`);

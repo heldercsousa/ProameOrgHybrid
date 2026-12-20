@@ -138,6 +138,8 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
     };
     const describe = (inp) => {
       inp.setAttribute('aria-describedby', [q.help ? helpId : '', errId].filter(Boolean).join(' '));
+      // aria-required is not allowed on role=group (multi); radiogroup and inputs take it.
+      if (q.required && inp.getAttribute('role') !== 'group') inp.setAttribute('aria-required', 'true');
       inputs.push(inp);
       return inp;
     };
@@ -159,8 +161,8 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
     const h = title(q.label || 'Pergunta sem título');
     h.id = titleId;
     const body = el('div', 'sf-body');
+    if (!q.required) h.append(' ', el('span', 'opt-tag', '(opcional)'));
     body.append(h);
-    if (!q.required) body.append(el('span', 't-small muted', 'Opcional'));
     if (q.help) { const p = el('p', 'muted', q.help); p.id = helpId; body.append(p); }
 
     const ctl = el('div', 'sf-ctl');
@@ -340,6 +342,7 @@ export function renderSignupFlow(container, project, { preview = false, onExit }
     inp.id = `sf-${q.id}-outro`;
     lb.htmlFor = inp.id;
     inp.value = o.text;
+    if (q.required) inp.setAttribute('aria-required', 'true'); // must be filled once "Outro" is chosen
     inp.addEventListener('input', () => { o.text = inp.value; onChange(); });
     box.append(lb, adorned('text', inp));
     return box;

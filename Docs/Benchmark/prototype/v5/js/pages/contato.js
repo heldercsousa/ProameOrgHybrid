@@ -96,7 +96,8 @@ function textField(spec, required, error) {
   // <!-- MudTextField Label Variant.Outlined HelperText (Lines=5 when multiline, masked for phone) -->
   const id = `m-${spec.key}`;
   const f = el('div', 'field');
-  const lb = el('label', '', required ? spec.label : `${spec.label} (opcional)`);
+  const lb = el('label', '', spec.label);
+  if (!required) lb.append(' ', el('span', 'opt-tag', '(opcional)'));
   lb.htmlFor = id;
   const input = el(spec.multiline ? 'textarea' : 'input', 'input');
   input.id = id;
