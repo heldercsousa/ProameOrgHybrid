@@ -40,6 +40,7 @@ The people who will use it:
 - Files live in `Docs/Benchmark/prototype/v5/` on `develop`. CSS stays **inline** in HTML (no `.css` files, so the worktree hook does not apply). JS files are allowed. Every new `Docs/` file is registered in `Proame.sln`.
 - **Field explanations and placeholders:** catalog `field-helper` (helper text below the field, always visible; placeholder only as a marked "Ex.: …" on free text; never on masked fields).
 - **Field labels:** catalog `field-label` (sentence case; only optional fields are marked, with the lighter `(opcional)` tag; required fields carry `aria-required`, no asterisk). A note that applies to a whole group or section is `group-note`, not `field-helper`.
+- **Group errors:** catalog `group-error` — when the error belongs to a whole group (Colaborar types + Outro, an Inscrição choice question), the group gets an error outline and the message sits at the end of the group, referenced by the group's `aria-describedby`; the options and the Outro input do not turn red on their own.
 - **Catalog first:** when v5 needs a pattern the catalog does not have, or contradicts one, the catalog is updated first (same tokens, same style), then v5 uses it.
 - **Material Design 3 (Helder, 2026-12-12):** MD3 is guidance to avoid bad visuals and UX. Follow it only where it makes sense for this project. Adopt Expressive features only when the MudBlazor version in use has them built in; no custom code imitates them. Approved customisations stay, listed in the catalog section "Diferenças deliberadas do MD3".
 

@@ -215,6 +215,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .input:disabled { border-style: dashed; color: var(--mud-palette-text-disabled); background: transparent; }
 .help, .group-note { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
 .group-note { margin: 0; }
+.group-err { outline: 2px solid var(--mud-palette-error); outline-offset: 8px; border-radius: 4px; }
 .err { display: flex; gap: 6px; align-items: flex-start; font-size: .9375rem; color: var(--mud-palette-error); font-weight: 700; }
 .err .ico { width: 20px; height: 20px; margin-top: 1px; }
 
@@ -994,6 +995,17 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       <div class="comp-demo col">
         <fieldset class="field" aria-describedby="g-note" style="border:0;padding:0;margin:0"><legend class="t-h3">Como você quer ajudar?</legend><p class="group-note" id="g-note">Pode escolher mais de um tipo, ou escrever em “Outro / observações”.</p>
           <label class="check"><input type="checkbox"><span>Cesta básica</span></label>
+        </fieldset>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info" data-pattern="group-error"><h3 class="t-h3">Erro do grupo</h3><p>Quando o erro é do grupo todo (nenhum tipo escolhido e “Outro” vazio, ou nenhuma opção marcada), uma linha vermelha contorna o grupo inteiro, sem mudar o layout, e a mensagem fica no fim do grupo, abaixo do último campo. Os cartões, as opções e o campo “Outro” não ficam vermelhos sozinhos: só um campo que seja, ele mesmo, o único errado. O grupo aponta para a nota e para a mensagem com aria-describedby.</p><code>MudPaper Outlined com borda Color.Error em volta do grupo + MudText Color.Error no fim; Error só no campo que estiver errado sozinho</code></div>
+      <div class="comp-demo col">
+        <fieldset class="field group-err" aria-describedby="ge-note ge-err" style="border:0;padding:0;margin:8px 0"><legend class="t-h3">Como você quer ajudar?</legend><p class="group-note" id="ge-note">Pode escolher mais de um tipo, ou escrever em “Outro / observações”.</p>
+          <div class="tiles tiles--list"><button class="tile" type="button" aria-pressed="false"><strong>Cesta básica</strong><small>Alimentos para as famílias atendidas.</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button></div>
+          <div class="field"><label for="ge-outro">Outro / observações <span class="opt-tag">(opcional)</span></label><div class="adorn"><svg class="ico"><use href="#i-edit"/></svg><input class="input" id="ge-outro" placeholder="Ex.: 10 cestas por mês"></div></div>
+          <span class="err" id="ge-err"><svg class="ico"><use href="#i-err"/></svg>Escolha um tipo de ajuda ou escreva em “Outro / observações”.</span>
         </fieldset>
       </div>
     </div>

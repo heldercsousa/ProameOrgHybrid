@@ -7,6 +7,7 @@ const MAP = [
   ['.btn', 'button'],
   ['.chip', 'status-chip'],
   ['.group-note', 'group-note'],
+  ['.group-err', 'group-error'],
   ['.opt-tag', 'field-label'],
   ['.help', 'field-helper'],
   ['.field:not(.photos)', 'text-field'],
@@ -41,4 +42,5 @@ function tag() {
 }
 
 tag();
-new MutationObserver(tag).observe(document.body, { childList: true, subtree: true });
+// Class changes too: state patterns (group-error) appear by toggling a class.
+new MutationObserver(tag).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });

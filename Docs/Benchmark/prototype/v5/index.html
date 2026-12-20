@@ -155,6 +155,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
 .input:disabled { border-style: dashed; color: var(--mud-palette-text-disabled); background: transparent; }
 .help, .group-note { font-size: .9375rem; color: var(--mud-palette-text-secondary); }
 .group-note { margin: 0; }
+.group-err { outline: 2px solid var(--mud-palette-error); outline-offset: 8px; border-radius: 4px; }
 .err { display: flex; gap: 6px; align-items: flex-start; font-size: .9375rem; color: var(--mud-palette-error); font-weight: 700; }
 .err .ico { width: 20px; height: 20px; margin-top: 1px; }
 
@@ -566,6 +567,7 @@ h1, h2, h3 { overflow-wrap: anywhere; } /* names and titles typed by people can 
 /* Signup flow (Inscricao.razor) */
 .sf { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 640px; }
 .sf-body, .sf-ctl { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.sf-body > .sf-ctl { margin-top: 8px; } /* room for the group-error outline (8px offset + 2px) under the title */
 .sf .q { overflow-wrap: anywhere; }
 .sf textarea.input { min-height: 140px; padding: 14px 16px; resize: vertical; }
 .sf .seg { align-self: flex-start; }
@@ -717,7 +719,6 @@ a.contact-row:focus-visible { outline: 3px solid var(--mud-palette-primary); out
 .opts { display: flex; flex-direction: column; }
 .opt { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 4px; border-bottom: 1px solid var(--mud-palette-lines-default); cursor: pointer; }
 .opt input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--mud-palette-primary); cursor: pointer; }
-.opts[aria-invalid="true"] .opt { border-bottom-color: var(--mud-palette-error); }
 fieldset.mode-opts { border: 0; margin: 0; padding: 0; min-width: 0; }
 .mode-opts legend { padding: 0 0 4px; font-weight: 600; }
 .mode-opts > p { margin: 8px 0 16px; }

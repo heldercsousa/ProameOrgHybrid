@@ -218,13 +218,26 @@ function drawForm(errors = {}) {
   pickNote.id = 'c-types-note';
   fs.setAttribute('aria-describedby', pickNote.id);
   fs.append(el('legend', 't-h3', 'Como você quer ajudar?'), pickNote);
-  if (types.length) fs.append(types.length <= MAX_CARD_TYPES ? typeCards(types, syncPix) : typeSelect(types, syncPix));
+  // The group error clears as soon as a type is picked or "Outro" is written, like Inscrição.
+  const clearTypeErr = () => {
+    if (!fs.classList.contains('group-err') || (!form.typeIds.length && !form.other.trim())) return;
+    fs.classList.remove('group-err');
+    delete fs.dataset.pattern;
+    fs.setAttribute('aria-describedby', pickNote.id);
+    for (const b of fs.querySelectorAll('.tile, .msel-btn')) b.removeAttribute('aria-describedby');
+    fs.querySelector('#c-type-err')?.remove();
+  };
+  const onPick = () => { syncPix(); clearTypeErr(); };
+  if (types.length) fs.append(types.length <= MAX_CARD_TYPES ? typeCards(types, onPick) : typeSelect(types, onPick));
   const other = textField('c-other', 'other', 'Outro / observações', { icon: 'text', optional: true, placeholder: 'Ex.: 10 cestas por mês, ou consertos elétricos aos sábados' });
+  other.querySelector('input, textarea')?.addEventListener('input', clearTypeErr);
   fs.append(other);
   if (errors.typeIds) {
-    const oi = other.querySelector('input');
-    oi.setAttribute('aria-invalid', 'true');
-    oi.setAttribute('aria-describedby', 'c-type-err');
+    // The error belongs to the group (catalog group-error): outline the fieldset, message at its end; Outro stays neutral.
+    fs.classList.add('group-err');
+    fs.setAttribute('aria-describedby', `${pickNote.id} c-type-err`);
+    // Focus lands on a type button; a fieldset description alone is not announced reliably on mobile readers.
+    for (const b of fs.querySelectorAll('.tile, .msel-btn')) b.setAttribute('aria-describedby', 'c-type-err');
     fs.append(errNode('c-type-err', errors.typeIds));
   }
 
