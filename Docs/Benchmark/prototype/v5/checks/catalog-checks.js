@@ -241,5 +241,125 @@ async (page) => {
     }) };
   }
 
+  // §3 Group error (v5-ui-patterns-issues.md): when the error belongs to a whole group, the group gets
+  // the error outline (catalog group-error) and the message sits at its end; the options and the
+  // Outro input do not turn red on their own. Colaborar types + Inscrição choice questions.
+  // Returns { section, failures, groups }.
+  if (section === 'grouperr') {
+    return { section, ...await page.evaluate(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const go = async (h) => { location.hash = '#/x'; await wait(80); location.hash = h; await wait(300); };
+      const click = async (re) => { [...document.querySelectorAll('main button')].find((b) => re.test(b.textContent.trim()))?.click(); await wait(250); };
+      const failures = [];
+      const s = await import('/v5/js/store.js');
+      s.resetToSeed();
+      const errColor = (() => { const e = document.createElement('span'); e.className = 'err'; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); return c; })();
+      // A group in error: outlined in the error colour, data-pattern group-error, message as its last child.
+      const inError = (name, g, errId) => {
+        if (!g?.classList.contains('group-err')) { failures.push(`${name}: group not marked group-err`); return; }
+        if (g.dataset.pattern !== 'group-error') failures.push(`${name}: data-pattern "${g.dataset.pattern}"`);
+        const cs = getComputedStyle(g);
+        if (cs.outlineStyle !== 'solid' || cs.outlineColor !== errColor) failures.push(`${name}: outline ${cs.outlineStyle} ${cs.outlineColor}, want solid ${errColor}`);
+        if (g.lastElementChild?.id !== errId) failures.push(`${name}: message is not at the end of the group (last: ${g.lastElementChild?.id || g.lastElementChild?.className})`);
+        for (const o of g.querySelectorAll('.opt, .tile, .seg button, .msel-btn')) {
+          if (getComputedStyle(o).borderBottomColor === errColor) failures.push(`${name}: option "${o.textContent.trim().slice(0, 20)}" turned red`);
+        }
+      };
+
+      await go('#/colaborar');
+      await click(/^Enviar oferta$/);
+      const fs = document.querySelector('fieldset.colab-types');
+      inError('colaborar', fs, 'c-type-err');
+      const ids = (fs?.getAttribute('aria-describedby') ?? '').split(' ');
+      if (!ids.includes('c-types-note') || !ids.includes('c-type-err')) failures.push(`colaborar: fieldset aria-describedby "${ids.join(' ')}"`);
+      if (document.querySelectorAll('#c-type-err').length !== 1) failures.push(`colaborar: ${document.querySelectorAll('#c-type-err').length} #c-type-err nodes`);
+      const focused = document.activeElement;
+      if (!(focused?.getAttribute('aria-describedby') ?? '').split(' ').includes('c-type-err')) failures.push('colaborar: focused type button is not described by the group message');
+      const oi = document.querySelector('#c-other');
+      if (!oi) failures.push('colaborar: #c-other missing');
+      else {
+        if (oi.getAttribute('aria-invalid') === 'true') failures.push('colaborar: Outro input turned invalid on its own');
+        if (getComputedStyle(oi).borderColor === errColor) failures.push('colaborar: Outro input border is red');
+      }
+      const cleared = (how) => {
+        const g = document.querySelector('fieldset.colab-types');
+        if (g.classList.contains('group-err') || g.dataset.pattern === 'group-error' || document.querySelector('#c-type-err')) failures.push(`colaborar: group still in error after ${how}`);
+        if (g.getAttribute('aria-describedby') !== 'c-types-note') failures.push(`colaborar: aria-describedby "${g.getAttribute('aria-describedby')}" after ${how}`);
+      };
+      // Picking a type clears the error at once, without submitting again.
+      const pick = () => document.querySelector('fieldset.colab-types .tile, fieldset.colab-types .msel-row input');
+      pick()?.click();
+      await wait(100);
+      cleared('choosing a type');
+      pick()?.click(); // untick so the "Sair sem enviar?" leave guard does not hold the next route
+      await wait(100);
+      // The error comes back on the next empty submit, and writing in Outro alone clears it.
+      await click(/^Enviar oferta$/);
+      if (!document.querySelector('fieldset.colab-types.group-err')) failures.push('colaborar: error did not come back on a second empty submit');
+      const oi2 = document.querySelector('#c-other');
+      if (oi2) {
+        oi2.value = 'Consertos';
+        oi2.dispatchEvent(new Event('input', { bubbles: true }));
+        await wait(100);
+        cleared('writing in Outro');
+        oi2.value = '';
+        oi2.dispatchEvent(new Event('input', { bubbles: true }));
+        await wait(50);
+      }
+
+      const fut = s.getProjects().find((p) => p.id === 'futsal');
+      fut.signup.open = true;
+      fut.signup.questions = [
+        { id: 'q-g-yn', kind: 'yesno', label: 'Já participou antes?', help: '', required: true },
+        { id: 'q-g-one', kind: 'single', label: 'Período', help: '', required: true, options: ['Manhã cedo', 'Manhã', 'Tarde', 'Fim da tarde', 'Noite'], allowOther: true },
+        { id: 'q-g-many', kind: 'multi', label: 'Dias', help: '', required: true, options: ['Segunda', 'Quarta', 'Sexta'] }];
+      s.saveProject(fut);
+      await go('#/projetos/futsal/inscricao');
+      for (let k = 0; k < 3 && !document.querySelector('[aria-labelledby="sf-q-g-yn-t"]'); k++) await click(/^(Começar|Continuar|Próxima)$/);
+      const cont = () => click(/^(Continuar|Próxima)$/);
+      for (const [qid, sel] of [['q-g-yn', '.seg button'], ['q-g-one', '.opts input'], ['q-g-many', '.opts input']]) {
+        const grp = document.querySelector(`[aria-labelledby="sf-${qid}-t"]`);
+        if (!grp) { failures.push(`inscricao ${qid}: not reached`); break; }
+        if (!(grp.getAttribute('aria-describedby') ?? '').split(' ').includes(`sf-${qid}-e`)) failures.push(`inscricao ${qid}: group aria-describedby lacks sf-${qid}-e`);
+        await cont();
+        const ctl = document.querySelector('.sf-ctl');
+        inError(`inscricao ${qid}`, ctl, `sf-${qid}-e`);
+        const outro = document.querySelector(`#sf-${qid}-outro`);
+        if (outro?.getAttribute('aria-invalid') === 'true') failures.push(`inscricao ${qid}: Qual? input turned invalid on its own`);
+        ctl.querySelector(sel)?.click();
+        await wait(100);
+        if (ctl.classList.contains('group-err') || ctl.dataset.pattern === 'group-error') failures.push(`inscricao ${qid}: still in error after choosing`);
+        if (qid === 'q-g-many') {
+          // Unticking again and continuing brings the group error back.
+          ctl.querySelector(sel)?.click();
+          await wait(100);
+          await cont();
+          if (!ctl.classList.contains('group-err')) failures.push('inscricao q-g-many: error did not come back');
+          ctl.querySelector(sel)?.click();
+          await wait(100);
+        }
+        if (qid === 'q-g-one' && outro) {
+          // "Outro" chosen with "Qual?" empty: only that input is in error, not the group.
+          [...ctl.querySelectorAll('.opts input')].pop()?.click();
+          await wait(100);
+          await cont();
+          if (ctl.classList.contains('group-err')) failures.push('inscricao Qual?: group outlined although only Qual? is wrong');
+          if (outro.getAttribute('aria-invalid') !== 'true') failures.push('inscricao Qual?: input not aria-invalid');
+          if (!(outro.getAttribute('aria-describedby') ?? '').includes(`sf-${qid}-e`)) failures.push('inscricao Qual?: input not described by the message');
+          if (document.activeElement !== outro) failures.push('inscricao Qual?: focus not on Qual?');
+          if ([...ctl.querySelectorAll('[role=radiogroup], .opts')].some((n) => n.getAttribute('aria-invalid') === 'true')) failures.push('inscricao Qual?: option group marked invalid');
+          outro.value = 'À noite';
+          outro.dispatchEvent(new Event('input', { bubbles: true }));
+          await wait(100);
+          if (outro.getAttribute('aria-invalid') === 'true') failures.push('inscricao Qual?: still invalid after typing');
+        }
+        await cont();
+      }
+      s.resetToSeed();
+      location.hash = '#/';
+      return { failures: [...new Set(failures)], groups: 4 };
+    }) };
+  }
+
   return { section, failures: [`unknown section "${section}"`] };
 }

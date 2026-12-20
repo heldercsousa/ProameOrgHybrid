@@ -37,8 +37,9 @@
   - Checks: `pair4-checks.js:~489` expects "Usamos só…"; change it to `PHONE_HINT` (the spec changed). Add a check for all four phone fields: exactly one `.help` below with text `PHONE_HINT`, its id in `aria-describedby`, empty placeholder, `inputMode === 'tel'`. Run `pair4`, `round2` (`r2-contato`, `r2-colab`, `r2-masks`), `catalog` and the new check.
   - Retry the MudBlazor MCP lookup of `HelperText` / `Placeholder` (it failed last time).
 
-## 3. Colaborar error state
+## 3. Colaborar error state — DONE 2026-12-20
 - On submit with nothing filled, the type picker, the "Outro / observações" field and the error "Escolha um tipo de ajuda ou escreva em Outro…" read as if the error belonged only to "Outro". Make the group clearly one family (fieldset with group outline/legend; the error belongs to the group, not to the Outro input; the Outro input must not turn red on its own unless it is the only invalid part).
+- **Chosen (option A, by Claude without asking, 2026-12-20):** catalog `group-error`: the group gets a 2px error outline, the message is the group's last child, options and Outro stay neutral; Inscrição choice questions use the same. Not chosen, available on request: B (error under the legend, no outline), C (tinted group background).
 
 ## 4. Field title/label pattern — DONE 2026-12-20
 - Labels are inconsistent across forms (compare public project signup vs Colaborar: required/optional markers, "(opcional)", capitalisation, group titles such as "Como você quer ajudar?"). Review every public form, define the pattern (label text, optional/required marker, helper, error position), write it in the catalog, apply it.
