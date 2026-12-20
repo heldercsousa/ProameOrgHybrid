@@ -1,11 +1,25 @@
 # v5 UI patterns round — open issues (Helder, 2026-12-18)
 
-**Blocked by predecessors:** (1) the Claude Code guidelines group (`claude-code-guidelines-tasks.md`), (2) the catalog usage gate. Do not start before both are done. Start in a **fresh session**, in plan mode, on the latest Opus. Before any visual change: read the `ui-visual` skill, the catalog (`Docs/Benchmark/prototype/identity/catalog.html`) and `design.md` §3; query Context7 / MudBlazor MCP / Microsoft Learn for the MD3 pattern of each item; use the design plugin skills (`design:design-critique`, `design:design-system`, `design:accessibility-review`). Decide the **pattern first and write it into the catalog**, then apply it everywhere, then add one check per pattern. Do the audit across all pages before fixing (Helder reported these one by one; find the siblings of each).
+**Status:** unblocked 2026-12-19 (guidelines group and catalog usage gate done). This doc is the guide for the round: a fresh session starts here.
+
+**Order (recommended, Helder agreed 2026-12-19):** §2 Telefone → §4 field labels → §3 Colaborar error state (its error position follows §4's rule) → §5 Home cards and sections. One item per session; mark the item `DONE <date>` here, and add a handoff line, when it is merged.
+
+**Steps for each item:**
+1. Fresh session, latest Opus, plan mode. Read this doc, the item, and the catalog-gate bullet in `handoff.md`.
+2. Run the `ui-visual` order (the hook enforces it): catalog, `design.md` §3, the skill, Context7 (MD3), MudBlazor MCP, one `design:*` skill.
+3. Audit every page for siblings of the item. For §3–§5, present the pattern options and ask Helder to decide before building.
+4. Write the pattern into the catalog with a `data-pattern` name. Then apply it everywhere and map the v5 elements to that name in `v5/js/patterns.js`.
+5. Add the item's section to `v5/checks/catalog-checks.js` (plus behaviour checks where needed), and update any old check whose expectation the spec changed (say so in the commit).
+6. Task branch off `develop`. Verify with `ui-verifier` at 1280 and 390, light and dark. Run the `reviewer` agent, then commit, merge and push.
+7. After the last item: in `catalog-checks.js`, make untagged inputs, buttons and dialogs fail instead of only being reported.
+
+**Rules that still hold:** Start in a **fresh session**, in plan mode, on the latest Opus. Before any visual change: read the `ui-visual` skill, the catalog (`Docs/Benchmark/prototype/identity/catalog.html`) and `design.md` §3; query Context7 / MudBlazor MCP / Microsoft Learn for the MD3 pattern of each item; use the design plugin skills (`design:design-critique`, `design:design-system`, `design:accessibility-review`). Decide the **pattern first and write it into the catalog**, then apply it everywhere, then add one check per pattern. Do the audit across all pages before fixing (Helder reported these one by one; find the siblings of each).
 
 ## 1. Consent checkbox and the "versão" — DONE 2026-12-18
 - Version text removed from every user-facing place (consent labels, Termo page, admin consent lines); the termo link is merged into the label text and still opens `#/termo` in a new tab. The stored `consentVersion` field is kept internally (LGPD record); no admin feature to publish termo versions exists or is planned.
 
-## 2. Telefone field
+## 2. Telefone field — DONE 2026-12-19
+- **Built:** the catalog `field-helper` rule ("Texto de apoio e exemplo") plus an MD3 deviation row (the helper stays when the error shows, and the error goes below it). All four phone fields now have one `PHONE_HINT` helper and no placeholder; the admin Contato phone is masked. New check `catalog-checks.js?checks=phone` covers the four fields and the error state on Colaborar and Contato. `pair4:489` expectation changed to `PHONE_HINT`. The MudBlazor MCP retry still failed (empty index). Context7 did not settle whether `MudTextField` keeps `HelperText` next to `ErrorText`; the catalog code line says to check this in the final code.
 - Every phone field needs the **same helper-label pattern** below it. Today the inscrição form shows only "Número de fora do Brasil? Comece com +", while Colaborar adds "Usamos só para combinar a ajuda." above it.
 - Proposal to evaluate: custom explanation as **placeholder** (con: truncated on narrow mobile inputs). Decide one rule for helper vs placeholder for all fields and document it in the catalog.
 - **Decided (Helder, 2026-12-19), not built yet:**
@@ -13,13 +27,22 @@
   - Every phone field, public and admin, shows exactly one helper line below it: "Número de fora do Brasil? Comece com +". No purpose sentence (Colaborar's "Usamos só…" goes). No placeholder.
   - Masked fields (phone, CPF, NIS, CEP, CadÚnico) have no placeholder: the mask shows the format.
   - The Inscrição question's "Explicação" stays above the input, as the question's heading.
-  - Build from the free-hand plan, which covers all four phone fields (see handoff).
+  - Build from the free-hand plan, which covers all four phone fields (copied below from `~/.claude/plans/plan-how-to-fix-declarative-yao-*`; this copy is the guide).
+- **Build plan (2026-12-19 audit; line numbers may have drifted):**
+  - Phone fields: Colaborar `v5/js/pages/colaborar.js:~231` (two lines below), Contato `contato.js:~16` (already right), Inscrição `inscricao.js:~164,183` (question help above, `PHONE_HINT` below: right), admin Contato "Dados de contato" `admin-contato.js:~265,303` (placeholder, no hint, no mask). `PHONE_HINT` is in `v5/js/masks.js:4`.
+  - Catalog first: add a "Texto de apoio e exemplo" rule under "Campo de texto" (the rule in the decision above; a placeholder may only hold a marked "Ex.: …" example on free-text fields). Add the helper line to the "Telefone com DDD" sample, and make the Colaborar sample show `PHONE_HINT` instead of "Usamos só…". Leave the CadÚnico placeholder sample for §4. Add a row to the MD3 deviations table if the rule differs from MD3.
+  - colaborar.js: drop "Usamos só…" and pass `help: PHONE_HINT` (id `c-phone-help`).
+  - admin-contato.js: remove the phone placeholder, add `help: PHONE_HINT` for `phone`, and `bindMask(input, 'phone')`. Other placeholders (`nome@exemplo.org`, `@seuperfil`) are §4.
+  - Leave the seed's question description alone (`seed-projects.js:~35`). In `design.md` §3, add a pointer to the catalog rule.
+  - Checks: `pair4-checks.js:~489` expects "Usamos só…"; change it to `PHONE_HINT` (the spec changed). Add a check for all four phone fields: exactly one `.help` below with text `PHONE_HINT`, its id in `aria-describedby`, empty placeholder, `inputMode === 'tel'`. Run `pair4`, `round2` (`r2-contato`, `r2-colab`, `r2-masks`), `catalog` and the new check.
+  - Retry the MudBlazor MCP lookup of `HelperText` / `Placeholder` (it failed last time).
 
 ## 3. Colaborar error state
 - On submit with nothing filled, the type picker, the "Outro / observações" field and the error "Escolha um tipo de ajuda ou escreva em Outro…" read as if the error belonged only to "Outro". Make the group clearly one family (fieldset with group outline/legend; the error belongs to the group, not to the Outro input; the Outro input must not turn red on its own unless it is the only invalid part).
 
 ## 4. Field title/label pattern
 - Labels are inconsistent across forms (compare public project signup vs Colaborar: required/optional markers, "(opcional)", capitalisation, group titles such as "Como você quer ajudar?"). Review every public form, define the pattern (label text, optional/required marker, helper, error position), write it in the catalog, apply it.
+- Carried over from §2: the catalog CadÚnico placeholder sample (`catalog.html:~978`); the admin Contato placeholders `nome@exemplo.org` and `@seuperfil`. `patterns.js` maps every `.help` to `field-helper`, which also tags help text that is not tied to an input: `entrar.js:~81`, `admin-administradores.js:~120`, `admin-projeto-editor.js:~516`, `form-builder.js:~161,454`, `colaborar.js:~215`. Decide whether those are a separate pattern (e.g. a section note).
 
 ## 5. Home page cards and sections
 - "Inscrições abertas" cards and "Momentos" cards use different internal layouts (image arrangement inside the card). Unify (one card anatomy).

@@ -55,7 +55,7 @@ function openForm() {
 }
 
 /** Every text field carries a leading icon naming its meaning (see catalog "Campo de texto"). */
-function textField(id, key, label, { icon: ico, type = 'text', inputmode = '', help = '', placeholder = '', autocomplete = '', mask = '', hint = '' } = {}) {
+function textField(id, key, label, { icon: ico, type = 'text', inputmode = '', help = '', placeholder = '', autocomplete = '', mask = '' } = {}) {
   // <!-- MudTextField Label Variant.Outlined HelperText Adornment.Start AdornmentIcon -->
   const f = el('div', 'field');
   const lb = el('label', '', label);
@@ -70,15 +70,12 @@ function textField(id, key, label, { icon: ico, type = 'text', inputmode = '', h
   if (mask) bindMask(input, mask); // before the listener below, which reads the masked value
   input.addEventListener('input', () => { form[key] = input.value; });
   f.append(lb, adorned(ico, input));
-  const helps = [[help, `${id}-help`], [hint, `${id}-hint`]].filter(([text]) => text);
-  for (const [text, helpId] of helps) {
-    const h = el('span', 'help', text);
-    h.id = helpId;
+  if (help) {
+    const h = el('span', 'help', help);
+    h.id = `${id}-help`;
     f.append(h);
-  }
-  if (helps.length) {
-    input.dataset.help = helps.map(([, helpId]) => helpId).join(' ');
-    input.setAttribute('aria-describedby', input.dataset.help);
+    input.dataset.help = h.id;
+    input.setAttribute('aria-describedby', h.id);
   }
   return f;
 }
@@ -230,7 +227,7 @@ function drawForm(errors = {}) {
   if (rules.name.show) fields.append(textField('c-name', 'name', label('name', 'Seu nome'), { icon: 'person', autocomplete: 'name' }));
   if (rules.phone.show) {
     fields.append(textField('c-phone', 'phone', label('phone', 'Telefone'),
-      { icon: 'phone', type: 'tel', help: 'Usamos só para combinar a ajuda.', hint: PHONE_HINT, mask: 'phone', autocomplete: 'tel' }));
+      { icon: 'phone', type: 'tel', help: PHONE_HINT, mask: 'phone', autocomplete: 'tel' }));
   }
   if (rules.email.show) fields.append(textField('c-email', 'email', label('email', 'E-mail'), { icon: 'mail', type: 'email', autocomplete: 'email' }));
   for (const [key, id] of [['name', 'c-name'], ['phone', 'c-phone'], ['email', 'c-email']]) {

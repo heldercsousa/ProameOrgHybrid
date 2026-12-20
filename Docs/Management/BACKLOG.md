@@ -54,4 +54,4 @@
 | 2026-12-02 | ↳ Front-end and back-end security integration | 💡 Pending |
 | 2026-12-02 | ↳ Sensitive-data masking (see LGPD item) | 💡 Pending |
 
-| 2026-12-18 | Prototype v5 UI patterns round (`v5-ui-patterns-issues.md`) — next: predecessors (guidelines group, catalog usage gate) done 2026-12-19 | 💡 Pending |
+| 2026-12-18 | Prototype v5 UI patterns round (`v5-ui-patterns-issues.md`) — next; order and per-item steps in the doc, start with §2 Telefone in a fresh session | 💡 Pending |
