@@ -51,7 +51,7 @@
   - (d) Placeholders: "Ex.: …" on free text only, none on masked fields. CadÚnico loses its placeholder; the admin e-mail and social fields become "Ex.: nome@exemplo.org" and "Ex.: @seuperfil".
   - Labels use sentence case everywhere.
 
-## 5. Home page cards and sections
+## 5. Home page cards and sections — DONE 2026-12-20
 - "Inscrições abertas" cards and "Momentos" cards use different internal layouts (image arrangement inside the card). Unify (one card anatomy).
 - On the Projetos page the cards are clickable; on Home they are not. Make behaviour consistent (all cards that represent an item are clickable, one affordance).
 - The hero text is glued to "Inscrições abertas" while "Momentos" is separated by a divider. Pick one section rhythm.
