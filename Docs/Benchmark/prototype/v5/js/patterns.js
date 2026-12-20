@@ -31,6 +31,9 @@ const MAP = [
   ['.filters', 'filter-chips'],
   ['.cat-list', 'category-list'],
   ['.moment', 'moment-card'],
+  ['.item-card', 'item-card'],
+  ['.jump:not(.jump--in)', 'see-all'], // .jump--in scrolls within the page: not a see-all
+  ['.pg-sec', 'page-section'],
   ['.set-opt', 'color-set-picker'],
   ['.auth-card', 'login-card'],
 ];

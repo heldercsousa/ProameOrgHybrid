@@ -240,7 +240,8 @@ function blockFields(b) {
       { multiline: true, help: 'Deixe uma linha em branco para começar outro parágrafo.' })];
     case 'imagem': return imageFields(b);
     case 'botao': return [
-      textField(`${b.id}.label`, 'Texto do botão', b.label, (v) => { b.label = v; }),
+      textField(`${b.id}.label`, 'Texto do botão', b.label, (v) => { b.label = v; },
+        { help: 'Aparece como botão com contorno. No Início, no fim de uma seção que não é a última, aparece como link com seta. Só o botão da Faixa é preenchido.' }),
       linkSelect(`${b.id}.link`, 'Destino', b.link, (v) => { b.link = v; }),
     ];
     case 'lista': return listFields(b);

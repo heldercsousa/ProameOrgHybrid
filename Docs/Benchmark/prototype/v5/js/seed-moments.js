@@ -19,6 +19,6 @@ export const seedMoments = () => [
     id: 'feira-de-leitura', date: '2027-02-13', title: 'Feira de leitura e reforço escolar',
     text: 'Manhã aberta às famílias, com troca de livros e atividades para as crianças.',
     photos: [sample('reforco-1.jpg', 'Crianças brincando e estudando em uma sala com mesa e brinquedos (imagem ilustrativa)')],
-    projectId: '', video: '', published: true,
+    projectId: 'clube-de-leitura', video: '', published: true,
   },
 ];

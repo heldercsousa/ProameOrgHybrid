@@ -85,6 +85,7 @@ function render(main, params) {
     const f = el('div', 'field');
     const lb = el('label', '', label);
     if (optional) lb.append(' ', el('span', 'opt-tag', '(opcional)'));
+    else control.setAttribute('aria-required', 'true');
     control.id = `f-m-${key === 'projectId' ? 'project' : key}`;
     lb.htmlFor = control.id;
     control.classList.add('input');
@@ -106,7 +107,7 @@ function render(main, params) {
 
   function projectSelect() {
     const sel = el('select');
-    for (const [value, label] of [['', 'Nenhum'], ...getProjects().map((p) => [p.id, p.title || 'Sem título'])]) {
+    for (const [value, label] of [['', 'Escolha o projeto'], ...getProjects().map((p) => [p.id, p.title || 'Sem título'])]) {
       const o = el('option', '', label);
       o.value = value;
       sel.append(o);
@@ -217,7 +218,9 @@ function render(main, params) {
     const bad = Object.keys(errors);
     if (bad.length) {
       draw();
-      document.getElementById(`f-m-${bad[0]}`)?.focus();
+      // Focus the first invalid field in screen order (left column, then right).
+      const first = ['title', 'text', 'date', 'projectId', 'video'].find((k) => errors[k]) ?? bad[0];
+      document.getElementById(`f-m-${first === 'projectId' ? 'project' : first}`)?.focus();
       return;
     }
     const candidate = structuredClone(draft);
@@ -257,7 +260,7 @@ function render(main, params) {
     const right = el('div', 'ed-col');
     right.append(
       field('Data', 'date', input('date'), 'De hoje em diante aparece como "Vai acontecer".'),
-      field('Projeto', 'projectId', projectSelect(), '', true),
+      field('Projeto', 'projectId', projectSelect()),
       field('Vídeo no YouTube', 'video', input('url'), 'Cole o endereço que começa com https://', true),
       publishedSwitch(),
     );
