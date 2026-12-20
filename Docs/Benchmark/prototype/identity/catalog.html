@@ -974,9 +974,17 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
       <div class="comp-info" data-pattern="text-field"><h3 class="t-h3">Campo de texto</h3><p>Rótulo sempre visível acima do campo. Todo campo traz à esquerda um ícone que diz o que se escreve (veja “Ícones dos campos”). Erro diz o que falta e como corrigir.</p><code>MudTextField Variant.Outlined, ShrinkLabel, Mask, HelperText, Error, ErrorText, Adornment.Start, AdornmentIcon</code></div>
       <div class="comp-demo col">
         <div class="field"><label for="c-nome">Nome completo</label><div class="adorn"><svg class="ico"><use href="#i-person"/></svg><input class="input" id="c-nome" value="Maria Aparecida Souza"></div></div>
-        <div class="field"><label for="c-tel">Telefone com DDD</label><div class="adorn"><svg class="ico"><use href="#i-phone"/></svg><input class="input" id="c-tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="c-tel-e"></div><span class="err" id="c-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
+        <div class="field"><label for="c-tel">Telefone com DDD</label><div class="adorn"><svg class="ico"><use href="#i-phone"/></svg><input class="input" id="c-tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="c-tel-h c-tel-e"></div><span class="help" id="c-tel-h">Número de fora do Brasil? Comece com +</span><span class="err" id="c-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
         <div class="field"><label for="c-cad">Número do CadÚnico <span class="opt-tag">(se tiver)</span></label><div class="adorn"><svg class="ico"><use href="#i-doc"/></svg><input class="input" id="c-cad" placeholder="000.00000.00-0" aria-describedby="c-cad-h"></div><span class="help" id="c-cad-h">Está no cartão do Bolsa Família ou no comprovante do CRAS.</span></div>
         <div class="field"><label for="c-dis">Projeto</label><div class="adorn"><svg class="ico"><use href="#i-apps"/></svg><input class="input" id="c-dis" value="Balé infantil" disabled></div></div>
+      </div>
+    </div>
+
+    <div class="comp">
+      <div class="comp-info" data-pattern="field-helper"><h3 class="t-h3">Texto de apoio e exemplo</h3><p>Toda explicação do campo fica abaixo dele, sempre visível, numa linha curta. O texto dentro do campo vazio (placeholder) nunca leva informação necessária: só pode trazer um exemplo marcado “Ex.: …”, e só em campo de texto livre. Campos com máscara (telefone, CPF, NIS, CEP, CadÚnico) não têm placeholder. Todo telefone, no site e no painel, mostra uma única linha: “Número de fora do Brasil? Comece com +”. Com erro, a mensagem aparece abaixo do texto de apoio, que continua visível.</p><code>MudTextField HelperText; Placeholder só com “Ex.: …” e nunca com Mask. MudBlazor troca o HelperText pelo ErrorText (MD3): conferir no código final e, se trocar, pôr o erro num MudText abaixo do campo</code></div>
+      <div class="comp-demo col">
+        <div class="field"><label for="h-tel">Telefone</label><div class="adorn"><svg class="ico"><use href="#i-phone"/></svg><input class="input" id="h-tel" inputmode="tel" autocomplete="tel" aria-describedby="h-tel-h"></div><span class="help" id="h-tel-h">Número de fora do Brasil? Comece com +</span></div>
+        <div class="field"><label for="h-outro">O que você pode oferecer?</label><div class="adorn"><svg class="ico"><use href="#i-edit"/></svg><input class="input" id="h-outro" placeholder="Ex.: 10 cestas por mês"></div></div>
       </div>
     </div>
 
@@ -1410,7 +1418,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
             <div class="progress-top"><span class="t-small muted">Pergunta 3 de 7</span><div class="meter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="3" aria-label="Progresso da inscrição"><span style="width:43%"></span></div></div>
             <p class="q" style="margin:8px 0 0">Qual é o telefone para falar com você?</p>
             <p class="muted" style="margin:0">Vamos usar só para avisar sobre a inscrição. Se não quiser informar, pule esta pergunta.</p>
-            <div class="field"><label for="s-tel">Telefone com DDD (opcional)</label><input class="input" id="s-tel" inputmode="tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="s-tel-e"><span class="err" id="s-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
+            <div class="field"><label for="s-tel">Telefone com DDD (opcional)</label><input class="input" id="s-tel" inputmode="tel" value="(61) 9 8123-45" aria-invalid="true" aria-describedby="s-tel-h s-tel-e"><span class="help" id="s-tel-h">Número de fora do Brasil? Comece com +</span><span class="err" id="s-tel-e"><svg class="ico"><use href="#i-err"/></svg>Faltam 2 números. O telefone tem 11 números com o DDD.</span></div>
             <button class="btn btn--text" type="button" style="align-self:flex-start">Pular</button>
           </div>
           <div class="p-sticky"><button class="btn btn--outlined" type="button">Voltar</button><button class="btn btn--filled" type="button">Continuar</button></div>
@@ -1470,9 +1478,9 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
               <button class="tile" type="button" aria-pressed="false"><svg class="ico"><use href="#i-school"/></svg>Dar uma formação<small>Aula ou oficina</small><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span></button>
             </div>
             <div class="field"><label for="k-nome">Seu nome</label><input class="input" id="k-nome"></div>
-            <div class="field"><label for="k-tel">Telefone</label><input class="input" id="k-tel" inputmode="tel" autocomplete="tel" aria-describedby="k-tel-h"><span class="help" id="k-tel-h">Usamos só para combinar a ajuda.</span></div>
+            <div class="field"><label for="k-tel">Telefone</label><input class="input" id="k-tel" inputmode="tel" autocomplete="tel" aria-describedby="k-tel-h"><span class="help" id="k-tel-h">Número de fora do Brasil? Comece com +</span></div>
             <div class="field"><label for="k-mail">E-mail <span class="opt-tag">(opcional)</span></label><input class="input" id="k-mail" type="email" autocomplete="email"></div>
-            <div class="field"><label for="k-obs">Observação <span class="opt-tag">(opcional)</span></label><textarea class="input" id="k-obs" placeholder="Quantas cestas, melhor dia para entregar"></textarea></div>
+            <div class="field"><label for="k-obs">Observação <span class="opt-tag">(opcional)</span></label><textarea class="input" id="k-obs" placeholder="Ex.: 10 cestas por mês, ou consertos elétricos aos sábados"></textarea></div>
           </div>
           <div class="p-sticky"><button class="btn btn--filled" type="button">Enviar oferta</button></div>
         </div>
@@ -1756,6 +1764,7 @@ textarea.input { padding: 14px 16px; min-height: 104px; resize: vertical; }
         <tr><td>Opções lado a lado</td><td data-k="MD3 recomenda">Grupo de botões conectados, no lugar do botão segmentado.</td><td data-k="Aqui">MudToggleGroup.</td><td data-k="Motivo">O grupo conectado não existe no MudBlazor.</td></tr>
         <tr><td>Forma</td><td data-k="MD3 recomenda">Cartão com raio 12, janela 28, chip 8, aviso rápido 4.</td><td data-k="Aqui">Campo e aviso 12, cartão 20, janela 32, botão, chip e filtro em pílula.</td><td data-k="Motivo">Forma da marca aprovada no catálogo.</td></tr>
         <tr><td>Campos</td><td data-k="MD3 recomenda">Rótulo flutuando dentro do campo.</td><td data-k="Aqui">Rótulo sempre acima do campo.</td><td data-k="Motivo">O rótulo não some nem encolhe enquanto a pessoa digita.</td></tr>
+        <tr><td>Texto de apoio com erro</td><td data-k="MD3 recomenda">A mensagem de erro substitui o texto de apoio.</td><td data-k="Aqui">O texto de apoio continua e o erro aparece abaixo dele.</td><td data-k="Motivo">Quem errou ainda vê como preencher, por exemplo o “Comece com +” do telefone.</td></tr>
         <tr><td>Ícone nos campos</td><td data-k="MD3 recomenda">Ícone inicial opcional, só quando ajuda.</td><td data-k="Aqui">Todo campo de texto, busca, lista e área de texto tem ícone à esquerda.</td><td data-k="Motivo">Quem lê pouco reconhece o campo pelo desenho; o padrão fica igual no site e no painel.</td></tr>
         <tr><td>Várias escolhas</td><td data-k="MD3 recomenda">Chips de filtro ou menu com seleção.</td><td data-k="Aqui">Até quatro opções: cartões que se somam. Cinco ou mais: lista de múltipla escolha com chips.</td><td data-k="Motivo">Poucas opções cabem na tela; muitas viram uma lista curta para não alongar o formulário.</td></tr>
         <tr><td>Filtros</td><td data-k="MD3 recomenda">Chip de 32 px de altura.</td><td data-k="Aqui">48 px de altura, em pílula.</td><td data-k="Motivo">Alvo de toque maior.</td></tr>

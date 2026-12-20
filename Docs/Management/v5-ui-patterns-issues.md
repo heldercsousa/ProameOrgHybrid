@@ -18,7 +18,8 @@
 ## 1. Consent checkbox and the "versão" — DONE 2026-12-18
 - Version text removed from every user-facing place (consent labels, Termo page, admin consent lines); the termo link is merged into the label text and still opens `#/termo` in a new tab. The stored `consentVersion` field is kept internally (LGPD record); no admin feature to publish termo versions exists or is planned.
 
-## 2. Telefone field
+## 2. Telefone field — DONE 2026-12-19
+- **Built:** the catalog `field-helper` rule ("Texto de apoio e exemplo") plus an MD3 deviation row (the helper stays when the error shows, and the error goes below it). All four phone fields now have one `PHONE_HINT` helper and no placeholder; the admin Contato phone is masked. New check `catalog-checks.js?checks=phone` covers the four fields and the error state on Colaborar and Contato. `pair4:489` expectation changed to `PHONE_HINT`. The MudBlazor MCP retry still failed (empty index). Context7 did not settle whether `MudTextField` keeps `HelperText` next to `ErrorText`; the catalog code line says to check this in the final code.
 - Every phone field needs the **same helper-label pattern** below it. Today the inscrição form shows only "Número de fora do Brasil? Comece com +", while Colaborar adds "Usamos só para combinar a ajuda." above it.
 - Proposal to evaluate: custom explanation as **placeholder** (con: truncated on narrow mobile inputs). Decide one rule for helper vs placeholder for all fields and document it in the catalog.
 - **Decided (Helder, 2026-12-19), not built yet:**
@@ -41,6 +42,7 @@
 
 ## 4. Field title/label pattern
 - Labels are inconsistent across forms (compare public project signup vs Colaborar: required/optional markers, "(opcional)", capitalisation, group titles such as "Como você quer ajudar?"). Review every public form, define the pattern (label text, optional/required marker, helper, error position), write it in the catalog, apply it.
+- Carried over from §2: the catalog CadÚnico placeholder sample (`catalog.html:~978`); the admin Contato placeholders `nome@exemplo.org` and `@seuperfil`. `patterns.js` maps every `.help` to `field-helper`, which also tags help text that is not tied to an input: `entrar.js:~81`, `admin-administradores.js:~120`, `admin-projeto-editor.js:~516`, `form-builder.js:~161,454`, `colaborar.js:~215`. Decide whether those are a separate pattern (e.g. a section note).
 
 ## 5. Home page cards and sections
 - "Inscrições abertas" cards and "Momentos" cards use different internal layouts (image arrangement inside the card). Unify (one card anatomy).

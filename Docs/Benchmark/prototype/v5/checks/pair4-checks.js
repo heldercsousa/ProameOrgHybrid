@@ -486,7 +486,7 @@ async (page) => {
         eq('other sits right below the types', document.querySelector('main fieldset.colab-types #c-other') !== null, true);
         eq('tel inputmode', document.querySelector('#c-phone')?.inputMode, 'tel');
         eq('email type', document.querySelector('#c-email')?.type, 'email');
-        eq('phone help', txt(document.querySelector('#c-phone-help')), 'Usamos só para combinar a ajuda.');
+        eq('phone help', txt(document.querySelector('#c-phone-help')), 'Número de fora do Brasil? Comece com +'); // §2 Telefone: one helper line
         eq('term href', document.querySelector('main a.sf-term')?.getAttribute('href'), '#/termo');
         eq('consent text', [txt(consent()?.closest('label')).includes('versão'), txt(consent()?.closest('label')?.querySelector('a.sf-term'))], [false, 'termo de privacidade']);
         eq('consent visible', (consent()?.closest('label')?.getBoundingClientRect().height ?? 0) >= 48, true);
