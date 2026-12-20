@@ -6,6 +6,7 @@
 const MAP = [
   ['.btn', 'button'],
   ['.chip', 'status-chip'],
+  ['.help', 'field-helper'],
   ['.field:not(.photos)', 'text-field'],
   ['.adorn', 'field-icon'],
   ['.seg', 'single-choice'],

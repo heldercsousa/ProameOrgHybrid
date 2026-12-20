@@ -3,7 +3,7 @@
 import { addRoute } from '../router.js';
 import { getMessages, updateMessage, deleteMessage, getContactPage, saveContactPage, onChange } from '../store.js';
 import { MESSAGE_STATUSES, messageStatusInfo, filterMessages } from '../contact.js';
-import { telHref } from '../masks.js';
+import { telHref, bindMask, PHONE_HINT } from '../masks.js';
 import { formatFullDate } from '../format.js';
 import { icon, adorned, toast, confirmDialog } from '../ui.js';
 import { fieldSettings } from './field-settings.js';
@@ -262,7 +262,7 @@ function drawDetail() {
 
 /* ---------- page editor ---------- */
 
-const DATA = [['address', 'Endereço', 'place', 'Rua, número, bairro, cidade'], ['phone', 'Telefone', 'phone', '(00) 90000-0000'], ['email', 'E-mail', 'mail', 'nome@exemplo.org'], ['instagram', 'Instagram', 'instagram', '@seuperfil'], ['youtube', 'YouTube', 'youtube', '@seucanal']];
+const DATA = [['address', 'Endereço', 'place', 'Rua, número, bairro, cidade'], ['phone', 'Telefone', 'phone', ''] /* masked: no placeholder (catalog field-helper) */, ['email', 'E-mail', 'mail', 'nome@exemplo.org'], ['instagram', 'Instagram', 'instagram', '@seuperfil'], ['youtube', 'YouTube', 'youtube', '@seucanal']];
 const LABELS = [['name', 'Nome'], ['email', 'E-mail'], ['phone', 'Telefone'], ['message', 'Mensagem']];
 let editor = null; // { main, draft, dirty }
 
@@ -283,6 +283,7 @@ function textField(key, label, { multiline = false, help = '', ico = '', placeho
   if (placeholder) input.placeholder = placeholder;
   if (multiline) input.rows = 3; else input.type = 'text';
   input.value = editor.draft[key] ?? '';
+  if (key === 'phone') bindMask(input, 'phone'); // before the listener below, which reads the masked value
   input.addEventListener('input', () => { editor.draft[key] = input.value; editor.dirty = true; });
   f.append(lb, ico ? adorned(ico, input) : input);
   if (help) {
@@ -301,7 +302,8 @@ function drawEditor() {
   const data = panel('Dados de contato', 'h-dados');
   data.append(el('p', 'muted', 'Campo vazio não aparece no site.'));
   for (const [key, label, ico, placeholder] of DATA) {
-    const help = key === 'instagram' || key === 'youtube' ? 'Escreva o @ do perfil ou o endereço começando com https://' : '';
+    const help = key === 'phone' ? PHONE_HINT
+      : key === 'instagram' || key === 'youtube' ? 'Escreva o @ do perfil ou o endereço começando com https://' : '';
     data.append(textField(key, label, { help, ico, placeholder }));
   }
   const fields = panel('Campos do formulário', 'h-campos');

@@ -5,7 +5,8 @@
 //   failures  a data-pattern value that the catalog (identity/catalog.html) does not have
 //   untagged  inputs, buttons and dialogs with no data-pattern on them or an ancestor: report only,
 //             until the UI patterns round names them (then they move to failures)
-// Each UI patterns round item adds its own assertions as a new section here.
+// Each UI patterns round item adds its own assertions as a new section here:
+//   phone     §2 Telefone, v5/index.html?checks=phone&hoje=2026-12-05
 // Returns { section, failures: string[], untagged: { [route]: string[] }, routes: number }.
 async (page) => {
   const section = await page.evaluate(() => new URLSearchParams(location.search).get('checks') || '');
@@ -54,6 +55,67 @@ async (page) => {
       if (todo.some((h) => !seen.has(h))) failures.push(`crawl stopped at ${seen.size} routes; raise the cap`);
       return { failures: [...new Set(failures)], untagged, routes: seen.size };
     }) };
+  }
+
+  // §2 Telefone (v5-ui-patterns-issues.md): every phone field, public and admin, shows exactly one
+  // helper line PHONE_HINT below the input (catalog field-helper), linked first in aria-describedby,
+  // with no placeholder and the tel keyboard. Returns { section, failures, fields }.
+  if (section === 'phone') {
+    const failures = [];
+    const HINT = 'Número de fora do Brasil? Comece com +';
+    const visit = async (h) => { await page.evaluate((x) => { location.hash = '#/x'; setTimeout(() => { location.hash = x; }, 40); }, h); await page.waitForTimeout(350); };
+    const inspect = (sel, where) => page.evaluate(([sel, where, HINT]) => {
+      const out = [];
+      const input = document.querySelector(sel);
+      if (!input) return [`${where}: ${sel} not found`];
+      const box = input.closest('.field') ?? input.closest('.adorn')?.parentElement ?? input.parentElement;
+      const helps = [...box.querySelectorAll('.help')];
+      if (helps.length !== 1) out.push(`${where}: ${helps.length} helper lines, expected 1`);
+      const first = document.getElementById((input.getAttribute('aria-describedby') || '').split(/\s+/)[0]);
+      if (!first?.classList.contains('help')) out.push(`${where}: first aria-describedby id is not the helper`);
+      else {
+        if (first.textContent.trim() !== HINT) out.push(`${where}: helper "${first.textContent.trim()}"`);
+        if (first.dataset.pattern !== 'field-helper') out.push(`${where}: helper data-pattern "${first.dataset.pattern}"`);
+        if (input.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_PRECEDING) out.push(`${where}: helper sits above the input`);
+      }
+      if (input.placeholder) out.push(`${where}: placeholder "${input.placeholder}"`);
+      if (input.inputMode !== 'tel') out.push(`${where}: inputMode "${input.inputMode}"`);
+      return out;
+    }, [sel, where, HINT]);
+
+    await page.waitForLoadState('load');
+    await page.evaluate(async () => (await import('/v5/js/store.js')).resetToSeed());
+    await visit('#/colaborar');
+    failures.push(...await inspect('#c-phone', 'colaborar'));
+    if (await page.locator('#c-phone-hint').count()) failures.push('colaborar: old #c-phone-hint still there');
+    await visit('#/contato');
+    failures.push(...await inspect('#m-phone', 'contato'));
+    await visit('#/projetos/futsal/inscricao');
+    const next = async () => { await page.locator('main button:visible', { hasText: /^(Começar|Continuar|Próxima|Pular)$/ }).first().click(); await page.waitForTimeout(250); };
+    for (let i = 0; i < 8 && !(await page.locator('#sf-q-fut-tel').count()); i++) {
+      if (await page.locator('#sf-q-fut-nome').count()) await page.locator('#sf-q-fut-nome').fill('Pedro Teste');
+      if (await page.locator('#sf-q-fut-nasc').count()) await page.locator('#sf-q-fut-nasc').fill('2012-03-10');
+      await next();
+    }
+    failures.push(...await inspect('#sf-q-fut-tel', 'inscricao'));
+    await visit('#/admin/entrar');
+    if (await page.locator('#l-mail').count()) {
+      await page.fill('#l-mail', 'maria@proame.org'); await page.fill('#l-pw', 'x');
+      await page.evaluate(() => document.querySelector('#l-mail').closest('form').requestSubmit());
+      await page.waitForTimeout(300);
+    }
+    await visit('#/admin/contato/pagina');
+    failures.push(...await inspect('#k-phone', 'admin contato'));
+    const masked = await page.evaluate(() => {
+      const i = document.querySelector('#k-phone');
+      if (!i) return null;
+      i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true }));
+      return i;
+    }) === null ? null : (await page.locator('#k-phone').pressSequentially('61988887777'), await page.locator('#k-phone').inputValue());
+    if (masked !== '(61) 98888-7777') failures.push(`admin contato: mask gave "${masked}"`);
+    await page.evaluate(async () => (await import('/v5/js/store.js')).resetToSeed());
+    await visit('#/');
+    return { section, failures, fields: 4 };
   }
 
   return { section, failures: [`unknown section "${section}"`] };
