@@ -83,13 +83,39 @@ async (page) => {
       return out;
     }, [sel, where, HINT]);
 
+    // Error state: the helper stays, the error comes after it (catalog field-helper, MD3 deviation row).
+    const errorState = async (sel, where, sendText) => {
+      await page.locator(sel).fill('123');
+      await page.locator('main button', { hasText: new RegExp(`^${sendText}$`) }).first().click();
+      await page.waitForTimeout(300);
+      return page.evaluate(([sel, where, HINT]) => {
+        const input = document.querySelector(sel);
+        if (!input) return [`${where} error: ${sel} not found`];
+        const ids = (input.getAttribute('aria-describedby') || '').split(/\s+/);
+        const [help, err] = ids.map((id) => document.getElementById(id));
+        const out = [];
+        if (ids.length !== 2 || !help?.classList.contains('help') || !err?.classList.contains('err')) out.push(`${where} error: aria-describedby "${ids.join(' ')}", expected helper then error`);
+        else {
+          if (help.textContent.trim() !== HINT) out.push(`${where} error: helper "${help.textContent.trim()}"`);
+          if (!(help.compareDocumentPosition(err) & Node.DOCUMENT_POSITION_FOLLOWING)) out.push(`${where} error: error sits above the helper`);
+        }
+        if (input.getAttribute('aria-invalid') !== 'true') out.push(`${where} error: aria-invalid not set`);
+        return out;
+      }, [sel, where, HINT]).finally(async () => {
+        // Reload drops the filled form, so the leave guard ("Sair sem enviar?") stays out of the next visit.
+        await page.reload(); await page.waitForLoadState('load');
+      });
+    };
+
     await page.waitForLoadState('load');
     await page.evaluate(async () => (await import('/v5/js/store.js')).resetToSeed());
     await visit('#/colaborar');
     failures.push(...await inspect('#c-phone', 'colaborar'));
     if (await page.locator('#c-phone-hint').count()) failures.push('colaborar: old #c-phone-hint still there');
+    failures.push(...await errorState('#c-phone', 'colaborar', 'Enviar oferta'));
     await visit('#/contato');
     failures.push(...await inspect('#m-phone', 'contato'));
+    failures.push(...await errorState('#m-phone', 'contato', 'Enviar'));
     await visit('#/projetos/futsal/inscricao');
     const next = async () => { await page.locator('main button:visible', { hasText: /^(Começar|Continuar|Próxima|Pular)$/ }).first().click(); await page.waitForTimeout(250); };
     for (let i = 0; i < 8 && !(await page.locator('#sf-q-fut-tel').count()); i++) {
